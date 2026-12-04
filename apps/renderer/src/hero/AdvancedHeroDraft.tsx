@@ -6,10 +6,11 @@ import { captionFontFamily, useCaptionFonts } from "../captions/fonts.js";
 import { placedVideo, windowAt, type CropWindow } from "./crop.js";
 import { linearVolume } from "./gain.js";
 import { MotionGraphicCard, type MotionGraphic } from "./MotionGraphic.js";
+import { CreativeMotionGraphic } from "./CreativeMotion.js";
 import { ConcatTransitionOverlay, type ConcatTransitionStyle } from "./ConcatMotion.js";
 import { cueWindow, frameAtOrAfter } from "./program-frames.js";
 import { containRect } from "./portrait-transform.js";
-import { validateMotionRecipes } from "./motionRecipeRegistry.js";
+import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
 
 type Interval = { output_start_us?: number; output_end_us?: number };
 
@@ -1020,6 +1021,9 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
       )}
       {motionGraphics.map((graphic) => {
         if (
+          graphic.template !== "kinetic_typography" &&
+          graphic.template !== "image_reveal" &&
+          graphic.template !== "mask_reveal" &&
           graphic.template !== "credit_card" &&
           graphic.template !== "travel_postcard" &&
           graphic.template !== "business_identity" &&
@@ -1030,6 +1034,22 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
         }
         if (!graphic.source_evidence_ids?.length || !(graphic.display_text ?? "").trim()) {
           throw new Error("production motion graphic requires source evidence and source text");
+        }
+        if (graphic.recipe_id) {
+          if (!(input.motion_recipe_ids ?? []).includes(graphic.recipe_id)) {
+            throw new Error("motion graphic recipe is not selected by the render input");
+          }
+          const route = motionRecipeRoute(graphic.recipe_id);
+          if (
+            graphic.component_id !== route.componentId ||
+            graphic.recipe_version !== route.recipeVersion ||
+            graphic.recipe_sha256 !== route.recipeSha256
+          ) {
+            throw new Error("motion graphic component does not match its selected recipe");
+          }
+          if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal") && !graphic.asset_id) {
+            throw new Error("creative motion asset reveal requires an asset binding");
+          }
         }
         const x = graphic.x ?? 72;
         const y = graphic.y ?? 760;
@@ -1044,6 +1064,17 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           const captionText = (caption.text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
           return Boolean(graphicText) && (captionText.includes(graphicText) || graphicText.includes(captionText));
         });
+        if (graphic.recipe_id && graphic.template !== "credit_card" && graphic.template !== "travel_postcard" && graphic.template !== "business_identity" && graphic.template !== "business_spotlight" && graphic.template !== "quran_challenge") {
+          return (
+            <CreativeMotionGraphic
+              key={graphic.event_id ?? `${graphic.template}-${graphic.display_text}`}
+              graphic={graphic}
+              assetName={graphic.asset_id ? names[graphic.asset_id] : undefined}
+              accent={motionStyle?.accent ?? "#64d8ff"}
+              fontFamily={captionFontFamily(motionStyle?.font_identity, "typography")}
+            />
+          );
+        }
         return (
           <MotionGraphicCard
             key={graphic.event_id ?? `${graphic.template}-${graphic.display_text}`}

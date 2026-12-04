@@ -111,6 +111,15 @@ marks their local Remotion component, provenance, license, safe-area behavior,
 and fallback valid. Select a recipe for a communication purpose; never add
 every approved recipe to a clip.
 
+The current MotionForge-informed capabilities are opt-in and Remotion-native:
+`motion-kinetic-typography-v1` animates whole words or lines,
+`motion-image-expansion-reveal-v1` expands one rights-bound staged graphic,
+and `motion-geometric-mask-reveal-v1` reveals one such asset through a bounded
+mask. An event must carry the recipe version/fingerprint, matching component,
+source evidence, output interval, closed parameters, and a licensed `asset_id`
+where required. Arabic is never split into independent characters. The
+renderer does not execute upstream code or choose an unreviewed fallback.
+
 Campaign runs write a durable checkpoint and stage journal. Verify the current
 release and checkpoint before resuming. A force run creates a new checkpoint
 identity and keeps the previous history. Openverse acquisition remains a

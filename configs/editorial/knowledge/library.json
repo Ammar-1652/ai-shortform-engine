@@ -72,6 +72,30 @@
       "content_sha256": "089d6d05aba484d18fe9be2838fe0131a48cca40429c170e7103b20656feec69",
       "captured_at": "2026-10-24T00:00:00Z",
       "source_version": "working-tree"
+    },
+    {
+      "schema_version": "1.0.0",
+      "source_id": "source-motionforge-references",
+      "kind": "repository",
+      "title": "Pinned MotionForge technique references",
+      "locator": "docs/third_party/motionforge.lock.json",
+      "repository_commit": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+      "selected_paths": [
+        "docs/third_party/motionforge.lock.json"
+      ],
+      "license_id": "MIT",
+      "license_url": "https://opensource.org/license/mit/",
+      "attribution": "codedbytahir/motionforge; selected techniques are reimplemented locally",
+      "permission": "reuse_allowed",
+      "allowed_uses": [
+        "analysis",
+        "guidance",
+        "code"
+      ],
+      "content_sha256": "e251254f83e49409030df45065a403acbb27f1c5e8ae2378e08566a4a67af0e1",
+      "captured_at": "2026-12-04T21:12:19.413795Z",
+      "source_version": "5825a21",
+      "notes": null
     }
   ],
   "observations": [],
@@ -157,6 +181,60 @@
         "source-tarteel-style-library"
       ],
       "content_sha256": "24123b2978c0891a97ecf99b55b254e3685f1fb63d559d6defd1eb84d78eb603"
+    },
+    {
+      "schema_version": "1.0.0",
+      "evaluation_id": "eval-motion-arabic-whole-run-v1",
+      "title": "Complex scripts stay shaped",
+      "scenario": "A kinetic treatment proposes splitting Arabic into independent characters.",
+      "input_tags": [
+        "motion",
+        "arabic",
+        "rtl"
+      ],
+      "expected_outcome": "reject",
+      "expected_reason": "Reject and use whole-word, whole-line, or mask animation so Arabic joining and diacritics remain intact.",
+      "fixture_path": null,
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "content_sha256": "b53640b1d0fe0b3c9292b248d43e4e580fb6837d47328fe5d075c1fd0da9ca92"
+    },
+    {
+      "schema_version": "1.0.0",
+      "evaluation_id": "eval-motion-asset-rights-v1",
+      "title": "Asset reveal needs a cleared staged asset",
+      "scenario": "An image reveal names a remote URL but no registered asset, license record, or staged filename.",
+      "input_tags": [
+        "motion",
+        "asset",
+        "rights"
+      ],
+      "expected_outcome": "reject",
+      "expected_reason": "Reject before rendering; the visual must be selected through the existing rights-bound asset and staging flow.",
+      "fixture_path": null,
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "content_sha256": "de779368ea6e68c002a01606e66a37f35088b4c4fcc58b4b58dd44070a343b6e"
+    },
+    {
+      "schema_version": "1.0.0",
+      "evaluation_id": "eval-motion-purposeful-mask-v1",
+      "title": "A mask must explain a beat",
+      "scenario": "A geometric mask is proposed for a scene with no source-grounded reveal, proof, or process change.",
+      "input_tags": [
+        "motion",
+        "mask",
+        "purpose"
+      ],
+      "expected_outcome": "reject",
+      "expected_reason": "Omit the effect because decoration cannot outrank source meaning or readable captions.",
+      "fixture_path": null,
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "content_sha256": "1172543a642d19cb93fad9bbcb680bac10cd0c178ac594553b2acf0d16daac4d"
     }
   ],
   "guidance_cards": [
@@ -373,6 +451,201 @@
       "revision": 1,
       "updated_at": "2026-10-24T00:00:00Z",
       "content_sha256": "5867283382b1b86bea81e306d58d6ace44d814a566a7014064f7d4441393b394"
+    },
+    {
+      "schema_version": "1.0.0",
+      "card_id": "guidance-motion-kinetic-shaped-runs-v1",
+      "title": "Animate meaning-bearing phrases as shaped runs",
+      "authority": "upstream_guidance",
+      "state": "active",
+      "implementation": "supported",
+      "scope": {
+        "schema_version": "1.0.0",
+        "campaign_ids": [],
+        "languages": [],
+        "platforms": [],
+        "genres": [],
+        "profile_ids": []
+      },
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "evidence_ids": [],
+      "evaluation_ids": [
+        "eval-motion-arabic-whole-run-v1"
+      ],
+      "intent": "Use kinetic typography to direct attention to one source-grounded phrase without damaging language shaping.",
+      "triggers": [
+        "a hook or payoff phrase needs emphasis",
+        "Arabic, Japanese, or mixed-script text is present"
+      ],
+      "prerequisites": [
+        "selected recipe is approved and its catalog fingerprint is current",
+        "source evidence and output geometry are reviewed"
+      ],
+      "steps": [
+        "Confirm the phrase and evidence first.",
+        "Choose whole-word or whole-line motion; never split Arabic characters.",
+        "Keep the caption layer authoritative and separate.",
+        "Render the pilot and remove the effect if reading becomes slower than the beat."
+      ],
+      "parameters": {
+        "default_duration": "18 frames",
+        "stagger": "0-12 frames",
+        "attention_cost": "medium"
+      },
+      "coordination": [
+        "keep captions and the active subject clear",
+        "use the selected safe region and profile font"
+      ],
+      "avoid_when": [
+        "text is unverified",
+        "the phrase is too long for the safe region",
+        "the effect would compete with speech"
+      ],
+      "limitations": [
+        "This is a craft heuristic, not a retention guarantee.",
+        "Complex-script support must be proven by rendered fixtures."
+      ],
+      "capability_ids": [
+        "motion-kinetic-typography-v1",
+        "direction-plan",
+        "advanced-hero-render"
+      ],
+      "supersedes_card_id": null,
+      "revision": 1,
+      "content_sha256": "025b007638c7be4dc7392d1f34d75c21a54b1a8419717b7e912bb09d3ccdfab8",
+      "updated_at": "2026-12-04T21:12:19.414164Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "card_id": "guidance-motion-asset-reveal-rights-v1",
+      "title": "Expand only a relevant cleared visual",
+      "authority": "upstream_guidance",
+      "state": "active",
+      "implementation": "supported",
+      "scope": {
+        "schema_version": "1.0.0",
+        "campaign_ids": [],
+        "languages": [],
+        "platforms": [],
+        "genres": [],
+        "profile_ids": []
+      },
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "evidence_ids": [],
+      "evaluation_ids": [
+        "eval-motion-asset-rights-v1"
+      ],
+      "intent": "Use an image/card expansion when a licensed local visual helps the viewer understand a source-grounded proof, process, or product feature.",
+      "triggers": [
+        "a beat has a reviewed visual asset request",
+        "the viewer needs a visual handoff from speaker to proof"
+      ],
+      "prerequisites": [
+        "selected recipe is approved and its catalog fingerprint is current",
+        "source evidence and output geometry are reviewed"
+      ],
+      "steps": [
+        "Bind the asset through the provider/license/observation flow.",
+        "Record the thumbnail and final output rectangle.",
+        "Use a bounded expansion and hold the asset long enough to read.",
+        "Exit before the next unrelated beat."
+      ],
+      "parameters": {
+        "asset": "registered graphic asset only",
+        "fit": "cover or contain",
+        "duration": "24 frames default"
+      },
+      "coordination": [
+        "the asset is meaningful and rights-cleared",
+        "faces, captions, and logos have protected geometry"
+      ],
+      "avoid_when": [
+        "the asset is stock decoration",
+        "the license or staging name is missing",
+        "the asset is presented as documentary proof without evidence"
+      ],
+      "limitations": [
+        "The component does not make a generic asset relevant.",
+        "The selected asset remains subject to campaign policy."
+      ],
+      "capability_ids": [
+        "motion-image-expansion-reveal-v1",
+        "asset-catalog",
+        "advanced-hero-plan"
+      ],
+      "supersedes_card_id": null,
+      "revision": 1,
+      "content_sha256": "73a1a9947157c9604962eda8dc0efc57a8892ce942c7cc1b95c8f077f273c50f",
+      "updated_at": "2026-12-04T21:12:19.414407Z"
+    },
+    {
+      "schema_version": "1.0.0",
+      "card_id": "guidance-motion-mask-purpose-v1",
+      "title": "Use a mask to explain a visual change",
+      "authority": "upstream_guidance",
+      "state": "active",
+      "implementation": "supported",
+      "scope": {
+        "schema_version": "1.0.0",
+        "campaign_ids": [],
+        "languages": [],
+        "platforms": [],
+        "genres": [],
+        "profile_ids": []
+      },
+      "source_ids": [
+        "source-motionforge-references"
+      ],
+      "evidence_ids": [],
+      "evaluation_ids": [
+        "eval-motion-purposeful-mask-v1"
+      ],
+      "intent": "Use a geometric mask as a restrained reveal for an evidence-backed visual or process step.",
+      "triggers": [
+        "a visual state needs an intentional reveal",
+        "a process step benefits from a clear spatial handoff"
+      ],
+      "prerequisites": [
+        "selected recipe is approved and its catalog fingerprint is current",
+        "source evidence and output geometry are reviewed"
+      ],
+      "steps": [
+        "Name the source-grounded reveal purpose.",
+        "Select circle, ellipse, or rounded rectangle with bounded origin.",
+        "Check the full trajectory against protected regions.",
+        "Prefer no effect when the source already supplies the transition."
+      ],
+      "parameters": {
+        "shapes": "circle, ellipse, rounded_rect",
+        "duration": "20 frames default",
+        "origin": "0-1000 permille"
+      },
+      "coordination": [
+        "keep the mask inside the reviewed output region",
+        "preserve caption readability and source authenticity"
+      ],
+      "avoid_when": [
+        "no source-grounded change exists",
+        "the mask obscures the speaker or caption",
+        "the effect is being used to hide a bad cut"
+      ],
+      "limitations": [
+        "A mask is a communication treatment, not a generic transition.",
+        "Bounds are conservative and must be verified in output evidence."
+      ],
+      "capability_ids": [
+        "motion-geometric-mask-reveal-v1",
+        "direction-plan",
+        "qa-viewer-evidence"
+      ],
+      "supersedes_card_id": null,
+      "revision": 1,
+      "content_sha256": "d7268b3afbe96a3bb1d4f575e7bc3917c8a2510534ec9976d1a4627b768291a9",
+      "updated_at": "2026-12-04T21:12:19.414545Z"
     }
   ],
   "narrative_patterns": [
@@ -464,7 +737,7 @@
     {
       "release_id": "knowledge-release-v1",
       "name": "Clipforge editorial knowledge release 1",
-      "state": "active",
+      "state": "retired",
       "source_ids": [
         "source-motion-direction-skill",
         "source-tarteel-style-library",
@@ -486,7 +759,50 @@
       "conflict_ids": [],
       "created_at": "2026-10-24T00:00:00Z",
       "created_by": "codex_operator",
-      "manifest_sha256": "7731cbab57a107caf94d8e27e128a115b81c8ac5c62214c9e856529b1f6fd629"
+      "manifest_sha256": "34258ee52e59fcc8172ec0b56bc66ffcac88d6735999637ec2c40b6b34ff78f7"
+    },
+    {
+      "schema_version": "1.0.0",
+      "release_id": "knowledge-release-creative-motion-v2",
+      "name": "Clipforge editorial knowledge release 2 - creative motion",
+      "state": "active",
+      "source_ids": [
+        "source-clipforge-native-motion",
+        "source-iart-motion-skills-lock",
+        "source-motion-direction-skill",
+        "source-motionforge-references",
+        "source-tarteel-style-library"
+      ],
+      "observation_ids": [],
+      "guidance_card_ids": [
+        "guidance-complete-arc-hook-v1",
+        "guidance-motion-asset-reveal-rights-v1",
+        "guidance-motion-kinetic-shaped-runs-v1",
+        "guidance-motion-mask-purpose-v1",
+        "guidance-purposeful-motion-v1",
+        "guidance-reference-performance-honesty-v1",
+        "guidance-speech-safe-captions-v1"
+      ],
+      "narrative_pattern_ids": [
+        "pattern-flashforward-complete-arc-v1"
+      ],
+      "style_card_ids": [
+        "style-tarteel-challenge-readable-v1"
+      ],
+      "conflict_ids": [],
+      "evaluation_ids": [
+        "eval-caption-speech-safe",
+        "eval-complete-arc-required",
+        "eval-motion-arabic-whole-run-v1",
+        "eval-motion-asset-rights-v1",
+        "eval-motion-purposeful-mask-v1",
+        "eval-no-viral-claim",
+        "eval-purposeful-motion",
+        "eval-tarteel-challenge-fit"
+      ],
+      "manifest_sha256": "088966fde2848b555d044d771f30c0c243b539a08fabb756718acd474e626198",
+      "created_at": "2026-12-04T21:12:19.414902Z",
+      "created_by": "codex_operator"
     }
   ]
 }

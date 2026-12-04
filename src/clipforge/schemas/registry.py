@@ -243,6 +243,7 @@ from clipforge.schemas.media import (
 )
 from clipforge.schemas.motion_catalog import (
     MotionCatalogDocument,
+    MotionGraphicParameters,
     MotionParameter,
     MotionRecipe,
     MotionReference,
@@ -690,6 +691,7 @@ CONTRACT_MODELS: tuple[type[BaseModel], ...] = (
     StreamSelection,
     VideoStreamInfo,
     MotionReference,
+    MotionGraphicParameters,
     MotionParameter,
     MotionRecipe,
     MotionCatalogDocument,

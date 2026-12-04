@@ -308,6 +308,7 @@
     "StreamSelection",
     "VideoStreamInfo",
     "MotionReference",
+    "MotionGraphicParameters",
     "MotionParameter",
     "MotionRecipe",
     "MotionCatalogDocument",

@@ -332,7 +332,7 @@ def save_direction_brief(
     # Recipe ids are references to the verified local catalog.  A direction
     # may only name approved, offline-capable components; the renderer never
     # resolves a free-form component string from the brief.
-    from clipforge.editorial.motion_catalog import MotionCatalog
+    from clipforge.editorial.motion_catalog import MotionCatalog, MotionCatalogError
 
     catalog = MotionCatalog.load()
     for option in document.options:
@@ -340,6 +340,21 @@ def save_direction_brief(
             recipe = catalog.find(recipe_id)
             if recipe.state != "approved":
                 raise MediaError(f"direction recipe is not approved: {recipe_id}")
+        for graphic in option.motion_graphics:
+            if graphic.recipe_id is None:
+                continue
+            try:
+                recipe = catalog.find(graphic.recipe_id)
+            except MotionCatalogError as exc:
+                raise MediaError(str(exc)) from exc
+            if recipe.state != "approved":
+                raise MediaError(f"direction motion graphic recipe is not approved: {graphic.recipe_id}")
+            if graphic.recipe_version != recipe.recipe_version or graphic.recipe_sha256 != recipe.recipe_sha256:
+                raise MediaError(f"direction motion graphic recipe binding is stale: {graphic.recipe_id}")
+            if graphic.component_id != recipe.component_id:
+                raise MediaError(
+                    f"direction motion graphic component does not match recipe: {graphic.recipe_id}"
+                )
     selected = _select(document, style)
     profile = style_for_id(selected.style_id)
     from clipforge.editorial.presets import PresetCatalog, PresetCatalogError
@@ -626,6 +641,21 @@ def validate_motion_recipe_bindings(document: DirectionDocument) -> None:
                 raise MediaError(str(exc)) from exc
             if recipe.state != "approved":
                 raise MediaError(f"direction recipe is not approved: {recipe_id}")
+        for graphic in option.motion_graphics:
+            if graphic.recipe_id is None:
+                continue
+            try:
+                recipe = catalog.find(graphic.recipe_id)
+            except MotionCatalogError as exc:
+                raise MediaError(str(exc)) from exc
+            if recipe.state != "approved":
+                raise MediaError(f"direction motion graphic recipe is not approved: {graphic.recipe_id}")
+            if graphic.recipe_version != recipe.recipe_version or graphic.recipe_sha256 != recipe.recipe_sha256:
+                raise MediaError(f"direction motion graphic recipe binding is stale: {graphic.recipe_id}")
+            if graphic.component_id != recipe.component_id:
+                raise MediaError(
+                    f"direction motion graphic component does not match recipe: {graphic.recipe_id}"
+                )
 
 
 def validate_preset_binding(document: DirectionDocument) -> None:
@@ -822,7 +852,15 @@ def validate_source_evidence(
                     "رقيب",
                     "عتيد",
                 ),
+                "kinetic_typography": (),
+                "image_reveal": (),
+                "mask_reveal": (),
             }[graphic.template]
+            if graphic.template in {"kinetic_typography", "image_reveal", "mask_reveal"}:
+                # The new recipes still require exact source evidence and a
+                # reviewed interval. Their semantic purpose is carried by the
+                # selected recipe and direction evidence, not invented terms.
+                continue
             if graphic.template == "credit_card":
                 supported = all(term in evidence_text for term in required_terms)
             elif graphic.template == "business_spotlight":

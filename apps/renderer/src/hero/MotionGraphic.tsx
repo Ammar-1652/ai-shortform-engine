@@ -3,7 +3,28 @@ import { frameAtOrAfter } from "./program-frames.js";
 
 export type MotionGraphic = {
   event_id?: string;
-  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge";
+  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal";
+  recipe_id?: string;
+  recipe_version?: string;
+  recipe_sha256?: string;
+  component_id?: "motion-kinetic-typography-v1" | "motion-image-expansion-reveal-v1" | "motion-geometric-mask-reveal-v1";
+  asset_id?: string;
+  parameters?: {
+    variant?: "velocity" | "reveal" | "stretching";
+    entry_direction?: "up" | "down" | "left" | "right" | "scale";
+    duration_frames?: number;
+    stagger_frames?: number;
+    translate_px?: number;
+    mask_shape?: "circle" | "ellipse" | "rounded_rect";
+    mask_origin_x_permille?: number;
+    mask_origin_y_permille?: number;
+    thumbnail_x?: number;
+    thumbnail_y?: number;
+    thumbnail_width?: number;
+    thumbnail_height?: number;
+    asset_fit?: "cover" | "contain";
+  };
+  language?: string;
   interval?: { output_start_us?: number; output_end_us?: number };
   purpose?: string;
   source_evidence_ids?: string[];

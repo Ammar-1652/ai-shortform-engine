@@ -79,6 +79,16 @@ Owns bytes, clocks, and pictures.
   encoding. It binds the plan, direction, camera, transition, graphic,
   caption, and audio dependency identities; a missing or stale receipt blocks
   rendering. Narrative presets route only to approved motion recipes.
+- Creative motion capability extensions remain Remotion-native. The catalog can
+  bind a recipe to a closed, versioned component invocation with bounded
+  parameters and an explicit fallback; the renderer never evaluates operator
+  JSX, CSS, JavaScript, shaders, or URLs. The first MotionForge-informed
+  techniques (word/line kinetic typography, image expansion reveal, and
+  geometric mask reveal) are local implementations recorded in
+  `docs/third_party/motionforge.lock.json`. Their recipe, implementation,
+  asset, geometry, and source evidence identities flow through the existing
+  direction, plan, render, QA, and cache gates. See [ADR
+  0115](docs/adr/0115-creative-motion-capability-adapter.md).
 - Treatment orchestration is the decision boundary between Codex direction and
   Advanced Hero events. `editorial treatment plan/show/lint` exposes per-beat
   use, omission, policy-block, and review states plus bounded B-roll/SFX

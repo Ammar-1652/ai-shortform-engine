@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Provenance for three selectively reimplemented MotionForge techniques. Clipforge does not install or execute the MotionForge runtime.",
+  "repository": "https://github.com/codedbytahir/motionforge",
+  "commit": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+  "license": "MIT",
+  "license_sha256": "18f092dc4f811d05551176263ff6845c937ec0afd47ad9000b3026fd6deab1f7",
+  "selected_paths": {
+    "packages/motionforge/src/components/animations/KineticTypography.tsx": "b80ebca682982eafe869ff654fb18c0f6a580197ea8cc561694d0cfe8c2d6c8a",
+    "packages/motionforge/src/components/animations/FlipImageReveal.tsx": "02d2ae5de45e130b4f36a9f05189f1d1e7fd46e2df3a802eff5ba2d97af74d56",
+    "packages/motionforge/src/components/animations/CardExpansionMask.tsx": "f03127a16c8373b0a0be397cdbdf4d2817dafdc1b79cd9f05349c1c8a13512f4"
+  },
+  "adaptation_policy": [
+    "Reimplemented with the installed Remotion frame clock; no MotionForge runtime, player, contexts, or export package is installed.",
+    "Character splitting from the upstream kinetic typography example is not reused because it can disconnect Arabic joining; Clipforge animates whole words or lines.",
+    "Demonstration copy, branding, remote URLs, unbounded parameters, CSS timers, and arbitrary code are not admitted.",
+    "Recipes remain source-grounded, rights-bound, safe-area constrained, and opt-in through the existing direction and treatment gates."
+  ],
+  "known_upstream_risks": [
+    "Issue 19 documents duplicate core/context bundles across published entry points; this is avoided by not importing the runtime.",
+    "The upstream final review records an unresolved clean-install esbuild lock discrepancy; it is not part of Clipforge's dependency graph."
+  ]
+}

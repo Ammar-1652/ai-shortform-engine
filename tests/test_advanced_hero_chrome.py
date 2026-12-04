@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from clipforge.editorial.motion_catalog import MotionCatalog
 from clipforge.errors import MediaError
 from clipforge.hero.advanced_service import (
     _context,
@@ -44,6 +45,7 @@ from clipforge.schemas.direction import (
     DirectionOption,
 )
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
+from clipforge.schemas.motion_catalog import MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
@@ -55,7 +57,9 @@ pytestmark = [pytest.mark.preview, pytest.mark.browser]
 _PHRASE = "A credit card costs $12.50, Café 説明."
 
 
-def _persist_clean_direction(fixture, candidate_id: str, broll_id: str, sfx_id: str) -> None:
+def _persist_clean_direction(
+    fixture, candidate_id: str, broll_id: str, sfx_id: str, creative_template: str | None = None
+) -> None:
     """Create the same typed brief an operator would hand to the CLI."""
     context = _context(fixture.database, SOURCE_ID, candidate_id, fixture.work)
     words = list(context.alignment.words)
@@ -124,6 +128,7 @@ def _persist_clean_direction(fixture, candidate_id: str, broll_id: str, sfx_id: 
         ]
         graphics = []
         camera_motion = []
+        recipe_ids = ["motion-hook-card-v1"]
         if option_id == "option-b":
             graphic_evidence = DirectionEvidence(
                 evidence_id=f"{option_id}-credit-card-evidence",
@@ -133,20 +138,53 @@ def _persist_clean_direction(fixture, candidate_id: str, broll_id: str, sfx_id: 
                 note="The exact spoken phrase names a credit card.",
             )
             evidence.append(graphic_evidence)
-            graphics.append(
-                DirectionMotionGraphic(
-                    graphic_id=f"{option_id}-credit-card",
-                    template="credit_card",
-                    interval=OutputInterval(output_start_us=400_000, output_end_us=1_100_000),
-                    source_evidence_ids=[graphic_evidence.evidence_id],
-                    purpose=MotionPurpose.NUMBER,
-                    display_text=graphic_evidence.source_text,
-                    x=80,
-                    y=900,
-                    width=420,
-                    height=260,
+            if creative_template is None:
+                graphics.append(
+                    DirectionMotionGraphic(
+                        graphic_id=f"{option_id}-credit-card",
+                        template="credit_card",
+                        interval=OutputInterval(output_start_us=400_000, output_end_us=1_100_000),
+                        source_evidence_ids=[graphic_evidence.evidence_id],
+                        purpose=MotionPurpose.NUMBER,
+                        display_text=graphic_evidence.source_text,
+                        x=80,
+                        y=900,
+                        width=420,
+                        height=260,
+                    )
                 )
-            )
+            else:
+                catalog = MotionCatalog.load()
+                recipe_id = {
+                    "kinetic_typography": "motion-kinetic-typography-v1",
+                    "image_reveal": "motion-image-expansion-reveal-v1",
+                    "mask_reveal": "motion-geometric-mask-reveal-v1",
+                }[creative_template]
+                recipe = catalog.find(recipe_id)
+                recipe_ids = [recipe_id]
+                graphics.append(
+                    DirectionMotionGraphic(
+                        graphic_id=f"{option_id}-{creative_template}",
+                        template=creative_template,  # type: ignore[arg-type]
+                        interval=OutputInterval(output_start_us=400_000, output_end_us=1_100_000),
+                        source_evidence_ids=[graphic_evidence.evidence_id],
+                        purpose=MotionPurpose.KEY_PHRASE,
+                        display_text=graphic_evidence.source_text,
+                        x=80,
+                        y=900,
+                        width=420,
+                        height=260,
+                        recipe_id=recipe_id,
+                        recipe_version=recipe.recipe_version,
+                        recipe_sha256=recipe.recipe_sha256,
+                        component_id=recipe.component_id,  # type: ignore[arg-type]
+                        asset_id=broll_id if creative_template in {"image_reveal", "mask_reveal"} else None,
+                        parameters=MotionGraphicParameters(
+                            variant="reveal" if creative_template == "kinetic_typography" else "velocity",
+                            mask_shape="circle",
+                        ),
+                    )
+                )
             camera_motion.append(
                 DirectionCameraMotion(
                     motion_id=f"{option_id}-camera",
@@ -172,7 +210,7 @@ def _persist_clean_direction(fixture, candidate_id: str, broll_id: str, sfx_id: 
                 evidence=evidence,
                 asset_placements=placements,
                 motion_graphics=graphics,
-                motion_recipe_ids=["motion-hook-card-v1"],
+                motion_recipe_ids=recipe_ids,
                 camera_motion=camera_motion,
                 context_line=DirectionContextLine(
                     context_id=f"{option_id}-context",
@@ -263,9 +301,22 @@ def _persist_generic_speech_review(fixture, candidate_id: str) -> None:
     destination.write_text(review.model_dump_json(), encoding="utf-8")
 
 
-@pytest.mark.parametrize("clean_direction", [False, True], ids=["legacy", "clean-direction"])
+@pytest.mark.parametrize(
+    "clean_direction,creative_template",
+    [
+        (False, None),
+        (True, None),
+        (True, "kinetic_typography"),
+        (True, "image_reveal"),
+        (True, "mask_reveal"),
+    ],
+    ids=["legacy", "clean-direction", "kinetic-typography", "image-reveal", "mask-reveal"],
+)
 def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
-    clean_direction: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    clean_direction: bool,
+    creative_template: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("CLIPFORGE_DISK_RESERVE_GB", "0")
     if not (Path("apps/renderer/node_modules/@remotion/bundler")).exists():
@@ -330,7 +381,7 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     _register_asset(fixture, "broll-1", "graphic", broll.read_bytes())
     _register_asset(fixture, "sfx-1", "audio", effect.read_bytes())
     if clean_direction:
-        _persist_clean_direction(fixture, candidate_id, "broll-1", "sfx-1")
+        _persist_clean_direction(fixture, candidate_id, "broll-1", "sfx-1", creative_template)
         _persist_generic_speech_review(fixture, candidate_id)
         profile = default_advanced_profile()
     else:
@@ -380,7 +431,13 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     if clean_direction:
         assert rendered["direction_id"] == "direction-chrome"
         assert rendered["sfx"][0]["sfx_source_in_us"] == 0
-        assert rendered["motion_graphics"][0]["template"] == "credit_card"
+        assert rendered["motion_graphics"][0]["template"] == (creative_template or "credit_card")
+        if creative_template:
+            assert rendered["motion_graphics"][0]["recipe_id"] in {
+                "motion-kinetic-typography-v1",
+                "motion-image-expansion-reveal-v1",
+                "motion-geometric-mask-reveal-v1",
+            }
     broll_start = plan.broll[0].interval.output_start_us / 1_000_000
     broll_end = plan.broll[0].interval.output_end_us / 1_000_000
     during = (broll_start + broll_end) / 2
@@ -391,7 +448,7 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     assert _pixel(video, after, 540, 40) != "dark"
     assert _pixel(video, after, 200, 400) != "magenta"
     assert _pixel(video, after, 600, 400) != "cyan"
-    if clean_direction:
+    if clean_direction and creative_template is None:
         assert _motion_graphic_ink(video, 0.7) > 100, "native motion graphic did not reach encoded MP4"
     assert _caption_ink(video, after), "caption glyphs were not visible in the safe area"
     ocr = _ocr(video, after)

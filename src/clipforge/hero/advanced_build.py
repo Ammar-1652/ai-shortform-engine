@@ -475,6 +475,12 @@ def _motion_graphics(direction: DirectionDocument | None) -> list[MotionGraphicE
             y=graphic.y,
             width=graphic.width,
             height=graphic.height,
+            recipe_id=graphic.recipe_id,
+            recipe_version=graphic.recipe_version,
+            recipe_sha256=graphic.recipe_sha256,
+            component_id=graphic.component_id,
+            asset_id=graphic.asset_id,
+            parameters=graphic.parameters,
         )
         for graphic in option.motion_graphics
     ]

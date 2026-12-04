@@ -31,6 +31,14 @@ compare` command. For every new treatment-aware direction, inspect
 context bundle as an input to the direction command.
 Production motion recipe ids are checked against both the Python catalog and
 the renderer registry; plans naming recipes carry the catalog fingerprint.
+The current catalog also exposes three opt-in Remotion-native creative
+capabilities: `motion-kinetic-typography-v1` (word/line emphasis),
+`motion-image-expansion-reveal-v1` (rights-bound image/card reveal), and
+`motion-geometric-mask-reveal-v1` (bounded asset mask). They are selected only
+when a source-grounded beat, profile, asset evidence, and safe geometry justify
+them; recipe parameters are closed and bounded, so a brief cannot contain
+renderer code. Their provenance is pinned in
+`docs/third_party/motionforge.lock.json`.
 The bundle records source facts, unknowns, selected guidance, rejected
 alternatives, style cards, and motion-catalog fingerprints. Camera moves and
 transitions are typed direction choices; they are not renderer defaults.
@@ -94,7 +102,7 @@ check; previously rendered artifacts remain immutable.
 | Add captions | shared caption builders and Remotion `CaptionPlate` | Word-timed caption events |
 | Review subtitle meaning and context | `editorial captions review` with `campaign=generic` and `reviewer_role=codex_operator` | Hash-bound Codex speech inventory, corrections, sensitive-text checks, and emotion emoji annotations |
 | Add B-roll, images, fonts, or SFX | asset registration, license records, typed direction placements | Rights-cleared asset bindings |
-| Add illustrations and motion graphics | **Disabled by default**; only an explicit operator request may select an allowlisted Remotion event after policy review | Source-grounded graphics |
+| Add illustrations and motion graphics | **Disabled by default**; after an explicit operator request, select an allowlisted recipe and typed event, then pass direction lint and the pilot gate | Source-grounded graphics with recipe/component/asset identity |
 | Add camera movement and transitions | typed `camera_motion` and `transitions` in the selected direction option | Bounded output-space camera events and word-safe transition events |
 | Encode and resume | `hero advanced render`, `--resume` | Checkpointed MP4 and manifest |
 | Prove the result | `qa run`, decoded viewer evidence, ffprobe/ebur128 | Technical and viewer evidence |

@@ -10,6 +10,7 @@ import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry
 
 const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "AdvancedHeroDraft.tsx"), "utf8");
 const motionGraphic = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "MotionGraphic.tsx"), "utf8");
+const creativeMotion = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "CreativeMotion.tsx"), "utf8");
 
 describe("advanced hero composition", () => {
   it("keeps text as React children and stays local", () => {
@@ -57,6 +58,10 @@ describe("advanced hero composition", () => {
     expect(motionGraphic).toContain("visualEnd = graphic.template === \"quran_challenge\"");
     expect(motionGraphic).toContain("spring({");
     expect(motionGraphic).toContain("graphic.template === \"quran_challenge\" && visible <= 0 ? 0");
+    expect(creativeMotion).toContain("MotionForge-inspired");
+    expect(creativeMotion).toContain("graphic.template === \"kinetic_typography\"");
+    expect(creativeMotion).not.toContain("innerHTML");
+    expect(creativeMotion).not.toContain("Math.random");
     expect(source).toContain("palette-solid-v1");
     expect(source).toContain("platform-bleed-v1");
     expect(source).toContain("dimBlurredFrameBackdrop");
@@ -123,6 +128,9 @@ describe("advanced hero composition", () => {
 
   it("routes only admitted motion recipes and requires a catalog fingerprint", () => {
     expect(motionRecipeRoute("motion-hook-card-v1").componentId).toBe("hook-card-v1");
+    expect(motionRecipeRoute("motion-kinetic-typography-v1").componentId).toBe("motion-kinetic-typography-v1");
+    expect(motionRecipeRoute("motion-image-expansion-reveal-v1").fallbackComponentId).toBe("motion-geometric-mask-reveal-v1");
+    expect(motionRecipeRoute("motion-geometric-mask-reveal-v1").componentId).toBe("motion-geometric-mask-reveal-v1");
     expect(() => motionRecipeRoute("operator-code")).toThrow(/unsupported production motion recipe/);
     expect(() => validateMotionRecipes(["motion-hook-card-v1"])).toThrow(/catalog fingerprint/);
     expect(() => validateMotionRecipes(["motion-hook-card-v1"], "a".repeat(64))).not.toThrow();
@@ -134,6 +142,7 @@ describe("advanced hero composition", () => {
       "motion-punch-card-reaction-v1", "motion-native-graphic-v1", "motion-graphic-concept-v1",
       "motion-graphic-data-v1", "motion-concat-dissolve-v1", "motion-concat-dissolve-payoff-v1",
       "motion-quran-challenge-v1", "motion-concat-push-v1", "motion-concat-push-location-v1",
+      "motion-kinetic-typography-v1", "motion-image-expansion-reveal-v1", "motion-geometric-mask-reveal-v1",
     ];
     expect(() => validateMotionRecipes(admitted, "a".repeat(64))).not.toThrow();
   });

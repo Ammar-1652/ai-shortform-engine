@@ -27,7 +27,7 @@ runner = CliRunner()
 
 def test_builtin_library_is_cross_reference_valid_and_selects_relevant_guidance() -> None:
     library = KnowledgeLibrary.load()
-    assert library.active_release().release_id == "knowledge-release-v1"
+    assert library.active_release().release_id == "knowledge-release-creative-motion-v2"
     cards = library.matching_guidance(
         language="ar",
         platform="tiktok",
@@ -39,12 +39,16 @@ def test_builtin_library_is_cross_reference_valid_and_selects_relevant_guidance(
     assert "guidance-complete-arc-hook-v1" in ids
     assert "guidance-speech-safe-captions-v1" in ids
     assert "guidance-purposeful-motion-v1" in ids
+    assert "guidance-motion-kinetic-shaped-runs-v1" in ids
+    assert "guidance-motion-asset-reveal-rights-v1" in ids
+    assert "guidance-motion-mask-purpose-v1" in ids
     from clipforge.editorial.motion_catalog import MotionCatalog
 
     motion = MotionCatalog.load()
     assert len(motion.approved(language="ar")) >= 20
     assert "motion-concat-dissolve-v1" in {item.recipe_id for item in motion.approved(language="ar")}
     assert "motion-hook-card-v1" in {item.recipe_id for item in motion.approved(language="ar")}
+    assert "motion-kinetic-typography-v1" in {item.recipe_id for item in motion.approved(language="ar")}
     from clipforge.editorial.presets import PresetCatalog
 
     presets = PresetCatalog.load()

@@ -17,6 +17,7 @@ from clipforge.schemas.campaign import CampaignOverlaySpec
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
+from clipforge.schemas.motion_catalog import MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.roles import WorkflowRolePolicy
 from clipforge.schemas.time import TimeMapDocument, digest_time_map
@@ -202,6 +203,9 @@ class MotionGraphicEvent(Versioned):
         "business_identity",
         "business_spotlight",
         "quran_challenge",
+        "kinetic_typography",
+        "image_reveal",
+        "mask_reveal",
     ]
     interval: OutputInterval
     purpose: MotionPurpose
@@ -211,6 +215,19 @@ class MotionGraphicEvent(Versioned):
     y: int = Field(ge=120, le=1240)
     width: int = Field(ge=220, le=840)
     height: int = Field(ge=180, le=560)
+    recipe_id: EntityId | None = None
+    recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
+    recipe_sha256: str | None = Field(default=None, pattern=_SHA)
+    component_id: (
+        Literal[
+            "motion-kinetic-typography-v1",
+            "motion-image-expansion-reveal-v1",
+            "motion-geometric-mask-reveal-v1",
+        ]
+        | None
+    ) = None
+    asset_id: EntityId | None = None
+    parameters: MotionGraphicParameters | None = None
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
@@ -218,6 +235,22 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("motion graphic extends past the safe area width")
         if self.y + self.height > 1480:
             raise ValueError("motion graphic extends into the reserved caption lane")
+        if self.recipe_id is None:
+            if any(
+                value is not None
+                for value in (self.recipe_version, self.recipe_sha256, self.component_id, self.parameters)
+            ):
+                raise ValueError("motion graphic recipe fields require recipe_id")
+        elif self.component_id is None or self.recipe_version is None or self.recipe_sha256 is None:
+            raise ValueError("bound motion graphic recipes require version, fingerprint, and component")
+        if self.template == "kinetic_typography" and self.component_id != "motion-kinetic-typography-v1":
+            raise ValueError("kinetic typography must use its admitted component")
+        if self.template == "image_reveal" and self.component_id != "motion-image-expansion-reveal-v1":
+            raise ValueError("image reveal must use its admitted component")
+        if self.template == "mask_reveal" and self.component_id != "motion-geometric-mask-reveal-v1":
+            raise ValueError("mask reveal must use its admitted component")
+        if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
+            raise ValueError("asset motion graphics require a bound graphic asset")
         return self
 
 
@@ -574,6 +607,9 @@ class AdvancedHeroRenderInput(Versioned):
             lowered = name.lower()
             if lowered.startswith(("http://", "https://")) or ".." in name or name.startswith("/"):
                 raise ValueError("advanced asset name must be a staging file name")
+        for graphic in self.motion_graphics:
+            if graphic.asset_id is not None and graphic.asset_id not in self.asset_names:
+                raise ValueError("motion graphic asset is missing from staged asset_names")
         if self.campaign_overlay is not None:
             if self.style_id != "legacy-v1" and not self.overlay_exclusion_sha256:
                 raise ValueError("clean campaign overlays require overlay exclusion evidence")
@@ -801,6 +837,12 @@ class AdvancedHeroPlanDocument(Versioned):
         _reject_overlaps_typed(self.typography, "typography")
         _reject_overlaps_typed(self.motion_graphics, "motion graphics")
         _reject_overlaps_typed(self.camera_motion, "camera motion")
+        asset_ids = {asset.asset_id for asset in self.assets}
+        for graphic in self.motion_graphics:
+            if graphic.recipe_id and graphic.recipe_id not in self.motion_recipe_ids:
+                raise ValueError("motion graphic recipe is not selected by the advanced plan")
+            if graphic.asset_id is not None and graphic.asset_id not in asset_ids:
+                raise ValueError("motion graphic asset is not bound in the advanced plan")
         for event in self.sfx:
             if event.role != "sfx":
                 raise ValueError("advanced Hero audio rejects music")

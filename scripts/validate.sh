@@ -16,6 +16,7 @@ uv run pytest -m "not browser" -ra
 echo "Validation: real browser and Remotion tests"
 uv run pytest -m browser -ra
 uv run clipforge schema check
+uv run python scripts/generate_motion_registry.py --check
 
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "pnpm is not on PATH. Install it, then re-run scripts/validate.sh." >&2

@@ -1,33 +1,15 @@
 /** Local, deterministic registry for the admitted editorial motion recipes. */
 
+import { GENERATED_MOTION_RECIPE_ROUTES } from "./motionRecipeRoutes.generated.js";
+
 export type MotionRecipeRoute = {
   componentId: string;
   fallbackComponentId: string;
+  recipeVersion: string;
+  recipeSha256: string;
 };
 
-const ROUTES: Record<string, MotionRecipeRoute> = {
-  "motion-caption-emphasis-v1": { componentId: "caption-emphasis-v1", fallbackComponentId: "context-line-v1" },
-  "motion-caption-emphasis-short-v1": { componentId: "caption-emphasis-v1", fallbackComponentId: "context-line-v1" },
-  "motion-caption-emphasis-payoff-v1": { componentId: "caption-emphasis-v1", fallbackComponentId: "context-line-v1" },
-  "motion-caption-emphasis-process-v1": { componentId: "caption-emphasis-v1", fallbackComponentId: "context-line-v1" },
-  "motion-context-reveal-v1": { componentId: "context-line-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-context-reveal-question-v1": { componentId: "context-line-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-context-reveal-takeaway-v1": { componentId: "context-line-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-hook-card-v1": { componentId: "hook-card-v1", fallbackComponentId: "context-line-v1" },
-  "motion-hook-card-question-v1": { componentId: "hook-card-v1", fallbackComponentId: "context-line-v1" },
-  "motion-hook-card-proof-v1": { componentId: "hook-card-v1", fallbackComponentId: "context-line-v1" },
-  "motion-punch-card-v1": { componentId: "punch-card-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-punch-card-result-v1": { componentId: "punch-card-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-punch-card-reaction-v1": { componentId: "punch-card-v1", fallbackComponentId: "caption-emphasis-v1" },
-  "motion-native-graphic-v1": { componentId: "motion-graphic-v1", fallbackComponentId: "context-line-v1" },
-  "motion-graphic-concept-v1": { componentId: "motion-graphic-v1", fallbackComponentId: "context-line-v1" },
-  "motion-graphic-data-v1": { componentId: "motion-graphic-v1", fallbackComponentId: "context-line-v1" },
-  "motion-quran-challenge-v1": { componentId: "motion-graphic-v1", fallbackComponentId: "context-line-v1" },
-  "motion-concat-dissolve-v1": { componentId: "concat_blur_dissolve_v1", fallbackComponentId: "concat_push_v1" },
-  "motion-concat-dissolve-payoff-v1": { componentId: "concat_blur_dissolve_v1", fallbackComponentId: "concat_push_v1" },
-  "motion-concat-push-v1": { componentId: "concat_push_v1", fallbackComponentId: "concat_blur_dissolve_v1" },
-  "motion-concat-push-location-v1": { componentId: "concat_push_v1", fallbackComponentId: "concat_blur_dissolve_v1" },
-};
+const ROUTES: Record<string, MotionRecipeRoute> = GENERATED_MOTION_RECIPE_ROUTES;
 
 export function motionRecipeRoute(recipeId: string): MotionRecipeRoute {
   const route = ROUTES[recipeId];

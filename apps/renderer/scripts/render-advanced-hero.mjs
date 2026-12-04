@@ -253,6 +253,14 @@ for (const item of batch.items) {
     "business_identity",
     "business_spotlight",
     "quran_challenge",
+    "kinetic_typography",
+    "image_reveal",
+    "mask_reveal",
+  ]);
+  const creativeMotionComponents = new Map([
+    ["kinetic_typography", "motion-kinetic-typography-v1"],
+    ["image_reveal", "motion-image-expansion-reveal-v1"],
+    ["mask_reveal", "motion-geometric-mask-reveal-v1"],
   ]);
   for (const graphic of input.motion_graphics ?? []) {
     if (!graphic || !motionGraphicTemplates.has(graphic.template)) {
@@ -266,6 +274,24 @@ for (const item of batch.items) {
       graphic.display_text.trim().length === 0
     ) {
       throw new Error("production motion graphic requires source evidence and source text");
+    }
+    if (creativeMotionComponents.has(graphic.template)) {
+      if (
+        typeof graphic.recipe_id !== "string" ||
+        typeof graphic.recipe_version !== "string" ||
+        !/^[0-9a-f]{64}$/.test(graphic.recipe_sha256 ?? "") ||
+        graphic.component_id !== creativeMotionComponents.get(graphic.template) ||
+        !Array.isArray(input.motion_recipe_ids) ||
+        !input.motion_recipe_ids.includes(graphic.recipe_id)
+      ) {
+        throw new Error("creative motion graphic recipe binding is missing or stale");
+      }
+      if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal") && (
+        typeof graphic.asset_id !== "string" ||
+        typeof input.asset_names?.[graphic.asset_id] !== "string"
+      )) {
+        throw new Error("creative motion asset is not staged in asset_names");
+      }
     }
     const { x, y, width, height } = graphic;
     if (

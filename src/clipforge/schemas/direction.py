@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
+from clipforge.schemas.motion_catalog import MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.treatment import (
     BeatTreatmentDecision,
@@ -316,6 +317,9 @@ class DirectionMotionGraphic(Versioned):
         "business_identity",
         "business_spotlight",
         "quran_challenge",
+        "kinetic_typography",
+        "image_reveal",
+        "mask_reveal",
     ]
     interval: OutputInterval
     source_evidence_ids: list[EntityId] = Field(min_length=1)
@@ -325,6 +329,19 @@ class DirectionMotionGraphic(Versioned):
     y: int = Field(ge=120, le=1240)
     width: int = Field(ge=220, le=840)
     height: int = Field(ge=180, le=560)
+    recipe_id: EntityId | None = None
+    recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
+    recipe_sha256: str | None = Field(default=None, pattern=_SHA)
+    component_id: (
+        Literal[
+            "motion-kinetic-typography-v1",
+            "motion-image-expansion-reveal-v1",
+            "motion-geometric-mask-reveal-v1",
+        ]
+        | None
+    ) = None
+    asset_id: EntityId | None = None
+    parameters: MotionGraphicParameters | None = None
 
     @model_validator(mode="after")
     def stays_out_of_caption_lane(self) -> Self:
@@ -334,6 +351,22 @@ class DirectionMotionGraphic(Versioned):
         # leave it free rather than relying on opacity or layer order.
         if self.y + self.height > 1480:
             raise ValueError("motion graphic extends into the reserved caption lane")
+        if self.recipe_id is None:
+            if any(
+                value is not None
+                for value in (self.recipe_version, self.recipe_sha256, self.component_id, self.parameters)
+            ):
+                raise ValueError("motion graphic recipe fields require recipe_id")
+        elif self.component_id is None or self.recipe_version is None or self.recipe_sha256 is None:
+            raise ValueError("bound motion graphic recipes require version, fingerprint, and component")
+        if self.template == "kinetic_typography" and self.component_id != "motion-kinetic-typography-v1":
+            raise ValueError("kinetic typography must use its admitted component")
+        if self.template == "image_reveal" and self.component_id != "motion-image-expansion-reveal-v1":
+            raise ValueError("image reveal must use its admitted component")
+        if self.template == "mask_reveal" and self.component_id != "motion-geometric-mask-reveal-v1":
+            raise ValueError("mask reveal must use its admitted component")
+        if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
+            raise ValueError("asset motion graphics require a bound graphic asset")
         return self
 
 
@@ -486,6 +519,13 @@ class DirectionOption(Versioned):
             for evidence_id in graphic.source_evidence_ids
         ):
             raise ValueError("every motion graphic evidence id must be declared by the option")
+        known_recipe_ids = set(self.motion_recipe_ids)
+        placement_asset_ids = {placement.asset_id for placement in self.asset_placements}
+        for graphic in self.motion_graphics:
+            if graphic.recipe_id is not None and graphic.recipe_id not in known_recipe_ids:
+                raise ValueError("motion graphic recipe must be selected by the direction option")
+            if graphic.asset_id is not None and graphic.asset_id not in placement_asset_ids:
+                raise ValueError("motion graphic asset must have a reviewed graphic placement")
         camera_ids = [item.motion_id for item in self.camera_motion]
         if len(set(camera_ids)) != len(camera_ids):
             raise ValueError("direction camera motion ids must be unique")

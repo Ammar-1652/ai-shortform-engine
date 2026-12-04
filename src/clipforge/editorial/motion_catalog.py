@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from clipforge.paths import find_repo_root
 from clipforge.schemas.motion_catalog import MotionCatalogDocument, MotionRecipe
 
 MOTION_CATALOG_PATH = Path("configs/editorial/motion-recipes.json")
+GENERATED_ROUTE_PATH = Path("apps/renderer/src/hero/motionRecipeRoutes.generated.ts")
 
 # These ids are the only production components currently present in the
 # renderer. Adding another id requires a renderer component and browser tests.
@@ -28,6 +30,9 @@ RENDERER_COMPONENT_IDS = frozenset(
         "concat_blur_dissolve_v1",
         "concat_push_v1",
         "motion-graphic-v1",
+        "motion-kinetic-typography-v1",
+        "motion-image-expansion-reveal-v1",
+        "motion-geometric-mask-reveal-v1",
     }
 )
 
@@ -41,9 +46,13 @@ REFERENCE_SOURCE_PATHS: dict[str, tuple[Path, ...]] = {
         Path("apps/renderer/src/hero/ConcatMotion.tsx"),
         Path("apps/renderer/src/hero/motion.ts"),
         Path("apps/renderer/src/hero/motionRecipeRegistry.ts"),
+        Path("apps/renderer/src/hero/motionRecipeRoutes.generated.ts"),
         Path("apps/renderer/src/hero/MotionGraphic.tsx"),
+        Path("apps/renderer/src/hero/CreativeMotion.tsx"),
+        Path("apps/renderer/scripts/render-advanced-hero.mjs"),
     ),
     "motion-ref-iart-guidance": (Path("docs/third_party/motion-skills.lock.json"),),
+    "motion-ref-motionforge": (Path("docs/third_party/motionforge.lock.json"),),
 }
 
 
@@ -138,6 +147,18 @@ class MotionCatalog:
             expected = canonical_digest(recipe.model_dump(mode="json"), exclude="recipe_sha256")
             if expected != recipe.recipe_sha256:
                 raise MotionCatalogError(f"recipe {recipe.recipe_id} has a stale recipe hash")
+        route_file = root / GENERATED_ROUTE_PATH
+        if route_file.is_symlink() or not route_file.is_file():
+            raise MotionCatalogError(f"generated motion route table is missing: {GENERATED_ROUTE_PATH}")
+        route_source = route_file.read_text(encoding="utf-8")
+        for recipe in self.document.recipes:
+            expected_route = (
+                f'"{recipe.recipe_id}": {{ componentId: "{recipe.component_id}", '
+                f'fallbackComponentId: "{recipe.fallback_component_id}", '
+                f'recipeVersion: "{recipe.recipe_version}", recipeSha256: "{recipe.recipe_sha256}" }},'
+            )
+            if re.search(re.escape(expected_route), route_source) is None:
+                raise MotionCatalogError(f"generated motion route is stale: {recipe.recipe_id}")
 
     def find(self, recipe_id: str) -> MotionRecipe:
         for recipe in self.document.recipes:

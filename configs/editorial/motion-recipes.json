@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "f37359d8f3ba0284691bcdfb22fa3093df65fb29725e9e6983af021d92ea4e73",
+      "content_sha256": "71496d7b92b26477f07be1c479ed20ba1fe502adf893ede27d0c6b5e384b2a87",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -24,6 +24,18 @@
       "content_sha256": "59d4184840e660a5a75ad19a5ffc1fc50f50b639850fa8d62d53a3d2e675a43d",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Guidance source; does not execute upstream code."
+    },
+    {
+      "reference_id": "motion-ref-motionforge",
+      "source_id": "source-motionforge-5825a21",
+      "title": "MotionForge selected technique references",
+      "reference_kind": "repository_recipe",
+      "permission": "reuse_allowed",
+      "license_id": "MIT",
+      "attribution": "Adapted from codedbytahir/motionforge at commit 5825a21d4abb99cb80aaa6344a50af2f61074e33; see docs/third_party/motionforge.lock.json",
+      "content_sha256": "a1d74a232ad06aaee29c83f82c668d3ea507e49c592eb8abb17720fb8ad6adad",
+      "captured_at": "2026-12-04T00:00:00Z",
+      "notes": "Only the declared techniques were reimplemented as local Remotion components; the upstream runtime and demonstration assets are not installed."
     }
   ],
   "recipes": [
@@ -1110,6 +1122,231 @@
         "Semantic Quran challenge adaptation with RTL-safe local Remotion rendering."
       ],
       "recipe_sha256": "3d1e8d9251c3d08c9bc43dd8bb8d1ec5ed6b82437ef242da35739c217d81c4bf"
+    },
+    {
+      "recipe_id": "motion-kinetic-typography-v1",
+      "reference_id": "motion-ref-motionforge",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "key_phrase"
+      ],
+      "component_id": "motion-kinetic-typography-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 180000,
+      "duration_max_us": 1200000,
+      "attention_cost": "medium",
+      "readability_risk": "medium",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US",
+        "fr-FR",
+        "ja"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "variant",
+          "value_type": "string",
+          "default_value": "velocity"
+        },
+        {
+          "name": "entry_direction",
+          "value_type": "string",
+          "default_value": "up"
+        },
+        {
+          "name": "duration_frames",
+          "value_type": "integer",
+          "default_value": "18",
+          "minimum": 1,
+          "maximum": 90
+        },
+        {
+          "name": "stagger_frames",
+          "value_type": "integer",
+          "default_value": "3",
+          "minimum": 0,
+          "maximum": 12
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "ee038057af738a181e36ef006237cd273049373bc5f6b9056b72c0d671c2746a"
+    },
+    {
+      "recipe_id": "motion-image-expansion-reveal-v1",
+      "reference_id": "motion-ref-motionforge",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "proof reveal",
+        "product feature",
+        "visual explanation"
+      ],
+      "purposes": [
+        "visual_reveal",
+        "product_feature"
+      ],
+      "component_id": "motion-image-expansion-reveal-v1",
+      "fallback_component_id": "motion-geometric-mask-reveal-v1",
+      "duration_min_us": 300000,
+      "duration_max_us": 1600000,
+      "attention_cost": "medium",
+      "readability_risk": "medium",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US",
+        "fr-FR",
+        "ja"
+      ],
+      "compatible_profiles": [
+        "documentary-broll-v1",
+        "data-explainer-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "asset_id",
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "thumbnail_x",
+          "value_type": "integer",
+          "default_value": "72",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        {
+          "name": "thumbnail_y",
+          "value_type": "integer",
+          "default_value": "760",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        {
+          "name": "thumbnail_width",
+          "value_type": "integer",
+          "default_value": "300",
+          "minimum": 80,
+          "maximum": 1080
+        },
+        {
+          "name": "thumbnail_height",
+          "value_type": "integer",
+          "default_value": "220",
+          "minimum": 80,
+          "maximum": 1920
+        }
+      ],
+      "overuse_warning": "Use only for a rights-cleared visual that explains the bound source evidence; do not turn a decorative stock image into proof.",
+      "local_modifications": [
+        "Local asset names are resolved through the existing rights-bound staging map.",
+        "No upstream demonstration copy or remote URL is admitted."
+      ],
+      "recipe_sha256": "c78a07a7a0014ae18d1d30015885eb749abb824da53a02577eda8c2bcc6786e2"
+    },
+    {
+      "recipe_id": "motion-geometric-mask-reveal-v1",
+      "reference_id": "motion-ref-motionforge",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "visual reveal",
+        "process step",
+        "concept illustration"
+      ],
+      "purposes": [
+        "visual_reveal",
+        "process_step",
+        "concept"
+      ],
+      "component_id": "motion-geometric-mask-reveal-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 220000,
+      "duration_max_us": 1400000,
+      "attention_cost": "low",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US",
+        "fr-FR",
+        "ja"
+      ],
+      "compatible_profiles": [
+        "editorial-clean-v1",
+        "documentary-broll-v1",
+        "paper-explainer-v1"
+      ],
+      "required_inputs": [
+        "asset_id",
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "mask_shape",
+          "value_type": "string",
+          "default_value": "circle"
+        },
+        {
+          "name": "mask_origin_x_permille",
+          "value_type": "integer",
+          "default_value": "500",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        {
+          "name": "mask_origin_y_permille",
+          "value_type": "integer",
+          "default_value": "500",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      ],
+      "overuse_warning": "Use a mask to explain a reveal or transition; omit it when the source moment already provides the visual change.",
+      "local_modifications": [
+        "Bounded CSS/SVG mask with deterministic frame progress and collision-safe geometry."
+      ],
+      "recipe_sha256": "d82258f66dded48674e77402dc735a6e10b225badd7df394e80a51aac94bc12a"
     }
   ]
 }

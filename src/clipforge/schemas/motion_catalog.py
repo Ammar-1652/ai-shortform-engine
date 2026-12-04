@@ -46,6 +46,24 @@ class MotionParameter(Versioned):
         return self
 
 
+class MotionGraphicParameters(Versioned):
+    """Closed, bounded values for admitted frame-driven motion components."""
+
+    variant: Literal["velocity", "reveal", "stretching"] = "velocity"
+    entry_direction: Literal["up", "down", "left", "right", "scale"] = "up"
+    duration_frames: int = Field(default=18, ge=1, le=90)
+    stagger_frames: int = Field(default=3, ge=0, le=12)
+    translate_px: int = Field(default=72, ge=0, le=240)
+    mask_shape: Literal["circle", "ellipse", "rounded_rect"] = "circle"
+    mask_origin_x_permille: int = Field(default=500, ge=0, le=1000)
+    mask_origin_y_permille: int = Field(default=500, ge=0, le=1000)
+    thumbnail_x: int = Field(default=72, ge=0, le=1080)
+    thumbnail_y: int = Field(default=760, ge=0, le=1920)
+    thumbnail_width: int = Field(default=300, ge=80, le=1080)
+    thumbnail_height: int = Field(default=220, ge=80, le=1920)
+    asset_fit: Literal["cover", "contain"] = "cover"
+
+
 class MotionRecipe(Versioned):
     """An allowlisted recipe routed to a local Remotion component."""
 
