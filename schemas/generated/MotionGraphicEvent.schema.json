@@ -1,0 +1,469 @@
+{
+  "$defs": {
+    "MotionGraphicParameters": {
+      "additionalProperties": false,
+      "description": "Closed, bounded values for admitted frame-driven motion components.",
+      "properties": {
+        "accent_color": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent Color"
+        },
+        "asset_fit": {
+          "default": "cover",
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "title": "Asset Fit",
+          "type": "string"
+        },
+        "duration_frames": {
+          "default": 18,
+          "maximum": 90,
+          "minimum": 1,
+          "title": "Duration Frames",
+          "type": "integer"
+        },
+        "entry_direction": {
+          "default": "up",
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right",
+            "scale"
+          ],
+          "title": "Entry Direction",
+          "type": "string"
+        },
+        "mask_origin_x_permille": {
+          "default": 500,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Mask Origin X Permille",
+          "type": "integer"
+        },
+        "mask_origin_y_permille": {
+          "default": 500,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Mask Origin Y Permille",
+          "type": "integer"
+        },
+        "mask_shape": {
+          "default": "circle",
+          "enum": [
+            "circle",
+            "ellipse",
+            "rounded_rect"
+          ],
+          "title": "Mask Shape",
+          "type": "string"
+        },
+        "parameter_set": {
+          "anyOf": [
+            {
+              "enum": [
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter Set"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "stagger_frames": {
+          "default": 3,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Stagger Frames",
+          "type": "integer"
+        },
+        "thumbnail_height": {
+          "default": 220,
+          "maximum": 1920,
+          "minimum": 80,
+          "title": "Thumbnail Height",
+          "type": "integer"
+        },
+        "thumbnail_width": {
+          "default": 300,
+          "maximum": 1080,
+          "minimum": 80,
+          "title": "Thumbnail Width",
+          "type": "integer"
+        },
+        "thumbnail_x": {
+          "default": 72,
+          "maximum": 1080,
+          "minimum": 0,
+          "title": "Thumbnail X",
+          "type": "integer"
+        },
+        "thumbnail_y": {
+          "default": 760,
+          "maximum": 1920,
+          "minimum": 0,
+          "title": "Thumbnail Y",
+          "type": "integer"
+        },
+        "translate_px": {
+          "default": 72,
+          "maximum": 240,
+          "minimum": 0,
+          "title": "Translate Px",
+          "type": "integer"
+        },
+        "variant": {
+          "default": "velocity",
+          "enum": [
+            "velocity",
+            "reveal",
+            "stretching"
+          ],
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "title": "MotionGraphicParameters",
+      "type": "object"
+    },
+    "MotionPurpose": {
+      "enum": [
+        "number",
+        "comparison",
+        "product_feature",
+        "process_step",
+        "concept",
+        "visual_reveal",
+        "key_phrase",
+        "data",
+        "ui_interaction"
+      ],
+      "title": "MotionPurpose",
+      "type": "string"
+    },
+    "OutputInterval": {
+      "additionalProperties": false,
+      "description": "An interval on the output timeline produced by the candidate's time map.",
+      "properties": {
+        "clock": {
+          "const": "output",
+          "default": "output",
+          "title": "Clock",
+          "type": "string"
+        },
+        "output_end_us": {
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 0,
+          "title": "Output End Us",
+          "type": "integer"
+        },
+        "output_start_us": {
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 0,
+          "title": "Output Start Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "output_start_us",
+        "output_end_us"
+      ],
+      "title": "OutputInterval",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One source-grounded native Remotion illustration.\n\nThe template is an allowlisted renderer component, never operator-supplied\nJSX, SVG, CSS, or a remote asset.  Text and evidence stay in the typed plan\nso a visual cannot become a free-floating unsupported claim.",
+  "properties": {
+    "asset_duration_us": {
+      "anyOf": [
+        {
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Asset Duration Us"
+    },
+    "asset_id": {
+      "anyOf": [
+        {
+          "description": "Stable id. UUID text is the usual value.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Asset Id"
+    },
+    "asset_loop": {
+      "default": false,
+      "title": "Asset Loop",
+      "type": "boolean"
+    },
+    "asset_source_in_us": {
+      "default": 0,
+      "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+      "maximum": 604800000000,
+      "minimum": 0,
+      "title": "Asset Source In Us",
+      "type": "integer"
+    },
+    "component_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "motion-kinetic-typography-v1",
+            "motion-image-expansion-reveal-v1",
+            "motion-geometric-mask-reveal-v1"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Component Id"
+    },
+    "display_text": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Display Text",
+      "type": "string"
+    },
+    "event_id": {
+      "description": "Stable id. UUID text is the usual value.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "geometry_dependency_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geometry Dependency Sha256"
+    },
+    "height": {
+      "maximum": 560,
+      "minimum": 180,
+      "title": "Height",
+      "type": "integer"
+    },
+    "interval": {
+      "$ref": "#/$defs/OutputInterval"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "maxLength": 20,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "parameters": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MotionGraphicParameters"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "purpose": {
+      "$ref": "#/$defs/MotionPurpose"
+    },
+    "recipe_id": {
+      "anyOf": [
+        {
+          "description": "Stable id. UUID text is the usual value.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recipe Id"
+    },
+    "recipe_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recipe Sha256"
+    },
+    "recipe_version": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recipe Version"
+    },
+    "resolution_reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "primary_available",
+            "reviewed_fallback"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolution Reason"
+    },
+    "resolved_component_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolved Component Id"
+    },
+    "resolved_recipe_id": {
+      "anyOf": [
+        {
+          "description": "Stable id. UUID text is the usual value.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolved Recipe Id"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_evidence_ids": {
+      "items": {
+        "description": "Stable id. UUID text is the usual value.",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Source Evidence Ids",
+      "type": "array"
+    },
+    "template": {
+      "enum": [
+        "credit_card",
+        "travel_postcard",
+        "business_identity",
+        "business_spotlight",
+        "quran_challenge",
+        "kinetic_typography",
+        "image_reveal",
+        "mask_reveal"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "width": {
+      "maximum": 840,
+      "minimum": 220,
+      "title": "Width",
+      "type": "integer"
+    },
+    "x": {
+      "maximum": 812,
+      "minimum": 48,
+      "title": "X",
+      "type": "integer"
+    },
+    "y": {
+      "maximum": 1240,
+      "minimum": 120,
+      "title": "Y",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "event_id",
+    "template",
+    "interval",
+    "purpose",
+    "source_evidence_ids",
+    "display_text",
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "title": "MotionGraphicEvent",
+  "type": "object"
+}

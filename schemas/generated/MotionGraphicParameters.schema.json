@@ -1,0 +1,148 @@
+{
+  "additionalProperties": false,
+  "description": "Closed, bounded values for admitted frame-driven motion components.",
+  "properties": {
+    "accent_color": {
+      "anyOf": [
+        {
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Accent Color"
+    },
+    "asset_fit": {
+      "default": "cover",
+      "enum": [
+        "cover",
+        "contain"
+      ],
+      "title": "Asset Fit",
+      "type": "string"
+    },
+    "duration_frames": {
+      "default": 18,
+      "maximum": 90,
+      "minimum": 1,
+      "title": "Duration Frames",
+      "type": "integer"
+    },
+    "entry_direction": {
+      "default": "up",
+      "enum": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "scale"
+      ],
+      "title": "Entry Direction",
+      "type": "string"
+    },
+    "mask_origin_x_permille": {
+      "default": 500,
+      "maximum": 1000,
+      "minimum": 0,
+      "title": "Mask Origin X Permille",
+      "type": "integer"
+    },
+    "mask_origin_y_permille": {
+      "default": 500,
+      "maximum": 1000,
+      "minimum": 0,
+      "title": "Mask Origin Y Permille",
+      "type": "integer"
+    },
+    "mask_shape": {
+      "default": "circle",
+      "enum": [
+        "circle",
+        "ellipse",
+        "rounded_rect"
+      ],
+      "title": "Mask Shape",
+      "type": "string"
+    },
+    "parameter_set": {
+      "anyOf": [
+        {
+          "enum": [
+            "kinetic_typography",
+            "image_reveal",
+            "mask_reveal"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parameter Set"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stagger_frames": {
+      "default": 3,
+      "maximum": 12,
+      "minimum": 0,
+      "title": "Stagger Frames",
+      "type": "integer"
+    },
+    "thumbnail_height": {
+      "default": 220,
+      "maximum": 1920,
+      "minimum": 80,
+      "title": "Thumbnail Height",
+      "type": "integer"
+    },
+    "thumbnail_width": {
+      "default": 300,
+      "maximum": 1080,
+      "minimum": 80,
+      "title": "Thumbnail Width",
+      "type": "integer"
+    },
+    "thumbnail_x": {
+      "default": 72,
+      "maximum": 1080,
+      "minimum": 0,
+      "title": "Thumbnail X",
+      "type": "integer"
+    },
+    "thumbnail_y": {
+      "default": 760,
+      "maximum": 1920,
+      "minimum": 0,
+      "title": "Thumbnail Y",
+      "type": "integer"
+    },
+    "translate_px": {
+      "default": 72,
+      "maximum": 240,
+      "minimum": 0,
+      "title": "Translate Px",
+      "type": "integer"
+    },
+    "variant": {
+      "default": "velocity",
+      "enum": [
+        "velocity",
+        "reveal",
+        "stretching"
+      ],
+      "title": "Variant",
+      "type": "string"
+    }
+  },
+  "title": "MotionGraphicParameters",
+  "type": "object"
+}
