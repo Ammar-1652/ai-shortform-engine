@@ -25,3 +25,25 @@ not marked implemented because it compiles: its dispatch, parameter sensitivity,
 interval boundaries, deterministic frames, protected geometry, and failure path
 must be evidenced. Human review and release approval remain outstanding until a
 human reviews the exact final artifact.
+
+## Independent-review correction pass
+
+This pass starts from reviewed head
+`15c71727144217f4c1a1098b42e916ce46925238`. PR #39 remains a draft stacked on
+PR #38 and still targets `main`; this work does not retarget or merge it.
+
+| Finding | Status | Evidence / boundary |
+| --- | --- | --- |
+| Recipe compatibility | implemented | Direction validation enforces purpose, style/profile, language/RTL, exact version/digest, component, required inputs, and duration. `tests/test_creative_motion_engine.py` rejects a purpose mismatch; browser fixtures use valid purposes for image/mask. |
+| Component parameter contracts | implemented | `MotionGraphicParameters.validate_for_template()` uses a template discriminant; unsupported values fail. Kinetic accent color, scale entry, mask origins, and normalized defaults are renderer-bound. |
+| Timing envelopes | implemented | Word count ignores whitespace; kinetic and image/mask reveal envelopes are checked against canonical 30/1 half-open intervals. Too-short regression cases are in `tests/test_creative_motion_engine.py`. |
+| Trajectory geometry | implemented for the admitted portrait envelope | Start/end image rectangles and conservative transformed bounds are checked before rendering; the digest includes timing, params, asset timing, language, safe region, and component identity. Face-specific dynamic evidence remains owned by the existing treatment geometry gate. |
+| Arabic/multilingual path | implemented for the initial typography slice | `tests/test_advanced_hero_chrome.py[arabic-kinetic]` renders Arabic through the real browser path. Character splitting is not used. Human visual inspection remains separate. |
+| Asset binding | implemented for the initial slice | Graphic assets are staged as visual `AssetBinding`s; known audio suffixes are rejected for graphics. Video source-in, duration, and loop fields are carried into renderer input and identity. |
+| Fallback execution | explicitly deferred / fail-closed | `MotionCatalog.resolve()` rejects unavailable primaries instead of treating a registry fallback component ID as authorization. A compatible fallback recipe and pre-authorization resolver are required before promotion. |
+| Decoded visibility | implemented for the initial effects | Browser fixtures render kinetic, image, mask, and Arabic kinetic outputs and sample the isolated bound region before/during/after the event. The test also proves an unauthorized parameter mutation is rejected by the render authorization gate. |
+| Determinism/recovery | partially implemented | A forced second Advanced render of the kinetic fixture produces the same encoded SHA-256; changed input identity is rejected; and `test_checkpoint_resume_preserves_creative_motion_event_and_global_ranges` proves the creative event survives a crash and resumes at global ranges. Shuffled/reverse frame pixel comparison remains required. |
+| Gallery/showcase | pending | No campaign artifact is claimed from synthetic fixtures. |
+| Performance | pending | Renderer stage logs emit bundle/select/render timings and RSS/memory facts; a measured baseline/effect table remains required. |
+
+No correction-pass row is promoted to complete solely from a plan document.

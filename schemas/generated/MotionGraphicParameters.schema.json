@@ -2,6 +2,19 @@
   "additionalProperties": false,
   "description": "Closed, bounded values for admitted frame-driven motion components.",
   "properties": {
+    "accent_color": {
+      "anyOf": [
+        {
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Accent Color"
+    },
     "asset_fit": {
       "default": "cover",
       "enum": [
@@ -53,6 +66,23 @@
       ],
       "title": "Mask Shape",
       "type": "string"
+    },
+    "parameter_set": {
+      "anyOf": [
+        {
+          "enum": [
+            "kinetic_typography",
+            "image_reveal",
+            "mask_reveal"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parameter Set"
     },
     "schema_version": {
       "const": "1.0.0",

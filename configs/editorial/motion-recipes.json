@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "71496d7b92b26477f07be1c479ed20ba1fe502adf893ede27d0c6b5e384b2a87",
+      "content_sha256": "844f83809a9f0ff3f1b2a44c7793e4687ae6166a057ec37641bc4dbbd338800d",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -1188,6 +1188,11 @@
           "default_value": "3",
           "minimum": 0,
           "maximum": 12
+        },
+        {
+          "name": "accent_color",
+          "value_type": "color",
+          "default_value": "#F6C875"
         }
       ],
       "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
@@ -1195,7 +1200,7 @@
         "Word/line-level animation preserves Arabic joining and existing caption evidence.",
         "Frame-driven Remotion implementation with bounded parameters."
       ],
-      "recipe_sha256": "ee038057af738a181e36ef006237cd273049373bc5f6b9056b72c0d671c2746a"
+      "recipe_sha256": "f033ef6c49948b2343b41fa8598429f8fdcff326dc0831078010da477419e771"
     },
     {
       "recipe_id": "motion-image-expansion-reveal-v1",
@@ -1228,7 +1233,8 @@
       "compatible_profiles": [
         "documentary-broll-v1",
         "data-explainer-v1",
-        "premium-minimal-v1"
+        "premium-minimal-v1",
+        "kinetic-caption-v1"
       ],
       "required_inputs": [
         "asset_id",
@@ -1275,7 +1281,7 @@
         "Local asset names are resolved through the existing rights-bound staging map.",
         "No upstream demonstration copy or remote URL is admitted."
       ],
-      "recipe_sha256": "c78a07a7a0014ae18d1d30015885eb749abb824da53a02577eda8c2bcc6786e2"
+      "recipe_sha256": "91cfc72a7b50889684a3e65604128a2a8cab9125a16963c058cd104e3c7d5f2d"
     },
     {
       "recipe_id": "motion-geometric-mask-reveal-v1",
@@ -1309,7 +1315,8 @@
       "compatible_profiles": [
         "editorial-clean-v1",
         "documentary-broll-v1",
-        "paper-explainer-v1"
+        "paper-explainer-v1",
+        "kinetic-caption-v1"
       ],
       "required_inputs": [
         "asset_id",
@@ -1346,7 +1353,7 @@
       "local_modifications": [
         "Bounded CSS/SVG mask with deterministic frame progress and collision-safe geometry."
       ],
-      "recipe_sha256": "d82258f66dded48674e77402dc735a6e10b225badd7df394e80a51aac94bc12a"
+      "recipe_sha256": "f0ce9274567b32f0649d16dc8d65f17dd8d73a4ab3ee51026ee52fa29a0b097a"
     }
   ]
 }

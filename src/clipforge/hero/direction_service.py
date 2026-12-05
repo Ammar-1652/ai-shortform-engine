@@ -344,7 +344,7 @@ def save_direction_brief(
             if graphic.recipe_id is None:
                 continue
             try:
-                recipe = catalog.find(graphic.recipe_id)
+                recipe = catalog.resolve(graphic.recipe_id)
             except MotionCatalogError as exc:
                 raise MediaError(str(exc)) from exc
             if recipe.state != "approved":
@@ -446,7 +446,7 @@ def save_direction_brief(
             knowledge_decision_trace_sha256=knowledge_trace_sha256,
         )
     document = DirectionDocument.model_validate(payload)
-    validate_motion_recipe_bindings(document)
+    validate_motion_recipe_bindings(document, language=context.alignment.locale)
     validate_preset_binding(document)
     destination = (
         context.workspace.advanced_review_direction_file(candidate_id)
@@ -583,7 +583,7 @@ def revise_direction_with_treatment_bindings(
         if lint_report.status == "fail":
             errors = "; ".join(item.message for item in lint_report.findings if item.severity == "error")
             raise MediaError(f"treatment direction revision failed lint: {errors}")
-        validate_motion_recipe_bindings(revised)
+        validate_motion_recipe_bindings(revised, language=context.alignment.locale)
         validate_preset_binding(revised)
         from clipforge.hero.treatment_policy import require_treatment_policy
 
@@ -617,7 +617,7 @@ def _select(document: DirectionDocument, style: str) -> DirectionOption:
     return sorted(matches, key=lambda option: (-option.selection_score, option.option_id))[0]
 
 
-def validate_motion_recipe_bindings(document: DirectionDocument) -> None:
+def validate_motion_recipe_bindings(document: DirectionDocument, *, language: str | None = None) -> None:
     """Verify the selected direction against the current local recipe catalog."""
     if document.motion_catalog_sha256 is None and not any(
         option.motion_recipe_ids for option in document.options
@@ -645,7 +645,7 @@ def validate_motion_recipe_bindings(document: DirectionDocument) -> None:
             if graphic.recipe_id is None:
                 continue
             try:
-                recipe = catalog.find(graphic.recipe_id)
+                recipe = catalog.resolve(graphic.recipe_id)
             except MotionCatalogError as exc:
                 raise MediaError(str(exc)) from exc
             if recipe.state != "approved":
@@ -656,6 +656,41 @@ def validate_motion_recipe_bindings(document: DirectionDocument) -> None:
                 raise MediaError(
                     f"direction motion graphic component does not match recipe: {graphic.recipe_id}"
                 )
+            if graphic.purpose not in recipe.purposes:
+                raise MediaError(
+                    f"motion graphic purpose {graphic.purpose.value} is not supported by "
+                    f"recipe {recipe.recipe_id}"
+                )
+            option_profile = option.style_id
+            if recipe.compatible_profiles and option_profile not in recipe.compatible_profiles:
+                raise MediaError(
+                    f"motion recipe {recipe.recipe_id} is incompatible with style {option_profile}"
+                )
+            if language:
+                normalized_language = (
+                    language if language in recipe.compatible_languages else language.split("-")[0]
+                )
+                if recipe.compatible_languages and normalized_language not in recipe.compatible_languages:
+                    raise MediaError(
+                        f"motion recipe {recipe.recipe_id} is incompatible with language {language}"
+                    )
+                if language.casefold().startswith("ar") and not recipe.supports_rtl:
+                    raise MediaError(f"motion recipe {recipe.recipe_id} does not support RTL Arabic")
+            duration = graphic.interval.output_end_us - graphic.interval.output_start_us
+            if duration < recipe.duration_min_us or duration > recipe.duration_max_us:
+                raise MediaError(
+                    f"motion graphic interval is outside recipe {recipe.recipe_id} duration bounds"
+                )
+            available_inputs = {"display_text", "source_evidence_ids", "output_interval", "safe_geometry"}
+            if graphic.asset_id is not None:
+                available_inputs.add("asset_id")
+            if graphic.parameters is not None:
+                available_inputs.add("parameters")
+            missing_inputs = sorted(set(recipe.required_inputs) - available_inputs)
+            if missing_inputs:
+                raise MediaError(f"motion recipe {recipe.recipe_id} is missing inputs: {missing_inputs}")
+            if graphic.parameters is not None:
+                graphic.parameters.validate_for_template(graphic.template)
 
 
 def validate_preset_binding(document: DirectionDocument) -> None:

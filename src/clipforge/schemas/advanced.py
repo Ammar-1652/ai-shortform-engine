@@ -17,7 +17,11 @@ from clipforge.schemas.campaign import CampaignOverlaySpec
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
-from clipforge.schemas.motion_catalog import MotionGraphicParameters
+from clipforge.schemas.motion_catalog import (
+    MotionGraphicParameters,
+    motion_graphic_interval_frames,
+    motion_graphic_word_count,
+)
 from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.roles import WorkflowRolePolicy
 from clipforge.schemas.time import TimeMapDocument, digest_time_map
@@ -218,6 +222,10 @@ class MotionGraphicEvent(Versioned):
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)
+    resolved_recipe_id: EntityId | None = None
+    resolved_component_id: str | None = Field(default=None, max_length=100)
+    resolution_reason: Literal["primary_available", "reviewed_fallback"] | None = None
+    geometry_dependency_sha256: str | None = Field(default=None, pattern=_SHA)
     component_id: (
         Literal[
             "motion-kinetic-typography-v1",
@@ -227,7 +235,11 @@ class MotionGraphicEvent(Versioned):
         | None
     ) = None
     asset_id: EntityId | None = None
+    asset_source_in_us: Microseconds = Field(default=0, ge=0)
+    asset_duration_us: Microseconds | None = Field(default=None, ge=1)
+    asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
+    language: str | None = Field(default=None, max_length=20)
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
@@ -243,6 +255,19 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError("motion graphic recipe fields require recipe_id")
         elif self.component_id is None or self.recipe_version is None or self.recipe_sha256 is None:
             raise ValueError("bound motion graphic recipes require version, fingerprint, and component")
+        elif (
+            self.resolved_recipe_id is None
+            or self.resolved_component_id is None
+            or self.resolution_reason is None
+            or self.geometry_dependency_sha256 is None
+        ):
+            raise ValueError(
+                "bound motion graphic recipes require pre-authorization resolution and geometry evidence"
+            )
+        elif self.resolved_recipe_id != self.recipe_id or self.resolved_component_id != self.component_id:
+            raise ValueError("motion graphic resolution does not match the requested recipe")
+        if self.recipe_id is not None and not self.language:
+            raise ValueError("bound motion graphic recipes require the authoritative language context")
         if self.template == "kinetic_typography" and self.component_id != "motion-kinetic-typography-v1":
             raise ValueError("kinetic typography must use its admitted component")
         if self.template == "image_reveal" and self.component_id != "motion-image-expansion-reveal-v1":
@@ -251,7 +276,128 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("mask reveal must use its admitted component")
         if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
+        if self.template == "kinetic_typography" and (
+            self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
+        ):
+            raise ValueError("kinetic typography cannot carry visual asset timing")
+        if self.asset_duration_us is not None and self.asset_source_in_us >= self.asset_duration_us:
+            raise ValueError("creative motion asset source-in must be before its declared duration")
+        if (
+            self.parameters is not None
+            and self.recipe_id is not None
+            and self.template
+            in {
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal",
+            }
+        ):
+            self.parameters = self.parameters.effective_for_template(self.template)
+        if self.template in {"image_reveal", "mask_reveal"} and self.parameters is not None:
+            params = self.parameters
+            if self.template == "image_reveal":
+                # The reveal moves a rectangle, so validate the conservative
+                # union of its start and end boxes, including a small shadow /
+                # border margin. Checking only the final rectangle is unsafe.
+                margin = 16
+                min_x = min(params.thumbnail_x, self.x) - margin
+                min_y = min(params.thumbnail_y, self.y) - margin
+                max_x = max(params.thumbnail_x + params.thumbnail_width, self.x + self.width) + margin
+                max_y = max(params.thumbnail_y + params.thumbnail_height, self.y + self.height) + margin
+            else:
+                min_x = self.x - 16
+                min_y = self.y - 16
+                max_x = self.x + self.width + 16
+                max_y = self.y + self.height + 16
+            if min_x < _SAFE_X or max_x > _FRAME_W - _SAFE_X or min_y < 270 or max_y > 1480:
+                raise ValueError("creative motion starting rectangle is outside the protected graphic region")
+        if self.template == "kinetic_typography" and self.parameters is not None:
+            travel = self.parameters.translate_px
+            if self.x - travel < _SAFE_X or self.x + self.width + travel > _FRAME_W - _SAFE_X:
+                raise ValueError("kinetic typography trajectory crosses the horizontal safe region")
+            if self.y - travel < 270 or self.y + self.height + travel > 1480:
+                raise ValueError("kinetic typography trajectory crosses the protected caption region")
+        if self.recipe_id is not None and self.geometry_dependency_sha256 is not None:
+            expected_geometry = motion_graphic_geometry_digest(
+                template=self.template,
+                recipe_id=self.recipe_id,
+                component_id=self.component_id or "",
+                interval=self.interval,
+                x=self.x,
+                y=self.y,
+                width=self.width,
+                height=self.height,
+                parameters=self.parameters,
+                safe_region_id="platform-resilient-portrait-v1",
+                language=self.language,
+                asset_source_in_us=self.asset_source_in_us,
+                asset_duration_us=self.asset_duration_us,
+                asset_loop=self.asset_loop,
+            )
+            if self.geometry_dependency_sha256 != expected_geometry:
+                raise ValueError("motion graphic geometry evidence is stale")
+        if self.parameters is not None:
+            self.parameters.validate_for_template(self.template)
+            if self.recipe_id is not None and self.parameters.parameter_set != self.template:
+                raise ValueError("motion parameters must declare the selected component parameter set")
+            if self.template == "kinetic_typography":
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = self.parameters.duration_frames + self.parameters.stagger_frames * (
+                    motion_graphic_word_count(self.display_text) - 1
+                )
+                if needed > span_frames:
+                    raise ValueError(
+                        "kinetic typography entrance does not fit its authorized interval; "
+                        f"needs {needed} frames but has {span_frames}"
+                    )
+            elif self.template in {"image_reveal", "mask_reveal"}:
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = self.parameters.duration_frames + 6
+                if needed > span_frames:
+                    raise ValueError(
+                        f"{self.template} reveal does not fit its authorized interval; "
+                        f"needs {needed} frames but has {span_frames}"
+                    )
         return self
+
+
+def motion_graphic_geometry_digest(
+    *,
+    template: str,
+    recipe_id: str,
+    component_id: str,
+    interval: OutputInterval,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    parameters: MotionGraphicParameters | None,
+    safe_region_id: str,
+    language: str | None,
+    asset_source_in_us: Microseconds = 0,
+    asset_duration_us: Microseconds | None = None,
+    asset_loop: bool = False,
+) -> str:
+    """Hash normalized motion geometry and timing before render authorization."""
+    return advanced_fingerprint(
+        {
+            "template": template,
+            "recipe_id": recipe_id,
+            "component_id": component_id,
+            "interval": interval.model_dump(mode="json"),
+            "box": {"x": x, "y": y, "width": width, "height": height},
+            "parameters": parameters.model_dump(mode="json") if parameters else None,
+            "safe_region_id": safe_region_id,
+            "language": language,
+            "asset_source_in_us": asset_source_in_us,
+            "asset_duration_us": asset_duration_us,
+            "asset_loop": asset_loop,
+        }
+    )
 
 
 class CameraMotionEvent(Versioned):
@@ -300,11 +446,20 @@ class AssetBinding(Versioned):
     asset_id: EntityId
     project_id: EntityId
     kind: Literal["graphic", "audio"]
+    media_type: Literal["image", "video", "audio"] = "video"
     sha256: str = Field(pattern=_SHA)
     license_record_id: EntityId
     license_status: Literal["owned", "licensed", "campaign_provided"]
     provenance_sha256: str = Field(pattern=_SHA)
     display_name: str = Field(min_length=1, max_length=80)
+
+    @model_validator(mode="after")
+    def media_type_matches_kind(self) -> Self:
+        if self.kind == "graphic" and self.media_type == "audio":
+            raise ValueError("audio media cannot be bound as a visual graphic asset")
+        if self.kind == "audio" and self.media_type != "audio":
+            raise ValueError("audio asset bindings must declare audio media_type")
+        return self
 
 
 class AudioMixEvent(Versioned):
@@ -838,11 +993,14 @@ class AdvancedHeroPlanDocument(Versioned):
         _reject_overlaps_typed(self.motion_graphics, "motion graphics")
         _reject_overlaps_typed(self.camera_motion, "camera motion")
         asset_ids = {asset.asset_id for asset in self.assets}
+        assets_by_id = {asset.asset_id: asset for asset in self.assets}
         for graphic in self.motion_graphics:
             if graphic.recipe_id and graphic.recipe_id not in self.motion_recipe_ids:
                 raise ValueError("motion graphic recipe is not selected by the advanced plan")
             if graphic.asset_id is not None and graphic.asset_id not in asset_ids:
                 raise ValueError("motion graphic asset is not bound in the advanced plan")
+            if graphic.asset_id is not None and assets_by_id[graphic.asset_id].kind != "graphic":
+                raise ValueError("motion graphic asset must be a visual asset binding")
         for event in self.sfx:
             if event.role != "sfx":
                 raise ValueError("advanced Hero audio rejects music")

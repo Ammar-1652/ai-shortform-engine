@@ -9,7 +9,7 @@ from collections import Counter
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from clipforge import __version__
 from clipforge.campaign.overlays import TARTEEL_PROFILE_ID
@@ -41,6 +41,7 @@ from clipforge.schemas.advanced import (
     TransitionEvent,
     TypographyEvent,
     advanced_fingerprint,
+    motion_graphic_geometry_digest,
 )
 from clipforge.schemas.campaign import QuranCaptionReview
 from clipforge.schemas.direction import (
@@ -171,7 +172,7 @@ def build_advanced_plan(
     # A diagram is editorial evidence, not a decoration.  Until an operator
     # supplies a source-grounded diagram instruction, the safe plan is none.
     diagrams: list[DiagramEvent] = []
-    motion_graphics = _motion_graphics(direction)
+    motion_graphics = _motion_graphics(direction, alignment.locale)
     camera_motion = _camera_motion(direction)
     source_native_text = _source_native_text(direction)
     motion_recipe_ids = []
@@ -203,8 +204,23 @@ def build_advanced_plan(
     typography = _drop_typography_graphic_collisions(typography, motion_graphics)
     assets: list[AssetBinding] = []
     selected_placements = _selected_asset_placements(direction)
-    broll_placements = [item for item in selected_placements if item.kind == "graphic"]
+    motion_asset_ids = {item.asset_id for item in motion_graphics if item.asset_id is not None}
+    broll_placements = [
+        item for item in selected_placements if item.kind == "graphic" and item.asset_id not in motion_asset_ids
+    ]
     sfx_placements = [item for item in selected_placements if item.kind == "audio"]
+    for asset_id in sorted(motion_asset_ids):
+        entry, license_record, _path = require_asset(
+            database,
+            workspace,
+            project_id=project_id,
+            asset_id=asset_id,
+            expected_kind="graphic",
+            work_root=work_root,
+        )
+        if not any(item.asset_id == asset_id for item in assets):
+            assets.append(binding_for(entry, license_record, slot="graphic"))
+    render_broll_asset_ids = [item for item in (broll_asset_ids or []) if item not in motion_asset_ids]
     broll = _broll(
         database,
         workspace,
@@ -212,7 +228,7 @@ def build_advanced_plan(
         project_id,
         candidate_id,
         duration_us,
-        broll_asset_ids,
+        render_broll_asset_ids,
         assets,
         broll_placements,
     )
@@ -458,7 +474,7 @@ def _camera_motion(direction: DirectionDocument | None) -> list[CameraMotionEven
     ]
 
 
-def _motion_graphics(direction: DirectionDocument | None) -> list[MotionGraphicEvent]:
+def _motion_graphics(direction: DirectionDocument | None, language: str) -> list[MotionGraphicEvent]:
     """Convert only validated selected-direction graphics into render events."""
     if direction is None:
         return []
@@ -478,9 +494,36 @@ def _motion_graphics(direction: DirectionDocument | None) -> list[MotionGraphicE
             recipe_id=graphic.recipe_id,
             recipe_version=graphic.recipe_version,
             recipe_sha256=graphic.recipe_sha256,
+            resolved_recipe_id=graphic.recipe_id,
+            resolved_component_id=graphic.component_id,
+            resolution_reason="primary_available",
+            geometry_dependency_sha256=(
+                motion_graphic_geometry_digest(
+                    template=graphic.template,
+                    recipe_id=graphic.recipe_id,
+                    component_id=cast(str, graphic.component_id),
+                    interval=graphic.interval,
+                    x=graphic.x,
+                    y=graphic.y,
+                    width=graphic.width,
+                    height=graphic.height,
+                    parameters=graphic.parameters,
+                    safe_region_id="platform-resilient-portrait-v1",
+                    language=language,
+                    asset_source_in_us=graphic.asset_source_in_us,
+                    asset_duration_us=graphic.asset_duration_us,
+                    asset_loop=graphic.asset_loop,
+                )
+                if graphic.recipe_id is not None and graphic.component_id is not None
+                else None
+            ),
             component_id=graphic.component_id,
             asset_id=graphic.asset_id,
+            asset_source_in_us=graphic.asset_source_in_us,
+            asset_duration_us=graphic.asset_duration_us,
+            asset_loop=graphic.asset_loop,
             parameters=graphic.parameters,
+            language=language,
         )
         for graphic in option.motion_graphics
     ]

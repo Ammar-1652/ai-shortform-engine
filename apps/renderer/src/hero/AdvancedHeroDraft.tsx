@@ -1043,9 +1043,12 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           if (
             graphic.component_id !== route.componentId ||
             graphic.recipe_version !== route.recipeVersion ||
-            graphic.recipe_sha256 !== route.recipeSha256
+            graphic.recipe_sha256 !== route.recipeSha256 ||
+            graphic.resolved_recipe_id !== graphic.recipe_id ||
+            graphic.resolved_component_id !== graphic.component_id ||
+            !/^[0-9a-f]{64}$/.test(graphic.geometry_dependency_sha256 ?? "")
           ) {
-            throw new Error("motion graphic component does not match its selected recipe");
+            throw new Error("motion graphic resolution or geometry identity is stale");
           }
           if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal") && !graphic.asset_id) {
             throw new Error("creative motion asset reveal requires an asset binding");

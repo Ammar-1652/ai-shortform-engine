@@ -281,6 +281,9 @@ for (const item of batch.items) {
         typeof graphic.recipe_version !== "string" ||
         !/^[0-9a-f]{64}$/.test(graphic.recipe_sha256 ?? "") ||
         graphic.component_id !== creativeMotionComponents.get(graphic.template) ||
+        graphic.resolved_recipe_id !== graphic.recipe_id ||
+        graphic.resolved_component_id !== graphic.component_id ||
+        !/^[0-9a-f]{64}$/.test(graphic.geometry_dependency_sha256 ?? "") ||
         !Array.isArray(input.motion_recipe_ids) ||
         !input.motion_recipe_ids.includes(graphic.recipe_id)
       ) {

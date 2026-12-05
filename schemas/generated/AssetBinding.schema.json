@@ -37,6 +37,16 @@
       "title": "License Status",
       "type": "string"
     },
+    "media_type": {
+      "default": "video",
+      "enum": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "title": "Media Type",
+      "type": "string"
+    },
     "project_id": {
       "description": "Stable id. UUID text is the usual value.",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",

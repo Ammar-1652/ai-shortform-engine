@@ -2,6 +2,10 @@
 
 Status: active on `round-37-creative-motion-engine`
 
+Independent-review correction pass: in progress from reviewed commit
+`15c71727144217f4c1a1098b42e916ce46925238`. A gate is complete only when
+code, tests, and decoded evidence demonstrate the behavior.
+
 This is the authoritative plan for the MotionForge-informed creative motion
 work. It extends the existing Editorial Direction and Advanced Hero pipeline;
 it does not create another editor, renderer, clock, rights store, or approval
@@ -50,9 +54,10 @@ component.
 ### C. Static dispatch and fallbacks
 
 Maintain a statically imported TypeScript registry. Every approved catalog
-component must resolve to a real component and an explicit fallback. Resolve a
-fallback before authorization; persist it in the plan identity. Never silently
-fall through to an unrelated card or blank layer.
+component resolves to a real primary component. Fallback declarations remain
+metadata until a compatible fallback recipe can be validated; an unavailable
+primary currently fails closed before authorization rather than silently
+falling through to an unrelated card or blank layer.
 
 ### D. First vertical slice
 
@@ -97,3 +102,30 @@ validated parameter change, survives checkpointed rendering, and is blocked by
 invalid evidence, rights, geometry, language, or stale identity. Existing
 validation and campaign gates must remain green. Human visual approval is a
 separate release gate and is never fabricated by this round.
+
+## Independent-review correction controls
+
+- Recipe selection is checked against purpose, style/profile, language and RTL
+  support, exact catalog version/digest, required inputs, duration, and the
+  admitted component before the direction is saved.
+- Parameters are closed per template. Unsupported values fail, defaults are
+  normalized before geometry/render identity, and whitespace does not consume
+  kinetic stagger slots.
+- Kinetic word/line entrances and image/mask reveals must fit their complete
+  readable entrance envelope inside the half-open event interval.
+- Geometry uses conservative start/end trajectory bounds and includes normalized
+  parameters, asset timing, language, timing, safe-region identity, and
+  component identity in its dependency digest.
+- Asset bindings carry media type and explicit source-in, duration, and loop
+  semantics. Audio cannot masquerade as a visual graphic.
+- Arabic is forwarded from alignment into the creative event and has a real
+  browser-rendered fixture. Decorative typography never replaces speech
+  captions.
+- Registry fallback strings are metadata only for now. If a primary component
+  is unavailable, pre-authorization fails closed with an actionable deferred
+  fallback error; no fallback is substituted mid-render.
+
+The following acceptance gates remain separate and must not be inferred from
+contract tests: parameter/recipe decoded-pixel sensitivity, shuffled/reverse
+frame determinism, a creative-effect crash/resume render, gallery/showcase
+artifacts, performance measurements, exact-head CI, and human final playback.

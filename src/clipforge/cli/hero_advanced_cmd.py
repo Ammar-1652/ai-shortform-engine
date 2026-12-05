@@ -409,7 +409,7 @@ def direction_verify(
             context.hero_plan.edit_plan.time_map,
             {scene.scene_id for scene in context.visual.scenes},
         )
-        validate_motion_recipe_bindings(document)
+        validate_motion_recipe_bindings(document, language=context.alignment.locale)
         validate_preset_binding(document)
     except (ClipforgeError, ValidationError) as exc:
         _fail(exc)

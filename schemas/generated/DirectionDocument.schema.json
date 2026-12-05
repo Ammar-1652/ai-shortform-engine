@@ -1186,6 +1186,21 @@
       "additionalProperties": false,
       "description": "A native Remotion illustration tied to exact spoken evidence.\n\nThis is deliberately not an asset placement: it has no downloaded bytes,\nremote URL, or executable payload. ``template`` selects one audited\nrenderer component and ``display_text`` is copied from the evidence named\nbelow.  The lower caption lane is reserved, so an illustration cannot be\nused as a decorative replacement for readable captions.",
       "properties": {
+        "asset_duration_us": {
+          "anyOf": [
+            {
+              "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+              "maximum": 604800000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Duration Us"
+        },
         "asset_id": {
           "anyOf": [
             {
@@ -1199,6 +1214,19 @@
           ],
           "default": null,
           "title": "Asset Id"
+        },
+        "asset_loop": {
+          "default": false,
+          "title": "Asset Loop",
+          "type": "boolean"
+        },
+        "asset_source_in_us": {
+          "default": 0,
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 0,
+          "title": "Asset Source In Us",
+          "type": "integer"
         },
         "component_id": {
           "anyOf": [
@@ -1715,6 +1743,19 @@
       "additionalProperties": false,
       "description": "Closed, bounded values for admitted frame-driven motion components.",
       "properties": {
+        "accent_color": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent Color"
+        },
         "asset_fit": {
           "default": "cover",
           "enum": [
@@ -1766,6 +1807,23 @@
           ],
           "title": "Mask Shape",
           "type": "string"
+        },
+        "parameter_set": {
+          "anyOf": [
+            {
+              "enum": [
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter Set"
         },
         "schema_version": {
           "const": "1.0.0",

@@ -1311,7 +1311,12 @@ def _require_production_direction(
             raise MediaError("clean Advanced Hero production direction selection is missing")
         if selected.source_native_text_status == "unavailable":
             raise MediaError("clean Advanced Hero production requires a reviewed source-native text status")
-        expected_broll = [item for item in selected.asset_placements if item.kind == "graphic"]
+        motion_asset_ids = {item.asset_id for item in selected.motion_graphics if item.asset_id is not None}
+        expected_broll = [
+            item
+            for item in selected.asset_placements
+            if item.kind == "graphic" and item.asset_id not in motion_asset_ids
+        ]
         expected_sfx = [item for item in selected.asset_placements if item.kind == "audio"]
         if len(plan.broll) != len(expected_broll) or any(
             event.asset_id != placement.asset_id
@@ -3319,7 +3324,7 @@ def _require_plan_assets(
 
 
 def _staged_name(binding: AssetBinding) -> str:
-    suffix = ".wav" if binding.kind == "audio" else ".mp4"
+    suffix = ".wav" if binding.media_type == "audio" else ".png" if binding.media_type == "image" else ".mp4"
     return f"{binding.asset_id}{suffix}"
 
 

@@ -40,8 +40,11 @@ authoritative gates.
   explicitly binds a new recipe.
 - Adding a new component requires a catalog route, typed parameters, source
   provenance, renderer tests, and schema regeneration.
-- Fallbacks must be explicit and resolved before authorization; silent fallbacks
-  are invalid.
+- Fallback declarations are explicit metadata, but the current first tranche
+  fails closed when a primary component is unavailable. A fallback may enter a
+  future production plan only after a compatible fallback recipe, parameters,
+  geometry, and pre-authorization resolver are admitted; silent substitution
+  is invalid.
 - MotionForge's runtime bug and release-audit concerns cannot leak into the
   production dependency graph.
 

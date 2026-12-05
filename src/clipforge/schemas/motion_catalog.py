@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
@@ -49,6 +50,8 @@ class MotionParameter(Versioned):
 class MotionGraphicParameters(Versioned):
     """Closed, bounded values for admitted frame-driven motion components."""
 
+    parameter_set: Literal["kinetic_typography", "image_reveal", "mask_reveal"] | None = None
+    accent_color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     variant: Literal["velocity", "reveal", "stretching"] = "velocity"
     entry_direction: Literal["up", "down", "left", "right", "scale"] = "up"
     duration_frames: int = Field(default=18, ge=1, le=90)
@@ -62,6 +65,66 @@ class MotionGraphicParameters(Versioned):
     thumbnail_width: int = Field(default=300, ge=80, le=1080)
     thumbnail_height: int = Field(default=220, ge=80, le=1920)
     asset_fit: Literal["cover", "contain"] = "cover"
+
+    def validate_for_template(self, template: str) -> None:
+        """Reject explicitly supplied fields that the selected component ignores."""
+        allowed = {
+            "kinetic_typography": {
+                "variant",
+                "entry_direction",
+                "duration_frames",
+                "stagger_frames",
+                "translate_px",
+                "accent_color",
+            },
+            "image_reveal": {
+                "duration_frames",
+                "thumbnail_x",
+                "thumbnail_y",
+                "thumbnail_width",
+                "thumbnail_height",
+                "asset_fit",
+            },
+            "mask_reveal": {
+                "duration_frames",
+                "mask_shape",
+                "mask_origin_x_permille",
+                "mask_origin_y_permille",
+                "asset_fit",
+            },
+        }.get(template)
+        if allowed is None:
+            return
+        if self.parameter_set is not None and self.parameter_set != template:
+            raise ValueError(f"motion parameter set {self.parameter_set} does not match {template}")
+        defaults = MotionGraphicParameters.model_construct().model_dump(mode="json")
+        unsupported = sorted(
+            field
+            for field in allowed.symmetric_difference(set(self.model_dump(mode="json")))
+            if field not in allowed
+            and field not in {"schema_version", "parameter_set"}
+            and self.model_dump(mode="json").get(field) != defaults.get(field)
+        )
+        if unsupported:
+            raise ValueError(f"motion parameters are unsupported for {template}: {unsupported}")
+
+    def effective_for_template(self, template: str) -> MotionGraphicParameters:
+        """Return the normalized closed parameter set used by the renderer."""
+        self.validate_for_template(template)
+        # Pydantic has already materialized the declared defaults.  Only the
+        # discriminant is normalized here; replacing caller values with a
+        # second defaults table would create two sources of truth.
+        return self.model_copy(update={"parameter_set": template})
+
+
+def motion_graphic_word_count(text: str) -> int:
+    """Count visible words without letting whitespace consume animation slots."""
+    return max(1, len([item for item in re.split(r"\s+", text.strip()) if item]))
+
+
+def motion_graphic_interval_frames(start_us: int, end_us: int) -> int:
+    """Frame count for the canonical half-open 30/1 production grid."""
+    return max(1, (end_us - start_us) * 30 // 1_000_000)
 
 
 class MotionRecipe(Versioned):

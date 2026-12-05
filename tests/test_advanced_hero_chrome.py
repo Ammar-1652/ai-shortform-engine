@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import threading
+from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,8 +23,11 @@ from clipforge.hero.advanced_service import (
 from clipforge.hero.backend import FakeHeroRenderBackend
 from clipforge.hero.direction_service import save_direction_brief
 from clipforge.hero.motion_style import style_for_id
+from clipforge.media.hashing import sha256_file
+from clipforge.paths import find_repo_root
 from clipforge.preview.backend import FakeRoughRenderBackend
 from clipforge.preview.browser import resolve_browser
+from clipforge.preview.isolation import run_remotion_script
 from clipforge.review.hero_board import decision_context_for
 from clipforge.review.server import open_review_server
 from clipforge.review.service import (
@@ -33,6 +37,7 @@ from clipforge.review.service import (
     record_hero_decision,
     review_board,
 )
+from clipforge.schemas.advanced import MotionGraphicEvent, advanced_fingerprint, motion_graphic_geometry_digest
 from clipforge.schemas.campaign import TarteelSpeechInterval, TarteelSpeechReview
 from clipforge.schemas.direction import (
     DirectionAssetPlacement,
@@ -55,6 +60,7 @@ from tests.test_hero_service import CountingAligner, _hero
 
 pytestmark = [pytest.mark.preview, pytest.mark.browser]
 _PHRASE = "A credit card costs $12.50, Café 説明."
+_ARABIC_PHRASE = "هل يستطيع الطفل إكمال الآية؟"
 
 
 def _persist_clean_direction(
@@ -126,6 +132,10 @@ def _persist_clean_direction(
                 gain_db=-12,
             ),
         ]
+        if creative_template == "kinetic_typography":
+            # Keep the region free so the decoded proof can isolate the
+            # typography component instead of inheriting a full-frame insert.
+            placements = [placements[1]]
         graphics = []
         camera_motion = []
         recipe_ids = ["motion-hook-card-v1"]
@@ -168,9 +178,13 @@ def _persist_clean_direction(
                         template=creative_template,  # type: ignore[arg-type]
                         interval=OutputInterval(output_start_us=400_000, output_end_us=1_100_000),
                         source_evidence_ids=[graphic_evidence.evidence_id],
-                        purpose=MotionPurpose.KEY_PHRASE,
+                        purpose=(
+                            MotionPurpose.KEY_PHRASE
+                            if creative_template == "kinetic_typography"
+                            else MotionPurpose.VISUAL_REVEAL
+                        ),
                         display_text=graphic_evidence.source_text,
-                        x=80,
+                        x=120,
                         y=900,
                         width=420,
                         height=260,
@@ -179,9 +193,21 @@ def _persist_clean_direction(
                         recipe_sha256=recipe.recipe_sha256,
                         component_id=recipe.component_id,  # type: ignore[arg-type]
                         asset_id=broll_id if creative_template in {"image_reveal", "mask_reveal"} else None,
-                        parameters=MotionGraphicParameters(
-                            variant="reveal" if creative_template == "kinetic_typography" else "velocity",
-                            mask_shape="circle",
+                        parameters=(
+                            MotionGraphicParameters(
+                                parameter_set="kinetic_typography",
+                                variant="reveal",
+                                duration_frames=8,
+                                stagger_frames=1,
+                            )
+                            if creative_template == "kinetic_typography"
+                            else (
+                                MotionGraphicParameters(
+                                    parameter_set="mask_reveal", duration_frames=12, mask_shape="circle"
+                                )
+                                if creative_template == "mask_reveal"
+                                else MotionGraphicParameters(parameter_set="image_reveal", duration_frames=12)
+                            )
                         ),
                     )
                 )
@@ -302,19 +328,22 @@ def _persist_generic_speech_review(fixture, candidate_id: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "clean_direction,creative_template",
+    "clean_direction,creative_template,language,phrase",
     [
-        (False, None),
-        (True, None),
-        (True, "kinetic_typography"),
-        (True, "image_reveal"),
-        (True, "mask_reveal"),
+        (False, None, "en", _PHRASE),
+        (True, None, "en", _PHRASE),
+        (True, "kinetic_typography", "en", _PHRASE),
+        (True, "image_reveal", "en", _PHRASE),
+        (True, "mask_reveal", "en", _PHRASE),
+        (True, "kinetic_typography", "ar", _ARABIC_PHRASE),
     ],
-    ids=["legacy", "clean-direction", "kinetic-typography", "image-reveal", "mask-reveal"],
+    ids=["legacy", "clean-direction", "kinetic-typography", "image-reveal", "mask-reveal", "arabic-kinetic"],
 )
 def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     clean_direction: bool,
     creative_template: str | None,
+    language: str,
+    phrase: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -338,13 +367,14 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     # the 1.2-second candidate used below.
     _audio(speech, "flac", duration=1.2)
     _audio(effect, "wav")
-    spoken = segment(0, 0, 1_200_000, _PHRASE)
+    spoken = segment(0, 0, 1_200_000, phrase)
     fixture = ready_stack(
         tmp_path / "stack",
         segments=[spoken],
         duration_us=3_000_000,
         proxy_bytes=source.read_bytes(),
         asr_bytes=speech.read_bytes(),
+        language=language,
     )
     mine(fixture, profile=short_profile())
     render(fixture, FakeRoughRenderBackend())
@@ -367,7 +397,12 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         reviewer_id="ada",
         notes="",
     )
-    _hero(fixture, FakeHeroRenderBackend(), CountingAligner())
+    aligner = CountingAligner()
+    # The fake aligner normally models the English production provider; set
+    # the locale explicitly so this browser fixture also exercises RTL routing.
+    aligner.language_code = language
+    aligner.locale = f"{language}-SA" if language == "ar" else "en-US"
+    _hero(fixture, FakeHeroRenderBackend(), aligner)
     hero = review_board(fixture.database, SOURCE_ID, fixture.work)["hero"]
     assert isinstance(hero, dict)
     record_hero_decision(
@@ -399,7 +434,7 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         source_asset_id=SOURCE_ID,
         candidate_id=candidate_id,
         work_root=fixture.work,
-        broll_asset_ids=["broll-1"],
+        broll_asset_ids=[] if creative_template == "kinetic_typography" else ["broll-1"],
         sfx_asset_ids=["sfx-1"],
         profile=profile,
     )
@@ -416,7 +451,11 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     assert result.manifest_path is not None
     video = result.manifest_path.parent / "candidates" / candidate_id / "advanced.mp4"
     log = result.manifest_path.parent / "logs" / "render.log"
-    assert "bundleSeconds" in log.read_text(encoding="utf-8")
+    render_log = log.read_text(encoding="utf-8")
+    assert "bundleSeconds" in render_log
+    assert '"event":"render-stage"' in render_log
+    assert "workerRssBytes" in render_log
+    assert '"stage":"render","state":"finished"' in render_log
     probe = _probe(video)
     assert probe["codec"] == "h264"
     assert probe["width"] == 1080 and probe["height"] == 1920
@@ -425,7 +464,12 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     assert probe["pix_fmt"] in {"yuv420p", "yuvj420p"}
     rendered = json.loads((video.parent / "render-input.json").read_text(encoding="utf-8"))
     assert rendered["reframing_strategy"] == "contain"
-    assert rendered["broll"][0]["broll_source_in_us"] == 0
+    if creative_template:
+        # Creative fixtures inspect the motion graphic itself; a full-frame
+        # B-roll layer would make its pixels an invalid visibility proof.
+        assert rendered["broll"] == []
+    else:
+        assert rendered["broll"][0]["broll_source_in_us"] == 0
     assert rendered["sfx"][0]["gain_db"] == (-18 if clean_direction else -6)
     assert rendered["sfx"][0]["role"] == "sfx"
     if clean_direction:
@@ -438,13 +482,19 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
                 "motion-image-expansion-reveal-v1",
                 "motion-geometric-mask-reveal-v1",
             }
-    broll_start = plan.broll[0].interval.output_start_us / 1_000_000
-    broll_end = plan.broll[0].interval.output_end_us / 1_000_000
-    during = (broll_start + broll_end) / 2
-    after = min(probe["duration"] - 0.05, broll_end + 0.2)
-    pixel = _pixel(video, during, 540, 960)
-    assert pixel == "red" or (pixel.count(",") == 2 and int(pixel.split(",")[0]) > 140)
-    assert _pixel(video, after, 540, 960) == "green"
+    visible_event = plan.motion_graphics[0] if creative_template else plan.broll[0]
+    event_start = visible_event.interval.output_start_us / 1_000_000
+    event_end = visible_event.interval.output_end_us / 1_000_000
+    during = (event_start + event_end) / 2
+    after = min(probe["duration"] - 0.05, event_end + 0.2)
+    probe_x, probe_y = (330, 1030) if creative_template else (540, 960)
+    if creative_template:
+        assert _creative_graphic_ink(video, during) > 5, "creative motion did not reach encoded MP4"
+        assert _creative_graphic_ink(video, after) == 0, "creative motion remained after its interval"
+    else:
+        pixel = _pixel(video, during, probe_x, probe_y)
+        assert pixel == "red" or (pixel.count(",") == 2 and int(pixel.split(",")[0]) > 140)
+        assert _pixel(video, after, probe_x, probe_y) == "green"
     assert _pixel(video, after, 540, 40) != "dark"
     assert _pixel(video, after, 200, 400) != "magenta"
     assert _pixel(video, after, 600, 400) != "cyan"
@@ -455,6 +505,70 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     if ocr is not None:
         # Pixel color proves the plate. OCR is recorded when the local binary exists.
         assert isinstance(ocr, str)
+    if clean_direction and creative_template == "kinetic_typography":
+        # A second invocation with one changed effective parameter must be
+        # rejected until the service issues a new plan and authorization. This
+        # prevents a caller from bypassing the typed plan to test or ship an
+        # unreviewed visual change.
+        variant_input = deepcopy(rendered)
+        variant_graphic = variant_input["motion_graphics"][0]
+        variant_params = MotionGraphicParameters.model_validate(variant_graphic["parameters"]).model_copy(
+            update={"entry_direction": "scale"}
+        )
+        variant_graphic["parameters"] = variant_params.model_dump(mode="json")
+        variant_graphic["geometry_dependency_sha256"] = motion_graphic_geometry_digest(
+            template=variant_graphic["template"],
+            recipe_id=variant_graphic["recipe_id"],
+            component_id=variant_graphic["component_id"],
+            interval=OutputInterval.model_validate(variant_graphic["interval"]),
+            x=variant_graphic["x"],
+            y=variant_graphic["y"],
+            width=variant_graphic["width"],
+            height=variant_graphic["height"],
+            parameters=variant_params,
+            safe_region_id="platform-resilient-portrait-v1",
+            language=variant_graphic.get("language"),
+            asset_source_in_us=variant_graphic.get("asset_source_in_us", 0),
+            asset_duration_us=variant_graphic.get("asset_duration_us"),
+            asset_loop=variant_graphic.get("asset_loop", False),
+        )
+        MotionGraphicEvent.model_validate(variant_graphic)
+        variant_path = video.parent / "kinetic-scale.mp4"
+        variant_batch = video.parent.parent.parent / "kinetic-scale-batch.json"
+        variant_batch.write_text(
+            json.dumps(
+                {
+                    "items": [
+                        {
+                            "outputPath": str(variant_path),
+                            "h264Crf": 18,
+                            "renderMode": "video",
+                            "frameRange": [0, int(variant_input["duration_in_frames"]) - 1],
+                            "input_sha256": advanced_fingerprint(variant_input),
+                            "input": variant_input,
+                        }
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        with pytest.raises(MediaError, match="render input changed after service authorization"):
+            run_remotion_script(
+                find_repo_root() / "apps/renderer/scripts/render-advanced-hero.mjs",
+                variant_batch,
+                log_path=video.parent.parent.parent / "kinetic-scale.log",
+                extra_env={"CLIPFORGE_RENDER_AUTHORITY": "advanced_service"},
+            )
+        repeat = render_advanced_drafts(
+            database=fixture.database,
+            source_asset_id=SOURCE_ID,
+            work_root=fixture.work,
+            force=True,
+            profile=profile,
+        )
+        assert repeat.status == "rendered" and repeat.manifest_path is not None
+        repeat_video = repeat.manifest_path.parent / "candidates" / candidate_id / "advanced.mp4"
+        assert sha256_file(video) == sha256_file(repeat_video)
 
 
 def test_chrome_advanced_review_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -725,6 +839,26 @@ def _motion_graphic_ink(path: Path, seconds: float) -> int:
             if blue > green + 25 and blue > red + 25:
                 blue_ink += 1
     return blue_ink
+
+
+def _creative_graphic_ink(path: Path, seconds: float) -> int:
+    """Count bright/accent pixels in the admitted creative graphic region."""
+    frame = path.parent / f"creative-graphic-{int(seconds * 1000)}.png"
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1", str(frame)],
+        check=True,
+    )
+    raw = subprocess.check_output(
+        ["ffmpeg", "-v", "error", "-i", str(frame), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    )
+    count = 0
+    for y in range(900, 1160, 6):
+        for x in range(120, 540, 6):
+            offset = (y * 1080 + x) * 3
+            red, green, blue = raw[offset], raw[offset + 1], raw[offset + 2]
+            if red > 190 or blue > 180 or red > green + 45:
+                count += 1
+    return count
 
 
 def _pixel(path: Path, seconds: float, x: int, y: int) -> str:

@@ -7,9 +7,18 @@ export type MotionGraphic = {
   recipe_id?: string;
   recipe_version?: string;
   recipe_sha256?: string;
+  resolved_recipe_id?: string;
+  resolved_component_id?: string;
+  resolution_reason?: "primary_available" | "reviewed_fallback";
+  geometry_dependency_sha256?: string;
   component_id?: "motion-kinetic-typography-v1" | "motion-image-expansion-reveal-v1" | "motion-geometric-mask-reveal-v1";
   asset_id?: string;
+  asset_source_in_us?: number;
+  asset_duration_us?: number;
+  asset_loop?: boolean;
   parameters?: {
+    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal";
+    accent_color?: string;
     variant?: "velocity" | "reveal" | "stretching";
     entry_direction?: "up" | "down" | "left" | "right" | "scale";
     duration_frames?: number;

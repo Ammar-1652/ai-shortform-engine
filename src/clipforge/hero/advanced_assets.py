@@ -112,6 +112,9 @@ def require_asset(
         raise MediaError(f"advanced asset {asset_id} kind is {kind}, expected {expected_kind}")
     if kind == "envato" and expected_kind not in {"graphic", "audio", "envato"}:
         raise MediaError(f"advanced asset {asset_id} kind is envato, expected {expected_kind}")
+    suffix = Path(entry.relative_path).suffix.casefold()
+    if expected_kind == "graphic" and suffix in {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg"}:
+        raise MediaError(f"advanced asset {asset_id} is audio media, not a visual graphic")
     _reject_remote(entry.reference.uri, "asset uri")
     path = _local_file(workspace, entry, work_root)
     if path.is_symlink():
@@ -163,10 +166,19 @@ def binding_for(
     slot: str | None = None,
 ) -> AssetBinding:
     kind = "audio" if slot == "audio" or entry.reference.kind.value == "audio" else "graphic"
+    suffix = Path(entry.relative_path).suffix.casefold()
+    media_type = (
+        "audio"
+        if kind == "audio"
+        else "image"
+        if suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+        else "video"
+    )
     return AssetBinding(
         asset_id=entry.reference.asset_id,
         project_id=entry.reference.project_id,
         kind=kind,  # type: ignore[arg-type]
+        media_type=media_type,  # type: ignore[arg-type]
         sha256=entry.file_sha256,
         license_record_id=license_record.license_record_id,
         license_status=license_record.status.value,  # type: ignore[arg-type]

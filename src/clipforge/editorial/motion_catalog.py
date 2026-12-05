@@ -166,6 +166,25 @@ class MotionCatalog:
                 return recipe
         raise MotionCatalogError(f"motion recipe not found: {recipe_id}")
 
+    def resolve(self, recipe_id: str, *, unavailable_components: set[str] | None = None) -> MotionRecipe:
+        """Resolve a production recipe before authorization.
+
+        Primary routes are executable today.  Fallback component execution is
+        deliberately fail-closed until a compatible, reviewed fallback recipe
+        contract exists; a registry fallback string alone is not authorization
+        to substitute a different visual treatment.
+        """
+        recipe = self.find(recipe_id)
+        if recipe.state != "approved":
+            raise MotionCatalogError(f"motion recipe is not approved: {recipe_id}")
+        unavailable = unavailable_components or set()
+        if recipe.component_id not in unavailable:
+            return recipe
+        raise MotionCatalogError(
+            f"reviewed fallback execution is deferred for {recipe_id}; "
+            "select a compatible approved recipe before authorization"
+        )
+
     def fingerprint(self) -> str:
         return canonical_digest(self.document)
 

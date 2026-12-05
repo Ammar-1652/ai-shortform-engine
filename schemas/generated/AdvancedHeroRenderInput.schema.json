@@ -930,6 +930,21 @@
       "additionalProperties": false,
       "description": "One source-grounded native Remotion illustration.\n\nThe template is an allowlisted renderer component, never operator-supplied\nJSX, SVG, CSS, or a remote asset.  Text and evidence stay in the typed plan\nso a visual cannot become a free-floating unsupported claim.",
       "properties": {
+        "asset_duration_us": {
+          "anyOf": [
+            {
+              "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+              "maximum": 604800000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Duration Us"
+        },
         "asset_id": {
           "anyOf": [
             {
@@ -943,6 +958,19 @@
           ],
           "default": null,
           "title": "Asset Id"
+        },
+        "asset_loop": {
+          "default": false,
+          "title": "Asset Loop",
+          "type": "boolean"
+        },
+        "asset_source_in_us": {
+          "default": 0,
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 0,
+          "title": "Asset Source In Us",
+          "type": "integer"
         },
         "component_id": {
           "anyOf": [
@@ -973,6 +1001,19 @@
           "title": "Event Id",
           "type": "string"
         },
+        "geometry_dependency_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry Dependency Sha256"
+        },
         "height": {
           "maximum": 560,
           "minimum": 180,
@@ -981,6 +1022,19 @@
         },
         "interval": {
           "$ref": "#/$defs/OutputInterval"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
         },
         "parameters": {
           "anyOf": [
@@ -1036,6 +1090,49 @@
           ],
           "default": null,
           "title": "Recipe Version"
+        },
+        "resolution_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "primary_available",
+                "reviewed_fallback"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolution Reason"
+        },
+        "resolved_component_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolved Component Id"
+        },
+        "resolved_recipe_id": {
+          "anyOf": [
+            {
+              "description": "Stable id. UUID text is the usual value.",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolved Recipe Id"
         },
         "schema_version": {
           "const": "1.0.0",
@@ -1105,6 +1202,19 @@
       "additionalProperties": false,
       "description": "Closed, bounded values for admitted frame-driven motion components.",
       "properties": {
+        "accent_color": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9A-Fa-f]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent Color"
+        },
         "asset_fit": {
           "default": "cover",
           "enum": [
@@ -1156,6 +1266,23 @@
           ],
           "title": "Mask Shape",
           "type": "string"
+        },
+        "parameter_set": {
+          "anyOf": [
+            {
+              "enum": [
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter Set"
         },
         "schema_version": {
           "const": "1.0.0",

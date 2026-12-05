@@ -14,7 +14,11 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
-from clipforge.schemas.motion_catalog import MotionGraphicParameters
+from clipforge.schemas.motion_catalog import (
+    MotionGraphicParameters,
+    motion_graphic_interval_frames,
+    motion_graphic_word_count,
+)
 from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.treatment import (
     BeatTreatmentDecision,
@@ -341,6 +345,9 @@ class DirectionMotionGraphic(Versioned):
         | None
     ) = None
     asset_id: EntityId | None = None
+    asset_source_in_us: Microseconds = Field(default=0, ge=0)
+    asset_duration_us: Microseconds | None = Field(default=None, ge=1)
+    asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
 
     @model_validator(mode="after")
@@ -367,6 +374,67 @@ class DirectionMotionGraphic(Versioned):
             raise ValueError("mask reveal must use its admitted component")
         if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
+        if self.template == "kinetic_typography" and (
+            self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
+        ):
+            raise ValueError("kinetic typography cannot carry visual asset timing")
+        if self.asset_duration_us is not None and self.asset_source_in_us >= self.asset_duration_us:
+            raise ValueError("creative motion asset source-in must be before its declared duration")
+        if self.template == "image_reveal" and self.parameters is not None:
+            margin = 16
+            min_x = min(self.parameters.thumbnail_x, self.x) - margin
+            min_y = min(self.parameters.thumbnail_y, self.y) - margin
+            max_x = (
+                max(
+                    self.parameters.thumbnail_x + self.parameters.thumbnail_width,
+                    self.x + self.width,
+                )
+                + margin
+            )
+            max_y = (
+                max(
+                    self.parameters.thumbnail_y + self.parameters.thumbnail_height,
+                    self.y + self.height,
+                )
+                + margin
+            )
+            if min_x < 48 or max_x > 1032 or min_y < 270 or max_y > 1480:
+                raise ValueError("creative motion trajectory crosses the protected graphic region")
+        if self.parameters is not None:
+            self.parameters.validate_for_template(self.template)
+            if self.recipe_id is not None and self.template in {
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal",
+            }:
+                # Persist the exact defaults the renderer will use.  This
+                # makes the effective parameter payload part of the direction
+                # and later geometry/render identities.
+                self.parameters = self.parameters.effective_for_template(self.template)
+            if self.recipe_id is not None and self.parameters.parameter_set != self.template:
+                raise ValueError("motion parameters must declare the selected component parameter set")
+            if self.template == "kinetic_typography":
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = self.parameters.duration_frames + self.parameters.stagger_frames * (
+                    motion_graphic_word_count(self.display_text) - 1
+                )
+                if needed > span_frames:
+                    raise ValueError(
+                        "kinetic typography entrance does not fit its authorized interval; "
+                        f"needs {needed} frames but has {span_frames}"
+                    )
+            elif self.template in {"image_reveal", "mask_reveal"}:
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = self.parameters.duration_frames + 6
+                if needed > span_frames:
+                    raise ValueError(
+                        f"{self.template} reveal does not fit its authorized interval; "
+                        f"needs {needed} frames but has {span_frames}"
+                    )
         return self
 
 

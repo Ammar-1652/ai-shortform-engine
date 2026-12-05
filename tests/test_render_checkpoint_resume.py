@@ -13,6 +13,7 @@ from clipforge.media.process import ProcessRunner
 from clipforge.media.tools import resolve_ffmpeg
 from clipforge.media.workspace import SourceWorkspace
 from clipforge.schemas.advanced import AdvancedHeroRenderInput
+from tests.test_creative_motion_engine import _event
 
 
 class CrashOnceChunkBackend:
@@ -20,11 +21,15 @@ class CrashOnceChunkBackend:
 
     def __init__(self) -> None:
         self.crash_once = True
+        self.observations: list[tuple[list[int], list[str]]] = []
 
     def render_batch(self, batch_path: Path, *, log_path: Path) -> None:
         payload = json.loads(batch_path.read_text(encoding="utf-8"))
         item = payload["items"][0]
         start, end = item["frameRange"]
+        self.observations.append(
+            ([start, end], [graphic["event_id"] for graphic in item["input"].get("motion_graphics", [])])
+        )
         if self.crash_once and item.get("renderMode") == "video" and start == 0:
             self.crash_once = False
             raise MediaError("simulated browser crash at frame 0")
@@ -97,6 +102,18 @@ def _render_input() -> AdvancedHeroRenderInput:
     )
 
 
+def _creative_render_input() -> AdvancedHeroRenderInput:
+    return _render_input().model_copy(
+        update={
+            "style_id": "kinetic-caption-v1",
+            "style_fingerprint": "c" * 64,
+            "motion_recipe_ids": ["motion-kinetic-typography-v1"],
+            "motion_catalog_sha256": "d" * 64,
+            "motion_graphics": [_event()],
+        }
+    )
+
+
 def test_checkpoint_records_crash_and_resumes_only_missing_units(tmp_path: Path) -> None:
     workspace = SourceWorkspace(tmp_path, "project-1", "source-1")
     run_dir = tmp_path / "run"
@@ -144,3 +161,37 @@ def test_checkpoint_records_crash_and_resumes_only_missing_units(tmp_path: Path)
     assert receipts["video-000001"]["attempts"] == 1
     assert receipts["audio"]["attempts"] == 1
     assert output.is_file() and output.stat().st_size > 0
+
+
+def test_checkpoint_resume_preserves_creative_motion_event_and_global_ranges(tmp_path: Path) -> None:
+    workspace = SourceWorkspace(tmp_path, "project-1", "source-1")
+    run_dir = tmp_path / "creative-run"
+    (run_dir / "logs").mkdir(parents=True)
+    output = run_dir / "candidates" / "candidate-1" / "advanced.mp4"
+    backend = CrashOnceChunkBackend()
+    render_input = _creative_render_input()
+
+    with pytest.raises(MediaError, match="browser crash"):
+        render_checkpointed_candidate(
+            workspace=workspace,
+            root=tmp_path,
+            run_dir=run_dir,
+            renderer=backend,
+            render_input=render_input,
+            output=output,
+            dependency_sha256="b" * 64,
+        )
+    render_checkpointed_candidate(
+        workspace=workspace,
+        root=tmp_path,
+        run_dir=run_dir,
+        renderer=backend,
+        render_input=render_input,
+        output=output,
+        dependency_sha256="b" * 64,
+    )
+
+    assert backend.observations
+    assert all(event_ids == ["graphic-1"] for _ranges, event_ids in backend.observations)
+    assert backend.observations[0][0] == [0, 119]
+    assert backend.observations[-2][0] == [120, 124]

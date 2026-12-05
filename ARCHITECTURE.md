@@ -81,8 +81,10 @@ Owns bytes, clocks, and pictures.
   rendering. Narrative presets route only to approved motion recipes.
 - Creative motion capability extensions remain Remotion-native. The catalog can
   bind a recipe to a closed, versioned component invocation with bounded
-  parameters and an explicit fallback; the renderer never evaluates operator
-  JSX, CSS, JavaScript, shaders, or URLs. The first MotionForge-informed
+  parameters and an explicit fallback declaration; an unavailable primary
+  currently fails closed because fallback execution is not authorized until a
+  compatible fallback recipe and pre-authorization resolver are admitted. The
+  renderer never evaluates operator JSX, CSS, JavaScript, shaders, or URLs. The first MotionForge-informed
   techniques (word/line kinetic typography, image expansion reveal, and
   geometric mask reveal) are local implementations recorded in
   `docs/third_party/motionforge.lock.json`. Their recipe, implementation,
