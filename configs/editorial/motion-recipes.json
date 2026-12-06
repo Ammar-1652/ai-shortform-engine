@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "97bdd10b4cf7fd84e557260f9fd919218a9fe1d04264ad4d447383435dab1db6",
+      "content_sha256": "28c2b811ec19c6e519dc4def5320329b0a8fc01992c56ca9197debeb90fa5535",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -1368,6 +1368,160 @@
         "Bounded CSS/SVG mask with deterministic frame progress and collision-safe geometry."
       ],
       "recipe_sha256": "f0ce9274567b32f0649d16dc8d65f17dd8d73a4ab3ee51026ee52fa29a0b097a"
+    },
+    {
+      "recipe_id": "motion-text-stack-3d-v1",
+      "reference_id": "motion-ref-motionforge",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff",
+        "concept"
+      ],
+      "purposes": [
+        "key_phrase",
+        "concept",
+        "visual_reveal"
+      ],
+      "component_id": "motion-text-stack-3d-v1",
+      "fallback_component_id": "motion-kinetic-typography-v1",
+      "duration_min_us": 360000,
+      "duration_max_us": 1800000,
+      "attention_cost": "medium",
+      "readability_risk": "medium",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US",
+        "fr-FR"
+      ],
+      "compatible_profiles": [
+        "editorial-clean-v1",
+        "kinetic-caption-v1"
+      ],
+      "required_inputs": [
+        "source_evidence_ids",
+        "output_interval",
+        "display_text"
+      ],
+      "optional_inputs": [
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "depth_px",
+          "value_type": "integer",
+          "default_value": "14",
+          "minimum": 0,
+          "maximum": 80
+        },
+        {
+          "name": "layer_count",
+          "value_type": "integer",
+          "default_value": "4",
+          "minimum": 1,
+          "maximum": 8
+        },
+        {
+          "name": "perspective_permille",
+          "value_type": "integer",
+          "default_value": "900",
+          "minimum": 500,
+          "maximum": 1400
+        },
+        {
+          "name": "rotation_x_deg",
+          "value_type": "integer",
+          "default_value": "0",
+          "minimum": -20,
+          "maximum": 20
+        },
+        {
+          "name": "rotation_y_deg",
+          "value_type": "integer",
+          "default_value": "0",
+          "minimum": -20,
+          "maximum": 20
+        }
+      ],
+      "overuse_warning": "Use for one important phrase or payoff; keep depth shallow enough for fast reading.",
+      "local_modifications": [
+        "Whole-run text preserves Arabic shaping; Remotion frame-driven perspective replaces browser animation clocks."
+      ],
+      "recipe_sha256": "209d3a90ca2a90f18ddfcaceb3857f828d354ec0d376fe4f9595959dbc21d1af"
+    },
+    {
+      "recipe_id": "motion-sticky-grid-v1",
+      "reference_id": "motion-ref-motionforge",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "proof",
+        "process",
+        "product demonstration",
+        "comparison"
+      ],
+      "purposes": [
+        "visual_reveal",
+        "product_feature",
+        "process_step",
+        "comparison"
+      ],
+      "component_id": "motion-sticky-grid-v1",
+      "fallback_component_id": "motion-image-expansion-reveal-v1",
+      "duration_min_us": 600000,
+      "duration_max_us": 2400000,
+      "attention_cost": "medium",
+      "readability_risk": "medium",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US",
+        "fr-FR"
+      ],
+      "compatible_profiles": [
+        "editorial-clean-v1",
+        "product-demo-v1",
+        "kinetic-caption-v1"
+      ],
+      "required_inputs": [
+        "source_evidence_ids",
+        "output_interval",
+        "asset_id"
+      ],
+      "optional_inputs": [
+        "asset_fit"
+      ],
+      "parameters": [
+        {
+          "name": "grid_count",
+          "value_type": "integer",
+          "default_value": "3",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "name": "grid_gap_px",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 0,
+          "maximum": 80
+        },
+        {
+          "name": "grid_axis",
+          "value_type": "string",
+          "default_value": "x"
+        }
+      ],
+      "overuse_warning": "Use for a sequence of relevant examples; do not repeat one asset as if it were documentary evidence.",
+      "local_modifications": [
+        "Frame-driven card choreography with bounded item count and existing asset rights binding."
+      ],
+      "recipe_sha256": "33ff9d4be0a571ac0015330d278a6031217b2ebe68e96f8009a9bd45cad664fd"
     }
   ]
 }

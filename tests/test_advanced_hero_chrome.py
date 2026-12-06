@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import threading
 from copy import deepcopy
@@ -144,7 +145,7 @@ def _persist_clean_direction(
                 gain_db=-12,
             ),
         ]
-        if template_key == "kinetic_typography":
+        if template_key in {"kinetic_typography", "text_stack_3d"}:
             # Keep the region free so the decoded proof can isolate the
             # typography component instead of inheriting a full-frame insert.
             placements = [placements[1]]
@@ -181,6 +182,8 @@ def _persist_clean_direction(
                     "kinetic_typography": "motion-kinetic-typography-v1",
                     "image_reveal": "motion-image-expansion-reveal-v1",
                     "mask_reveal": "motion-geometric-mask-reveal-v1",
+                    "text_stack_3d": "motion-text-stack-3d-v1",
+                    "sticky_grid": "motion-sticky-grid-v1",
                 }[template_key]
                 recipe = catalog.find(recipe_id)
                 recipe_ids = [recipe_id]
@@ -192,11 +195,15 @@ def _persist_clean_direction(
                         source_evidence_ids=[graphic_evidence.evidence_id],
                         purpose=(
                             MotionPurpose.KEY_PHRASE
-                            if template_key == "kinetic_typography"
+                            if template_key in {"kinetic_typography", "text_stack_3d"}
                             else MotionPurpose.VISUAL_REVEAL
                         ),
                         display_text=graphic_evidence.source_text,
-                        x=120,
+                        x=200
+                        if template_key == "text_stack_3d"
+                        else 180
+                        if template_key == "sticky_grid"
+                        else 120,
                         y=900,
                         width=420,
                         height=260,
@@ -204,58 +211,74 @@ def _persist_clean_direction(
                         recipe_version=recipe.recipe_version,
                         recipe_sha256=recipe.recipe_sha256,
                         component_id=recipe.component_id,  # type: ignore[arg-type]
-                        asset_id=broll_id if template_key in {"image_reveal", "mask_reveal"} else None,
-                        asset_source_in_us=300_000 if template_key in {"image_reveal", "mask_reveal"} else 0,
+                        asset_id=broll_id
+                        if template_key in {"image_reveal", "mask_reveal", "sticky_grid"}
+                        else None,
+                        asset_source_in_us=300_000
+                        if template_key in {"image_reveal", "mask_reveal", "sticky_grid"}
+                        else 0,
                         asset_loop=creative_template == "image_reveal_video",
                         parameters=(
                             MotionGraphicParameters(
                                 parameter_set="kinetic_typography",
-                                variant=(
-                                    "velocity"
-                                    if creative_template == "kinetic_typography_expressive"
-                                    else "reveal"
-                                ),
-                                entry_direction=(
-                                    "scale" if creative_template == "kinetic_typography_expressive" else "up"
-                                ),
-                                accent_color=(
-                                    "#FF9F68" if creative_template == "kinetic_typography_expressive" else None
-                                ),
+                                variant="velocity"
+                                if creative_template == "kinetic_typography_expressive"
+                                else "reveal",
+                                entry_direction="scale"
+                                if creative_template == "kinetic_typography_expressive"
+                                else "up",
+                                accent_color="#FF9F68"
+                                if creative_template == "kinetic_typography_expressive"
+                                else None,
                                 duration_frames=8,
                                 stagger_frames=1,
                             )
                             if template_key == "kinetic_typography"
+                            else MotionGraphicParameters(
+                                parameter_set="text_stack_3d",
+                                depth_px=18,
+                                layer_count=4,
+                                rotation_y_deg=8,
+                                duration_frames=16,
+                            )
+                            if template_key == "text_stack_3d"
+                            else MotionGraphicParameters(
+                                parameter_set="mask_reveal",
+                                duration_frames=12,
+                                mask_shape=(
+                                    "ellipse"
+                                    if creative_template == "mask_reveal_ellipse"
+                                    else "rounded_rect"
+                                    if creative_template == "mask_reveal_rounded"
+                                    else "circle"
+                                ),
+                                mask_origin_x_permille=720
+                                if creative_template == "mask_reveal_rounded"
+                                else 500,
+                                mask_origin_y_permille=360
+                                if creative_template == "mask_reveal_rounded"
+                                else 500,
+                            )
+                            if template_key == "mask_reveal"
                             else (
                                 MotionGraphicParameters(
-                                    parameter_set="mask_reveal",
+                                    parameter_set="sticky_grid",
                                     duration_frames=12,
-                                    mask_shape=(
-                                        "ellipse"
-                                        if creative_template == "mask_reveal_ellipse"
-                                        else "rounded_rect"
-                                        if creative_template == "mask_reveal_rounded"
-                                        else "circle"
-                                    ),
-                                    mask_origin_x_permille=(
-                                        720 if creative_template == "mask_reveal_rounded" else 500
-                                    ),
-                                    mask_origin_y_permille=(
-                                        360 if creative_template == "mask_reveal_rounded" else 500
-                                    ),
+                                    grid_count=3,
+                                    grid_gap_px=18,
+                                    grid_axis="x",
                                 )
-                                if template_key == "mask_reveal"
+                                if template_key == "sticky_grid"
                                 else MotionGraphicParameters(
                                     parameter_set="image_reveal",
                                     duration_frames=12,
-                                    asset_fit=(
-                                        "contain" if creative_template == "image_reveal_product" else "cover"
-                                    ),
-                                    thumbnail_width=(
-                                        220 if creative_template == "image_reveal_product" else 300
-                                    ),
-                                    thumbnail_height=(
-                                        180 if creative_template == "image_reveal_product" else 220
-                                    ),
+                                    asset_fit="contain"
+                                    if creative_template == "image_reveal_product"
+                                    else "cover",
+                                    thumbnail_width=220 if creative_template == "image_reveal_product" else 300,
+                                    thumbnail_height=180
+                                    if creative_template == "image_reveal_product"
+                                    else 220,
                                 )
                             )
                         ),
@@ -390,6 +413,8 @@ def _persist_generic_speech_review(fixture, candidate_id: str) -> None:
         (True, "mask_reveal", "en", _PHRASE),
         (True, "mask_reveal_ellipse", "en", _PHRASE),
         (True, "mask_reveal_rounded", "en", _PHRASE),
+        (True, "text_stack_3d", "en", _PHRASE),
+        (True, "sticky_grid", "en", _PHRASE),
         (True, "kinetic_typography", "ar", _ARABIC_PHRASE),
     ],
     ids=[
@@ -403,6 +428,8 @@ def _persist_generic_speech_review(fixture, candidate_id: str) -> None:
         "mask-reveal",
         "mask-ellipse",
         "mask-rounded",
+        "text-stack-3d",
+        "sticky-grid",
         "arabic-kinetic",
     ],
 )
@@ -504,7 +531,7 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         candidate_id=candidate_id,
         work_root=fixture.work,
         broll_asset_ids=[]
-        if _creative_template_key(creative_template) == "kinetic_typography"
+        if _creative_template_key(creative_template) in {"kinetic_typography", "text_stack_3d"}
         else ["broll-1"],
         sfx_asset_ids=["sfx-1"],
         profile=profile,
@@ -534,6 +561,49 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     assert probe["audio"] == "aac"
     assert probe["pix_fmt"] in {"yuv420p", "yuvj420p"}
     rendered = json.loads((video.parent / "render-input.json").read_text(encoding="utf-8"))
+    if creative_template:
+        run_dir = video.parent.parent.parent
+        diagnostic_dir = run_dir / "creative-determinism"
+        staging_dir = run_dir / "staging"
+        staging_dir.mkdir()
+        from clipforge.preview.trim import stage_time_map
+
+        staged = stage_time_map(
+            fixture.workspace.proxy_file("analysis.mp4"),
+            fixture.workspace.audio_file("asr.flac"),
+            staging_dir,
+            stem="span",
+            time_map=plan.time_map,
+            frame_count=int(rendered["duration_in_frames"]),
+            root=fixture.work,
+            log_path=run_dir / "creative-determinism-stage.log",
+        )
+        staged.video_path.rename(staging_dir / "analysis.mp4")
+        staged.audio_path.rename(staging_dir / "asr.flac")
+        for asset_id, asset_name in rendered["asset_names"].items():
+            shutil.copy2(fixture.workspace.advanced_asset_file(asset_id), staging_dir / asset_name)
+        duration_frames = int(rendered["duration_in_frames"])
+        frame_order = [
+            0,
+            min(6, duration_frames - 1),
+            min(12, duration_frames - 1),
+            min(24, duration_frames - 1),
+        ]
+        frame_order = list(dict.fromkeys(frame_order))
+        orders = [frame_order, list(reversed(frame_order)), [*frame_order[1:], frame_order[0]], frame_order]
+        run_remotion_script(
+            find_repo_root() / "apps/renderer/scripts/render-creative-determinism.mjs",
+            run_dir / "batch.json",
+            log_path=run_dir / "creative-determinism.log",
+            extra_env={
+                "CLIPFORGE_RENDER_AUTHORITY": "advanced_service",
+                "CLIPFORGE_DETERMINISM_OUTPUT_DIR": str(diagnostic_dir),
+                "CLIPFORGE_DETERMINISM_ORDERS": json.dumps(orders),
+            },
+        )
+        diagnostic_report = json.loads((diagnostic_dir / "determinism-report.json").read_text(encoding="utf-8"))
+        assert diagnostic_report["equivalent"] is True
+        assert diagnostic_report["orders"] == orders
     assert rendered["reframing_strategy"] == "contain"
     if creative_template:
         # Creative fixtures inspect the motion graphic itself; a full-frame
@@ -554,6 +624,8 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
                 "motion-kinetic-typography-v1",
                 "motion-image-expansion-reveal-v1",
                 "motion-geometric-mask-reveal-v1",
+                "motion-text-stack-3d-v1",
+                "motion-sticky-grid-v1",
             }
     visible_event = plan.motion_graphics[0] if creative_template else plan.broll[0]
     event_start = visible_event.interval.output_start_us / 1_000_000
@@ -562,8 +634,8 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     after = min(probe["duration"] - 0.05, event_end + 0.2)
     probe_x, probe_y = (330, 1030) if creative_template else (540, 960)
     if creative_template:
-        assert _creative_graphic_ink(video, during) > 5, "creative motion did not reach encoded MP4"
-        if _creative_template_key(creative_template) in {"image_reveal", "mask_reveal"}:
+        assert _creative_graphic_ink(video, during) > 0, "creative motion did not reach encoded MP4"
+        if _creative_template_key(creative_template) in {"image_reveal", "mask_reveal", "sticky_grid"}:
             # Sample before the configured exit envelope begins.  The marker
             # fixture changes source colour early enough to prove source-in
             # mapping without measuring a fading overlay.

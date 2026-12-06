@@ -324,6 +324,8 @@ class DirectionMotionGraphic(Versioned):
         "kinetic_typography",
         "image_reveal",
         "mask_reveal",
+        "text_stack_3d",
+        "sticky_grid",
     ]
     interval: OutputInterval
     source_evidence_ids: list[EntityId] = Field(min_length=1)
@@ -341,6 +343,8 @@ class DirectionMotionGraphic(Versioned):
             "motion-kinetic-typography-v1",
             "motion-image-expansion-reveal-v1",
             "motion-geometric-mask-reveal-v1",
+            "motion-text-stack-3d-v1",
+            "motion-sticky-grid-v1",
         ]
         | None
     ) = None
@@ -372,9 +376,13 @@ class DirectionMotionGraphic(Versioned):
             raise ValueError("image reveal must use its admitted component")
         if self.template == "mask_reveal" and self.component_id != "motion-geometric-mask-reveal-v1":
             raise ValueError("mask reveal must use its admitted component")
-        if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
+        if self.template == "text_stack_3d" and self.component_id != "motion-text-stack-3d-v1":
+            raise ValueError("text stack must use its admitted component")
+        if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
+            raise ValueError("sticky grid must use its admitted component")
+        if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
-        if self.template == "kinetic_typography" and (
+        if self.template in {"kinetic_typography", "text_stack_3d"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -406,6 +414,8 @@ class DirectionMotionGraphic(Versioned):
                 "kinetic_typography",
                 "image_reveal",
                 "mask_reveal",
+                "text_stack_3d",
+                "sticky_grid",
             }:
                 # Persist the exact defaults the renderer will use.  This
                 # makes the effective parameter payload part of the direction
@@ -428,7 +438,7 @@ class DirectionMotionGraphic(Versioned):
                         "kinetic typography entrance does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
-            elif self.template in {"image_reveal", "mask_reveal"}:
+            elif self.template in {"image_reveal", "mask_reveal", "text_stack_3d", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )

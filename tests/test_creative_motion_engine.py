@@ -74,12 +74,18 @@ def _event(**overrides: object) -> MotionGraphicEvent:
 
 def test_motionforge_recipes_are_admitted_and_bound_to_local_components() -> None:
     catalog = MotionCatalog.load()
-    assert len(catalog.document.recipes) == 24
+    assert len(catalog.document.recipes) == 26
     assert catalog.find("motion-kinetic-typography-v1").component_id == "motion-kinetic-typography-v1"
     assert catalog.find("motion-image-expansion-reveal-v1").fallback_component_id == (
         "motion-geometric-mask-reveal-v1"
     )
     assert catalog.find("motion-geometric-mask-reveal-v1").supports_rtl is True
+    assert catalog.find("motion-text-stack-3d-v1").component_id == "motion-text-stack-3d-v1"
+    assert catalog.find("motion-sticky-grid-v1").required_inputs == [
+        "source_evidence_ids",
+        "output_interval",
+        "asset_id",
+    ]
 
 
 def test_fallback_is_fail_closed_before_authorization() -> None:
@@ -114,6 +120,42 @@ def test_asset_motion_event_requires_a_rights_bound_asset_reference() -> None:
         asset_id="asset-graphic-1",
     )
     assert image.asset_id == "asset-graphic-1"
+
+
+def test_dimensional_and_spatial_motion_events_have_closed_parameter_sets() -> None:
+    text = _event(
+        template="text_stack_3d",
+        component_id="motion-text-stack-3d-v1",
+        recipe_id="motion-text-stack-3d-v1",
+        recipe_version="1.0.0",
+        x=200,
+        width=420,
+        parameters=MotionGraphicParameters(
+            parameter_set="text_stack_3d",
+            depth_px=18,
+            layer_count=4,
+            perspective_permille=900,
+            rotation_y_deg=8,
+            duration_frames=16,
+        ),
+    )
+    assert text.parameters is not None and text.parameters.parameter_set == "text_stack_3d"
+    with pytest.raises(ValueError, match="unsupported"):
+        MotionGraphicParameters(parameter_set="text_stack_3d", grid_count=4).validate_for_template(
+            "text_stack_3d"
+        )
+    sticky = _event(
+        template="sticky_grid",
+        component_id="motion-sticky-grid-v1",
+        recipe_id="motion-sticky-grid-v1",
+        recipe_version="1.0.0",
+        asset_id="asset-graphic-1",
+        asset_media_type="image",
+        x=180,
+        width=420,
+        parameters=MotionGraphicParameters(parameter_set="sticky_grid", grid_count=3, grid_axis="x"),
+    )
+    assert sticky.asset_id == "asset-graphic-1"
 
 
 def test_unbound_parameters_are_rejected_for_legacy_graphics() -> None:

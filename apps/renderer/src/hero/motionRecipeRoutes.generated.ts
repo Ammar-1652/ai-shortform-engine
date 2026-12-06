@@ -31,4 +31,6 @@ export const GENERATED_MOTION_RECIPE_ROUTES: Record<string, GeneratedMotionRecip
   "motion-kinetic-typography-v1": { componentId: "motion-kinetic-typography-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "cb7bfdb4db3c6aea9c82047189d7b224b803cd6acc8725405de5a790419a2ab6" },
   "motion-image-expansion-reveal-v1": { componentId: "motion-image-expansion-reveal-v1", fallbackComponentId: "motion-geometric-mask-reveal-v1", recipeVersion: "1.0.0", recipeSha256: "91cfc72a7b50889684a3e65604128a2a8cab9125a16963c058cd104e3c7d5f2d" },
   "motion-geometric-mask-reveal-v1": { componentId: "motion-geometric-mask-reveal-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "f0ce9274567b32f0649d16dc8d65f17dd8d73a4ab3ee51026ee52fa29a0b097a" },
+  "motion-text-stack-3d-v1": { componentId: "motion-text-stack-3d-v1", fallbackComponentId: "motion-kinetic-typography-v1", recipeVersion: "1.0.0", recipeSha256: "209d3a90ca2a90f18ddfcaceb3857f828d354ec0d376fe4f9595959dbc21d1af" },
+  "motion-sticky-grid-v1": { componentId: "motion-sticky-grid-v1", fallbackComponentId: "motion-image-expansion-reveal-v1", recipeVersion: "1.0.0", recipeSha256: "33ff9d4be0a571ac0015330d278a6031217b2ebe68e96f8009a9bd45cad664fd" },
 };

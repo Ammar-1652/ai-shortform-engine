@@ -319,6 +319,59 @@ def test_motion_trajectory_collision_blocks_graphic_over_face() -> None:
     assert "intersects a protected visual region" in evidence.note
 
 
+def test_motion_trajectory_collision_blocks_faceless_source_text() -> None:
+    base = _document()
+    option = base.options[0].model_copy(
+        update={
+            "evidence": [
+                item.model_copy(update={"visual_scene_ids": ["scene-0"]}) for item in base.options[0].evidence
+            ],
+            "source_native_text": [
+                SourceNativeText(
+                    region_id="source-title",
+                    interval=OutputInterval(output_start_us=0, output_end_us=1_000_000),
+                    text="The source",
+                    visual_scene_ids=["scene-0"],
+                    note="Measured source-native title.",
+                    output_region=DirectionPlacementRegion(x=120, y=300, width=480, height=240),
+                    geometry_dependency_sha256="a" * 64,
+                )
+            ],
+            "motion_graphics": [
+                DirectionMotionGraphic(
+                    graphic_id="graphic-faceless-collision",
+                    template="business_identity",
+                    interval=OutputInterval(output_start_us=0, output_end_us=1_000_000),
+                    source_evidence_ids=[base.options[0].evidence[0].evidence_id],
+                    purpose=MotionPurpose.CONCEPT,
+                    display_text="The source",
+                    x=120,
+                    y=300,
+                    width=480,
+                    height=240,
+                )
+            ],
+        }
+    )
+    visual = visual_document(
+        3_000_000,
+        [(0, 3_000_000)],
+        source_sha256="a" * 64,
+        proxy_sha256="b" * 64,
+        faces=False,
+    )
+    treated = materialize_treatment(
+        option,
+        _aligned_words(),
+        PresetCatalog.load().find("clean_explainer"),
+        visual=visual,
+    )
+    evidence = treated.treatment_decisions[0].visual_evidence
+    assert evidence is not None
+    assert evidence.collision_status == "blocked"
+    assert "intersects a protected visual region" in evidence.note
+
+
 def test_shared_policy_evaluator_rejects_unbound_asset_placement() -> None:
     option = _document().options[0]
     placement = DirectionAssetPlacement(

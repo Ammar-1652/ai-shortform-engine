@@ -436,17 +436,20 @@ def _visual_evidence(
         ),
     ]
     all_regions = [*base_regions, *platform_rails, *native_regions, *broll_regions, *motion_graphic_regions]
+    graphic_collision = _motion_graphic_collision(motion_graphic_regions, all_regions)
     if visual is None or not scene_ids:
         return TreatmentVisualEvidence(
             visual_scene_ids=scene_ids,
             protected_region_ids=[item.region_id for item in all_regions],
-            collision_status="blocked" if unsafe_motion_graphics else "unknown",
+            collision_status="blocked" if unsafe_motion_graphics or graphic_collision else "unknown",
             relevance_status="unknown",
             regions=all_regions,
             role_evidence=_role_evidence(option, all_regions, faces_present=False, visual_available=False),
             note=(
                 "motion trajectory leaves the selected safe region"
                 if unsafe_motion_graphics
+                else "motion graphic trajectory intersects a protected visual region"
+                if graphic_collision
                 else "visual geometry was not available for deterministic treatment planning"
             ),
         )
@@ -465,13 +468,15 @@ def _visual_evidence(
         return TreatmentVisualEvidence(
             visual_scene_ids=scene_ids,
             protected_region_ids=protected,
-            collision_status="blocked" if unsafe_motion_graphics else "clear",
+            collision_status="blocked" if unsafe_motion_graphics or graphic_collision else "clear",
             relevance_status="unknown",
             regions=all_regions,
             role_evidence=_role_evidence(option, all_regions, faces_present=False, visual_available=True),
             note=(
                 "motion trajectory leaves the selected safe region"
                 if unsafe_motion_graphics
+                else "motion graphic trajectory intersects a protected visual region"
+                if graphic_collision
                 else "reviewed scenes contain no detected face geometry"
             ),
         )
@@ -491,14 +496,7 @@ def _visual_evidence(
     # through a face, source-native title, caption, logo, or CTA.  Check the
     # conservative occupied region against those measured regions before the
     # treatment is authorized.
-    protected_roles = {"face", "active_subject", "source_text", "logo", "cta", "caption"}
-    graphic_regions = [item for item in motion_graphic_regions]
-    graphic_collision = any(
-        _rectangles_overlap(graphic, protected) and _intervals_overlap(graphic.interval, protected.interval)
-        for graphic in graphic_regions
-        for protected in final_regions
-        if protected.role in protected_roles
-    )
+    graphic_collision = _motion_graphic_collision(motion_graphic_regions, final_regions)
     return TreatmentVisualEvidence(
         visual_scene_ids=scene_ids,
         protected_region_ids=protected,
@@ -634,6 +632,21 @@ def _rectangles_overlap(left: TreatmentRegion, right: TreatmentRegion) -> bool:
         and right.x < left.x + left.width
         and left.y < right.y + right.height
         and right.y < left.y + left.height
+    )
+
+
+def _motion_graphic_collision(graphics: Sequence[TreatmentRegion], regions: Sequence[TreatmentRegion]) -> bool:
+    """Check graphic envelopes against every measured protected role.
+
+    Face detections are one protected role, not the prerequisite for checking
+    source text, captions, logos, CTAs, or active-subject geometry.
+    """
+    protected_roles = {"face", "active_subject", "source_text", "logo", "cta", "caption"}
+    return any(
+        _rectangles_overlap(graphic, protected) and _intervals_overlap(graphic.interval, protected.interval)
+        for graphic in graphics
+        for protected in regions
+        if protected.role in protected_roles
     )
 
 

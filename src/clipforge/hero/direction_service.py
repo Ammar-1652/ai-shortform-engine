@@ -892,8 +892,16 @@ def validate_source_evidence(
                 "kinetic_typography": (),
                 "image_reveal": (),
                 "mask_reveal": (),
+                "text_stack_3d": (),
+                "sticky_grid": (),
             }[graphic.template]
-            if graphic.template in {"kinetic_typography", "image_reveal", "mask_reveal"}:
+            if graphic.template in {
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal",
+                "text_stack_3d",
+                "sticky_grid",
+            }:
                 # The new recipes still require exact source evidence and a
                 # reviewed interval. Their semantic purpose is carried by the
                 # selected recipe and direction evidence, not invented terms.

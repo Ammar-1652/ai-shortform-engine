@@ -1024,6 +1024,8 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           graphic.template !== "kinetic_typography" &&
           graphic.template !== "image_reveal" &&
           graphic.template !== "mask_reveal" &&
+          graphic.template !== "text_stack_3d" &&
+          graphic.template !== "sticky_grid" &&
           graphic.template !== "credit_card" &&
           graphic.template !== "travel_postcard" &&
           graphic.template !== "business_identity" &&
@@ -1050,7 +1052,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           ) {
             throw new Error("motion graphic resolution or geometry identity is stale");
           }
-          if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal") && !graphic.asset_id) {
+          if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal" || graphic.template === "sticky_grid") && !graphic.asset_id) {
             throw new Error("creative motion asset reveal requires an asset binding");
           }
         }

@@ -1,4 +1,4 @@
-import { Img, interpolate, Sequence, useCurrentFrame, useVideoConfig, staticFile, Video } from "remotion";
+import { Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
 import type { CSSProperties } from "react";
 
 import { frameAtOrAfter } from "./program-frames.js";
@@ -61,21 +61,46 @@ function GraphicAsset({
   eventDurationFrames: number;
   loop?: boolean;
 }) {
-  const frame = useCurrentFrame();
+  return (
+    <Sequence from={eventStartFrame} durationInFrames={eventDurationFrames}>
+      <GraphicAssetPlayback
+        name={name}
+        fit={fit}
+        sourceInUs={sourceInUs}
+        durationUs={durationUs}
+        mediaType={mediaType}
+        loop={loop}
+      />
+    </Sequence>
+  );
+}
+
+function GraphicAssetPlayback({
+  name,
+  fit,
+  sourceInUs = 0,
+  durationUs,
+  mediaType,
+  loop = false,
+}: Omit<Parameters<typeof GraphicAsset>[0], "eventStartFrame" | "eventDurationFrames">) {
+  // This hook is deliberately inside the Sequence descendant.  A hook in the
+  // parent runs on the global composition clock and cannot observe the local
+  // event frame created by the returned Sequence.
+  const localFrame = useCurrentFrame();
   const source = staticFile(safeAssetName(name));
   const normalizedSourceInUs = typeof sourceInUs === "number" ? sourceInUs : 0;
   const sourceStart = creativeAssetSourceStartFrame(normalizedSourceInUs);
-  // Remotion's Sequence establishes the event-local frame clock for this
-  // child.  Subtracting the global event start a second time would make a
-  // nonzero event appear to have an unlimited source tail and would break
-  // end-of-asset handling after a resumed render unit.
-  const localFrame = frame;
+  const sourceDuration = typeof durationUs === "number" ? frameAtOrAfter(durationUs) : undefined;
+  const availableFrames = sourceDuration === undefined ? undefined : Math.max(0, sourceDuration - sourceStart);
+  const playbackStart =
+    loop && availableFrames && availableFrames > 0
+      ? sourceStart + (localFrame % availableFrames)
+      : sourceStart;
   const visible = creativeAssetVisibleAtLocalFrame(localFrame, normalizedSourceInUs, durationUs, loop) ? 1 : 0;
   const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain", opacity: visible };
-  const content = mediaType === "video"
-    ? <Video src={source} muted loop={loop} startFrom={sourceStart} style={style} />
+  return mediaType === "video"
+    ? <OffthreadVideo src={source} muted startFrom={playbackStart} style={style} />
     : <Img src={source} style={style} />;
-  return <Sequence from={eventStartFrame} durationInFrames={eventDurationFrames}>{content}</Sequence>;
 }
 
 function baseBox(graphic: MotionGraphic): CSSProperties {
@@ -87,10 +112,68 @@ export function CreativeMotionGraphic({ graphic, assetName, fontFamily, accent =
   const { fps } = useVideoConfig();
   if (fps !== 30) throw new Error("creative motion requires the canonical 30/1 program grid");
   if (graphic.template === "kinetic_typography") return <KineticTypography graphic={graphic} fontFamily={fontFamily} accent={accent} />;
+  if (graphic.template === "text_stack_3d") return <TextStack3D graphic={graphic} fontFamily={fontFamily} accent={accent} />;
   const filename = safeAssetName(assetName);
   if (graphic.template === "image_reveal") return <ImageExpansionReveal graphic={graphic} assetName={filename} accent={accent} />;
   if (graphic.template === "mask_reveal") return <GeometricMaskReveal graphic={graphic} assetName={filename} accent={accent} />;
+  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} accent={accent} />;
   throw new Error(`unsupported creative motion template ${String(graphic.template)}`);
+}
+
+function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const layers = Math.max(1, Math.min(8, graphic.parameters?.layer_count ?? 4));
+  const depth = graphic.parameters?.depth_px ?? 14;
+  const perspective = graphic.parameters?.perspective_permille ?? 900;
+  const rx = graphic.parameters?.rotation_x_deg ?? 0;
+  const ry = graphic.parameters?.rotation_y_deg ?? 0;
+  const isRtl = (graphic.language ?? "en-US").toLowerCase().startsWith("ar");
+  const textStyle: CSSProperties = {
+    ...baseBox(graphic), display: "flex", alignItems: "center", justifyContent: "center",
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
+    fontWeight: 900, lineHeight: 1.05, textAlign: isRtl ? "right" : "left", direction: isRtl ? "rtl" : "ltr",
+    unicodeBidi: "plaintext", perspective: `${perspective}px`, opacity: p * exit, overflow: "visible",
+  };
+  const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
+  return <div style={textStyle} aria-hidden="true">
+    <div style={{ position: "relative", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+      {Array.from({ length: layers }, (_, index) => {
+        const layer = layers - index;
+        return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;
+      })}
+    </div>
+  </div>;
+}
+
+function StickyGrid({ graphic, assetName, accent }: Props) {
+  const stagedAsset = safeAssetName(assetName);
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const count = Math.max(1, Math.min(4, graphic.parameters?.grid_count ?? 3));
+  const gap = graphic.parameters?.grid_gap_px ?? 24;
+  const axis = graphic.parameters?.grid_axis ?? "x";
+  const width = graphic.width ?? 420;
+  const height = graphic.height ?? 300;
+  const itemWidth = axis === "x" ? Math.max(120, Math.floor((width - gap * (count - 1)) / count)) : width;
+  const itemHeight = axis === "y" ? Math.max(100, Math.floor((height - gap * (count - 1)) / count)) : height;
+  return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => {
+      const progress = clamp(p * 1.2 - index * 0.12);
+      const travel = (1 - progress) * (axis === "x" ? 52 : 42);
+      const left = axis === "x" ? index * (itemWidth + gap) : 0;
+      const top = axis === "y" ? index * (itemHeight + gap) : 0;
+      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
+        <GraphicAsset name={stagedAsset} fit={graphic.parameters?.asset_fit ?? "cover"} sourceInUs={graphic.asset_source_in_us} durationUs={graphic.asset_duration_us} mediaType={graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={graphic.asset_loop} />
+      </div>;
+    })}
+  </div>;
 }
 
 function KineticTypography({ graphic, fontFamily, accent = "#f6c875" }: Props) {

@@ -210,6 +210,8 @@ class MotionGraphicEvent(Versioned):
         "kinetic_typography",
         "image_reveal",
         "mask_reveal",
+        "text_stack_3d",
+        "sticky_grid",
     ]
     interval: OutputInterval
     purpose: MotionPurpose
@@ -231,6 +233,8 @@ class MotionGraphicEvent(Versioned):
             "motion-kinetic-typography-v1",
             "motion-image-expansion-reveal-v1",
             "motion-geometric-mask-reveal-v1",
+            "motion-text-stack-3d-v1",
+            "motion-sticky-grid-v1",
         ]
         | None
     ) = None
@@ -255,6 +259,8 @@ class MotionGraphicEvent(Versioned):
                 "kinetic_typography",
                 "image_reveal",
                 "mask_reveal",
+                "text_stack_3d",
+                "sticky_grid",
             }
         ):
             self.parameters = MotionGraphicParameters(parameter_set=self.template)
@@ -289,13 +295,17 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("image reveal must use its admitted component")
         if self.template == "mask_reveal" and self.component_id != "motion-geometric-mask-reveal-v1":
             raise ValueError("mask reveal must use its admitted component")
-        if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
+        if self.template == "text_stack_3d" and self.component_id != "motion-text-stack-3d-v1":
+            raise ValueError("text stack must use its admitted component")
+        if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
+            raise ValueError("sticky grid must use its admitted component")
+        if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
-        if self.template in {"image_reveal", "mask_reveal"} and self.asset_media_type is None:
+        if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_media_type is None:
             raise ValueError("asset motion graphics require verified media type")
         if self.asset_media_type == "video" and self.asset_duration_us is None:
             raise ValueError("video motion graphics require probed media duration")
-        if self.template == "kinetic_typography" and (
+        if self.template in {"kinetic_typography", "text_stack_3d"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -309,6 +319,8 @@ class MotionGraphicEvent(Versioned):
                 "kinetic_typography",
                 "image_reveal",
                 "mask_reveal",
+                "text_stack_3d",
+                "sticky_grid",
             }
         ):
             self.parameters = self.parameters.effective_for_template(self.template)
@@ -336,6 +348,18 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError("kinetic typography trajectory crosses the horizontal safe region")
             if self.y - travel < 270 or self.y + self.height + travel > 1480:
                 raise ValueError("kinetic typography trajectory crosses the protected caption region")
+        if self.template in {"text_stack_3d", "sticky_grid"} and self.parameters is not None:
+            left, top, right, bottom = motion_graphic_occupied_bounds(
+                template=self.template,
+                x=self.x,
+                y=self.y,
+                width=self.width,
+                height=self.height,
+                parameters=self.parameters,
+                safe_region_id="platform-resilient-portrait-v1",
+            )
+            if left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
+                raise ValueError(f"{self.template} trajectory crosses the protected graphic region")
         if self.recipe_id is not None and self.geometry_dependency_sha256 is not None:
             expected_geometry = motion_graphic_geometry_digest(
                 template=self.template,
@@ -374,14 +398,14 @@ class MotionGraphicEvent(Versioned):
                         "kinetic typography entrance does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
-            elif self.template in {"image_reveal", "mask_reveal"}:
+            elif self.template in {"image_reveal", "mask_reveal", "text_stack_3d", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
                 needed = self.parameters.duration_frames + self.parameters.exit_frames
                 if needed > span_frames:
                     raise ValueError(
-                        f"{self.template} reveal does not fit its authorized interval; "
+                        f"{self.template} treatment does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
         return self
@@ -439,7 +463,13 @@ def motion_graphic_occupied_bounds(
     includes translation, blur, shadow and the stretching envelope.
     """
     params = parameters
-    if params is not None and template in {"kinetic_typography", "image_reveal", "mask_reveal"}:
+    if params is not None and template in {
+        "kinetic_typography",
+        "image_reveal",
+        "mask_reveal",
+        "text_stack_3d",
+        "sticky_grid",
+    }:
         params = params.effective_for_template(template)
     margin = 40
     if template == "image_reveal" and params is not None:
@@ -454,6 +484,27 @@ def motion_graphic_occupied_bounds(
         top = y - travel - margin
         right = x + width + travel + stretch_x
         bottom = y + height + travel + margin
+    elif template == "text_stack_3d" and params is not None:
+        depth = params.depth_px * params.layer_count + margin
+        # The perspective treatment is deliberately bounded; this envelope is
+        # conservative for the admitted +/-20 degree rotations.
+        rotation_margin = round(max(width, height) * 0.08)
+        left = x - depth - rotation_margin
+        top = y - depth - rotation_margin
+        right = x + width + depth + rotation_margin
+        bottom = y + height + depth + rotation_margin
+    elif template == "sticky_grid" and params is not None:
+        # The renderer divides the declared box among cards; the grid stays
+        # inside that box while cards translate into place by a bounded amount.
+        travel = 52 if params.grid_axis == "x" else 42
+        left, top = x - margin, y - margin
+        right, bottom = x + width + margin, y + height + margin
+        if params.grid_axis == "x":
+            left -= travel
+            right += travel
+        else:
+            top -= travel
+            bottom += travel
     else:
         left = x - margin
         top = y - margin

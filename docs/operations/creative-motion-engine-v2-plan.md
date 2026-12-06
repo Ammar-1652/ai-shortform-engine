@@ -136,3 +136,19 @@ verification item. Generic fallback execution and GPU/shader effects remain
 fail-closed/deferred. Exact-head CI, an authorized real-source comparison, and
 human final playback are release gates and are not inferred from automated
 tests.
+
+## Round 38 implementation note
+
+The first expansion tranche is wired into the existing contracts rather than
+introduced as a second renderer: `text_stack_3d` provides bounded whole-run
+dimensional typography, and `sticky_grid` provides bounded frame-driven
+spatial asset choreography. Both use generated recipe routes, closed
+component parameters, source evidence, protected geometry, rights-bound staged
+assets, and the existing Advanced Hero authorization path. The existing typed
+`DiagramEvent` remains the semantic comparison/process/callout capability.
+
+The owner review package and synthetic proof artifacts are local under
+`var/work/creative-motion-gallery`; an authorized real-source comparison,
+human playback approval, exact-head GitHub CI, generic fallback execution, and
+GPU effects remain separate gates. The next expansion should be selected from
+actual visual deficiencies after those artifacts are reviewed.

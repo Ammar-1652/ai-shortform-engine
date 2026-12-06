@@ -994,7 +994,9 @@
               "enum": [
                 "motion-kinetic-typography-v1",
                 "motion-image-expansion-reveal-v1",
-                "motion-geometric-mask-reveal-v1"
+                "motion-geometric-mask-reveal-v1",
+                "motion-text-stack-3d-v1",
+                "motion-sticky-grid-v1"
               ],
               "type": "string"
             },
@@ -1175,7 +1177,9 @@
             "quran_challenge",
             "kinetic_typography",
             "image_reveal",
-            "mask_reveal"
+            "mask_reveal",
+            "text_stack_3d",
+            "sticky_grid"
           ],
           "title": "Template",
           "type": "string"
@@ -1240,6 +1244,13 @@
           "title": "Asset Fit",
           "type": "string"
         },
+        "depth_px": {
+          "default": 14,
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Depth Px",
+          "type": "integer"
+        },
         "duration_frames": {
           "default": 18,
           "maximum": 90,
@@ -1264,6 +1275,36 @@
           "maximum": 30,
           "minimum": 1,
           "title": "Exit Frames",
+          "type": "integer"
+        },
+        "grid_axis": {
+          "default": "x",
+          "enum": [
+            "x",
+            "y"
+          ],
+          "title": "Grid Axis",
+          "type": "string"
+        },
+        "grid_count": {
+          "default": 3,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Grid Count",
+          "type": "integer"
+        },
+        "grid_gap_px": {
+          "default": 24,
+          "maximum": 80,
+          "minimum": 0,
+          "title": "Grid Gap Px",
+          "type": "integer"
+        },
+        "layer_count": {
+          "default": 4,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Layer Count",
           "type": "integer"
         },
         "mask_origin_x_permille": {
@@ -1296,7 +1337,9 @@
               "enum": [
                 "kinetic_typography",
                 "image_reveal",
-                "mask_reveal"
+                "mask_reveal",
+                "text_stack_3d",
+                "sticky_grid"
               ],
               "type": "string"
             },
@@ -1307,11 +1350,32 @@
           "default": null,
           "title": "Parameter Set"
         },
+        "perspective_permille": {
+          "default": 900,
+          "maximum": 1400,
+          "minimum": 500,
+          "title": "Perspective Permille",
+          "type": "integer"
+        },
         "read_hold_frames": {
           "default": 2,
           "maximum": 30,
           "minimum": 0,
           "title": "Read Hold Frames",
+          "type": "integer"
+        },
+        "rotation_x_deg": {
+          "default": 0,
+          "maximum": 20,
+          "minimum": -20,
+          "title": "Rotation X Deg",
+          "type": "integer"
+        },
+        "rotation_y_deg": {
+          "default": 0,
+          "maximum": 20,
+          "minimum": -20,
+          "title": "Rotation Y Deg",
           "type": "integer"
         },
         "schema_version": {

@@ -50,7 +50,16 @@ class MotionParameter(Versioned):
 class MotionGraphicParameters(Versioned):
     """Closed, bounded values for admitted frame-driven motion components."""
 
-    parameter_set: Literal["kinetic_typography", "image_reveal", "mask_reveal"] | None = None
+    parameter_set: (
+        Literal[
+            "kinetic_typography",
+            "image_reveal",
+            "mask_reveal",
+            "text_stack_3d",
+            "sticky_grid",
+        ]
+        | None
+    ) = None
     accent_color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     variant: Literal["velocity", "reveal", "stretching"] = "velocity"
     entry_direction: Literal["up", "down", "left", "right", "scale"] = "up"
@@ -67,6 +76,14 @@ class MotionGraphicParameters(Versioned):
     thumbnail_width: int = Field(default=300, ge=80, le=1080)
     thumbnail_height: int = Field(default=220, ge=80, le=1920)
     asset_fit: Literal["cover", "contain"] = "cover"
+    depth_px: int = Field(default=14, ge=0, le=80)
+    layer_count: int = Field(default=4, ge=1, le=8)
+    perspective_permille: int = Field(default=900, ge=500, le=1400)
+    rotation_x_deg: int = Field(default=0, ge=-20, le=20)
+    rotation_y_deg: int = Field(default=0, ge=-20, le=20)
+    grid_count: int = Field(default=3, ge=1, le=4)
+    grid_gap_px: int = Field(default=24, ge=0, le=80)
+    grid_axis: Literal["x", "y"] = "x"
 
     def validate_for_template(self, template: str) -> None:
         """Reject explicitly supplied fields that the selected component ignores."""
@@ -94,6 +111,25 @@ class MotionGraphicParameters(Versioned):
                 "mask_shape",
                 "mask_origin_x_permille",
                 "mask_origin_y_permille",
+                "asset_fit",
+            },
+            "text_stack_3d": {
+                "duration_frames",
+                "exit_frames",
+                "accent_color",
+                "depth_px",
+                "layer_count",
+                "perspective_permille",
+                "rotation_x_deg",
+                "rotation_y_deg",
+            },
+            "sticky_grid": {
+                "duration_frames",
+                "exit_frames",
+                "accent_color",
+                "grid_count",
+                "grid_gap_px",
+                "grid_axis",
                 "asset_fit",
             },
         }.get(template)

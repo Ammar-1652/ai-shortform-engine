@@ -3,7 +3,7 @@ import { frameAtOrAfter } from "./program-frames.js";
 
 export type MotionGraphic = {
   event_id?: string;
-  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal";
+  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
   recipe_id?: string;
   recipe_version?: string;
   recipe_sha256?: string;
@@ -11,14 +11,14 @@ export type MotionGraphic = {
   resolved_component_id?: string;
   resolution_reason?: "primary_available" | "reviewed_fallback";
   geometry_dependency_sha256?: string;
-  component_id?: "motion-kinetic-typography-v1" | "motion-image-expansion-reveal-v1" | "motion-geometric-mask-reveal-v1";
+  component_id?: "motion-kinetic-typography-v1" | "motion-image-expansion-reveal-v1" | "motion-geometric-mask-reveal-v1" | "motion-text-stack-3d-v1" | "motion-sticky-grid-v1";
   asset_id?: string;
   asset_media_type?: "image" | "video";
   asset_source_in_us?: number;
   asset_duration_us?: number;
   asset_loop?: boolean;
   parameters?: {
-    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal";
+    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
     accent_color?: string;
     variant?: "velocity" | "reveal" | "stretching";
     entry_direction?: "up" | "down" | "left" | "right" | "scale";
@@ -35,6 +35,14 @@ export type MotionGraphic = {
     thumbnail_width?: number;
     thumbnail_height?: number;
     asset_fit?: "cover" | "contain";
+    depth_px?: number;
+    layer_count?: number;
+    perspective_permille?: number;
+    rotation_x_deg?: number;
+    rotation_y_deg?: number;
+    grid_count?: number;
+    grid_gap_px?: number;
+    grid_axis?: "x" | "y";
   };
   language?: string;
   interval?: { output_start_us?: number; output_end_us?: number };

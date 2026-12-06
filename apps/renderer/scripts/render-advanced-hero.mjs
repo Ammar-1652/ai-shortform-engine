@@ -256,11 +256,15 @@ for (const item of batch.items) {
     "kinetic_typography",
     "image_reveal",
     "mask_reveal",
+    "text_stack_3d",
+    "sticky_grid",
   ]);
   const creativeMotionComponents = new Map([
     ["kinetic_typography", "motion-kinetic-typography-v1"],
     ["image_reveal", "motion-image-expansion-reveal-v1"],
     ["mask_reveal", "motion-geometric-mask-reveal-v1"],
+    ["text_stack_3d", "motion-text-stack-3d-v1"],
+    ["sticky_grid", "motion-sticky-grid-v1"],
   ]);
   for (const graphic of input.motion_graphics ?? []) {
     if (!graphic || !motionGraphicTemplates.has(graphic.template)) {
@@ -289,7 +293,7 @@ for (const item of batch.items) {
       ) {
         throw new Error("creative motion graphic recipe binding is missing or stale");
       }
-      if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal") && (
+      if ((graphic.template === "image_reveal" || graphic.template === "mask_reveal" || graphic.template === "sticky_grid") && (
         typeof graphic.asset_id !== "string" ||
         typeof input.asset_names?.[graphic.asset_id] !== "string"
       )) {

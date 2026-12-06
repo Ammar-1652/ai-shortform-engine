@@ -55,3 +55,34 @@ GPU/shader effects, a real authorized campaign comparison, exact-head CI, and
 human final playback approval are not silently promoted to complete.
 
 No correction-pass row is promoted to complete solely from a plan document.
+
+## Round 38 creative expansion
+
+Base reviewed head: `483bd1583314bea69cf76d32e4259b1fc0b1fc60`.
+
+| Gate | Status | Evidence / boundary |
+| --- | --- | --- |
+| Event-local asset playback | implemented | `GraphicAssetPlayback` now reads `useCurrentFrame()` inside the event-local `Sequence`; `OffthreadVideo` receives source-in and bounded loop frames. Browser fixtures exercise nonzero event starts and decoded output. |
+| Faceless protected-region collision | implemented | `treatment.py` evaluates source text, captions, active subject, logo and CTA regions before the no-face return. `test_motion_trajectory_collision_blocks_faceless_source_text` covers the regression. |
+| Renderer-level frame-order diagnostic | implemented | `apps/renderer/scripts/render-creative-determinism.mjs` validates the authorized batch, then renders the isolated `CreativeMotionDiagnostic` Remotion composition in sequential, reverse, rotated and repeated orders. The diagnostic cannot produce a delivery artifact. |
+| Dimensional typography | implemented and browser-verified | `text_stack_3d` / `motion-text-stack-3d-v1` are typed, cataloged, statically dispatched and rendered in the browser fixture. Whole-run text preserves complex-script shaping; depth and perspective are bounded. |
+| Spatial asset choreography | implemented and browser-verified | `sticky_grid` / `motion-sticky-grid-v1` use deterministic two-to-four-card movement inside one declared box with existing rights-bound asset staging. The fixture verifies an actual encoded output. |
+| Semantic graphics | supported by existing typed primitives | Existing `DiagramEvent` remains the source-grounded comparison/process/callout path; Round 38 guidance documents when to select it instead of inventing a decorative graphic. |
+| Owner review package | implemented | ZIP: `var/work/creative-motion-gallery/round38-creative-gallery-review.zip`; SHA-256 `0c28df1d6650163ba313c85bf4c6c79e40c5d0ba3939883519fc72d7678d1b5c`. It contains the original nine gallery videos plus Round 38 text-stack/sticky-grid outputs, stills, manifests, HTML guide, and performance report. |
+| Real-source A/B/C campaign comparison | blocked externally | No newly revalidated owned 20–35 second source with release-ready rights evidence was available in this local execution context. Synthetic and controlled fixtures are labeled as such; no campaign approval is claimed. |
+| Human visual/listening approval | pending by design | Technical verification and operator inspection are recorded separately. A human must review the exact ZIP/video artifacts before release. |
+
+Round 38 focused tests passed for the new browser fixtures, component
+contracts, faceless collision path, schema check, motion catalog integrity, and
+renderer typecheck. The complete repository validation result for the final
+worktree is recorded only after the final `./scripts/validate.sh` run; no
+earlier revision's result is reused as exact-head evidence.
+
+### Exact-head local validation
+
+`./scripts/validate.sh` passed on the final Round 38 worktree: Python `1006
+passed, 2 skipped, 29 deselected` in 465.35 seconds; browser/Remotion `29
+passed, 1008 deselected` in 951.57 seconds; schema check passed for 321 files;
+renderer ESLint, TypeScript, and Vitest passed (`65 tests in 12 files`); doctor
+reported `10 pass, 0 warn, 0 fail`. GitHub CI, human review, and the real-source
+campaign comparison remain separate evidence gates.

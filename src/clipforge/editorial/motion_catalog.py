@@ -33,6 +33,8 @@ RENDERER_COMPONENT_IDS = frozenset(
         "motion-kinetic-typography-v1",
         "motion-image-expansion-reveal-v1",
         "motion-geometric-mask-reveal-v1",
+        "motion-text-stack-3d-v1",
+        "motion-sticky-grid-v1",
     }
 )
 
