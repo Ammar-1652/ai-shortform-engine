@@ -1,0 +1,283 @@
+import { Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import type { CSSProperties } from "react";
+
+import { frameAtOrAfter } from "./program-frames.js";
+import type { MotionGraphic } from "./MotionGraphic.js";
+
+type Props = {
+  graphic: MotionGraphic;
+  assetName?: string;
+  fontFamily?: string;
+  accent?: string;
+};
+
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+function progressAt(frame: number, start: number, duration: number) {
+  return clamp(interpolate(frame - start, [0, Math.max(1, duration)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+}
+
+function safeAssetName(name: string | undefined): string {
+  if (!name || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
+    throw new Error("creative motion asset must be a staged local filename");
+  }
+  return name;
+}
+
+/** Canonical source frame selected when a motion event begins. */
+export function creativeAssetSourceStartFrame(sourceInUs = 0): number {
+  return frameAtOrAfter(typeof sourceInUs === "number" ? sourceInUs : 0);
+}
+
+/** Event-local visibility derived only from probed media facts and loop policy. */
+export function creativeAssetVisibleAtLocalFrame(
+  localFrame: number,
+  sourceInUs: number,
+  durationUs: number | undefined,
+  loop: boolean,
+): boolean {
+  if (loop || durationUs === undefined) return true;
+  const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
+  const sourceDuration = frameAtOrAfter(durationUs);
+  return localFrame < Math.max(0, sourceDuration - sourceStart);
+}
+
+function GraphicAsset({
+  name,
+  fit,
+  sourceInUs = 0,
+  durationUs,
+  mediaType,
+  eventStartFrame,
+  eventDurationFrames,
+  loop = false,
+}: {
+  name: string;
+  fit: "cover" | "contain";
+  sourceInUs?: number;
+  durationUs?: number;
+  mediaType: "image" | "video";
+  eventStartFrame: number;
+  eventDurationFrames: number;
+  loop?: boolean;
+}) {
+  return (
+    <Sequence from={eventStartFrame} durationInFrames={eventDurationFrames}>
+      <GraphicAssetPlayback
+        name={name}
+        fit={fit}
+        sourceInUs={sourceInUs}
+        durationUs={durationUs}
+        mediaType={mediaType}
+        loop={loop}
+      />
+    </Sequence>
+  );
+}
+
+function GraphicAssetPlayback({
+  name,
+  fit,
+  sourceInUs = 0,
+  durationUs,
+  mediaType,
+  loop = false,
+}: Omit<Parameters<typeof GraphicAsset>[0], "eventStartFrame" | "eventDurationFrames">) {
+  // This hook is deliberately inside the Sequence descendant.  A hook in the
+  // parent runs on the global composition clock and cannot observe the local
+  // event frame created by the returned Sequence.
+  const localFrame = useCurrentFrame();
+  const source = staticFile(safeAssetName(name));
+  const normalizedSourceInUs = typeof sourceInUs === "number" ? sourceInUs : 0;
+  const sourceStart = creativeAssetSourceStartFrame(normalizedSourceInUs);
+  const sourceDuration = typeof durationUs === "number" ? frameAtOrAfter(durationUs) : undefined;
+  const availableFrames = sourceDuration === undefined ? undefined : Math.max(0, sourceDuration - sourceStart);
+  const playbackStart =
+    loop && availableFrames && availableFrames > 0
+      ? sourceStart + (localFrame % availableFrames)
+      : sourceStart;
+  const visible = creativeAssetVisibleAtLocalFrame(localFrame, normalizedSourceInUs, durationUs, loop) ? 1 : 0;
+  const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain", opacity: visible };
+  return mediaType === "video"
+    ? <OffthreadVideo src={source} muted startFrom={playbackStart} style={style} />
+    : <Img src={source} style={style} />;
+}
+
+function baseBox(graphic: MotionGraphic): CSSProperties {
+  return { position: "absolute", left: graphic.x ?? 72, top: graphic.y ?? 760, width: graphic.width ?? 420, height: graphic.height ?? 300, pointerEvents: "none" };
+}
+
+/** MotionForge-inspired, Remotion-native, frame-deterministic treatments. */
+export function CreativeMotionGraphic({ graphic, assetName, fontFamily, accent = "#f6c875" }: Props) {
+  const { fps } = useVideoConfig();
+  if (fps !== 30) throw new Error("creative motion requires the canonical 30/1 program grid");
+  if (graphic.template === "kinetic_typography") return <KineticTypography graphic={graphic} fontFamily={fontFamily} accent={accent} />;
+  if (graphic.template === "text_stack_3d") return <TextStack3D graphic={graphic} fontFamily={fontFamily} accent={accent} />;
+  const filename = safeAssetName(assetName);
+  if (graphic.template === "image_reveal") return <ImageExpansionReveal graphic={graphic} assetName={filename} accent={accent} />;
+  if (graphic.template === "mask_reveal") return <GeometricMaskReveal graphic={graphic} assetName={filename} accent={accent} />;
+  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} accent={accent} />;
+  throw new Error(`unsupported creative motion template ${String(graphic.template)}`);
+}
+
+function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const layers = Math.max(1, Math.min(8, graphic.parameters?.layer_count ?? 4));
+  const depth = graphic.parameters?.depth_px ?? 14;
+  const perspective = graphic.parameters?.perspective_permille ?? 900;
+  const rx = graphic.parameters?.rotation_x_deg ?? 0;
+  const ry = graphic.parameters?.rotation_y_deg ?? 0;
+  const isRtl = (graphic.language ?? "en-US").toLowerCase().startsWith("ar");
+  const textStyle: CSSProperties = {
+    ...baseBox(graphic), display: "flex", alignItems: "center", justifyContent: "center",
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
+    fontWeight: 900, lineHeight: 1.05, textAlign: isRtl ? "right" : "left", direction: isRtl ? "rtl" : "ltr",
+    unicodeBidi: "plaintext", perspective: `${perspective}px`, opacity: p * exit, overflow: "visible",
+  };
+  const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
+  return <div style={textStyle} aria-hidden="true">
+    <div style={{ position: "relative", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+      {Array.from({ length: layers }, (_, index) => {
+        const layer = layers - index;
+        return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;
+      })}
+    </div>
+  </div>;
+}
+
+function StickyGrid({ graphic, assetName, accent }: Props) {
+  const stagedAsset = safeAssetName(assetName);
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const count = Math.max(1, Math.min(4, graphic.parameters?.grid_count ?? 3));
+  const gap = graphic.parameters?.grid_gap_px ?? 24;
+  const axis = graphic.parameters?.grid_axis ?? "x";
+  const width = graphic.width ?? 420;
+  const height = graphic.height ?? 300;
+  const itemWidth = axis === "x" ? Math.max(120, Math.floor((width - gap * (count - 1)) / count)) : width;
+  const itemHeight = axis === "y" ? Math.max(100, Math.floor((height - gap * (count - 1)) / count)) : height;
+  return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => {
+      const progress = clamp(p * 1.2 - index * 0.12);
+      const travel = (1 - progress) * (axis === "x" ? 52 : 42);
+      const left = axis === "x" ? index * (itemWidth + gap) : 0;
+      const top = axis === "y" ? index * (itemHeight + gap) : 0;
+      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
+        <GraphicAsset name={stagedAsset} fit={graphic.parameters?.asset_fit ?? "cover"} sourceInUs={graphic.asset_source_in_us} durationUs={graphic.asset_duration_us} mediaType={graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={graphic.asset_loop} />
+      </div>;
+    })}
+  </div>;
+}
+
+function KineticTypography({ graphic, fontFamily, accent = "#f6c875" }: Props) {
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const duration = graphic.parameters?.duration_frames ?? 18;
+  const stagger = graphic.parameters?.stagger_frames ?? 3;
+  const travel = graphic.parameters?.translate_px ?? 72;
+  const variant = graphic.parameters?.variant ?? "velocity";
+  const direction = graphic.parameters?.entry_direction ?? "up";
+  const effectiveAccent = graphic.parameters?.accent_color ?? accent;
+  const language = graphic.language ?? "en-US";
+  const tokens = (graphic.display_text ?? "").replace(/\s+/g, " ").trim().split(/(\s+)/g).filter(Boolean);
+  const isRtl = language.toLowerCase().startsWith("ar");
+  const style: CSSProperties = {
+    ...baseBox(graphic), display: "flex", flexWrap: "wrap", alignContent: "center", color: "#fff",
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(36, Math.round((graphic.height ?? 300) * 0.25))),
+    fontWeight: 800, lineHeight: 1.08, direction: isRtl ? "rtl" : "ltr", unicodeBidi: "plaintext", textAlign: isRtl ? "right" : "left",
+    textShadow: "0 4px 14px rgba(0,0,0,.62)",
+  };
+  let wordIndex = 0;
+  return <div style={style} aria-hidden="true">
+    {tokens.map((token, index) => {
+      if (/^\s+$/.test(token)) return <span key={`space-${index}`}>{token}</span>;
+      const currentWord = wordIndex++;
+      const p = progressAt(frame, start + currentWord * stagger, duration);
+      const offset = (1 - p) * travel;
+      const translate = direction === "down" ? `translateY(${-offset}px)` : direction === "left" ? `translateX(${offset}px)` : direction === "right" ? `translateX(${-offset}px)` : direction === "scale" ? `scale(${0.72 + p * 0.28})` : `translateY(${offset}px)`;
+      const revealClip = isRtl ? `inset(0 0 0 ${100 - p * 100}%)` : `inset(0 ${100 - p * 100}% 0 0)`;
+      const tokenStyle: CSSProperties = variant === "stretching"
+        ? { display: "inline-block", opacity: p * exit, color: p > 0.8 ? effectiveAccent : "#fff", transform: `scaleY(${0.55 + p * 0.45}) scaleX(${1.12 - p * 0.12})`, transformOrigin: "center bottom" }
+        : variant === "reveal"
+          ? { display: "inline-block", opacity: (p > 0 ? 1 : 0) * exit, color: p > 0.8 ? effectiveAccent : "#fff", clipPath: revealClip }
+          : { display: "inline-block", opacity: p * exit, color: p > 0.8 ? effectiveAccent : "#fff", transform: translate, filter: `blur(${(1 - p) * 8}px)` };
+      return <span key={`word-${index}`} style={tokenStyle}>{token}</span>;
+    })}
+  </div>;
+}
+
+function ImageExpansionReveal({ graphic, assetName, accent }: Props) {
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const eased = 1 - Math.pow(1 - p, 3);
+  const params = graphic.parameters;
+  const x = interpolate(eased, [0, 1], [params?.thumbnail_x ?? 72, graphic.x ?? 72]);
+  const y = interpolate(eased, [0, 1], [params?.thumbnail_y ?? 760, graphic.y ?? 760]);
+  const width = interpolate(eased, [0, 1], [params?.thumbnail_width ?? 300, graphic.width ?? 420]);
+  const height = interpolate(eased, [0, 1], [params?.thumbnail_height ?? 220, graphic.height ?? 300]);
+  return <div style={{ ...baseBox(graphic), left: x, top: y, width, height, opacity: p * exit, overflow: "hidden", borderRadius: `${Math.round((1 - eased) * 24)}px`, border: `2px solid ${accent}aa`, boxShadow: "0 16px 34px rgba(0,0,0,.35)" }} aria-hidden="true">
+    <GraphicAsset
+      name={safeAssetName(assetName)}
+      fit={params?.asset_fit ?? "cover"}
+      sourceInUs={graphic.asset_source_in_us}
+      durationUs={graphic.asset_duration_us}
+      mediaType={graphic.asset_media_type ?? "image"}
+      eventStartFrame={start}
+      eventDurationFrames={end - start}
+      loop={graphic.asset_loop}
+    />
+  </div>;
+}
+
+function GeometricMaskReveal({ graphic, assetName, accent }: Props) {
+  const frame = useCurrentFrame();
+  const start = frameAtOrAfter(graphic.interval?.output_start_us);
+  const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
+  const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 20);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
+  const params = graphic.parameters;
+  const x = `${((params?.mask_origin_x_permille ?? 500) / 10).toFixed(2)}%`;
+  const y = `${((params?.mask_origin_y_permille ?? 500) / 10).toFixed(2)}%`;
+  const shape = params?.mask_shape ?? "circle";
+  const clipPath = shape === "ellipse"
+    ? `ellipse(${Math.max(1, p * 200)}% ${Math.max(1, p * 200)}% at ${x} ${y})`
+    : shape === "rounded_rect"
+      ? (() => {
+          const originX = params?.mask_origin_x_permille ?? 500;
+          const originY = params?.mask_origin_y_permille ?? 500;
+          const originXPercent = originX / 10;
+          const originYPercent = originY / 10;
+          const horizontalReach = Math.max(originXPercent, 100 - originXPercent);
+          const verticalReach = Math.max(originYPercent, 100 - originYPercent);
+          const left = Math.max(0, originXPercent - p * horizontalReach);
+          const right = Math.max(0, 100 - originXPercent - p * horizontalReach);
+          const top = Math.max(0, originYPercent - p * verticalReach);
+          const bottom = Math.max(0, 100 - originYPercent - p * verticalReach);
+          return `inset(${top}% ${right}% ${bottom}% ${left}% round ${Math.round((1 - p) * 36)}px)`;
+        })()
+      : `circle(${Math.max(1, p * 200)}% at ${x} ${y})`;
+  return <div style={{ ...baseBox(graphic), overflow: "hidden", clipPath, opacity: (p > 0 ? 1 : 0) * exit, border: `2px solid ${accent}66` }} aria-hidden="true">
+    <GraphicAsset
+      name={safeAssetName(assetName)}
+      fit={params?.asset_fit ?? "cover"}
+      sourceInUs={graphic.asset_source_in_us}
+      durationUs={graphic.asset_duration_us}
+      mediaType={graphic.asset_media_type ?? "image"}
+      eventStartFrame={start}
+      eventDurationFrames={end - start}
+      loop={graphic.asset_loop}
+    />
+  </div>;
+}
