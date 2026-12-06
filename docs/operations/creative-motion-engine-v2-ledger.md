@@ -16,7 +16,7 @@ Base commit: `7aed40ed1a847fe42046d2b3584d8d2a8aa8b70a`
 | Initial Remotion vertical slice | done | local Remotion components implement whole-word kinetic typography, video/image expansion reveal, and geometric mask reveal |
 | Knowledge/provenance updates | done | `docs/third_party/motionforge.lock.json`, ADR 0115, and the Codex/operator guidance record the exact upstream revision, license, adaptation, and restrictions |
 | Rendered end-to-end proof | done for fixture | `tests/test_advanced_hero_chrome.py` renders the three new templates through Advanced Hero and verifies the encoded MP4 path; fixture is synthetic and not a campaign approval |
-| Full validation | locally green by partition; one combined-run timeout is flaky | `994 passed, 2 skipped` non-browser; all 21 browser tests pass when run directly and the failed legacy/rough-preview timeout cases each pass on isolated rerun; `scripts/validate.sh` reached the same browser deadline once under the repeated full suite |
+| Full validation | exact-head local pass | `./scripts/validate.sh` completed: Python `1004 passed, 2 skipped, 27 deselected` (542.64 s), real browser/Remotion `27 passed, 1006 deselected` (1055.65 s), renderer Vitest `65 passed in 12 files`, schema check `321 files`, and doctor `10 pass, 0 warn, 0 fail`. GitHub CI and human playback remain separate release evidence. |
 
 ## Rules for updates
 
@@ -42,8 +42,16 @@ PR #38 and still targets `main`; this work does not retarget or merge it.
 | Asset binding | implemented for the initial slice | Graphic assets are staged as visual `AssetBinding`s; known audio suffixes are rejected for graphics. Video source-in, duration, and loop fields are carried into renderer input and identity. |
 | Fallback execution | explicitly deferred / fail-closed | `MotionCatalog.resolve()` rejects unavailable primaries instead of treating a registry fallback component ID as authorization. A compatible fallback recipe and pre-authorization resolver are required before promotion. |
 | Decoded visibility | implemented for the initial effects | Browser fixtures render kinetic, image, mask, and Arabic kinetic outputs and sample the isolated bound region before/during/after the event. The test also proves an unauthorized parameter mutation is rejected by the render authorization gate. |
-| Determinism/recovery | partially implemented | A forced second Advanced render of the kinetic fixture produces the same encoded SHA-256; changed input identity is rejected; and `test_checkpoint_resume_preserves_creative_motion_event_and_global_ranges` proves the creative event survives a crash and resumes at global ranges. Shuffled/reverse frame pixel comparison remains required. |
-| Gallery/showcase | pending | No campaign artifact is claimed from synthetic fixtures. |
-| Performance | pending | Renderer stage logs emit bundle/select/render timings and RSS/memory facts; a measured baseline/effect table remains required. |
+| Determinism/recovery | implemented with limited verification | `test_chrome_advanced_render_shows_reviewed_broll_and_caption` compares decoded RGB frames between independent renders and reads selected frames in sequential, reverse, and seeded-shuffled orders; `test_checkpoint_resume_preserves_creative_motion_event_and_global_ranges` proves the creative event survives a crash and resumes at global ranges. The evidence is encoded-output/frame-order evidence, not a claim that Remotion worker scheduling itself is shuffled. |
+| Gallery/showcase | implemented for synthetic fixture | Nine encoded 1080x1920 videos, stills, contact sheets, copied render inputs, logs, and hashes are under `var/work/creative-motion-gallery/2026-12-06/`; the proof is explicitly synthetic and human review remains pending. |
+| Performance | measured locally | `docs/operations/creative-motion-engine-v2-initial-slice-proof-2026-12-06.md` records bundle/render time, peak worker RSS, and output size for all nine treatments. These are environment-specific observations, not universal guarantees. |
+
+## Final initial-slice correction round
+
+The final bounded correction work is recorded in
+`docs/operations/creative-motion-engine-v2-initial-slice-proof-2026-12-06.md`.
+The remaining release boundaries are intentional: generic fallback execution,
+GPU/shader effects, a real authorized campaign comparison, exact-head CI, and
+human final playback approval are not silently promoted to complete.
 
 No correction-pass row is promoted to complete solely from a plan document.

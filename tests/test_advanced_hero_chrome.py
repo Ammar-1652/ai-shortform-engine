@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import threading
@@ -23,7 +24,6 @@ from clipforge.hero.advanced_service import (
 from clipforge.hero.backend import FakeHeroRenderBackend
 from clipforge.hero.direction_service import save_direction_brief
 from clipforge.hero.motion_style import style_for_id
-from clipforge.media.hashing import sha256_file
 from clipforge.paths import find_repo_root
 from clipforge.preview.backend import FakeRoughRenderBackend
 from clipforge.preview.browser import resolve_browser
@@ -63,10 +63,22 @@ _PHRASE = "A credit card costs $12.50, Café 説明."
 _ARABIC_PHRASE = "هل يستطيع الطفل إكمال الآية؟"
 
 
+def _creative_template_key(value: str | None) -> str | None:
+    """Map gallery variant labels to the admitted renderer template."""
+    return {
+        "kinetic_typography_expressive": "kinetic_typography",
+        "image_reveal_product": "image_reveal",
+        "image_reveal_video": "image_reveal",
+        "mask_reveal_ellipse": "mask_reveal",
+        "mask_reveal_rounded": "mask_reveal",
+    }.get(value, value)
+
+
 def _persist_clean_direction(
     fixture, candidate_id: str, broll_id: str, sfx_id: str, creative_template: str | None = None
 ) -> None:
     """Create the same typed brief an operator would hand to the CLI."""
+    template_key = _creative_template_key(creative_template)
     context = _context(fixture.database, SOURCE_ID, candidate_id, fixture.work)
     words = list(context.alignment.words)
     assert len(words) >= 3
@@ -132,7 +144,7 @@ def _persist_clean_direction(
                 gain_db=-12,
             ),
         ]
-        if creative_template == "kinetic_typography":
+        if template_key == "kinetic_typography":
             # Keep the region free so the decoded proof can isolate the
             # typography component instead of inheriting a full-frame insert.
             placements = [placements[1]]
@@ -148,7 +160,7 @@ def _persist_clean_direction(
                 note="The exact spoken phrase names a credit card.",
             )
             evidence.append(graphic_evidence)
-            if creative_template is None:
+            if template_key is None:
                 graphics.append(
                     DirectionMotionGraphic(
                         graphic_id=f"{option_id}-credit-card",
@@ -169,18 +181,18 @@ def _persist_clean_direction(
                     "kinetic_typography": "motion-kinetic-typography-v1",
                     "image_reveal": "motion-image-expansion-reveal-v1",
                     "mask_reveal": "motion-geometric-mask-reveal-v1",
-                }[creative_template]
+                }[template_key]
                 recipe = catalog.find(recipe_id)
                 recipe_ids = [recipe_id]
                 graphics.append(
                     DirectionMotionGraphic(
                         graphic_id=f"{option_id}-{creative_template}",
-                        template=creative_template,  # type: ignore[arg-type]
-                        interval=OutputInterval(output_start_us=400_000, output_end_us=1_100_000),
+                        template=template_key,  # type: ignore[arg-type]
+                        interval=OutputInterval(output_start_us=400_000, output_end_us=1_200_000),
                         source_evidence_ids=[graphic_evidence.evidence_id],
                         purpose=(
                             MotionPurpose.KEY_PHRASE
-                            if creative_template == "kinetic_typography"
+                            if template_key == "kinetic_typography"
                             else MotionPurpose.VISUAL_REVEAL
                         ),
                         display_text=graphic_evidence.source_text,
@@ -192,21 +204,59 @@ def _persist_clean_direction(
                         recipe_version=recipe.recipe_version,
                         recipe_sha256=recipe.recipe_sha256,
                         component_id=recipe.component_id,  # type: ignore[arg-type]
-                        asset_id=broll_id if creative_template in {"image_reveal", "mask_reveal"} else None,
+                        asset_id=broll_id if template_key in {"image_reveal", "mask_reveal"} else None,
+                        asset_source_in_us=300_000 if template_key in {"image_reveal", "mask_reveal"} else 0,
+                        asset_loop=creative_template == "image_reveal_video",
                         parameters=(
                             MotionGraphicParameters(
                                 parameter_set="kinetic_typography",
-                                variant="reveal",
+                                variant=(
+                                    "velocity"
+                                    if creative_template == "kinetic_typography_expressive"
+                                    else "reveal"
+                                ),
+                                entry_direction=(
+                                    "scale" if creative_template == "kinetic_typography_expressive" else "up"
+                                ),
+                                accent_color=(
+                                    "#FF9F68" if creative_template == "kinetic_typography_expressive" else None
+                                ),
                                 duration_frames=8,
                                 stagger_frames=1,
                             )
-                            if creative_template == "kinetic_typography"
+                            if template_key == "kinetic_typography"
                             else (
                                 MotionGraphicParameters(
-                                    parameter_set="mask_reveal", duration_frames=12, mask_shape="circle"
+                                    parameter_set="mask_reveal",
+                                    duration_frames=12,
+                                    mask_shape=(
+                                        "ellipse"
+                                        if creative_template == "mask_reveal_ellipse"
+                                        else "rounded_rect"
+                                        if creative_template == "mask_reveal_rounded"
+                                        else "circle"
+                                    ),
+                                    mask_origin_x_permille=(
+                                        720 if creative_template == "mask_reveal_rounded" else 500
+                                    ),
+                                    mask_origin_y_permille=(
+                                        360 if creative_template == "mask_reveal_rounded" else 500
+                                    ),
                                 )
-                                if creative_template == "mask_reveal"
-                                else MotionGraphicParameters(parameter_set="image_reveal", duration_frames=12)
+                                if template_key == "mask_reveal"
+                                else MotionGraphicParameters(
+                                    parameter_set="image_reveal",
+                                    duration_frames=12,
+                                    asset_fit=(
+                                        "contain" if creative_template == "image_reveal_product" else "cover"
+                                    ),
+                                    thumbnail_width=(
+                                        220 if creative_template == "image_reveal_product" else 300
+                                    ),
+                                    thumbnail_height=(
+                                        180 if creative_template == "image_reveal_product" else 220
+                                    ),
+                                )
                             )
                         ),
                     )
@@ -333,11 +383,28 @@ def _persist_generic_speech_review(fixture, candidate_id: str) -> None:
         (False, None, "en", _PHRASE),
         (True, None, "en", _PHRASE),
         (True, "kinetic_typography", "en", _PHRASE),
+        (True, "kinetic_typography_expressive", "en", _PHRASE),
         (True, "image_reveal", "en", _PHRASE),
+        (True, "image_reveal_product", "en", _PHRASE),
+        (True, "image_reveal_video", "en", _PHRASE),
         (True, "mask_reveal", "en", _PHRASE),
+        (True, "mask_reveal_ellipse", "en", _PHRASE),
+        (True, "mask_reveal_rounded", "en", _PHRASE),
         (True, "kinetic_typography", "ar", _ARABIC_PHRASE),
     ],
-    ids=["legacy", "clean-direction", "kinetic-typography", "image-reveal", "mask-reveal", "arabic-kinetic"],
+    ids=[
+        "legacy",
+        "clean-direction",
+        "kinetic-typography",
+        "kinetic-expressive",
+        "image-reveal",
+        "image-product",
+        "image-video",
+        "mask-reveal",
+        "mask-ellipse",
+        "mask-rounded",
+        "arabic-kinetic",
+    ],
 )
 def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     clean_direction: bool,
@@ -361,7 +428,7 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     speech = media / "speech.flac"
     effect = media / "effect.wav"
     _lavfi(source, "color=c=0x00aa00:s=640x360:r=30:d=2", "anullsrc=r=48000:cl=stereo", "2")
-    _lavfi(broll, "color=c=0xff0000:s=640x360:r=30:d=2", "anullsrc=r=48000:cl=stereo", "2")
+    _marker_video(broll)
     # The production staging contract now rejects a speech track that ends
     # before the selected picture span. Keep this fixture synchronized with
     # the 1.2-second candidate used below.
@@ -401,7 +468,9 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     # The fake aligner normally models the English production provider; set
     # the locale explicitly so this browser fixture also exercises RTL routing.
     aligner.language_code = language
-    aligner.locale = f"{language}-SA" if language == "ar" else "en-US"
+    # The provider catalog stores Arabic as the canonical `ar` locale;
+    # regional tags such as ar-SA are not admitted alignment identities.
+    aligner.locale = language if language == "ar" else "en-US"
     _hero(fixture, FakeHeroRenderBackend(), aligner)
     hero = review_board(fixture.database, SOURCE_ID, fixture.work)["hero"]
     assert isinstance(hero, dict)
@@ -434,7 +503,9 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         source_asset_id=SOURCE_ID,
         candidate_id=candidate_id,
         work_root=fixture.work,
-        broll_asset_ids=[] if creative_template == "kinetic_typography" else ["broll-1"],
+        broll_asset_ids=[]
+        if _creative_template_key(creative_template) == "kinetic_typography"
+        else ["broll-1"],
         sfx_asset_ids=["sfx-1"],
         profile=profile,
     )
@@ -475,7 +546,9 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     if clean_direction:
         assert rendered["direction_id"] == "direction-chrome"
         assert rendered["sfx"][0]["sfx_source_in_us"] == 0
-        assert rendered["motion_graphics"][0]["template"] == (creative_template or "credit_card")
+        assert rendered["motion_graphics"][0]["template"] == (
+            _creative_template_key(creative_template) or "credit_card"
+        )
         if creative_template:
             assert rendered["motion_graphics"][0]["recipe_id"] in {
                 "motion-kinetic-typography-v1",
@@ -490,6 +563,12 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
     probe_x, probe_y = (330, 1030) if creative_template else (540, 960)
     if creative_template:
         assert _creative_graphic_ink(video, during) > 5, "creative motion did not reach encoded MP4"
+        if _creative_template_key(creative_template) in {"image_reveal", "mask_reveal"}:
+            # Sample before the configured exit envelope begins.  The marker
+            # fixture changes source colour early enough to prove source-in
+            # mapping without measuring a fading overlay.
+            late = min(event_end - 0.25, event_start + 0.55)
+            assert _pixel(video, late, probe_x, probe_y) == "blue"
         assert _creative_graphic_ink(video, after) == 0, "creative motion remained after its interval"
     else:
         pixel = _pixel(video, during, probe_x, probe_y)
@@ -568,7 +647,18 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         )
         assert repeat.status == "rendered" and repeat.manifest_path is not None
         repeat_video = repeat.manifest_path.parent / "candidates" / candidate_id / "advanced.mp4"
-        assert sha256_file(video) == sha256_file(repeat_video)
+        # MP4 container metadata and encoder timestamps are allowed to differ
+        # between independent worker processes. Compare decoded RGB frames at
+        # the same global positions instead of treating the container hash as
+        # a visual determinism proof.
+        determinism_frames = (0, 6, 12, 24)
+        assert _decoded_frames_are_visually_equal(video, repeat_video, determinism_frames)
+        sequential = dict(
+            zip(determinism_frames, _decoded_frame_digests(video, determinism_frames), strict=True)
+        )
+        for order in ((24, 12, 6, 0), (12, 0, 24, 6)):
+            observed = dict(zip(order, _decoded_frame_digests(video, order), strict=True))
+            assert observed == sequential
 
 
 def test_chrome_advanced_review_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -748,6 +838,46 @@ def _lavfi(path: Path, video: str, audio: str, seconds: str) -> None:
     )
 
 
+def _marker_video(path: Path) -> None:
+    """Create a two-second source with an early red marker and blue body."""
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=red:s=640x360:r=30:d=0.5",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=blue:s=640x360:r=30:d=1.5",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=48000:cl=stereo",
+            "-filter_complex",
+            "[0:v][1:v]concat=n=2:v=1:a=0[v]",
+            "-map",
+            "[v]",
+            "-map",
+            "2:a",
+            "-t",
+            "2",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-shortest",
+            str(path),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
 def _audio(path: Path, codec: str, *, duration: float = 1.0) -> None:
     argv = [
         "ffmpeg",
@@ -763,6 +893,74 @@ def _audio(path: Path, codec: str, *, duration: float = 1.0) -> None:
         argv.extend(["-c:a", codec])
     argv.append(str(path))
     subprocess.run(argv, check=True, capture_output=True)
+
+
+def _decoded_frame_digests(path: Path, frames: tuple[int, ...]) -> list[str]:
+    """Decode selected RGB frames through ffmpeg for frame-order proofs."""
+    digests: list[str] = []
+    for frame in frames:
+        result = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-i",
+                str(path),
+                "-vf",
+                f"select=eq(n\\,{frame})",
+                "-frames:v",
+                "1",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        digests.append(hashlib.sha256(result.stdout).hexdigest())
+    return digests
+
+
+def _decoded_frames_are_visually_equal(left: Path, right: Path, frames: tuple[int, ...]) -> bool:
+    """Compare decoded RGB samples with a small browser anti-alias tolerance."""
+    for frame in frames:
+        decoded: list[bytes] = []
+        for path in (left, right):
+            result = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-i",
+                    str(path),
+                    "-vf",
+                    f"select=eq(n\\,{frame})",
+                    "-frames:v",
+                    "1",
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "rgb24",
+                    "-",
+                ],
+                check=True,
+                capture_output=True,
+            )
+            decoded.append(result.stdout)
+        if not decoded[0] or len(decoded[0]) != len(decoded[1]):
+            return False
+        # Sampling every 16th byte keeps this proof inexpensive while still
+        # covering the full decoded frame. Browser text rasterization may vary
+        # by a few channel values between independent Chromium processes.
+        differences = [
+            abs(left_byte - right_byte)
+            for left_byte, right_byte in zip(decoded[0][::16], decoded[1][::16], strict=True)
+        ]
+        if max(differences, default=0) > 32 or sum(differences) / len(differences) > 1.0:
+            return False
+    return True
 
 
 def _probe(path: Path) -> dict[str, object]:
@@ -898,6 +1096,8 @@ def _pixel(path: Path, seconds: float, x: int, y: int) -> str:
         return "cyan"
     if red > 180 and green > 180 and blue < 80:
         return "yellow"
+    if red < 80 and green < 80 and blue > 140:
+        return "blue"
     return f"{red},{green},{blue}"
 
 

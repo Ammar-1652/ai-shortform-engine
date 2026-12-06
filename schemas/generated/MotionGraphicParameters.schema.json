@@ -43,6 +43,13 @@
       "title": "Entry Direction",
       "type": "string"
     },
+    "exit_frames": {
+      "default": 6,
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Exit Frames",
+      "type": "integer"
+    },
     "mask_origin_x_permille": {
       "default": 500,
       "maximum": 1000,
@@ -83,6 +90,13 @@
       ],
       "default": null,
       "title": "Parameter Set"
+    },
+    "read_hold_frames": {
+      "default": 2,
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Read Hold Frames",
+      "type": "integer"
     },
     "schema_version": {
       "const": "1.0.0",

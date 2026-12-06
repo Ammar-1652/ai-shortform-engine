@@ -56,6 +56,8 @@ class MotionGraphicParameters(Versioned):
     entry_direction: Literal["up", "down", "left", "right", "scale"] = "up"
     duration_frames: int = Field(default=18, ge=1, le=90)
     stagger_frames: int = Field(default=3, ge=0, le=12)
+    read_hold_frames: int = Field(default=2, ge=0, le=30)
+    exit_frames: int = Field(default=6, ge=1, le=30)
     translate_px: int = Field(default=72, ge=0, le=240)
     mask_shape: Literal["circle", "ellipse", "rounded_rect"] = "circle"
     mask_origin_x_permille: int = Field(default=500, ge=0, le=1000)
@@ -74,6 +76,8 @@ class MotionGraphicParameters(Versioned):
                 "entry_direction",
                 "duration_frames",
                 "stagger_frames",
+                "read_hold_frames",
+                "exit_frames",
                 "translate_px",
                 "accent_color",
             },

@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from clipforge.errors import MediaError
+from clipforge.schemas.advanced import motion_graphic_geometry_digest, motion_graphic_occupied_bounds
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.editorial_preset import PresetDefinition
 from clipforge.schemas.hero import AlignedWord
@@ -81,6 +82,8 @@ def materialize_treatment(
     require_asset_selection: bool = True,
     time_map: TimeMapDocument | None = None,
     visual: VisualAnalysisDocument | None = None,
+    safe_region_id: str = "portrait-safe-v1",
+    language: str = "en-US",
 ) -> DirectionOption:
     """Create explicit treatment decisions for an existing direction option.
 
@@ -209,7 +212,14 @@ def materialize_treatment(
             )
 
         camera = _camera_decision(option, beat, interval, source_ids, cameras, preset, restricted_profile)
-        visual_evidence = _visual_evidence(option, beat, visual, interval)
+        visual_evidence = _visual_evidence(
+            option,
+            beat,
+            visual,
+            interval,
+            safe_region_id=safe_region_id,
+            language=language,
+        )
         if broll.state == "use" and visual_evidence.relevance_status == "unknown":
             threshold = preset.treatment_policy.broll.relevance_threshold
             relevance_status, relevance_score = _placement_relevance_status(
@@ -273,11 +283,17 @@ def _visual_evidence(
     beat: Any,
     visual: VisualAnalysisDocument | None,
     interval: OutputInterval,
+    *,
+    safe_region_id: str,
+    language: str,
 ) -> TreatmentVisualEvidence:
     evidence = {item.evidence_id: item for item in option.evidence}
     scene_ids = sorted(
         {scene_id for evidence_id in beat.evidence_ids for scene_id in evidence[evidence_id].visual_scene_ids}
     )
+    # 1320 is the platform-resilient lower boundary; the general portrait
+    # graphic region ends at 1480.  The caption lane begins below both.
+    safe_bottom = 1320 if safe_region_id == "platform-resilient-portrait-v1" else 1480
     base_regions = [
         TreatmentRegion(
             region_id="platform-safe-region",
@@ -286,7 +302,7 @@ def _visual_evidence(
             x=96,
             y=270,
             width=824,
-            height=1290,
+            height=safe_bottom - 270,
             source="platform_profile",
         ),
         TreatmentRegion(
@@ -335,25 +351,61 @@ def _visual_evidence(
         and item.output_region is not None
         and _intervals_overlap(item.interval, interval)
     ]
-    motion_graphic_regions = [
-        TreatmentRegion(
-            region_id=f"motion-graphic:{item.graphic_id}",
-            role="motion_graphic",
-            interval=item.interval,
+    motion_graphic_regions: list[TreatmentRegion] = []
+    unsafe_motion_graphics = False
+    for item in option.motion_graphics:
+        if not _intervals_overlap(item.interval, interval):
+            continue
+        left, top, right, bottom = motion_graphic_occupied_bounds(
+            template=item.template,
             x=item.x,
             y=item.y,
             width=item.width,
             height=item.height,
-            source="render_input",
-            confidence=1.0,
-            analyzer_version="remotion-render-input-v1",
-            geometry_dependency_sha256=hashlib.sha256(
-                f"{item.graphic_id}:{item.x}:{item.y}:{item.width}:{item.height}".encode()
-            ).hexdigest(),
+            parameters=item.parameters,
+            safe_region_id=safe_region_id,
         )
-        for item in option.motion_graphics
-        if _intervals_overlap(item.interval, interval)
-    ]
+        unsafe_motion_graphics |= left < 0 or top < 0 or right > 1080 or bottom > safe_bottom
+        region_x = max(0, left)
+        region_y = max(0, top)
+        region_right = min(1080, right)
+        region_bottom = min(1920, bottom)
+        if item.recipe_id is not None:
+            geometry_digest = motion_graphic_geometry_digest(
+                template=item.template,
+                recipe_id=item.recipe_id,
+                component_id=item.component_id or "",
+                interval=item.interval,
+                x=item.x,
+                y=item.y,
+                width=item.width,
+                height=item.height,
+                parameters=item.parameters,
+                safe_region_id=safe_region_id,
+                language=language,
+                asset_source_in_us=item.asset_source_in_us,
+                asset_duration_us=item.asset_duration_us,
+                asset_loop=item.asset_loop,
+            )
+        else:
+            geometry_digest = hashlib.sha256(
+                f"{item.graphic_id}:{left}:{top}:{right}:{bottom}:{safe_region_id}".encode()
+            ).hexdigest()
+        motion_graphic_regions.append(
+            TreatmentRegion(
+                region_id=f"motion-graphic:{item.graphic_id}",
+                role="motion_graphic",
+                interval=item.interval,
+                x=region_x,
+                y=region_y,
+                width=max(1, region_right - region_x),
+                height=max(1, region_bottom - region_y),
+                source="render_input",
+                confidence=1.0,
+                analyzer_version="remotion-motion-trajectory-v1",
+                geometry_dependency_sha256=geometry_digest,
+            )
+        )
     # Platform chrome changes between applications. Keep both rails explicit
     # in the geometry evidence so later camera/overlay checks cannot mistake
     # the central safe band for the whole viewer-visible canvas.
@@ -375,9 +427,9 @@ def _visual_evidence(
             role="platform_rail",
             interval=interval,
             x=0,
-            y=1560,
+            y=safe_bottom,
             width=1080,
-            height=360,
+            height=1920 - safe_bottom,
             source="platform_profile",
             confidence=1.0,
             analyzer_version="platform-profile-v1",
@@ -388,11 +440,15 @@ def _visual_evidence(
         return TreatmentVisualEvidence(
             visual_scene_ids=scene_ids,
             protected_region_ids=[item.region_id for item in all_regions],
-            collision_status="unknown",
+            collision_status="blocked" if unsafe_motion_graphics else "unknown",
             relevance_status="unknown",
             regions=all_regions,
             role_evidence=_role_evidence(option, all_regions, faces_present=False, visual_available=False),
-            note="visual geometry was not available for deterministic treatment planning",
+            note=(
+                "motion trajectory leaves the selected safe region"
+                if unsafe_motion_graphics
+                else "visual geometry was not available for deterministic treatment planning"
+            ),
         )
     faces = [item for item in visual.face_detection_samples if item.scene_id in scene_ids]
     protected = [
@@ -409,11 +465,15 @@ def _visual_evidence(
         return TreatmentVisualEvidence(
             visual_scene_ids=scene_ids,
             protected_region_ids=protected,
-            collision_status="clear",
+            collision_status="blocked" if unsafe_motion_graphics else "clear",
             relevance_status="unknown",
             regions=all_regions,
             role_evidence=_role_evidence(option, all_regions, faces_present=False, visual_available=True),
-            note="reviewed scenes contain no detected face geometry",
+            note=(
+                "motion trajectory leaves the selected safe region"
+                if unsafe_motion_graphics
+                else "reviewed scenes contain no detected face geometry"
+            ),
         )
     edge_face = any(
         item.bounding_box.x < 0.12
@@ -426,15 +486,32 @@ def _visual_evidence(
         *all_regions,
         *[_face_region(sample, visual, interval) for sample in faces],
     ]
+    # The trajectory envelope is itself a protected-region participant.  A
+    # graphic can stay inside the broad portrait safe band and still travel
+    # through a face, source-native title, caption, logo, or CTA.  Check the
+    # conservative occupied region against those measured regions before the
+    # treatment is authorized.
+    protected_roles = {"face", "active_subject", "source_text", "logo", "cta", "caption"}
+    graphic_regions = [item for item in motion_graphic_regions]
+    graphic_collision = any(
+        _rectangles_overlap(graphic, protected) and _intervals_overlap(graphic.interval, protected.interval)
+        for graphic in graphic_regions
+        for protected in final_regions
+        if protected.role in protected_roles
+    )
     return TreatmentVisualEvidence(
         visual_scene_ids=scene_ids,
         protected_region_ids=protected,
-        collision_status="blocked" if edge_face else "clear",
+        collision_status="blocked" if edge_face or unsafe_motion_graphics or graphic_collision else "clear",
         relevance_status="unknown",
         regions=final_regions,
         role_evidence=_role_evidence(option, final_regions, faces_present=True, visual_available=True),
         note=(
-            "face geometry is too close to a frame edge for a bounded camera move"
+            "motion trajectory leaves the selected safe region"
+            if unsafe_motion_graphics
+            else "motion graphic trajectory intersects a protected visual region"
+            if graphic_collision
+            else "face geometry is too close to a frame edge for a bounded camera move"
             if edge_face
             else "face geometry remains inside the camera protection envelope"
         ),
@@ -548,6 +625,16 @@ def _camera_collides_regions(
 
 def _intervals_overlap(left: OutputInterval, right: OutputInterval) -> bool:
     return left.output_start_us < right.output_end_us and right.output_start_us < left.output_end_us
+
+
+def _rectangles_overlap(left: TreatmentRegion, right: TreatmentRegion) -> bool:
+    """Return true when two output-space rectangles share visible area."""
+    return (
+        left.x < right.x + right.width
+        and right.x < left.x + left.width
+        and left.y < right.y + right.height
+        and right.y < left.y + left.height
+    )
 
 
 def _placement_relevance_status(

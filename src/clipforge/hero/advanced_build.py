@@ -172,11 +172,11 @@ def build_advanced_plan(
     # A diagram is editorial evidence, not a decoration.  Until an operator
     # supplies a source-grounded diagram instruction, the safe plan is none.
     diagrams: list[DiagramEvent] = []
-    motion_graphics = _motion_graphics(direction, alignment.locale)
     camera_motion = _camera_motion(direction)
     source_native_text = _source_native_text(direction)
     motion_recipe_ids = []
     motion_catalog_sha256 = ""
+    selected_direction = None
     if direction is not None:
         selected_direction = next(
             item for item in direction.options if item.option_id == direction.selected_option_id
@@ -201,16 +201,21 @@ def build_advanced_plan(
         effective_transition_style,
         selected_transition_specs,
     )
-    typography = _drop_typography_graphic_collisions(typography, motion_graphics)
     assets: list[AssetBinding] = []
     selected_placements = _selected_asset_placements(direction)
-    motion_asset_ids = {item.asset_id for item in motion_graphics if item.asset_id is not None}
+    motion_asset_ids = (
+        {item.asset_id for item in selected_direction.motion_graphics if item.asset_id is not None}
+        if selected_direction is not None
+        else set()
+    )
     broll_placements = [
         item for item in selected_placements if item.kind == "graphic" and item.asset_id not in motion_asset_ids
     ]
     sfx_placements = [item for item in selected_placements if item.kind == "audio"]
+    motion_asset_durations: dict[str, int | None] = {}
+    motion_asset_types: dict[str, Literal["image", "video"]] = {}
     for asset_id in sorted(motion_asset_ids):
-        entry, license_record, _path = require_asset(
+        entry, license_record, asset_path = require_asset(
             database,
             workspace,
             project_id=project_id,
@@ -219,7 +224,18 @@ def build_advanced_plan(
             work_root=work_root,
         )
         if not any(item.asset_id == asset_id for item in assets):
-            assets.append(binding_for(entry, license_record, slot="graphic"))
+            binding = binding_for(
+                entry,
+                license_record,
+                slot="graphic",
+                media_path=asset_path,
+                probe_media=True,
+            )
+            assets.append(binding)
+            motion_asset_durations[asset_id] = binding.media_duration_us
+            motion_asset_types[asset_id] = cast(Literal["image", "video"], binding.media_type)
+    motion_graphics = _motion_graphics(direction, alignment.locale, motion_asset_durations, motion_asset_types)
+    typography = _drop_typography_graphic_collisions(typography, motion_graphics)
     render_broll_asset_ids = [item for item in (broll_asset_ids or []) if item not in motion_asset_ids]
     broll = _broll(
         database,
@@ -474,7 +490,12 @@ def _camera_motion(direction: DirectionDocument | None) -> list[CameraMotionEven
     ]
 
 
-def _motion_graphics(direction: DirectionDocument | None, language: str) -> list[MotionGraphicEvent]:
+def _motion_graphics(
+    direction: DirectionDocument | None,
+    language: str,
+    asset_durations: dict[str, int | None] | None = None,
+    asset_types: dict[str, Literal["image", "video"]] | None = None,
+) -> list[MotionGraphicEvent]:
     """Convert only validated selected-direction graphics into render events."""
     if direction is None:
         return []
@@ -511,7 +532,9 @@ def _motion_graphics(direction: DirectionDocument | None, language: str) -> list
                     safe_region_id="platform-resilient-portrait-v1",
                     language=language,
                     asset_source_in_us=graphic.asset_source_in_us,
-                    asset_duration_us=graphic.asset_duration_us,
+                    asset_duration_us=(asset_durations or {}).get(graphic.asset_id)
+                    if graphic.asset_id
+                    else None,
                     asset_loop=graphic.asset_loop,
                 )
                 if graphic.recipe_id is not None and graphic.component_id is not None
@@ -519,8 +542,9 @@ def _motion_graphics(direction: DirectionDocument | None, language: str) -> list
             ),
             component_id=graphic.component_id,
             asset_id=graphic.asset_id,
+            asset_media_type=(asset_types or {}).get(graphic.asset_id) if graphic.asset_id else None,
+            asset_duration_us=(asset_durations or {}).get(graphic.asset_id) if graphic.asset_id else None,
             asset_source_in_us=graphic.asset_source_in_us,
-            asset_duration_us=graphic.asset_duration_us,
             asset_loop=graphic.asset_loop,
             parameters=graphic.parameters,
             language=language,

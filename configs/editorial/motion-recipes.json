@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "844f83809a9f0ff3f1b2a44c7793e4687ae6166a057ec37641bc4dbbd338800d",
+      "content_sha256": "97bdd10b4cf7fd84e557260f9fd919218a9fe1d04264ad4d447383435dab1db6",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -1193,6 +1193,20 @@
           "name": "accent_color",
           "value_type": "color",
           "default_value": "#F6C875"
+        },
+        {
+          "name": "read_hold_frames",
+          "value_type": "integer",
+          "default_value": "2",
+          "minimum": 0,
+          "maximum": 30
+        },
+        {
+          "name": "exit_frames",
+          "value_type": "integer",
+          "default_value": "6",
+          "minimum": 1,
+          "maximum": 30
         }
       ],
       "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
@@ -1200,7 +1214,7 @@
         "Word/line-level animation preserves Arabic joining and existing caption evidence.",
         "Frame-driven Remotion implementation with bounded parameters."
       ],
-      "recipe_sha256": "f033ef6c49948b2343b41fa8598429f8fdcff326dc0831078010da477419e771"
+      "recipe_sha256": "cb7bfdb4db3c6aea9c82047189d7b224b803cd6acc8725405de5a790419a2ab6"
     },
     {
       "recipe_id": "motion-image-expansion-reveal-v1",

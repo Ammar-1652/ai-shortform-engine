@@ -125,7 +125,14 @@ separate release gate and is never fabricated by this round.
   is unavailable, pre-authorization fails closed with an actionable deferred
   fallback error; no fallback is substituted mid-render.
 
-The following acceptance gates remain separate and must not be inferred from
-contract tests: parameter/recipe decoded-pixel sensitivity, shuffled/reverse
-frame determinism, a creative-effect crash/resume render, gallery/showcase
-artifacts, performance measurements, exact-head CI, and human final playback.
+The initial-slice evidence is now recorded in
+`docs/operations/creative-motion-engine-v2-initial-slice-proof-2026-12-06.md`.
+The three components have decoded visibility and valid-parameter gallery
+variants, trajectory collision tests, source-in media tests, Arabic browser
+coverage, checkpoint metadata coverage, and measured local performance. The
+reverse/shuffled evidence compares independently decoded selected frames from
+the encoded output; a direct Remotion worker-order harness remains a limited
+verification item. Generic fallback execution and GPU/shader effects remain
+fail-closed/deferred. Exact-head CI, an authorized real-source comparison, and
+human final playback are release gates and are not inferred from automated
+tests.

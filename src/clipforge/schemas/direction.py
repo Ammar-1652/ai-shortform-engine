@@ -417,8 +417,11 @@ class DirectionMotionGraphic(Versioned):
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
-                needed = self.parameters.duration_frames + self.parameters.stagger_frames * (
-                    motion_graphic_word_count(self.display_text) - 1
+                needed = (
+                    self.parameters.duration_frames
+                    + self.parameters.stagger_frames * (motion_graphic_word_count(self.display_text) - 1)
+                    + self.parameters.read_hold_frames
+                    + self.parameters.exit_frames
                 )
                 if needed > span_frames:
                     raise ValueError(
@@ -429,7 +432,7 @@ class DirectionMotionGraphic(Versioned):
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
-                needed = self.parameters.duration_frames + 6
+                needed = self.parameters.duration_frames + self.parameters.exit_frames
                 if needed > span_frames:
                     raise ValueError(
                         f"{self.template} reveal does not fit its authorized interval; "

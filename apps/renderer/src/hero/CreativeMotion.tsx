@@ -1,4 +1,4 @@
-import { Img, interpolate, useCurrentFrame, useVideoConfig, staticFile, Video } from "remotion";
+import { Img, interpolate, Sequence, useCurrentFrame, useVideoConfig, staticFile, Video } from "remotion";
 import type { CSSProperties } from "react";
 
 import { frameAtOrAfter } from "./program-frames.js";
@@ -24,29 +24,58 @@ function safeAssetName(name: string | undefined): string {
   return name;
 }
 
+/** Canonical source frame selected when a motion event begins. */
+export function creativeAssetSourceStartFrame(sourceInUs = 0): number {
+  return frameAtOrAfter(typeof sourceInUs === "number" ? sourceInUs : 0);
+}
+
+/** Event-local visibility derived only from probed media facts and loop policy. */
+export function creativeAssetVisibleAtLocalFrame(
+  localFrame: number,
+  sourceInUs: number,
+  durationUs: number | undefined,
+  loop: boolean,
+): boolean {
+  if (loop || durationUs === undefined) return true;
+  const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
+  const sourceDuration = frameAtOrAfter(durationUs);
+  return localFrame < Math.max(0, sourceDuration - sourceStart);
+}
+
 function GraphicAsset({
   name,
   fit,
   sourceInUs = 0,
   durationUs,
+  mediaType,
+  eventStartFrame,
+  eventDurationFrames,
   loop = false,
 }: {
   name: string;
   fit: "cover" | "contain";
   sourceInUs?: number;
   durationUs?: number;
+  mediaType: "image" | "video";
+  eventStartFrame: number;
+  eventDurationFrames: number;
   loop?: boolean;
 }) {
   const frame = useCurrentFrame();
   const source = staticFile(safeAssetName(name));
   const normalizedSourceInUs = typeof sourceInUs === "number" ? sourceInUs : 0;
-  const sourceStart = frameAtOrAfter(normalizedSourceInUs);
-  const sourceDuration = typeof durationUs === "number" ? frameAtOrAfter(durationUs) : undefined;
-  const visible = !loop && sourceDuration !== undefined && frame >= sourceStart + sourceDuration ? 0 : 1;
+  const sourceStart = creativeAssetSourceStartFrame(normalizedSourceInUs);
+  // Remotion's Sequence establishes the event-local frame clock for this
+  // child.  Subtracting the global event start a second time would make a
+  // nonzero event appear to have an unlimited source tail and would break
+  // end-of-asset handling after a resumed render unit.
+  const localFrame = frame;
+  const visible = creativeAssetVisibleAtLocalFrame(localFrame, normalizedSourceInUs, durationUs, loop) ? 1 : 0;
   const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain", opacity: visible };
-  return /\.(mp4|webm|mov)$/i.test(name)
+  const content = mediaType === "video"
     ? <Video src={source} muted loop={loop} startFrom={sourceStart} style={style} />
     : <Img src={source} style={style} />;
+  return <Sequence from={eventStartFrame} durationInFrames={eventDurationFrames}>{content}</Sequence>;
 }
 
 function baseBox(graphic: MotionGraphic): CSSProperties {
@@ -68,7 +97,7 @@ function KineticTypography({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const frame = useCurrentFrame();
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
-  const exit = clamp((end - frame) / 6);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
   const duration = graphic.parameters?.duration_frames ?? 18;
   const stagger = graphic.parameters?.stagger_frames ?? 3;
   const travel = graphic.parameters?.translate_px ?? 72;
@@ -108,7 +137,7 @@ function ImageExpansionReveal({ graphic, assetName, accent }: Props) {
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
   const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
-  const exit = clamp((end - frame) / 6);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
   const eased = 1 - Math.pow(1 - p, 3);
   const params = graphic.parameters;
   const x = interpolate(eased, [0, 1], [params?.thumbnail_x ?? 72, graphic.x ?? 72]);
@@ -121,6 +150,9 @@ function ImageExpansionReveal({ graphic, assetName, accent }: Props) {
       fit={params?.asset_fit ?? "cover"}
       sourceInUs={graphic.asset_source_in_us}
       durationUs={graphic.asset_duration_us}
+      mediaType={graphic.asset_media_type ?? "image"}
+      eventStartFrame={start}
+      eventDurationFrames={end - start}
       loop={graphic.asset_loop}
     />
   </div>;
@@ -131,31 +163,37 @@ function GeometricMaskReveal({ graphic, assetName, accent }: Props) {
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
   const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 20);
-  const exit = clamp((end - frame) / 6);
+  const exit = clamp((end - frame) / (graphic.parameters?.exit_frames ?? 6));
   const params = graphic.parameters;
   const x = `${((params?.mask_origin_x_permille ?? 500) / 10).toFixed(2)}%`;
   const y = `${((params?.mask_origin_y_permille ?? 500) / 10).toFixed(2)}%`;
   const shape = params?.mask_shape ?? "circle";
   const clipPath = shape === "ellipse"
-    ? `ellipse(${Math.max(1, p * 150)}% ${Math.max(1, p * 130)}% at ${x} ${y})`
+    ? `ellipse(${Math.max(1, p * 200)}% ${Math.max(1, p * 200)}% at ${x} ${y})`
     : shape === "rounded_rect"
       ? (() => {
           const originX = params?.mask_origin_x_permille ?? 500;
           const originY = params?.mask_origin_y_permille ?? 500;
-          const half = p * 50;
-          const left = Math.max(0, Math.min(100, originX / 10 - half));
-          const right = Math.max(0, Math.min(100, 100 - originX / 10 - half));
-          const top = Math.max(0, Math.min(100, originY / 10 - half));
-          const bottom = Math.max(0, Math.min(100, 100 - originY / 10 - half));
+          const originXPercent = originX / 10;
+          const originYPercent = originY / 10;
+          const horizontalReach = Math.max(originXPercent, 100 - originXPercent);
+          const verticalReach = Math.max(originYPercent, 100 - originYPercent);
+          const left = Math.max(0, originXPercent - p * horizontalReach);
+          const right = Math.max(0, 100 - originXPercent - p * horizontalReach);
+          const top = Math.max(0, originYPercent - p * verticalReach);
+          const bottom = Math.max(0, 100 - originYPercent - p * verticalReach);
           return `inset(${top}% ${right}% ${bottom}% ${left}% round ${Math.round((1 - p) * 36)}px)`;
         })()
-      : `circle(${Math.max(1, p * 150)}% at ${x} ${y})`;
+      : `circle(${Math.max(1, p * 200)}% at ${x} ${y})`;
   return <div style={{ ...baseBox(graphic), overflow: "hidden", clipPath, opacity: (p > 0 ? 1 : 0) * exit, border: `2px solid ${accent}66` }} aria-hidden="true">
     <GraphicAsset
       name={safeAssetName(assetName)}
       fit={params?.asset_fit ?? "cover"}
       sourceInUs={graphic.asset_source_in_us}
       durationUs={graphic.asset_duration_us}
+      mediaType={graphic.asset_media_type ?? "image"}
+      eventStartFrame={start}
+      eventDurationFrames={end - start}
       loop={graphic.asset_loop}
     />
   </div>;

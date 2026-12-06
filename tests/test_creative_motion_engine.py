@@ -30,7 +30,11 @@ def _event(**overrides: object) -> MotionGraphicEvent:
         "resolved_component_id": "motion-kinetic-typography-v1",
         "resolution_reason": "primary_available",
         "component_id": "motion-kinetic-typography-v1",
-        "parameters": MotionGraphicParameters(parameter_set="kinetic_typography"),
+        "parameters": MotionGraphicParameters(
+            parameter_set="kinetic_typography",
+            duration_frames=8,
+            stagger_frames=1,
+        ),
         "language": "en-US",
     }
     values.update(overrides)
@@ -40,6 +44,9 @@ def _event(**overrides: object) -> MotionGraphicEvent:
             parameter_set=template,  # type: ignore[arg-type]
             duration_frames=12,
         )
+    if template in {"image_reveal", "mask_reveal"}:
+        values.setdefault("asset_media_type", "video")
+        values.setdefault("asset_duration_us", 2_000_000)
     if values.get("recipe_id") is not None:
         values["resolved_recipe_id"] = values["recipe_id"]
         values["resolved_component_id"] = values["component_id"]
@@ -56,6 +63,11 @@ def _event(**overrides: object) -> MotionGraphicEvent:
             parameters=values["parameters"],  # type: ignore[arg-type]
             safe_region_id="platform-resilient-portrait-v1",
             language="en-US",
+            asset_source_in_us=int(values.get("asset_source_in_us", 0)),
+            asset_duration_us=(
+                int(values["asset_duration_us"]) if values.get("asset_duration_us") is not None else None
+            ),
+            asset_loop=bool(values.get("asset_loop", False)),
         )
     return MotionGraphicEvent.model_validate(values)
 
@@ -218,6 +230,8 @@ def test_geometry_identity_changes_with_effective_motion_parameters() -> None:
             parameter_set="kinetic_typography",
             entry_direction="scale",
             accent_color="#FF0000",
+            duration_frames=8,
+            stagger_frames=1,
         )
     ).geometry_dependency_sha256
     assert base is not None and changed is not None and base != changed

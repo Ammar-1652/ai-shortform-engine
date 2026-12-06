@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -12,6 +13,8 @@ from pydantic import ValidationError
 from clipforge.errors import MediaError
 from clipforge.media.hashing import sha256_file
 from clipforge.media.local_file import path_from_file_uri
+from clipforge.media.probe import read_ffprobe_json
+from clipforge.media.process import ProcessRunner
 from clipforge.media.workspace import SourceWorkspace, ensure_within
 from clipforge.schemas.advanced import AssetBinding
 from clipforge.schemas.governance import AssetLicenseRecord, AssetReference, RightsStatus
@@ -164,6 +167,8 @@ def binding_for(
     license_record: AssetLicenseRecord,
     *,
     slot: str | None = None,
+    media_path: Path | None = None,
+    probe_media: bool = False,
 ) -> AssetBinding:
     kind = "audio" if slot == "audio" or entry.reference.kind.value == "audio" else "graphic"
     suffix = Path(entry.relative_path).suffix.casefold()
@@ -174,17 +179,41 @@ def binding_for(
         if suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}
         else "video"
     )
+    media_duration_us: int | None = None
+    if media_path is not None and probe_media:
+        media_type, media_duration_us = _verified_graphic_media_facts(media_path, media_type)
     return AssetBinding(
         asset_id=entry.reference.asset_id,
         project_id=entry.reference.project_id,
         kind=kind,  # type: ignore[arg-type]
         media_type=media_type,  # type: ignore[arg-type]
+        media_duration_us=media_duration_us,
         sha256=entry.file_sha256,
         license_record_id=license_record.license_record_id,
         license_status=license_record.status.value,  # type: ignore[arg-type]
         provenance_sha256=_provenance_sha(entry.reference.provenance),
         display_name=entry.reference.asset_id,
     )
+
+
+def _verified_graphic_media_facts(path: Path, fallback_type: str) -> tuple[str, int | None]:
+    """Probe the staged bytes before binding their renderer media semantics."""
+    payload = read_ffprobe_json(path, ProcessRunner(), log_path=None)
+    streams = payload.get("streams", [])
+    if not any(isinstance(stream, dict) and stream.get("codec_type") == "video" for stream in streams):
+        raise MediaError("graphic asset has no verified video/image stream")
+    format_name = str((payload.get("format") or {}).get("format_name") or "")
+    media_type = (
+        "image"
+        if fallback_type == "image" and any(name in format_name for name in ("image2", "png", "jpeg", "webp"))
+        else "video"
+    )
+    raw_duration = (payload.get("format") or {}).get("duration")
+    try:
+        duration_us = int(Decimal(str(raw_duration)) * 1_000_000) if raw_duration is not None else None
+    except (InvalidOperation, ValueError):
+        duration_us = None
+    return media_type, duration_us if duration_us and duration_us > 0 else None
 
 
 def _license(database: Database, license_record_id: str) -> AssetLicenseRecord:

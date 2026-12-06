@@ -379,6 +379,8 @@ def save_direction_brief(
             require_asset_selection=not compatibility_direction,
             time_map=context.hero_plan.edit_plan.time_map,
             visual=context.visual,
+            safe_region_id=document.safe_region_id,
+            language=context.alignment.locale,
         )
         for option in document.options
     ]

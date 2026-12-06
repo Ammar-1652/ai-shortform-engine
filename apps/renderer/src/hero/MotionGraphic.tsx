@@ -13,6 +13,7 @@ export type MotionGraphic = {
   geometry_dependency_sha256?: string;
   component_id?: "motion-kinetic-typography-v1" | "motion-image-expansion-reveal-v1" | "motion-geometric-mask-reveal-v1";
   asset_id?: string;
+  asset_media_type?: "image" | "video";
   asset_source_in_us?: number;
   asset_duration_us?: number;
   asset_loop?: boolean;
@@ -23,6 +24,8 @@ export type MotionGraphic = {
     entry_direction?: "up" | "down" | "left" | "right" | "scale";
     duration_frames?: number;
     stagger_frames?: number;
+    read_hold_frames?: number;
+    exit_frames?: number;
     translate_px?: number;
     mask_shape?: "circle" | "ellipse" | "rounded_rect";
     mask_origin_x_permille?: number;

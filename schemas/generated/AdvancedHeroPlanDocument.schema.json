@@ -127,6 +127,21 @@
           "title": "License Status",
           "type": "string"
         },
+        "media_duration_us": {
+          "anyOf": [
+            {
+              "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+              "maximum": 604800000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Media Duration Us"
+        },
         "media_type": {
           "default": "video",
           "enum": [
@@ -1137,6 +1152,22 @@
           "title": "Asset Loop",
           "type": "boolean"
         },
+        "asset_media_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "image",
+                "video"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Media Type"
+        },
         "asset_source_in_us": {
           "default": 0,
           "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
@@ -1416,6 +1447,13 @@
           "title": "Entry Direction",
           "type": "string"
         },
+        "exit_frames": {
+          "default": 6,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Exit Frames",
+          "type": "integer"
+        },
         "mask_origin_x_permille": {
           "default": 500,
           "maximum": 1000,
@@ -1456,6 +1494,13 @@
           ],
           "default": null,
           "title": "Parameter Set"
+        },
+        "read_hold_frames": {
+          "default": 2,
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Read Hold Frames",
+          "type": "integer"
         },
         "schema_version": {
           "const": "1.0.0",

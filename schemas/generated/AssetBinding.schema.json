@@ -37,6 +37,21 @@
       "title": "License Status",
       "type": "string"
     },
+    "media_duration_us": {
+      "anyOf": [
+        {
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Media Duration Us"
+    },
     "media_type": {
       "default": "video",
       "enum": [

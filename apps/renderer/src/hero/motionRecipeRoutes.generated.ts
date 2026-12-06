@@ -28,7 +28,7 @@ export const GENERATED_MOTION_RECIPE_ROUTES: Record<string, GeneratedMotionRecip
   "motion-concat-push-location-v1": { componentId: "concat_push_v1", fallbackComponentId: "concat_blur_dissolve_v1", recipeVersion: "1.0.0", recipeSha256: "2abac72462c119b371f1081402867646372375d3e6ee4e8793a236e00c80f95c" },
   "motion-concat-dissolve-payoff-v1": { componentId: "concat_blur_dissolve_v1", fallbackComponentId: "concat_push_v1", recipeVersion: "1.0.0", recipeSha256: "5ea0fa2da58c17c4999e7e8eaba833ffa964d8c6c5f75ca0150299c21c7f3f9b" },
   "motion-quran-challenge-v1": { componentId: "motion-graphic-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "3d1e8d9251c3d08c9bc43dd8bb8d1ec5ed6b82437ef242da35739c217d81c4bf" },
-  "motion-kinetic-typography-v1": { componentId: "motion-kinetic-typography-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "f033ef6c49948b2343b41fa8598429f8fdcff326dc0831078010da477419e771" },
+  "motion-kinetic-typography-v1": { componentId: "motion-kinetic-typography-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "cb7bfdb4db3c6aea9c82047189d7b224b803cd6acc8725405de5a790419a2ab6" },
   "motion-image-expansion-reveal-v1": { componentId: "motion-image-expansion-reveal-v1", fallbackComponentId: "motion-geometric-mask-reveal-v1", recipeVersion: "1.0.0", recipeSha256: "91cfc72a7b50889684a3e65604128a2a8cab9125a16963c058cd104e3c7d5f2d" },
   "motion-geometric-mask-reveal-v1": { componentId: "motion-geometric-mask-reveal-v1", fallbackComponentId: "context-line-v1", recipeVersion: "1.0.0", recipeSha256: "f0ce9274567b32f0649d16dc8d65f17dd8d73a4ab3ee51026ee52fa29a0b097a" },
 };

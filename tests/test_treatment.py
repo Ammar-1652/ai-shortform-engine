@@ -160,7 +160,7 @@ def test_visual_evidence_protects_motion_graphics_and_platform_rails() -> None:
     assert "platform_rail" in roles
     assert "motion-graphic:graphic-1" in evidence.protected_region_ids
     graphic_region = next(item for item in evidence.regions if item.role == "motion_graphic")
-    assert graphic_region.analyzer_version == "remotion-render-input-v1"
+    assert graphic_region.analyzer_version == "remotion-motion-trajectory-v1"
     assert graphic_region.confidence == 1.0
     role_states = {item.role: item.status for item in evidence.role_evidence}
     assert role_states["motion_graphic"] == "present"
@@ -275,6 +275,48 @@ def test_face_collision_removes_camera_event_from_render_treatment() -> None:
     )
     assert not treated.camera_motion
     assert all(item.camera.state != "use" for item in treated.treatment_decisions)
+
+
+def test_motion_trajectory_collision_blocks_graphic_over_face() -> None:
+    base = _document()
+    option = base.options[0].model_copy(
+        update={
+            "evidence": [
+                item.model_copy(update={"visual_scene_ids": ["scene-0"]}) for item in base.options[0].evidence
+            ],
+            "motion_graphics": [
+                DirectionMotionGraphic(
+                    graphic_id="graphic-face-collision",
+                    template="business_identity",
+                    interval=OutputInterval(output_start_us=0, output_end_us=1_000_000),
+                    source_evidence_ids=[base.options[0].evidence[0].evidence_id],
+                    purpose=MotionPurpose.CONCEPT,
+                    display_text="The source",
+                    x=120,
+                    y=300,
+                    width=480,
+                    height=240,
+                )
+            ],
+        }
+    )
+    visual = visual_document(
+        3_000_000,
+        [(0, 3_000_000)],
+        source_sha256="a" * 64,
+        proxy_sha256="b" * 64,
+        faces=True,
+    )
+    treated = materialize_treatment(
+        option,
+        _aligned_words(),
+        PresetCatalog.load().find("clean_explainer"),
+        visual=visual,
+    )
+    evidence = treated.treatment_decisions[0].visual_evidence
+    assert evidence is not None
+    assert evidence.collision_status == "blocked"
+    assert "intersects a protected visual region" in evidence.note
 
 
 def test_shared_policy_evaluator_rejects_unbound_asset_placement() -> None:

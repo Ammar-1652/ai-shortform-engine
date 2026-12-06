@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { linearVolume } from "./gain.js";
 import { cameraFor } from "./AdvancedHeroDraft.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
+import { creativeAssetSourceStartFrame, creativeAssetVisibleAtLocalFrame } from "./CreativeMotion.js";
 
 const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "AdvancedHeroDraft.tsx"), "utf8");
 const motionGraphic = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "MotionGraphic.tsx"), "utf8");
@@ -145,5 +146,20 @@ describe("advanced hero composition", () => {
       "motion-kinetic-typography-v1", "motion-image-expansion-reveal-v1", "motion-geometric-mask-reveal-v1",
     ];
     expect(() => validateMotionRecipes(admitted, "a".repeat(64))).not.toThrow();
+  });
+
+  it("keeps creative video timing event-local and source-bound", () => {
+    expect(creativeAssetSourceStartFrame(0)).toBe(0);
+    expect(creativeAssetSourceStartFrame(300_000)).toBe(9);
+    // A two-second probe with a 300 ms source-in has 51 usable 30 fps frames.
+    expect(creativeAssetVisibleAtLocalFrame(0, 300_000, 2_000_000, false)).toBe(true);
+    expect(creativeAssetVisibleAtLocalFrame(50, 300_000, 2_000_000, false)).toBe(true);
+    expect(creativeAssetVisibleAtLocalFrame(51, 300_000, 2_000_000, false)).toBe(false);
+    expect(creativeAssetVisibleAtLocalFrame(500, 300_000, 2_000_000, true)).toBe(true);
+    // The event's global start never enters this calculation: Sequence owns
+    // the local clock, so a resumed render has the same source frame.
+    expect(creativeAssetVisibleAtLocalFrame(0, 300_000, 2_000_000, false)).toBe(
+      creativeAssetVisibleAtLocalFrame(0, 300_000, 2_000_000, false),
+    );
   });
 });

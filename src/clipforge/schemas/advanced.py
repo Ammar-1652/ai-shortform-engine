@@ -235,6 +235,7 @@ class MotionGraphicEvent(Versioned):
         | None
     ) = None
     asset_id: EntityId | None = None
+    asset_media_type: Literal["image", "video"] | None = None
     asset_source_in_us: Microseconds = Field(default=0, ge=0)
     asset_duration_us: Microseconds | None = Field(default=None, ge=1)
     asset_loop: bool = False
@@ -243,6 +244,20 @@ class MotionGraphicEvent(Versioned):
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
+        # Bound creative recipes always carry an effective parameter set.  A
+        # missing object must not skip timing, geometry, or renderer-default
+        # validation; legacy unbound illustration events remain readable.
+        if (
+            self.recipe_id is not None
+            and self.parameters is None
+            and self.template
+            in {
+                "kinetic_typography",
+                "image_reveal",
+                "mask_reveal",
+            }
+        ):
+            self.parameters = MotionGraphicParameters(parameter_set=self.template)
         if self.x + self.width > _FRAME_W - _SAFE_X:
             raise ValueError("motion graphic extends past the safe area width")
         if self.y + self.height > 1480:
@@ -276,6 +291,10 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("mask reveal must use its admitted component")
         if self.template in {"image_reveal", "mask_reveal"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
+        if self.template in {"image_reveal", "mask_reveal"} and self.asset_media_type is None:
+            raise ValueError("asset motion graphics require verified media type")
+        if self.asset_media_type == "video" and self.asset_duration_us is None:
+            raise ValueError("video motion graphics require probed media duration")
         if self.template == "kinetic_typography" and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
@@ -344,8 +363,11 @@ class MotionGraphicEvent(Versioned):
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
-                needed = self.parameters.duration_frames + self.parameters.stagger_frames * (
-                    motion_graphic_word_count(self.display_text) - 1
+                needed = (
+                    self.parameters.duration_frames
+                    + self.parameters.stagger_frames * (motion_graphic_word_count(self.display_text) - 1)
+                    + self.parameters.read_hold_frames
+                    + self.parameters.exit_frames
                 )
                 if needed > span_frames:
                     raise ValueError(
@@ -356,7 +378,7 @@ class MotionGraphicEvent(Versioned):
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
-                needed = self.parameters.duration_frames + 6
+                needed = self.parameters.duration_frames + self.parameters.exit_frames
                 if needed > span_frames:
                     raise ValueError(
                         f"{self.template} reveal does not fit its authorized interval; "
@@ -398,6 +420,48 @@ def motion_graphic_geometry_digest(
             "asset_loop": asset_loop,
         }
     )
+
+
+def motion_graphic_occupied_bounds(
+    *,
+    template: str,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    parameters: MotionGraphicParameters | None,
+    safe_region_id: str,
+) -> tuple[int, int, int, int]:
+    """Return a conservative output-space envelope for the admitted effect.
+
+    The margin covers the largest local decoration in the initial tranche.
+    Image reveals union their measured start and final rectangles. Typography
+    includes translation, blur, shadow and the stretching envelope.
+    """
+    params = parameters
+    if params is not None and template in {"kinetic_typography", "image_reveal", "mask_reveal"}:
+        params = params.effective_for_template(template)
+    margin = 40
+    if template == "image_reveal" and params is not None:
+        left = min(params.thumbnail_x, x) - margin
+        top = min(params.thumbnail_y, y) - margin
+        right = max(params.thumbnail_x + params.thumbnail_width, x + width) + margin
+        bottom = max(params.thumbnail_y + params.thumbnail_height, y + height) + margin
+    elif template == "kinetic_typography" and params is not None:
+        travel = params.translate_px + margin
+        stretch_x = round(width * 0.06) if params.variant == "stretching" else 0
+        left = x - travel - stretch_x
+        top = y - travel - margin
+        right = x + width + travel + stretch_x
+        bottom = y + height + travel + margin
+    else:
+        left = x - margin
+        top = y - margin
+        right = x + width + margin
+        bottom = y + height + margin
+    if safe_region_id == "platform-resilient-portrait-v1":
+        bottom = max(bottom, y + height)
+    return left, top, right, bottom
 
 
 class CameraMotionEvent(Versioned):
@@ -447,6 +511,7 @@ class AssetBinding(Versioned):
     project_id: EntityId
     kind: Literal["graphic", "audio"]
     media_type: Literal["image", "video", "audio"] = "video"
+    media_duration_us: Microseconds | None = Field(default=None, ge=1)
     sha256: str = Field(pattern=_SHA)
     license_record_id: EntityId
     license_status: Literal["owned", "licensed", "campaign_provided"]
