@@ -22,9 +22,11 @@ layer, perspective, rotation, and exit parameters.
 
 Use this treatment when the source explains a sequence, comparison, product
 interface, or several relevant examples. It supports two to four bounded cards
-moving on one axis with deterministic frame timing. Each card must be backed by
-an individually rights-cleared asset and a source-grounded role. A single
-repeated asset is a choreography fixture, not evidence of several examples.
+moving on one axis with deterministic frame timing. The current admitted
+component binds one staged visual asset to the card set, so repeated cards are
+an intentional spatial treatment and must not be presented as several
+documentary examples. Multi-asset card sequences require a later typed asset
+list extension before they are admitted.
 Keep captions and the active subject clear, and exit the grid before the next
 unrelated idea.
 
