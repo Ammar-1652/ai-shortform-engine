@@ -9,6 +9,7 @@ import { MotionGraphicCard, type MotionGraphic } from "./MotionGraphic.js";
 import { CreativeMotionGraphic } from "./CreativeMotion.js";
 import { ConcatTransitionOverlay, type ConcatTransitionStyle } from "./ConcatMotion.js";
 import { cueWindow, frameAtOrAfter } from "./program-frames.js";
+import { requireEmojiGlyph, resolveEmojiGlyph } from "./emoji-glyphs.js";
 import { containRect } from "./portrait-transform.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
 
@@ -612,6 +613,9 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
       if (!line.emoji || !line.text?.trim() || /[\r\n]/u.test(line.text)) {
         throw new Error("context line requires one non-empty line and an allowlisted emoji");
       }
+      // Round-39 3.1: an emoji outside the pinned set would paint a hollow box, so it is
+      // refused here with the sequence named rather than rendered as tofu.
+      requireEmojiGlyph(line.emoji, "context line");
       const largeContext = style === "quran-readable-v2";
       if ((line.y ?? 120) < 270 || (line.y ?? 120) > 360 || (line.font_size ?? 48) > (largeContext ? 96 : 60)) {
         throw new Error("context line must stay in the upper blur safe lane");
@@ -1210,7 +1214,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
                   boxSizing: "border-box",
                 }}
               >
-                <span aria-hidden="true">{item.emoji} </span>{item.text}
+                <ContextEmoji emoji={item.emoji} />{item.text}
               </div>
             ) : null}
             {!isContext && (duplicatesCaption || duplicatesNativeText) ? (
@@ -1339,3 +1343,32 @@ function CampaignCta({
     />
   );
 }
+
+/**
+ * Pinned emoji artwork, drawn inline at one em of the surrounding type size.
+ *
+ * The span uses logical inline spacing (marginInlineEnd), so an RTL context line puts the
+ * glyph on the right and an LTR line puts it on the left without a separate branch. The
+ * baseline offset keeps a 128-unit artwork sitting on the text baseline instead of
+ * floating above it. Unsupported sequences never reach here: requireEmojiGlyph refuses
+ * them during validation, and the text fallback exists only for non-production previews.
+ */
+const ContextEmoji: React.FC<{ emoji?: string | null }> = ({ emoji }) => {
+  if (!emoji) return null;
+  const glyph = resolveEmojiGlyph(emoji);
+  if (!glyph) return <span aria-hidden="true">{emoji} </span>;
+  return (
+    <span
+      aria-hidden="true"
+      data-emoji-sequence={emoji}
+      style={{
+        display: "inline-block",
+        width: "1em",
+        height: "1em",
+        verticalAlign: "-0.125em",
+        marginInlineEnd: "0.25em",
+      }}
+      dangerouslySetInnerHTML={{ __html: glyph.markup }}
+    />
+  );
+};

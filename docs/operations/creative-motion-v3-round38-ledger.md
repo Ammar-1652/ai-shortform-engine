@@ -843,3 +843,58 @@ and is not done.
 Still open in section 7 after this: per-style source inspection (`source_files_inspected` is still 0 for
 all 99), dependency closure, visual grammar analysis, reuse decisions and file-level rights. The checkout
 now exists, so those are work rather than blockers.
+
+### 3.1 Emoji: pinned Noto Emoji artwork replaces the hollow box
+
+Source decision, on the evidence rather than on looks: Noto Emoji monochrome SVG from
+`googlefonts/noto-emoji` at pinned commit `99701e07d3d1fe1bdbcdb14964547f0fd592966f`, artwork under
+`2D/svg/` with a per-directory `LICENSE` that is Apache-2.0 ("Copyright 2013 Google, Inc."). Twemoji is
+CC-BY 4.0 (attribution required) and OpenMoji is CC BY-SA 4.0 (share-alike), so Noto is the one whose
+license fits production output. Apache-2.0 needs no on-screen attribution, the license travels with the
+assets, the fixed `0 0 128 128` viewBox gives predictable dimensions, and monochrome art takes the
+typographic colour.
+
+The bounded set is twelve sequences, chosen to exercise resolution rather than to be a catalogue:
+`2728`, `1f525`, `26a1`, `2705`, `2b50`, `1f4a1`, `1f4cc`, `1f3af`, `2764`, a skin-tone sequence
+(`1f44d_1f3fb`), a ZWJ sequence (`2764_200d_1f525`) and a three-part ZWJ plus modifier sequence
+(`1f3c3_1f3fb_200d_2640`).
+
+Committed:
+- `assets/emoji/noto/*.svg` plus the Apache-2.0 `LICENSE` (12 files, 30 KB total).
+- `configs/emoji/noto-emoji.lock.json`: upstream repository, commit, per-file sha256, byte size, viewBox,
+  codepoints, source path, license, and the policy block
+  (`unsupported_optional: omit_with_recorded_reason`, `unsupported_required: actionable_validation_error`,
+  `resolution: longest_match_on_codepoint_sequence`, `rendering: inline_svg_at_1em_baseline_aligned`,
+  `network_at_render_time: none`).
+- `scripts/fetch_emoji_assets.py` fetches at build time and writes the manifest; `--verify` re-checks every
+  file hash and the license hash against it. Current run: `verified 12 assets, 0 failures`.
+- `scripts/build_emoji_glyphs.py` compiles the SVGs into
+  `apps/renderer/src/hero/emoji-glyphs.generated.ts` so the renderer makes no network or filesystem call;
+  `--check` fails if the committed module is stale.
+- `apps/renderer/src/hero/emoji-glyphs.ts` resolves a sequence by codepoint key, normalising U+FE0F/U+FE0E
+  so the text form and the emoji form agree, and `requireEmojiGlyph` refuses an unpinned sequence with the
+  sequence named in the error.
+- `AdvancedHeroDraft.tsx` draws the glyph inline at `1em`, baseline offset `-0.125em`, and spaces it with
+  `marginInlineEnd`, so an RTL context line puts it on the right and an LTR line on the left without a
+  separate branch. Validation now calls `requireEmojiGlyph` on the context line, so an unsupported emoji
+  fails before rendering instead of painting tofu.
+
+Tests: `pnpm vitest run src/hero/emoji-glyphs.test.ts` -> 5 passed (every pinned sequence resolves from its
+own codepoints, variation-selector normalisation, ZWJ and skin-tone sequences, refusal of an unpinned
+sequence, empty input). `pnpm typecheck` clean.
+
+Rendered proof on the Arabic stack that used to show the box, run `6dda0bd7-2d9b-4874-8463-94191c68013c`,
+candidate `e9e4014f`, frame 20:
+
+| frame 20, caption region (x 90-230, y 260-370) | before | after |
+| --- | --- | --- |
+| yellow pixels (R>150, G>110, B<110) | 0 | 464 |
+| glyph bounding box | none (hollow white box outline) | (122,296)-(164,335), a 43x40 mark |
+
+So the character is drawn from the pinned artwork, at the type size, on the text baseline, and the hollow
+box is gone. Stills: `/tmp/emoji-out/new20-crop.png` and `/tmp/emoji-out/old20-crop.png`.
+
+Not done yet in 3.1: the plan-time rule on the Python side (omit an unsupported optional emoji with a
+recorded reason, error on a required one) and its negative tests. The renderer currently refuses an
+unsupported emoji at validation time, which prevents tofu but is later than the amendment wants; the plan
+rule is the next piece.
