@@ -137,3 +137,30 @@ The guard refuses unreviewed font substitution by design, so bypassing it would 
 visual proof it protects. The chrome suite (13 render tests plus the review page test) and the
 end-to-end `render-creative-determinism.mjs` run stay unverified in this sandbox until the pinned
 fonts are installed or `CLIPFORGE_CAPTION_FONT_DIR` is pointed at them.
+
+## 2.D first measurement: the text stack paints outside both its rectangle and the canvas
+
+`apps/renderer/scripts/measure-text-stack-bounds.mjs` mounts the diagnostic composition in real
+Chrome, seeks frames through `window.remotion_setFrame(frame, composition.id, attempt)`, and unions the
+client rectangles of every visible painted element inside the diagnostic root.
+
+Configuration: `text_stack_3d` at the admitted maxima `depth_px 80`, `layer_count 8`,
+`perspective_permille 500`, `rotation_x_deg 20`, `rotation_y_deg 20`, text
+"Dimensional typography evidence for the whole run text stack", declared rectangle
+x 80, y 620, width 920, height 420 (right 1000, bottom 1040) on a 1080x1920 canvas.
+
+Measured painted bounds:
+
+| frame | left | top | right | bottom | width | height |
+|---|---|---|---|---|---|---|
+| 30 | 149.6 | 486.5 | 1378.1 | 1211.7 | 1228.5 | 725.3 |
+| 40 | 80.0 | 508.6 | 1126.9 | 1145.0 | 1046.9 | 636.4 |
+| 50 | 57.5 | 554.4 | 1000.0 | 1231.6 | 942.5 | 677.2 |
+| 58 | 57.5 | 554.4 | 1000.0 | 1231.6 | 942.5 | 677.2 |
+
+The declared rectangle is not a bound on the transformed text: at frame 30 the painted right edge is
+1378.1, 378 px past the declared right edge and 298 px past the 1080 px canvas edge, and the painted
+top is 486.5, 133 px above the declared top. Frames 40-58 still exceed the declared bottom by 105-192 px.
+So at the admitted maxima the stack is clipped by the frame edge and its declared geometry is wrong by
+hundreds of pixels. This is the exact failure 2.D warns about, and it needs either a resolved bounds
+contract or rejection of configurations that cannot fit.
