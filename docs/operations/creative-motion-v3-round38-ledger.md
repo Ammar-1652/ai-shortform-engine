@@ -164,3 +164,35 @@ top is 486.5, 133 px above the declared top. Frames 40-58 still exceed the decla
 So at the admitted maxima the stack is clipped by the frame edge and its declared geometry is wrong by
 hundreds of pixels. This is the exact failure 2.D warns about, and it needs either a resolved bounds
 contract or rejection of configurations that cannot fit.
+
+## 2.D fix: one resolver for the transformed text stack, and what it still misses
+
+Added `resolveTextStackLayout` to `apps/renderer/src/hero/creative-layout.ts` and made `TextStack3D`
+render through it, the same way 2.C made the grid render through `resolveStickyGridLayout`. The
+resolver rejects depth that reaches the perspective plane (`layer_count * depth_px` may occupy at most
+half the perspective distance), rejects an inset that leaves no content box, and returns the content
+box plus the occupied extent. `TextStack3D` additionally rejects an occupied extent that leaves the
+1080x1920 frame. Chosen over silently clamping because the declared geometry stays honest: a
+configuration either fits with a known extent or is refused before it renders.
+
+Re-run of `scripts/measure-text-stack-bounds.mjs` after the fix:
+
+- Maxima (depth 80, 8 layers, perspective 500, rotation 20/20): the composition no longer paints at
+  all; the resolver refuses it, so the diagnostic root is absent. Previously this painted to x 1378.1
+  and y 1211.7 on a 1080x1920 frame.
+- Admitted (depth 10, 4 layers, perspective 900, no rotation), declared rect x80 y620 w920 h420:
+  frame 30 -> left 102.4, top 668.9, right 957.0, bottom 1121.3
+  frame 40 -> left 80.0, top 620.0, right 1000.0, bottom 1106.4
+  frame 50 -> left 80.0, top 620.0, right 1000.0, bottom 1094.5
+  frame 58 -> same as 50
+  Horizontally the painted text now stays inside the declared box. Vertically it still paints up to
+  81 px below the declared bottom (1121.3 against 1040), because wrapped text can grow taller than the
+  content box: the resolver bounds the depth and rotation contribution, not the line count.
+
+So 2.D is partially done, not done. Still open: bounding the wrapped text height (the remaining 81 px),
+long-text wrapping at the extremes, Arabic and mixed-direction rendering, font readiness, readable
+hold duration. Those need the same harness plus the pinned fonts for the Arabic part.
+
+Verification run: `npx vitest run` -> 15 files, 78 tests passed. `pytest tests/test_creative_motion_engine.py`
+-> 17 passed after regenerating the `motion-ref-native` reference digest (now
+`3046cefc74e96d6ee0204cebba66c4f1ab8f4222deb9ddfab8df618b738b47e8`).

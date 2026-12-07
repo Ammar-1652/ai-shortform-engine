@@ -20,7 +20,16 @@ const graphic = {
   interval: { output_start_us: 1000000, output_end_us: 2000000 },
   display_text: "Dimensional typography evidence for the whole run text stack",
   x: 80, y: 620, width: 920, height: 420, language: "en-US",
-  parameters: { parameter_set: "text_stack_3d", depth_px: 80, layer_count: 8, perspective_permille: 500, rotation_x_deg: 20, rotation_y_deg: 20, duration_frames: 18, exit_frames: 6 },
+  parameters: {
+    parameter_set: "text_stack_3d",
+    depth_px: Number(process.env.STACK_DEPTH ?? 80),
+    layer_count: Number(process.env.STACK_LAYERS ?? 8),
+    perspective_permille: Number(process.env.STACK_PERSPECTIVE ?? 500),
+    rotation_x_deg: Number(process.env.STACK_ROT_X ?? 20),
+    rotation_y_deg: Number(process.env.STACK_ROT_Y ?? 20),
+    duration_frames: 18,
+    exit_frames: 6,
+  },
 };
 const input = { duration_in_frames: 90, motion_graphics: [graphic], asset_names: {} };
 const be = "/usr/bin/google-chrome";

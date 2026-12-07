@@ -108,3 +108,99 @@ export function resolveStickyGridLayout(input: {
     occupiedBottom: contentHeight + PAD_BOTTOM_PX + (axis === "y" ? travel : 0),
   };
 }
+
+// --- Dimensional typography (text_stack_3d) ---------------------------------
+
+/** Fraction of the perspective distance the deepest layer may occupy. */
+export const STACK_MAX_PERSPECTIVE_FRACTION = 0.5;
+
+export type TextStackLayout = {
+  /** Furthest a depth layer travels on any axis, before projection. */
+  maxOffsetPx: number;
+  /** Projection scale at the furthest layer. */
+  scale: number;
+  /** Box the text itself is laid out in, inside the declared rectangle. */
+  contentWidth: number;
+  contentHeight: number;
+  /** Occupied extent relative to the declared rectangle's top-left corner. */
+  occupiedLeft: number;
+  occupiedTop: number;
+  occupiedRight: number;
+  occupiedBottom: number;
+};
+
+/**
+ * Resolve the geometry a dimensional text stack actually occupies.
+ *
+ * The declared typography rectangle is not the transformed bound: every depth
+ * layer is offset by up to `layer_count * depth_px` on x, y and z, and the
+ * whole stack is then rotated in a perspective. Measuring the painted result
+ * showed a stack at the admitted maxima painting 378 px past its declared right
+ * edge and 298 px past the canvas edge, because the deepest layer sat behind
+ * the perspective plane where the projection is unbounded.
+ *
+ * This resolver is the single contract: it rejects configurations whose depth
+ * reaches the perspective plane or whose projected extent cannot fit the
+ * declared rectangle, and otherwise returns the inset content box the renderer
+ * must lay the text out in.
+ */
+export function resolveTextStackLayout(input: {
+  width: number;
+  height: number;
+  depthPx: number;
+  layerCount: number;
+  perspectivePermille: number;
+  rotationXDeg: number;
+  rotationYDeg: number;
+}): TextStackLayout {
+  const { width, height, depthPx, layerCount, perspectivePermille, rotationXDeg, rotationYDeg } = input;
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) {
+    throw new CreativeLayoutError("text stack box must have a positive integer width and height");
+  }
+  if (!Number.isSafeInteger(depthPx) || depthPx < 0) {
+    throw new CreativeLayoutError(`text stack depth must be a non-negative integer, got ${depthPx}`);
+  }
+  if (!Number.isSafeInteger(layerCount) || layerCount < 1) {
+    throw new CreativeLayoutError(`text stack needs at least one layer, got ${layerCount}`);
+  }
+  if (!Number.isFinite(perspectivePermille) || perspectivePermille <= 0) {
+    throw new CreativeLayoutError(`text stack perspective must be positive, got ${perspectivePermille}`);
+  }
+  const maxOffsetPx = depthPx * layerCount;
+  const limit = perspectivePermille * STACK_MAX_PERSPECTIVE_FRACTION;
+  if (maxOffsetPx > limit) {
+    throw new CreativeLayoutError(
+      `text stack depth cannot fit: ${layerCount} layers at ${depthPx}px reach ${maxOffsetPx}px into a ` +
+        `${perspectivePermille}px perspective, which may occupy at most ${limit}px`,
+    );
+  }
+  const scale = perspectivePermille / (perspectivePermille - maxOffsetPx);
+  const radX = (Math.abs(rotationXDeg) * Math.PI) / 180;
+  const radY = (Math.abs(rotationYDeg) * Math.PI) / 180;
+  // The rotated plane plus the deepest offset, projected through the perspective.
+  const projectedWidth = (width * Math.cos(radY) + height * Math.sin(radX) + maxOffsetPx) * scale;
+  const projectedHeight = (height * Math.cos(radX) + width * Math.sin(radY) + maxOffsetPx) * scale;
+  // The text is laid out inside the declared rectangle inset by what the depth
+  // and rotation can push past it, so the painted result stays where the
+  // occupied extent says it will.
+  const insetX = Math.ceil((projectedWidth - width) / 2);
+  const insetY = Math.ceil((projectedHeight - height) / 2);
+  const contentWidth = width - insetX * 2;
+  const contentHeight = height - insetY * 2;
+  if (contentWidth < 1 || contentHeight < 1) {
+    throw new CreativeLayoutError(
+      `text stack cannot fit: depth and rotation need ${insetX * 2}x${insetY * 2}px of inset inside a ` +
+        `${width}x${height}px box`,
+    );
+  }
+  return {
+    maxOffsetPx,
+    scale,
+    contentWidth,
+    contentHeight,
+    occupiedLeft: -insetX,
+    occupiedTop: -insetY,
+    occupiedRight: width + insetX,
+    occupiedBottom: height + insetY,
+  };
+}

@@ -1,7 +1,7 @@
 import { Img, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
 import type { CSSProperties } from "react";
 
-import { resolveStickyGridLayout } from "./creative-layout.js";
+import { resolveStickyGridLayout, resolveTextStackLayout } from "./creative-layout.js";
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
 
@@ -175,15 +175,45 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const rx = graphic.parameters?.rotation_x_deg ?? 0;
   const ry = graphic.parameters?.rotation_y_deg ?? 0;
   const isRtl = (graphic.language ?? "en-US").toLowerCase().startsWith("ar");
+  // One resolver owns the geometry the transformed stack actually occupies. It
+  // throws rather than letting the painted text leave the declared rectangle or
+  // the frame, which is what the earlier declared-box-only model allowed.
+  const stackLayout = resolveTextStackLayout({
+    width: graphic.width ?? 300,
+    height: graphic.height ?? 300,
+    depthPx: depth,
+    layerCount: layers,
+    perspectivePermille: perspective,
+    rotationXDeg: rx,
+    rotationYDeg: ry,
+  });
+  // The declared rectangle is not the transformed bound: the occupied extent
+  // the resolver reports must still sit inside the frame, or the text is
+  // clipped by the canvas edge.
+  const canvas = useVideoConfig();
+  const originX = graphic.x ?? 0;
+  const originY = graphic.y ?? 0;
+  if (
+    originX + stackLayout.occupiedLeft < 0 ||
+    originY + stackLayout.occupiedTop < 0 ||
+    originX + stackLayout.occupiedRight > canvas.width ||
+    originY + stackLayout.occupiedBottom > canvas.height
+  ) {
+    throw new Error(
+      `text stack cannot fit: occupied extent ${originX + stackLayout.occupiedLeft},` +
+        `${originY + stackLayout.occupiedTop} to ${originX + stackLayout.occupiedRight},` +
+        `${originY + stackLayout.occupiedBottom} leaves the ${canvas.width}x${canvas.height} frame`,
+    );
+  }
   const textStyle: CSSProperties = {
     ...baseBox(graphic), display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((stackLayout.contentHeight) * 0.25))),
     fontWeight: 900, lineHeight: 1.05, textAlign: isRtl ? "right" : "left", direction: isRtl ? "rtl" : "ltr",
     unicodeBidi: "plaintext", perspective: `${perspective}px`, opacity: p * exit, overflow: "visible",
   };
   const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
   return <div style={textStyle} aria-hidden="true">
-    <div style={{ position: "relative", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+    <div data-text-stack-box="" style={{ position: "relative", width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
       {Array.from({ length: layers }, (_, index) => {
         const layer = layers - index;
         return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;
