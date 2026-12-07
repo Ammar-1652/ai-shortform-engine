@@ -1,4 +1,5 @@
-import { Img, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { Img, continueRender, delayRender, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 import { resolveStickyGridLayout, resolveTextStackLayout } from "./creative-layout.js";
@@ -165,6 +166,28 @@ export function CreativeMotionGraphic({ graphic, assetName, assetNames, fontFami
 
 function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const frame = useCurrentFrame();
+  // The block the text actually occupies is measured, not estimated: the
+  // estimate was 26 px short of what the probe measured on a long line.
+  const declaredFontPx = Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25)));
+  const [fitFontPx, setFitFontPx] = useState(declaredFontPx);
+  const [measuredBlock, setMeasuredBlock] = useState<{ width: number; height: number } | undefined>(undefined);
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  const fitIterations = useRef(0);
+  const [measureHandle] = useState(() => delayRender("measuring the dimensional text stack"));
+  useLayoutEffect(() => {
+    const element = measureRef.current;
+    if (element) {
+      const rect = element.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setMeasuredBlock((previous) =>
+          previous && Math.abs(previous.width - rect.width) < 0.5 && Math.abs(previous.height - rect.height) < 0.5
+            ? previous
+            : { width: rect.width, height: rect.height },
+        );
+      }
+    }
+    continueRender(measureHandle);
+  }, [measureHandle, fitFontPx]);
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
   const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
@@ -189,6 +212,16 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
     textLength: (graphic.display_text ?? "").replace(/\s+/g, " ").trim().length,
     maxFontSizePx: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
   });
+  // Re-measure at the fitted size until it settles; the loop is bounded so a
+  // pathological layout cannot spin.
+  useLayoutEffect(() => {
+    if (!measuredBlock || fitIterations.current >= 4) return;
+    if (Math.abs(stackLayout.fontSizePx - fitFontPx) > 1) {
+      fitIterations.current += 1;
+      setFitFontPx(stackLayout.fontSizePx);
+    }
+  }, [measuredBlock, stackLayout.fontSizePx, fitFontPx]);
+
   // The declared rectangle is not the transformed bound: the occupied extent
   // the resolver reports must still sit inside the frame, or the text is
   // clipped by the canvas edge.
@@ -215,6 +248,24 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   };
   const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
   return <div style={textStyle} aria-hidden="true">
+    <div
+      ref={measureRef}
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        visibility: "hidden",
+        pointerEvents: "none",
+        width: stackLayout.contentWidth,
+        fontFamily: textStyle.fontFamily,
+        fontSize: fitFontPx,
+        fontWeight: 900,
+        lineHeight: 1.05,
+        textAlign: isRtl ? "right" : "left",
+        direction: isRtl ? "rtl" : "ltr",
+        unicodeBidi: "plaintext",
+        whiteSpace: "pre-wrap",
+      }}
+    >{value}</div>
     <div data-text-stack-box="" style={{ position: "relative", width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
       {Array.from({ length: layers }, (_, index) => {
         const layer = layers - index;

@@ -121,6 +121,12 @@ export const STACK_MAX_PERSPECTIVE_FRACTION = 0.5;
  */
 export const STACK_AVERAGE_GLYPH_RATIO = 0.58;
 
+/** Vertical travel the stack still owes at the start of its entrance. */
+export const STACK_ENTRY_TRANSLATE_PX = 28;
+
+/** Smallest font the dimensional stack may shrink to before it is refused. */
+export const STACK_MIN_FONT_PX = 24;
+
 export type TextStackLayout = {
   /** Furthest a depth layer travels on any axis, before projection. */
   maxOffsetPx: number;
@@ -163,6 +169,8 @@ export function resolveTextStackLayout(input: {
   rotationYDeg: number;
   textLength?: number;
   maxFontSizePx?: number;
+  /** Width and height the text block actually occupies, measured from layout. */
+  measuredBlock?: { width: number; height: number };
 }): TextStackLayout {
   const {
     width,
@@ -174,6 +182,7 @@ export function resolveTextStackLayout(input: {
     rotationYDeg,
     textLength = 0,
     maxFontSizePx = 112,
+    measuredBlock,
   } = input;
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) {
     throw new CreativeLayoutError("text stack box must have a positive integer width and height");
@@ -204,6 +213,41 @@ export function resolveTextStackLayout(input: {
   // The text is laid out inside the declared rectangle inset by what the depth
   // and rotation can push past it, so the painted result stays where the
   // occupied extent says it will.
+  // With a measured block the projection comes from what the text really
+  // occupies, so the content box stays the declared box and the font shrinks
+  // only by the ratio the measurement asks for.
+  if (measuredBlock && measuredBlock.width > 0 && measuredBlock.height > 0) {
+    const blockProjectedWidth =
+      (measuredBlock.width * Math.cos(radY) + measuredBlock.height * Math.sin(radX) + maxOffsetPx) * scale;
+    const blockProjectedHeight =
+      (measuredBlock.height * Math.cos(radX) +
+        measuredBlock.width * Math.sin(radY) +
+        maxOffsetPx +
+        STACK_ENTRY_TRANSLATE_PX) *
+      scale;
+    const ratio = Math.min(1, width / blockProjectedWidth, height / blockProjectedHeight);
+    const fittedFontPx = Math.max(1, Math.round(maxFontSizePx * ratio));
+    if (fittedFontPx < STACK_MIN_FONT_PX) {
+      throw new CreativeLayoutError(
+        `text stack cannot fit: the measured block projects to ${Math.ceil(blockProjectedWidth)}x` +
+          `${Math.ceil(blockProjectedHeight)}px inside a ${width}x${height}px box, and fitting it needs a ` +
+          `font below the ${STACK_MIN_FONT_PX}px legibility floor`,
+      );
+    }
+    const overflowX = Math.max(0, Math.ceil((blockProjectedWidth - width) / 2));
+    const overflowY = Math.max(0, Math.ceil((blockProjectedHeight - height) / 2));
+    return {
+      maxOffsetPx,
+      scale,
+      fontSizePx: fittedFontPx,
+      contentWidth: width,
+      contentHeight: height,
+      occupiedLeft: -overflowX,
+      occupiedTop: -overflowY,
+      occupiedRight: width + overflowX,
+      occupiedBottom: height + overflowY,
+    };
+  }
   const insetX = Math.ceil((projectedWidth - width) / 2);
   const insetY = Math.ceil((projectedHeight - height) / 2);
   const contentWidth = width - insetX * 2;
