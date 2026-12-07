@@ -19,7 +19,11 @@ const graphic = {
   template: "text_stack_3d",
   interval: { output_start_us: 1000000, output_end_us: 2000000 },
   display_text: "Dimensional typography evidence for the whole run text stack",
-  x: 80, y: 620, width: 920, height: 420, language: "en-US",
+  x: Number(process.env.STACK_X ?? 80),
+  y: Number(process.env.STACK_Y ?? 620),
+  width: Number(process.env.STACK_W ?? 920),
+  height: Number(process.env.STACK_H ?? 420),
+  language: process.env.STACK_LANG ?? "en-US",
   parameters: {
     parameter_set: "text_stack_3d",
     depth_px: Number(process.env.STACK_DEPTH ?? 80),
