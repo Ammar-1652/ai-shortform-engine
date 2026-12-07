@@ -19,8 +19,12 @@ describe("resolveTextStackLayout", () => {
     expect(layout.scale).toBeCloseTo(900 / 820, 6);
     expect(layout.contentWidth).toBeLessThan(base.width);
     expect(layout.contentHeight).toBeLessThan(base.height);
-    expect(layout.occupiedLeft).toBeLessThan(0);
-    expect(layout.occupiedRight).toBeGreaterThan(base.width);
+    // The depth is reserved inside the rectangle, so the occupied extent is the
+    // rectangle itself and the content box is what shrinks.
+    expect(layout.occupiedLeft).toBe(0);
+    expect(layout.occupiedTop).toBe(0);
+    expect(layout.occupiedRight).toBe(base.width);
+    expect(layout.occupiedBottom).toBe(base.height);
   });
 
   it("rejects depth that reaches the perspective plane", () => {
@@ -38,12 +42,16 @@ describe("resolveTextStackLayout", () => {
     ).toThrow(/cannot fit/);
   });
 
-  it("reports an occupied extent wider than the declared rectangle", () => {
+  it("keeps the occupied extent inside the declared rectangle", () => {
     const layout = resolveTextStackLayout({ ...base, depthPx: 10 });
-    expect(layout.occupiedLeft).toBeLessThan(0);
-    expect(layout.occupiedRight).toBeGreaterThan(base.width);
-    expect(layout.occupiedBottom).toBeGreaterThan(base.height);
+    expect(layout.occupiedLeft).toBe(0);
+    expect(layout.occupiedTop).toBe(0);
+    expect(layout.occupiedRight).toBe(base.width);
+    expect(layout.occupiedBottom).toBe(base.height);
     expect(layout.contentWidth).toBeGreaterThan(0);
     expect(layout.contentHeight).toBeGreaterThan(0);
+    // The whole point of reserving the depth: nothing may paint outside.
+    expect(layout.contentLeft + layout.contentWidth).toBeLessThanOrEqual(base.width);
+    expect(layout.contentTop + layout.contentHeight).toBeLessThanOrEqual(base.height);
   });
 });

@@ -713,3 +713,24 @@ section:
 - The remaining 26 ruff findings are all in `scripts/build_lemo_opuscar_inventory.py`, which came in with
   the imported worktree state (4f68271) and is untouched by this tranche. Not fixed here; recorded so the
   next reader does not think the branch introduced them.
+
+### Correction: the Vitest suite was failing on the branch, and is fixed
+
+Running `pnpm vitest run` on this branch before handing it over: 2 failed, 76 passed of 78, in
+`src/hero/creative-layout.text-stack.test.ts`. Both failures were mine, and they were stale assertions
+rather than a broken resolver: commit 90b5258 changed the contract so the depth is reserved inside the
+declared rectangle (the painted result may not leave it), which makes `occupiedLeft` 0 and `occupiedBottom`
+the rectangle height. The two tests still asserted the older bleeding behaviour
+(`occupiedLeft < 0`, `occupiedRight > width`, `occupiedBottom > height`), which is exactly what 2.D was
+fixed to stop doing.
+
+Fixed by asserting the contract that ships: the occupied extent equals the declared rectangle
+(`occupiedLeft`/`occupiedTop` 0, `occupiedRight`/`occupiedBottom` the rectangle edges) and the content box
+fits inside it. The Python side already agreed - `tests/test_creative_motion_engine.py` checks
+`occupied_left` against the shared fixtures and passed throughout - so only the TypeScript unit test was
+behind.
+
+`pnpm vitest run` -> 78 passed, 15 files. `pnpm typecheck` -> clean.
+
+This also corrects the earlier "74 passed, 14 files" line in this file, which was true of an earlier tree
+and was not true of this branch.
