@@ -19,12 +19,12 @@ from clipforge.errors import MediaError, StorageError
 from clipforge.hero.advanced_assets import binding_for, require_asset
 from clipforge.hero.captions import hero_caption_pieces, validate_caption_word_coverage
 from clipforge.hero.creative_layout import (
-    CAPTION_LINE_HEIGHT,
     CONTEXT_LINE_HEIGHT,
     FRAME_HEIGHT_PX,
     FRAME_WIDTH_PX,
     Box,
     caption_lane,
+    caption_plate_height,
     resolve_meaningful_box,
 )
 from clipforge.hero.frame_palette import analyze_frame_palette
@@ -683,7 +683,7 @@ def _caption_boxes(typography: list[TypographyEvent], captions: list[TypographyE
                 left=event.x,
                 top=event.y,
                 width=max(width, 0),
-                height=int(event.font_size * CAPTION_LINE_HEIGHT),
+                height=caption_plate_height(event.font_size),
             )
         )
     for event in typography:

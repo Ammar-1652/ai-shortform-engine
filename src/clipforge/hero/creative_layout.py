@@ -13,6 +13,7 @@ holds the shared cases that both sides must reproduce exactly.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -147,7 +148,13 @@ def resolve_sticky_grid_layout(
 
 FRAME_WIDTH_PX = 1080
 FRAME_HEIGHT_PX = 1920
-CAPTION_LINE_HEIGHT = 1.4
+# Mirrors the drawn caption plate in apps/renderer/src/captions/CaptionPlate.tsx:
+# a body caption is `lines * fontSize * 1.25 + 56` px tall and is pinned at the
+# caption event's own y, so its box starts where the event says and is taller
+# than the text alone by the plate padding.
+CAPTION_PLATE_LINE_HEIGHT = 1.25
+CAPTION_PLATE_PADDING_PX = 56
+CAPTION_LINE_HEIGHT = CAPTION_PLATE_LINE_HEIGHT
 CONTEXT_LINE_HEIGHT = 2.4
 
 
@@ -182,6 +189,11 @@ class Box:
         if width <= 0 or height <= 0:
             return 0
         return width * height
+
+
+def caption_plate_height(font_size: int, lines: int = 1) -> int:
+    """Height of the caption plate the renderer draws for one caption line."""
+    return math.ceil(lines * font_size * CAPTION_PLATE_LINE_HEIGHT + CAPTION_PLATE_PADDING_PX)
 
 
 def caption_lane(boxes: list[Box]) -> Box | None:
@@ -241,6 +253,8 @@ def resolve_meaningful_box(
 
 __all__ = [
     "CAPTION_LINE_HEIGHT",
+    "CAPTION_PLATE_LINE_HEIGHT",
+    "CAPTION_PLATE_PADDING_PX",
     "CARD_MAX_COUNT",
     "CARD_MIN_PX",
     "CONTEXT_LINE_HEIGHT",
@@ -249,6 +263,7 @@ __all__ = [
     "StickyGridCard",
     "StickyGridLayout",
     "caption_lane",
+    "caption_plate_height",
     "resolve_meaningful_box",
     "resolve_sticky_grid_layout",
 ]
