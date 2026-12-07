@@ -261,9 +261,21 @@ async function stateRun(label, order, browserInstance) {
   }
 }
 
+// A candidate with video assets cannot be driven on the standalone page: the
+// player asks Remotion's proxy server for the media, and that server only
+// exists while the renderer is driving a render. The state layer is therefore
+// reported as not applicable for those candidates instead of failing them; the
+// pixel layer still covers them through renderStill.
+const needsMediaProxy = (input.motion_graphics ?? []).some(
+  (graphic) =>
+    graphic?.asset_media_type === "video" ||
+    (graphic?.asset_cards ?? []).some((card) => card?.media_type === "video"),
+);
+
 const sharedBrowser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
 const pixelRuns = [];
 const stateRuns = [];
+let stateUnavailableReason = null;
 try {
   for (const [index, order] of orders.entries()) {
     pixelRuns.push(await pixelRun(`caller-${index}`, order, sharedBrowser));
@@ -271,11 +283,23 @@ try {
   for (const [index, order] of eventOrders.entries()) {
     pixelRuns.push(await pixelRun(`event-${index}`, order, sharedBrowser));
   }
-  for (const [index, order] of orders.entries()) {
-    stateRuns.push(await stateRun(`state-caller-${index}`, order, sharedBrowser));
-  }
-  for (const [index, order] of eventOrders.entries()) {
-    stateRuns.push(await stateRun(`state-event-${index}`, order, sharedBrowser));
+  if (needsMediaProxy) {
+    stateUnavailableReason =
+      "candidate carries video assets and the standalone page has no Remotion proxy server for them";
+  } else {
+    try {
+      for (const [index, order] of orders.entries()) {
+        stateRuns.push(await stateRun(`state-caller-${index}`, order, sharedBrowser));
+      }
+      for (const [index, order] of eventOrders.entries()) {
+        stateRuns.push(await stateRun(`state-event-${index}`, order, sharedBrowser));
+      }
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (!/proxy|cancelled the render/i.test(message)) throw error;
+      stateUnavailableReason = `the standalone page could not drive this candidate: ${message.split("\n")[0]}`;
+      stateRuns.length = 0;
+    }
   }
 } finally {
   await sharedBrowser.close({ silent: true });
@@ -323,7 +347,7 @@ for (const comparison of pixelComparisons) {
 // A probe that never observes the component changing cannot prove anything, so
 // it is reported as inconclusive instead of being counted as evidence.
 const stateReference = stateRuns[0];
-const stateDistinct = new Set(Object.values(stateReference.frames)).size;
+const stateDistinct = stateReference ? new Set(Object.values(stateReference.frames)).size : 0;
 const stateConclusive = stateDistinct > 1;
 const stateEventReference = stateRuns.find((run) => run.label.startsWith("state-event-"));
 const stateGroupReference = (run) => (run.label.startsWith("state-event-") ? stateEventReference : stateReference);
@@ -399,7 +423,10 @@ const report = {
   state_probe: {
     conclusive: stateConclusive,
     distinct_frame_signatures: stateDistinct,
-    note: stateConclusive
+    unavailable_reason: stateUnavailableReason,
+    note: stateUnavailableReason
+      ? `state layer not applicable: ${stateUnavailableReason}`
+      : stateConclusive
       ? "the persistent page observed frame-varying state, so accumulated state is covered"
       : "the persistent page never observed the component changing between frames, so this probe is inconclusive and is not counted as evidence",
   },
