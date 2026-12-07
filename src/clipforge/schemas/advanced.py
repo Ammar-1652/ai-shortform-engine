@@ -18,6 +18,7 @@ from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
     motion_graphic_word_count,
@@ -26,6 +27,7 @@ from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.roles import WorkflowRolePolicy
 from clipforge.schemas.time import TimeMapDocument, digest_time_map
 from clipforge.schemas.treatment import TreatmentAudioMixResult
+from clipforge.schemas.creative_layout import resolve_sticky_grid_layout
 
 _SHA = r"^[0-9a-f]{64}$"
 _SAFE_X = 48
@@ -245,6 +247,7 @@ class MotionGraphicEvent(Versioned):
     asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
     language: str | None = Field(default=None, max_length=20)
+    asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
@@ -303,6 +306,15 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_media_type is None:
             raise ValueError("asset motion graphics require verified media type")
+        if self.template == "sticky_grid" and self.asset_cards:
+            if len({card.card_id for card in self.asset_cards}) != len(self.asset_cards):
+                raise ValueError("motion asset card ids must be unique")
+            if len({card.asset_id for card in self.asset_cards}) != len(self.asset_cards):
+                raise ValueError("motion asset cards must bind distinct assets")
+            if any(card.content_sha256 is None or card.license_record_id is None for card in self.asset_cards):
+                raise ValueError("resolved sticky-grid cards require content and license evidence")
+            if self.asset_id is None:
+                self.asset_id = self.asset_cards[0].asset_id
         if self.asset_media_type == "video" and self.asset_duration_us is None:
             raise ValueError("video motion graphics require probed media duration")
         if self.template in {"kinetic_typography", "text_stack_3d"} and (
@@ -376,6 +388,7 @@ class MotionGraphicEvent(Versioned):
                 asset_source_in_us=self.asset_source_in_us,
                 asset_duration_us=self.asset_duration_us,
                 asset_loop=self.asset_loop,
+                asset_cards=self.asset_cards,
             )
             if self.geometry_dependency_sha256 != expected_geometry:
                 raise ValueError("motion graphic geometry evidence is stale")
@@ -427,6 +440,7 @@ def motion_graphic_geometry_digest(
     asset_source_in_us: Microseconds = 0,
     asset_duration_us: Microseconds | None = None,
     asset_loop: bool = False,
+    asset_cards: list[MotionGraphicAssetCard] | None = None,
 ) -> str:
     """Hash normalized motion geometry and timing before render authorization."""
     return advanced_fingerprint(
@@ -442,6 +456,7 @@ def motion_graphic_geometry_digest(
             "asset_source_in_us": asset_source_in_us,
             "asset_duration_us": asset_duration_us,
             "asset_loop": asset_loop,
+            "asset_cards": [card.model_dump(mode="json") for card in (asset_cards or [])],
         }
     )
 
@@ -494,17 +509,11 @@ def motion_graphic_occupied_bounds(
         right = x + width + depth + rotation_margin
         bottom = y + height + depth + rotation_margin
     elif template == "sticky_grid" and params is not None:
-        # The renderer divides the declared box among cards; the grid stays
-        # inside that box while cards translate into place by a bounded amount.
-        travel = 52 if params.grid_axis == "x" else 42
-        left, top = x - margin, y - margin
-        right, bottom = x + width + margin, y + height + margin
-        if params.grid_axis == "x":
-            left -= travel
-            right += travel
-        else:
-            top -= travel
-            bottom += travel
+        layout = resolve_sticky_grid_layout(width, height, params.grid_count, params.grid_gap_px, params.grid_axis)
+        left = x - layout.entry_travel - layout.border - layout.shadow_extent
+        top = y - layout.entry_travel - layout.border - layout.shadow_extent
+        right = x + width + layout.entry_travel + layout.border + layout.shadow_extent
+        bottom = y + height + layout.entry_travel + layout.border + layout.shadow_extent
     else:
         left = x - margin
         top = y - margin
@@ -881,6 +890,8 @@ class AdvancedHeroRenderInput(Versioned):
         for graphic in self.motion_graphics:
             if graphic.asset_id is not None and graphic.asset_id not in self.asset_names:
                 raise ValueError("motion graphic asset is missing from staged asset_names")
+            if any(card.asset_id not in self.asset_names for card in graphic.asset_cards):
+                raise ValueError("motion graphic card asset is missing from staged asset_names")
         if self.campaign_overlay is not None:
             if self.style_id != "legacy-v1" and not self.overlay_exclusion_sha256:
                 raise ValueError("clean campaign overlays require overlay exclusion evidence")

@@ -1075,6 +1075,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
               key={graphic.event_id ?? `${graphic.template}-${graphic.display_text}`}
               graphic={graphic}
               assetName={graphic.asset_id ? names[graphic.asset_id] : undefined}
+              assetNames={names}
               accent={motionStyle?.accent ?? "#64d8ff"}
               fontFamily={captionFontFamily(motionStyle?.font_identity, "typography")}
             />

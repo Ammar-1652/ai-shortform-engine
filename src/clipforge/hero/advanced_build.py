@@ -214,6 +214,11 @@ def build_advanced_plan(
     sfx_placements = [item for item in selected_placements if item.kind == "audio"]
     motion_asset_durations: dict[str, int | None] = {}
     motion_asset_types: dict[str, Literal["image", "video"]] = {}
+    motion_asset_bindings: dict[str, AssetBinding] = {}
+    if selected_direction is not None:
+        motion_asset_ids.update(
+            card.asset_id for graphic in selected_direction.motion_graphics for card in graphic.asset_cards
+        )
     for asset_id in sorted(motion_asset_ids):
         entry, license_record, asset_path = require_asset(
             database,
@@ -232,9 +237,16 @@ def build_advanced_plan(
                 probe_media=True,
             )
             assets.append(binding)
+            motion_asset_bindings[asset_id] = binding
             motion_asset_durations[asset_id] = binding.media_duration_us
             motion_asset_types[asset_id] = cast(Literal["image", "video"], binding.media_type)
-    motion_graphics = _motion_graphics(direction, alignment.locale, motion_asset_durations, motion_asset_types)
+    motion_graphics = _motion_graphics(
+        direction,
+        alignment.locale,
+        motion_asset_durations,
+        motion_asset_types,
+        motion_asset_bindings,
+    )
     typography = _drop_typography_graphic_collisions(typography, motion_graphics)
     render_broll_asset_ids = [item for item in (broll_asset_ids or []) if item not in motion_asset_ids]
     broll = _broll(
@@ -495,6 +507,7 @@ def _motion_graphics(
     language: str,
     asset_durations: dict[str, int | None] | None = None,
     asset_types: dict[str, Literal["image", "video"]] | None = None,
+    asset_bindings: dict[str, AssetBinding] | None = None,
 ) -> list[MotionGraphicEvent]:
     """Convert only validated selected-direction graphics into render events."""
     if direction is None:
@@ -536,6 +549,18 @@ def _motion_graphics(
                     if graphic.asset_id
                     else None,
                     asset_loop=graphic.asset_loop,
+                    asset_cards=[
+                        card.model_copy(
+                            update={
+                                "content_sha256": (asset_bindings or {})[card.asset_id].sha256,
+                                "license_record_id": (asset_bindings or {})[card.asset_id].license_record_id,
+                                "license_status": (asset_bindings or {})[card.asset_id].license_status,
+                                "media_type": (asset_bindings or {})[card.asset_id].media_type,
+                                "duration_us": (asset_bindings or {})[card.asset_id].media_duration_us,
+                            }
+                        )
+                        for card in graphic.asset_cards
+                    ],
                 )
                 if graphic.recipe_id is not None and graphic.component_id is not None
                 else None
@@ -548,6 +573,18 @@ def _motion_graphics(
             asset_loop=graphic.asset_loop,
             parameters=graphic.parameters,
             language=language,
+            asset_cards=[
+                card.model_copy(
+                    update={
+                        "content_sha256": (asset_bindings or {})[card.asset_id].sha256,
+                        "license_record_id": (asset_bindings or {})[card.asset_id].license_record_id,
+                        "license_status": (asset_bindings or {})[card.asset_id].license_status,
+                        "media_type": (asset_bindings or {})[card.asset_id].media_type,
+                        "duration_us": (asset_bindings or {})[card.asset_id].media_duration_us,
+                    }
+                )
+                for card in graphic.asset_cards
+            ],
         )
         for graphic in option.motion_graphics
     ]

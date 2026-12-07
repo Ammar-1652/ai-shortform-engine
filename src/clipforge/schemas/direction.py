@@ -15,6 +15,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
     motion_graphic_word_count,
@@ -353,6 +354,7 @@ class DirectionMotionGraphic(Versioned):
     asset_duration_us: Microseconds | None = Field(default=None, ge=1)
     asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
+    asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def stays_out_of_caption_lane(self) -> Self:

@@ -3,10 +3,12 @@ import type { CSSProperties } from "react";
 
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
+import { resolveStickyGridLayout } from "./creative-layout.js";
 
 type Props = {
   graphic: MotionGraphic;
   assetName?: string;
+  assetNames?: Record<string, string>;
   fontFamily?: string;
   accent?: string;
 };
@@ -116,7 +118,7 @@ export function CreativeMotionGraphic({ graphic, assetName, fontFamily, accent =
   const filename = safeAssetName(assetName);
   if (graphic.template === "image_reveal") return <ImageExpansionReveal graphic={graphic} assetName={filename} accent={accent} />;
   if (graphic.template === "mask_reveal") return <GeometricMaskReveal graphic={graphic} assetName={filename} accent={accent} />;
-  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} accent={accent} />;
+  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} assetNames={assetNames} accent={accent} />;
   throw new Error(`unsupported creative motion template ${String(graphic.template)}`);
 }
 
@@ -149,8 +151,8 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   </div>;
 }
 
-function StickyGrid({ graphic, assetName, accent }: Props) {
-  const stagedAsset = safeAssetName(assetName);
+function StickyGrid({ graphic, assetName, assetNames, accent }: Props) {
+  const stagedAsset = assetName ? safeAssetName(assetName) : undefined;
   const frame = useCurrentFrame();
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
@@ -161,16 +163,21 @@ function StickyGrid({ graphic, assetName, accent }: Props) {
   const axis = graphic.parameters?.grid_axis ?? "x";
   const width = graphic.width ?? 420;
   const height = graphic.height ?? 300;
-  const itemWidth = axis === "x" ? Math.max(120, Math.floor((width - gap * (count - 1)) / count)) : width;
-  const itemHeight = axis === "y" ? Math.max(100, Math.floor((height - gap * (count - 1)) / count)) : height;
+  const layout = resolveStickyGridLayout(width, height, count, gap, axis);
+  const itemWidth = layout.cardWidth;
+  const itemHeight = layout.cardHeight;
   return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
     {Array.from({ length: count }, (_, index) => {
       const progress = clamp(p * 1.2 - index * 0.12);
-      const travel = (1 - progress) * (axis === "x" ? 52 : 42);
+      const travel = (1 - progress) * layout.entryTravel;
       const left = axis === "x" ? index * (itemWidth + gap) : 0;
       const top = axis === "y" ? index * (itemHeight + gap) : 0;
-      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
-        <GraphicAsset name={stagedAsset} fit={graphic.parameters?.asset_fit ?? "cover"} sourceInUs={graphic.asset_source_in_us} durationUs={graphic.asset_duration_us} mediaType={graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={graphic.asset_loop} />
+      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `${layout.border}px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: `0 ${layout.shadowExtent}px ${layout.shadowExtent * 2}px rgba(0,0,0,.3)` }}>
+        {(() => {
+          const card = graphic.asset_cards?.[index];
+          const cardName = card ? assetNames?.[card.asset_id] : undefined;
+          return <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={card?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={card?.source_in_us ?? graphic.asset_source_in_us} durationUs={card?.duration_us ?? graphic.asset_duration_us} mediaType={card?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={card?.loop ?? graphic.asset_loop} />;
+        })()}
       </div>;
     })}
   </div>;

@@ -44,6 +44,22 @@ export type MotionGraphic = {
     grid_gap_px?: number;
     grid_axis?: "x" | "y";
   };
+  asset_cards?: Array<{
+    card_id: string;
+    asset_id: string;
+    source_evidence_ids?: string[];
+    semantic_role?: string;
+    fit?: "cover" | "contain";
+    source_in_us?: number;
+    duration_us?: number;
+    loop?: boolean;
+    local_start_frame?: number;
+    local_end_frame_exclusive?: number;
+    content_sha256?: string;
+    license_record_id?: string;
+    license_status?: "owned" | "licensed" | "campaign_provided";
+    media_type?: "image" | "video";
+  }>;
   language?: string;
   interval?: { output_start_us?: number; output_end_us?: number };
   purpose?: string;

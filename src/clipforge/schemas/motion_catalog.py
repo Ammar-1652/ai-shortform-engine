@@ -157,6 +157,45 @@ class MotionGraphicParameters(Versioned):
         return self.model_copy(update={"parameter_set": template})
 
 
+class MotionGraphicAssetCard(Versioned):
+    """One bounded, source-grounded visual card used by spatial treatments.
+
+    Direction documents may carry the intent and evidence before Advanced Hero
+    resolves rights and media facts. The render event must carry the enriched
+    hash, license and probe facts before authorization.
+    """
+
+    card_id: EntityId
+    asset_id: EntityId
+    source_evidence_ids: list[EntityId] = Field(min_length=1, max_length=8)
+    semantic_role: str = Field(min_length=1, max_length=80)
+    fit: Literal["cover", "contain"] = "cover"
+    source_in_us: Microseconds = Field(default=0, ge=0)
+    duration_us: Microseconds | None = Field(default=None, ge=1)
+    loop: bool = False
+    local_start_frame: int = Field(default=0, ge=0, le=1800)
+    local_end_frame_exclusive: int | None = Field(default=None, ge=1, le=1800)
+    content_sha256: str | None = Field(default=None, pattern=_SHA)
+    license_record_id: EntityId | None = None
+    license_status: Literal["owned", "licensed", "campaign_provided"] | None = None
+    media_type: Literal["image", "video"] | None = None
+
+    @model_validator(mode="after")
+    def card_interval_and_probe_facts(self) -> Self:
+        if (
+            self.local_end_frame_exclusive is not None
+            and self.local_end_frame_exclusive <= self.local_start_frame
+        ):
+            raise ValueError("motion asset card local interval must be positive")
+        if self.media_type == "video" and self.duration_us is None:
+            raise ValueError("video motion asset cards require probed duration")
+        if self.media_type is not None and self.content_sha256 is not None and self.license_record_id is None:
+            raise ValueError("resolved motion asset cards require a license record")
+        if self.media_type == "image" and self.loop:
+            raise ValueError("image motion asset cards cannot loop")
+        return self
+
+
 def motion_graphic_word_count(text: str) -> int:
     """Count visible words without letting whitespace consume animation slots."""
     return max(1, len([item for item in re.split(r"\s+", text.strip()) if item]))
