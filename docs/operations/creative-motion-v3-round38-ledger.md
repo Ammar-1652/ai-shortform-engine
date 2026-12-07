@@ -291,3 +291,36 @@ does not fit:
 A partial implementation of this was started and reverted before commit rather than left half-applied: the
 working tree is clean at 1e2928e, tsc is clean and the hero vitest files pass (35 tests). The next attempt
 starts from step 1.
+
+### 2.D depth reserve and measured extents (commit 90b5258)
+
+The depth allowance was being split evenly across both sides of the declared rectangle
+(`insetY = (projected - declared) / 2`). The stack translates every layer behind the first left and
+down, so the bottom reserve was half of what the deepest layer uses; the measured-block branch added
+earlier was never reached because the component never passed `measuredBlock` into the resolver. The
+content box now sits inside the declared rectangle with the full depth reserve taken off the left and
+bottom edges plus the 28 px entry translate, and the text fits against the box that is left.
+
+Measured with `apps/renderer/scripts/measure-text-stack-bounds.mjs` on 90b5258:
+
+| case | declared | painted | verdict |
+| --- | --- | --- | --- |
+| long text, 80,620 920x420, depth 10, 4 layers, p900, rot 0, frames 50 and 58 | 80,620 to 1000,1040 | 80,620 to 1000,1040 | holds exactly |
+| same case, frame 40 | 80,620 to 1000,1040 | bottom 1042.7 | 2.7 px below |
+| same case, frame 30 (entrance) | 80,620 to 1000,1040 | bottom 1057.6 | 17.6 px below |
+| shipped suite config, 200,900 420x260, depth 18, 4 layers, p900, rot_y 8, frames 40/50/58 | 200,900 to 620,1160 | 200,900 to 620,1160 | holds exactly |
+
+Refusals from the resolver on the same commit: rotation extreme (920x420, depth 10, 4 layers, p900,
+rot 20/20, long text) is refused because 58 characters need 2 lines at the 24 px floor, taller than the
+26 px the declared rectangle leaves once depth and rotation are paid for; depth extreme (depth 80,
+8 layers, p500) is refused because 640 px of offset reaches past the 250 px the perspective admits.
+
+Open: the entrance frame still paints 17.6 px below the declared bottom with no rotation in play, so the
+residual is the 0.58 average-glyph ratio (the real wrap needs more lines than the heuristic assumes), not
+a missing rotation reserve. The fix is to calibrate that ratio from the measured block.
+
+The Chrome suite has not been run against 90b5258. Only `-k text-stack-3d` was attempted, and it did not
+finish: the run reaches the creative-determinism stage at about 100 s and the single test needs roughly
+150 s, while a shell call here is capped at 120 s, so every attempt was killed mid-render. The suite is
+therefore unverified on this commit; the geometry evidence above is from the bounds probe and the
+resolver, not from the suite.
