@@ -519,3 +519,22 @@ One limit worth recording: the direction document's motion graphic does not acce
 extra-forbidden), so the graphic's language comes from the alignment locale at plan time. An Arabic
 graphic over an English alignment is refused by the evidence binding ("display text must equal its bound
 evidence"), which is the correct guard but means the Arabic path has to start from Arabic source.
+
+### Section 4: the direction-to-diagram path, wired at plan level
+
+The builder used to hard-code `diagrams: list[DiagramEvent] = []`, so no direction could ever produce a
+diagram. The selected option now carries typed `diagram_instructions` (`DirectionDiagramInstruction`,
+`src/clipforge/schemas/direction.py`), and the builder turns each one into a `DiagramEvent` with a
+`number_comparison` payload (`_diagrams`, `src/clipforge/hero/advanced_build.py`). An instruction that
+cites evidence the direction does not carry is refused, so a diagram cannot introduce a number the source
+does not support. No new registry and no second diagram model: it extends the existing
+`DirectionOption` -> `DiagramEvent` -> `AdvancedHeroPlanDocument.diagrams` path the brief named.
+
+Evidence at plan level, on the Arabic stack: a direction with one instruction produced
+`diagrams in plan: [('diagram-comparison-1', 'number_comparison', 12, 20, 120, 1400, 840, 360)]`, i.e. the
+instruction survives `save_direction_brief` and `plan_advanced_candidate` and lands in the plan.
+`pytest tests/test_creative_motion_engine.py tests/test_advanced_hero.py` -> 69 passed on the same tree.
+
+Not yet done: the rendered demonstration. The renderer side already supports `number_comparison`
+(`AdvancedHeroDraft.tsx:719-734`), so the next step is `clipforge hero advanced render` on that stack and
+a pixel measurement of the diagram rectangle, the same way the Arabic hold was measured.

@@ -547,6 +547,31 @@ class SourceNativeText(Versioned):
         return self
 
 
+class DirectionDiagramInstruction(Versioned):
+    """A source-grounded instruction to draw one local diagram.
+
+    Numbers are editorial facts, so every instruction must cite the direction
+    evidence it was read from and carry the interval it belongs to. The builder
+    turns these into DiagramEvents; nothing here is free text or an SVG.
+    """
+
+    instruction_id: EntityId
+    kind: Literal["number_comparison"] = "number_comparison"
+    left_label: str = Field(min_length=1, max_length=40)
+    right_label: str = Field(min_length=1, max_length=40)
+    left_value: int = Field(ge=0, le=1_000_000_000)
+    right_value: int = Field(ge=0, le=1_000_000_000)
+    left_display: str | None = Field(default=None, min_length=1, max_length=40)
+    right_display: str | None = Field(default=None, min_length=1, max_length=40)
+    interval: OutputInterval
+    purpose: MotionPurpose = MotionPurpose.COMPARISON
+    source_evidence_ids: list[EntityId] = Field(min_length=1, max_length=4)
+    x: int = Field(default=120, ge=0, le=1080)
+    y: int = Field(default=280, ge=0, le=1920)
+    width: int = Field(default=840, ge=80, le=900)
+    height: int = Field(default=360, ge=80, le=600)
+
+
 class DirectionOption(Versioned):
     """One source-grounded direction alternative presented to the selector."""
 
@@ -557,6 +582,7 @@ class DirectionOption(Versioned):
     evidence: list[DirectionEvidence] = Field(min_length=1)
     asset_placements: list[DirectionAssetPlacement] = Field(default_factory=list, max_length=12)
     motion_graphics: list[DirectionMotionGraphic] = Field(default_factory=list, max_length=4)
+    diagram_instructions: list[DirectionDiagramInstruction] = Field(default_factory=list, max_length=2)
     camera_motion: list[DirectionCameraMotion] = Field(default_factory=list, max_length=12)
     transitions: list[DirectionTransitionSpec] = Field(default_factory=list, max_length=12)
     motion_recipe_ids: list[EntityId] = Field(default_factory=list, max_length=16)

@@ -35,6 +35,7 @@ from clipforge.schemas.advanced import (
     CameraMotionEvent,
     CaptionWordTiming,
     DiagramEvent,
+    DiagramPayload,
     EmphasisEvent,
     MotionGraphicEvent,
     ReframingWindow,
@@ -169,8 +170,9 @@ def build_advanced_plan(
         typography = _typography(alignment, emphasis, candidate_id)
     else:
         typography = []
-    # A diagram is editorial evidence, not a decoration.  Until an operator
-    # supplies a source-grounded diagram instruction, the safe plan is none.
+    # A diagram is editorial evidence, not a decoration. The selected direction
+    # may carry source-grounded diagram instructions; without one the safe plan
+    # is none.
     diagrams: list[DiagramEvent] = []
     camera_motion = _camera_motion(direction)
     source_native_text = _source_native_text(direction)
@@ -183,6 +185,7 @@ def build_advanced_plan(
         )
         motion_recipe_ids = list(selected_direction.motion_recipe_ids)
         motion_catalog_sha256 = direction.motion_catalog_sha256 or ""
+        diagrams = _diagrams(selected_direction)
     # A directed clean-production recut gets a soft bridge by default. An
     # editorial arc that explicitly says `none` still retains that reviewed
     # hard-cut decision; legacy/no-direction plans remain unchanged.
@@ -615,6 +618,44 @@ def _drop_typography_graphic_collisions(
         )
     ]
 
+
+
+def _diagrams(option: "DirectionOption") -> list[DiagramEvent]:
+    """Turn the selected direction's diagram instructions into plan events.
+
+    Every instruction must cite evidence the direction itself carries, so a
+    diagram can never introduce a number the source does not support.
+    """
+    evidence_ids = {item.evidence_id for item in option.evidence}
+    events: list[DiagramEvent] = []
+    for instruction in getattr(option, "diagram_instructions", []):
+        unknown = [item for item in instruction.source_evidence_ids if item not in evidence_ids]
+        if unknown:
+            raise MediaError(
+                "diagram instruction cites evidence the direction does not carry: " + ", ".join(unknown)
+            )
+        events.append(
+            DiagramEvent(
+                event_id=instruction.instruction_id,
+                interval=instruction.interval,
+                purpose=instruction.purpose,
+                component_id="number-comparison-v1",
+                payload=DiagramPayload(
+                    kind="number_comparison",
+                    left_label=instruction.left_label,
+                    right_label=instruction.right_label,
+                    left_value=instruction.left_value,
+                    right_value=instruction.right_value,
+                    left_display=instruction.left_display,
+                    right_display=instruction.right_display,
+                ),
+                x=instruction.x,
+                y=instruction.y,
+                width=instruction.width,
+                height=instruction.height,
+            )
+        )
+    return events
 
 def _emphasis(alignment: ForcedAlignmentDocument, candidate_id: str) -> list[EmphasisEvent]:
     events: list[EmphasisEvent] = []
