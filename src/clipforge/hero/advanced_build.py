@@ -48,6 +48,7 @@ from clipforge.schemas.campaign import QuranCaptionReview
 from clipforge.schemas.direction import (
     DirectionAssetPlacement,
     DirectionDocument,
+    DirectionOption,
     DirectionTransitionSpec,
     SourceNativeText,
 )
@@ -619,8 +620,7 @@ def _drop_typography_graphic_collisions(
     ]
 
 
-
-def _diagrams(option: "DirectionOption") -> list[DiagramEvent]:
+def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
     """Turn the selected direction's diagram instructions into plan events.
 
     Every instruction must cite evidence the direction itself carries, so a
@@ -656,6 +656,7 @@ def _diagrams(option: "DirectionOption") -> list[DiagramEvent]:
             )
         )
     return events
+
 
 def _emphasis(alignment: ForcedAlignmentDocument, candidate_id: str) -> list[EmphasisEvent]:
     events: list[EmphasisEvent] = []

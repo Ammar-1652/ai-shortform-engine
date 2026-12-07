@@ -648,3 +648,68 @@ What is not proven, or open:
 Run directories, logs and pytest artifacts from this tranche are evidence and are kept:
 `/home/sandbox/cf-evidence/stack-ts3d`, `/home/sandbox/cf-ar/ar-stack`, `/home/sandbox/cf-ar/frames`,
 `/tmp/sticky-frames`, `/tmp/chrome-*.log`.
+
+### One visible defect in the rendered frame: a missing emoji glyph
+
+The top-left context line in the full frame reads with a hollow box before "What does this moment
+reveal?". The character is U+2728 SPARKLES (the sparkle emoji). It is not a stray byte in the caption
+text: the text itself is plain ASCII, and the box comes from the context-line typography event's `emoji`
+field, which the renderer prepends unconditionally (`currentContextLine = `${line.emoji} ``,
+`AdvancedHeroDraft.tsx:631`).
+
+Coverage of the pinned faces, checked with fontTools on the staged files:
+
+| face | U+2728 |
+| --- | --- |
+| DejaVu Sans Bold (`clipforge-dejavu-bold.ttf`) | absent |
+| Noto Sans Arabic Bold (`clipforge-noto-arabic-bold.ttf`) | absent |
+| Noto Sans CJK Bold, all ten faces (`clipforge-noto-cjk-bold.ttc`) | absent |
+
+No font installed on this box covers it either, so the box is guaranteed for any render that carries that
+emoji, not incidental to this frame.
+
+Is the caption expected in this candidate? Yes. The direction document carries
+`context_line.text = "What does this moment reveal?"` with `emoji = "✨"` at (96, 280), 48 px, for the whole
+clip, and the plan carries it as a `context-line-v1` typography event. The text renders as intended; only
+the emoji is undrawable.
+
+Recorded as a named limit rather than fixed here, because the fix is a policy choice and not a geometry
+one. The three options, for the next tranche to pick:
+
+1. refuse at plan time a context-line emoji the pinned font set cannot draw (loud, keeps authored content);
+2. drop it at plan time and record the drop in the plan (silent on screen, visible in the artifact);
+3. add a pinned emoji face to the caption font set (draws it, changes the pinned dependency set and the
+   reference digest).
+
+### Caption and diagram sharing vertical space: an open question, not a decision
+
+The Arabic caption pill occupies y 1430-1509 inside the diagram rectangle (120,1400,840,360). Checked
+whether anything written down governs that:
+
+- the brief names "Caption lane" and "Diagram direction" only in a list of creative controls for a visual
+  language (lines 2914, 2918); it states no rule about a caption and a diagram sharing a vertical band;
+- no layout contract in the code expresses one either: `StickyGrid` resolves its own box, the diagram takes
+  the rectangle the direction declares, and the caption lane is resolved separately in
+  `AdvancedHeroDraft.tsx`.
+
+So the overlap is permitted by everything written and forbidden by nothing. Open question, not a decision:
+should a diagram rectangle and a caption lane be mutually exclusive, and if they should, which one yields -
+the diagram moves, the caption moves, or the plan refuses the combination?
+
+### Validation note: schema export and lint had drifted on bb67bc6
+
+Found while re-checking the tree before handing it over, and fixed in the commit that carries this
+section:
+
+- `bb67bc6` added `DirectionDiagramInstruction` and `DirectionOption.diagram_instructions` without
+  re-exporting the generated schemas, so `clipforge schema check` failed on six files
+  (`AdvancedHeroPlanDocument`, `AdvancedHeroRenderInput`, `DirectionDocument`, `DirectionMotionGraphic`,
+  `DirectionOption`, `MotionGraphicEvent`). All six re-exported; `schema check` now matches.
+- `_diagrams` annotated `"DirectionOption"` without importing it. Harmless at runtime because the module
+  has `from __future__ import annotations`, wrong anyway; ruff reported F821. The name is now imported and
+  the annotation unquoted.
+- `ruff check src/clipforge` is clean, `ruff format --check` clean on `src/`.
+  `pytest tests/test_creative_motion_engine.py tests/test_advanced_hero.py tests/test_direction.py` -> 87 passed.
+- The remaining 26 ruff findings are all in `scripts/build_lemo_opuscar_inventory.py`, which came in with
+  the imported worktree state (4f68271) and is untouched by this tranche. Not fixed here; recorded so the
+  next reader does not think the branch introduced them.
