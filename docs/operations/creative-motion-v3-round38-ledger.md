@@ -734,3 +734,28 @@ behind.
 
 This also corrects the earlier "74 passed, 14 files" line in this file, which was true of an earlier tree
 and was not true of this branch.
+
+### The shared layout resolver replaced the handoff worktree's Python mirror
+
+At the handoff, card geometry lived in two places that could disagree. `apps/renderer/src/hero/CreativeMotion.tsx`
+clamped card size with `Math.max(120, ...)` / `Math.max(100, ...)` and let the cards paint outside the
+declared box, while `src/clipforge/schemas/creative_layout.py` mirrored the clamp in Python
+(`max(1, min(4, count))`, 80 px minimums) and reported the occupied extent as
+`width + 2 * (entry_travel + border + shadow_extent)`, i.e. it assumed the bleed. Neither could refuse a
+grid that did not fit, so a plan could authorize a box the renderer could not honour, which is the defect
+2.C names.
+
+`bc8e185` deleted `src/clipforge/schemas/creative_layout.py` and put one resolver in
+`src/clipforge/hero/creative_layout.py`, with `apps/renderer/src/hero/creative-layout.ts` mirroring it and
+both sides reading `apps/renderer/src/hero/creative-layout.fixtures.json`. The reasoning:
+
+- a clamp cannot express "this grid does not fit". The resolver returns a layout or raises, and
+  `advanced.py` refuses before authorization, so an impossible grid never reaches the renderer.
+- two implementations in two languages drift silently. One fixture file read by both the pytest and the
+  Vitest test turns drift into a test failure instead of a rendering bug.
+- the occupied extent is computed from the same numbers that place the cards, so it cannot describe a
+  layout the renderer is not drawing.
+
+Cost, stated so it is not a surprise: the module moved and every import with it, and the old clamp's
+tolerance for a four-card grid in a 420 px box is gone. Such a grid is now refused rather than drawn
+overlapping, which is the behaviour the brief asks for.
