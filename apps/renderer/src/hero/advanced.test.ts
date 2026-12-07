@@ -7,7 +7,12 @@ import { describe, expect, it } from "vitest";
 import { linearVolume } from "./gain.js";
 import { cameraFor } from "./AdvancedHeroDraft.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
-import { creativeAssetSourceStartFrame, creativeAssetVisibleAtLocalFrame } from "./CreativeMotion.js";
+import {
+  creativeAssetAvailableFrames,
+  creativeAssetPlaybackFrame,
+  creativeAssetSourceStartFrame,
+  creativeAssetVisibleAtLocalFrame,
+} from "./CreativeMotion.js";
 
 const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "AdvancedHeroDraft.tsx"), "utf8");
 const motionGraphic = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "MotionGraphic.tsx"), "utf8");
@@ -161,5 +166,28 @@ describe("advanced hero composition", () => {
     expect(creativeAssetVisibleAtLocalFrame(0, 300_000, 2_000_000, false)).toBe(
       creativeAssetVisibleAtLocalFrame(0, 300_000, 2_000_000, false),
     );
+  });
+});
+
+describe("looping source-frame semantics", () => {
+  it("wraps inside the probed window instead of advancing twice", () => {
+    // 2 s probe with a 300 ms source-in: 51 usable frames from frame 9.
+    expect(creativeAssetAvailableFrames(300_000, 2_000_000)).toBe(51);
+    expect(creativeAssetPlaybackFrame(0, 300_000, 2_000_000, true)).toBe(9);
+    expect(creativeAssetPlaybackFrame(50, 300_000, 2_000_000, true)).toBe(59);
+    // Last frame before the wrap, then the first frame after it.
+    expect(creativeAssetPlaybackFrame(50, 300_000, 2_000_000, true)).toBe(59);
+    expect(creativeAssetPlaybackFrame(51, 300_000, 2_000_000, true)).toBe(9);
+    expect(creativeAssetPlaybackFrame(102, 300_000, 2_000_000, true)).toBe(9);
+    // A nonzero event start never enters the source calculation.
+    expect(creativeAssetPlaybackFrame(0, 300_000, 2_000_000, true)).toBe(
+      creativeAssetPlaybackFrame(0, 300_000, 2_000_000, true),
+    );
+  });
+
+  it("does not wrap non-looping media", () => {
+    expect(creativeAssetPlaybackFrame(0, 300_000, 2_000_000, false)).toBe(9);
+    expect(creativeAssetPlaybackFrame(51, 300_000, 2_000_000, false)).toBe(60);
+    expect(creativeAssetPlaybackFrame(10, 0, undefined, false)).toBe(10);
   });
 });

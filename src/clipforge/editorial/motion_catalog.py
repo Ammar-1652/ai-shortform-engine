@@ -51,6 +51,7 @@ REFERENCE_SOURCE_PATHS: dict[str, tuple[Path, ...]] = {
         Path("apps/renderer/src/hero/motionRecipeRoutes.generated.ts"),
         Path("apps/renderer/src/hero/MotionGraphic.tsx"),
         Path("apps/renderer/src/hero/CreativeMotion.tsx"),
+        Path("apps/renderer/src/hero/creative-layout.ts"),
         Path("apps/renderer/scripts/render-advanced-hero.mjs"),
     ),
     "motion-ref-iart-guidance": (Path("docs/third_party/motion-skills.lock.json"),),

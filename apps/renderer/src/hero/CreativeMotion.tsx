@@ -1,9 +1,9 @@
-import { Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { Img, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
 import type { CSSProperties } from "react";
 
+import { resolveStickyGridLayout } from "./creative-layout.js";
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
-import { resolveStickyGridLayout } from "./creative-layout.js";
 
 type Props = {
   graphic: MotionGraphic;
@@ -42,6 +42,34 @@ export function creativeAssetVisibleAtLocalFrame(
   const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
   const sourceDuration = frameAtOrAfter(durationUs);
   return localFrame < Math.max(0, sourceDuration - sourceStart);
+}
+
+/**
+ * The single authoritative source-frame progression for a bound asset.
+ *
+ * Looping playback wraps inside the probed window:
+ * `sourceStart + (localFrame % availableFrames)`. Non-looping playback advances
+ * once from `sourceStart` and ends at the probed duration. The renderer must
+ * never add the event-local frame to `startFrom`: `OffthreadVideo` already
+ * advances on its own frame context, and doing both advances the source twice.
+ */
+export function creativeAssetPlaybackFrame(
+  localFrame: number,
+  sourceInUs = 0,
+  durationUs?: number,
+  loop = false,
+): number {
+  const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
+  if (durationUs === undefined) return sourceStart + localFrame;
+  const availableFrames = Math.max(0, frameAtOrAfter(durationUs) - sourceStart);
+  if (!loop || availableFrames === 0) return sourceStart + localFrame;
+  return sourceStart + (localFrame % availableFrames);
+}
+
+/** Usable source frames between the probed source-in and the probed duration. */
+export function creativeAssetAvailableFrames(sourceInUs = 0, durationUs?: number): number | undefined {
+  if (durationUs === undefined) return undefined;
+  return Math.max(0, frameAtOrAfter(durationUs) - creativeAssetSourceStartFrame(sourceInUs));
 }
 
 function GraphicAsset({
@@ -90,19 +118,33 @@ function GraphicAssetPlayback({
   // event frame created by the returned Sequence.
   const localFrame = useCurrentFrame();
   const source = staticFile(safeAssetName(name));
-  const normalizedSourceInUs = typeof sourceInUs === "number" ? sourceInUs : 0;
-  const sourceStart = creativeAssetSourceStartFrame(normalizedSourceInUs);
-  const sourceDuration = typeof durationUs === "number" ? frameAtOrAfter(durationUs) : undefined;
-  const availableFrames = sourceDuration === undefined ? undefined : Math.max(0, sourceDuration - sourceStart);
-  const playbackStart =
-    loop && availableFrames && availableFrames > 0
-      ? sourceStart + (localFrame % availableFrames)
-      : sourceStart;
-  const visible = creativeAssetVisibleAtLocalFrame(localFrame, normalizedSourceInUs, durationUs, loop) ? 1 : 0;
-  const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain", opacity: visible };
-  return mediaType === "video"
-    ? <OffthreadVideo src={source} muted startFrom={playbackStart} style={style} />
-    : <Img src={source} style={style} />;
+  const sourceStart = creativeAssetSourceStartFrame(typeof sourceInUs === "number" ? sourceInUs : 0);
+  const availableFrames = creativeAssetAvailableFrames(
+    typeof sourceInUs === "number" ? sourceInUs : 0,
+    durationUs,
+  );
+  const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain" };
+  if (mediaType !== "video") return <Img src={source} style={style} />;
+  if (availableFrames !== undefined && availableFrames <= 0) return null;
+  // `startFrom` is a fixed source offset. The local event frame is never added
+  // to it: OffthreadVideo advances from its own frame context, so adding the
+  // local frame here would advance the source clock twice.
+  if (availableFrames !== undefined && loop) {
+    return (
+      <Loop durationInFrames={availableFrames}>
+        <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />
+      </Loop>
+    );
+  }
+  if (availableFrames !== undefined) {
+    // End of asset is an explicit absence, not a silently held last frame.
+    return (
+      <Sequence durationInFrames={availableFrames}>
+        <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />
+      </Sequence>
+    );
+  }
+  return <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />;
 }
 
 function baseBox(graphic: MotionGraphic): CSSProperties {
@@ -110,7 +152,7 @@ function baseBox(graphic: MotionGraphic): CSSProperties {
 }
 
 /** MotionForge-inspired, Remotion-native, frame-deterministic treatments. */
-export function CreativeMotionGraphic({ graphic, assetName, fontFamily, accent = "#f6c875" }: Props) {
+export function CreativeMotionGraphic({ graphic, assetName, assetNames, fontFamily, accent = "#f6c875" }: Props) {
   const { fps } = useVideoConfig();
   if (fps !== 30) throw new Error("creative motion requires the canonical 30/1 program grid");
   if (graphic.template === "kinetic_typography") return <KineticTypography graphic={graphic} fontFamily={fontFamily} accent={accent} />;
@@ -163,21 +205,17 @@ function StickyGrid({ graphic, assetName, assetNames, accent }: Props) {
   const axis = graphic.parameters?.grid_axis ?? "x";
   const width = graphic.width ?? 420;
   const height = graphic.height ?? 300;
-  const layout = resolveStickyGridLayout(width, height, count, gap, axis);
-  const itemWidth = layout.cardWidth;
-  const itemHeight = layout.cardHeight;
+  // One resolver owns card geometry for validation and rendering. It throws
+  // rather than clamping a card past the declared box.
+  const layout = resolveStickyGridLayout({ axis, count, gapPx: gap, width, height });
   return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
-    {Array.from({ length: count }, (_, index) => {
-      const progress = clamp(p * 1.2 - index * 0.12);
-      const travel = (1 - progress) * layout.entryTravel;
-      const left = axis === "x" ? index * (itemWidth + gap) : 0;
-      const top = axis === "y" ? index * (itemHeight + gap) : 0;
-      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `${layout.border}px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: `0 ${layout.shadowExtent}px ${layout.shadowExtent * 2}px rgba(0,0,0,.3)` }}>
-        {(() => {
-          const card = graphic.asset_cards?.[index];
-          const cardName = card ? assetNames?.[card.asset_id] : undefined;
-          return <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={card?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={card?.source_in_us ?? graphic.asset_source_in_us} durationUs={card?.duration_us ?? graphic.asset_duration_us} mediaType={card?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={card?.loop ?? graphic.asset_loop} />;
-        })()}
+    {layout.cards.map((card) => {
+      const progress = clamp(p * 1.2 - card.index * 0.12);
+      const travel = (1 - progress) * layout.entryTravelPx;
+      const assetCard = graphic.asset_cards?.[card.index];
+      const cardName = assetCard ? assetNames?.[assetCard.asset_id] : undefined;
+      return <div key={`grid-${card.index}`} data-creative-card={card.index} style={{ position: "absolute", left: card.left, top: card.top, width: card.width, height: card.height, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
+        <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={assetCard?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={assetCard?.source_in_us ?? graphic.asset_source_in_us} durationUs={assetCard?.duration_us ?? graphic.asset_duration_us} mediaType={assetCard?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={assetCard?.loop ?? graphic.asset_loop} />
       </div>;
     })}
   </div>;

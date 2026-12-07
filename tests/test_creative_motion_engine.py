@@ -307,3 +307,89 @@ def test_asset_source_in_cannot_be_after_declared_duration() -> None:
             asset_duration_us=500_000,
             parameters=MotionGraphicParameters(parameter_set="image_reveal", duration_frames=12),
         )
+
+
+def _shared_layout_fixtures() -> dict[str, object]:
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "apps/renderer/src/hero/creative-layout.fixtures.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_sticky_grid_layout_matches_shared_renderer_fixtures() -> None:
+    from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
+
+    cases = _shared_layout_fixtures()["cases"]
+    assert len(cases) >= 4
+    for case in cases:
+        kwargs = {
+            "axis": case["axis"],
+            "count": case["count"],
+            "gap_px": case["gapPx"],
+            "width": case["width"],
+            "height": case["height"],
+        }
+        if case.get("rejects"):
+            with pytest.raises(CreativeLayoutError, match="cannot fit"):
+                resolve_sticky_grid_layout(**kwargs)
+            continue
+        layout = resolve_sticky_grid_layout(**kwargs)
+        assert layout.card_width == case["expected"]["cardWidth"]
+        assert layout.card_height == case["expected"]["cardHeight"]
+        assert layout.entry_travel_px == case["expected"]["entryTravelPx"]
+        assert [
+            {"index": c.index, "left": c.left, "top": c.top, "width": c.width, "height": c.height}
+            for c in layout.cards
+        ] == case["expected"]["cards"]
+        assert layout.occupied_left == case["expected"]["occupiedLeft"]
+        assert layout.occupied_top == case["expected"]["occupiedTop"]
+        assert layout.occupied_right == case["expected"]["occupiedRight"]
+        assert layout.occupied_bottom == case["expected"]["occupiedBottom"]
+
+
+def test_sticky_grid_cards_stay_inside_the_declared_box() -> None:
+    from clipforge.hero.creative_layout import resolve_sticky_grid_layout
+
+    layout = resolve_sticky_grid_layout(axis="x", count=4, gap_px=80, width=700, height=320)
+    assert layout.card_width >= 96
+    assert max(card.left + card.width for card in layout.cards) <= 700
+
+
+def test_sticky_grid_occupied_bounds_include_entry_travel_and_shadow() -> None:
+    from clipforge.schemas.advanced import motion_graphic_occupied_bounds
+
+    left, top, right, bottom = motion_graphic_occupied_bounds(
+        template="sticky_grid",
+        x=180,
+        y=760,
+        width=420,
+        height=300,
+        parameters=MotionGraphicParameters(
+            parameter_set="sticky_grid", grid_count=3, grid_gap_px=24, grid_axis="x"
+        ),
+        safe_region_id="platform-resilient-portrait-v1",
+    )
+    assert (left, top, right, bottom) == (180 - 32, 760 - 32, 180 + 504, 760 + 346)
+
+
+def test_sticky_grid_that_cannot_fit_is_rejected_before_authorization() -> None:
+    with pytest.raises(ValueError, match="cannot fit"):
+        _event(
+            template="sticky_grid",
+            component_id="motion-sticky-grid-v1",
+            recipe_id="motion-sticky-grid-v1",
+            recipe_version="1.0.0",
+            asset_id="asset-graphic-1",
+            asset_media_type="image",
+            x=180,
+            y=760,
+            width=500,
+            height=300,
+            parameters=MotionGraphicParameters(
+                parameter_set="sticky_grid",
+                grid_count=4,
+                grid_gap_px=80,
+                grid_axis="x",
+            ),
+        )

@@ -13,6 +13,7 @@ from typing import Any, Literal, Protocol, Self
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
 from clipforge.schemas.campaign import CampaignOverlaySpec
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
@@ -27,7 +28,6 @@ from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.roles import WorkflowRolePolicy
 from clipforge.schemas.time import TimeMapDocument, digest_time_map
 from clipforge.schemas.treatment import TreatmentAudioMixResult
-from clipforge.schemas.creative_layout import resolve_sticky_grid_layout
 
 _SHA = r"^[0-9a-f]{64}$"
 _SAFE_X = 48
@@ -360,6 +360,19 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError("kinetic typography trajectory crosses the horizontal safe region")
             if self.y - travel < 270 or self.y + self.height + travel > 1480:
                 raise ValueError("kinetic typography trajectory crosses the protected caption region")
+        if self.template == "sticky_grid" and self.parameters is not None:
+            # The declared box must hold the requested cards at the renderer's
+            # real minimum size. Clamping a card past the box is not allowed.
+            try:
+                resolve_sticky_grid_layout(
+                    axis=self.parameters.grid_axis,
+                    count=self.parameters.grid_count,
+                    gap_px=self.parameters.grid_gap_px,
+                    width=self.width,
+                    height=self.height,
+                )
+            except CreativeLayoutError as exc:
+                raise ValueError(str(exc)) from exc
         if self.template in {"text_stack_3d", "sticky_grid"} and self.parameters is not None:
             left, top, right, bottom = motion_graphic_occupied_bounds(
                 template=self.template,
@@ -509,11 +522,20 @@ def motion_graphic_occupied_bounds(
         right = x + width + depth + rotation_margin
         bottom = y + height + depth + rotation_margin
     elif template == "sticky_grid" and params is not None:
-        layout = resolve_sticky_grid_layout(width, height, params.grid_count, params.grid_gap_px, params.grid_axis)
-        left = x - layout.entry_travel - layout.border - layout.shadow_extent
-        top = y - layout.entry_travel - layout.border - layout.shadow_extent
-        right = x + width + layout.entry_travel + layout.border + layout.shadow_extent
-        bottom = y + height + layout.entry_travel + layout.border + layout.shadow_extent
+        # One resolver owns this geometry for validation and rendering. Cards
+        # never exceed the declared box, and the occupied extent includes the
+        # border, shadow and the entry travel that starts outside the grid.
+        layout = resolve_sticky_grid_layout(
+            axis=params.grid_axis,
+            count=params.grid_count,
+            gap_px=params.grid_gap_px,
+            width=width,
+            height=height,
+        )
+        left = x + layout.occupied_left
+        top = y + layout.occupied_top
+        right = x + layout.occupied_right
+        bottom = y + layout.occupied_bottom
     else:
         left = x - margin
         top = y - margin
