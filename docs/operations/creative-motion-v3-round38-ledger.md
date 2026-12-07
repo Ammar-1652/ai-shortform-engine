@@ -917,3 +917,32 @@ Tests: `pytest tests/test_emoji_assets.py` -> 5 passed (allowlist parity, per-fi
 against the manifest, variation-selector normalisation, refusal naming the sequence, every pinned sequence
 resolving from its own codepoints). `pytest tests/test_advanced_hero.py tests/test_emoji_assets.py` -> 57
 passed. `ruff check src/clipforge` clean.
+
+### 3.2 The caption lane is measured from the drawn plate, not estimated
+
+Nothing compared a meaningful diagram against the authoritative caption boxes, so the Arabic stack plan put a
+number-comparison diagram at `(120, 1400, 840x360)` while the caption plate for the same frames occupies
+`1360-1484`: the diagram's top edge sat 84 px inside the plate.
+
+The policy now lives in `src/clipforge/hero/creative_layout.py`: `Box`, the frame constants, `caption_lane()`
+(union of the authoritative text boxes), `caption_plate_height()`, and `resolve_meaningful_box()` - clear, else
+move above the lane, else move below, else scale into the largest safe band at no less than 0.6, else refuse.
+Safe area is top 240 and bottom margin 120, with a 24 px gap. `advanced_build._resolve_diagram_collisions()`
+runs it on the plan before authorization, and a diagram that cannot be placed refuses the plan with
+`MediaError` instead of covering a caption. Decorative backgrounds are deliberately not consulted: the policy
+guards meaningful content only.
+
+The first attempt estimated a caption as `font_size * 1.4` with no plate padding, giving a lane that ended at
+1435. The plan then placed the diagram at `(142, 1459, 795x341)`, which was still 50 px inside the plate the
+renderer actually draws. A code read would have called that fixed; the measurement did not. The box now mirrors
+`apps/renderer/src/captions/CaptionPlate.tsx` (`lines * fontSize * 1.25 + 56`), and the re-planned diagram is
+`(199, 1508, 681x292)` - clear of the plate by the 24 px gap, inside the 240-1800 safe area, scaled 0.81 to fit
+the band under the caption.
+
+Tests: `pytest tests/test_caption_graphics_collision.py` -> 10 passed. With `tests/test_creative_motion_engine.py`
+-> 27 passed. With `tests/test_advanced_hero.py` -> 79 passed in 76 s. `ruff check .` and `ruff format --check .`
+clean. Commits `10db689` and `1a673a3` on `round-38-v3-lemo-handoff`.
+
+Not done, and not claimed: no rendered frame has been measured against this geometry yet - the numbers above are
+plan geometry - and the mirrored TypeScript in `apps/renderer/src/hero/creative-layout.ts` does not yet carry
+`resolve_meaningful_box`, so the renderer cannot re-check the policy at paint time.
