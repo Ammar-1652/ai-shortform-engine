@@ -243,3 +243,28 @@ ids quoted earlier in this file belong to the archived branch. On the branch of 
 | Arch caption font provenance | ef1db76 | 31d7a23 |
 
 The imported state itself is 4f68271, and the digest refresh after reconciliation is e7b37f7.
+
+## 2.D measured fit: tried, broke the shipped configuration, reverted
+
+I implemented the measured-fit design: `TextStack3D` lays the text out in a hidden block at the resolved
+size, reads the real layout height, feeds it back into `resolveTextStackLayout`, and shrinks the font until
+the measured block fits the content box, with a 12 px projection margin and the entrance translate folded
+into the vertical extent.
+
+It worked on the probe configuration (depth 10, 4 layers, perspective 900, no rotation): painted bounds
+came inside the declared rectangle at every frame, bottom 1033.2 / 1040.0 / 1040.0 / 1040.0 against a
+declared bottom of 1040, where before the change the same configuration painted to 1121.3.
+
+It broke the configuration the suite actually renders. `tests/test_advanced_hero_chrome.py -k
+text-stack-3d` failed in the determinism presence check with "event frame 12 is visually empty (ink 0);
+event frame 18 (ink 0.001209); event frame 26 (ink 0.002626)" - the text had been shrunk to near-invisible.
+The cause is that the inset is `ceil((projected - declared) / 2) + 12` on each axis: for the suite's box
+that leaves a small content box, the fit loop then shrinks the font until it fits, and there is no
+legibility floor stopping it.
+
+Reverted to 9e3b01f. `-k text-stack-3d` passes again on that state, so the chrome suite is back to 14/14.
+
+What the next attempt needs, in order: a margin bounded by the box (for example `min(12, floor(height *
+0.05))`), a minimum legible font size that rejects the configuration instead of shrinking past it, and a
+fit loop that only runs when the measured block actually exceeds the content box. Verify it against both
+the probe configurations and the suite's own configuration before claiming anything.
