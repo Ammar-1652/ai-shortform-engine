@@ -489,3 +489,33 @@ is `DiagramPayload` / `DiagramEvent` plus `AdvancedHeroPlanDocument.diagrams` an
 `AdvancedHeroRenderInput.diagrams`, with the render side in `AdvancedHeroDraft.tsx`. The required
 demonstration is a selected semantic representation reaching the builder, surviving authorization, and
 appearing in rendered output. Not started.
+
+### Arabic readable hold, measured on a rendered pipeline run
+
+Built an Arabic stack through the normal services (Arabic transcript, alignment locale ar, approved hero,
+text_stack_3d direction) and rendered it with the resumable CLI:
+
+    clipforge hero advanced render source-1 --db <stack>/clipforge.sqlite3 --work-dir <stack>/work
+
+Result: status rendered, advanced_set_id 9466f873-cc76-4d95-9146-01027d073089, cache_hit false,
+reframing contain, blocker none, 95.7 s. The plan carried the graphic as
+text_stack_3d / ar / "هل يستطيع الطفل إكمال الآية؟" at (200, 900, 420, 260), interval 0.4-1.2 s,
+read_hold_frames 2.
+
+Measured on the output, not on the diagnostic page: cropped the graphic rectangle out of every frame of
+advanced.mp4 (36 frames) and measured text ink (luminance more than 40 above the region median) and the
+frame-to-frame difference.
+
+- text ink rises from 0.0001 at frame 20 to 0.0172 at frames 28-30, then falls to 0 at frame 34
+- frames 29 and 30 differ by 0.02 and 0.01 in mean luminance, i.e. the same picture: the hold
+- read_hold_frames is 2 and the measured hold is exactly 2 frames
+
+Visual confirmation: the frame is real Arabic shaping, not tofu boxes - "هل يستطيع الطفل إكمال الآية؟" in
+the accent colour with the darker depth layers behind it. Stills kept at /home/sandbox/cf-ar/frames/
+f-{000..035}.png and /downloads/ar-hold-frame29.png; the run directory is
+/home/sandbox/cf-ar/ar-stack/work/projects/project-1/sources/source-1/advanced-hero/runs/9466f873-cc76-4d95-9146-01027d073089.
+
+One limit worth recording: the direction document's motion graphic does not accept a language field (it is
+extra-forbidden), so the graphic's language comes from the alignment locale at plan time. An Arabic
+graphic over an English alignment is refused by the evidence binding ("display text must equal its bound
+evidence"), which is the correct guard but means the Arabic path has to start from Arabic source.
