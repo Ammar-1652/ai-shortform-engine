@@ -219,8 +219,11 @@ try {
   for (const [index, order] of eventOrders.entries()) {
     pixelRuns.push(await pixelRun(`event-${index}`, order, sharedBrowser));
   }
-  for (const [index, order] of [...orders.entries(), ...eventOrders.entries()]) {
-    stateRuns.push(await stateRun(`state-${index}`, order, sharedBrowser));
+  for (const [index, order] of orders.entries()) {
+    stateRuns.push(await stateRun(`state-caller-${index}`, order, sharedBrowser));
+  }
+  for (const [index, order] of eventOrders.entries()) {
+    stateRuns.push(await stateRun(`state-event-${index}`, order, sharedBrowser));
   }
 } finally {
   await sharedBrowser.close({ silent: true });
@@ -248,12 +251,18 @@ function comparePixelsAgainst(reference, candidate) {
 }
 
 const failures = [];
-const reference = pixelRuns[0];
-const pixelComparisons = pixelRuns.slice(1).map((run) => ({
-  label: run.label,
-  requested: run.order,
-  ...comparePixelsAgainst(reference, run),
-}));
+// Orders over the caller's frame list and orders over the event interval are
+// different frame sets; each is only comparable with its own kind, and the
+// independent pass replays the first caller order.
+const callerPixelRuns = pixelRuns.filter((run) => run.label.startsWith("caller-"));
+const eventPixelRuns = pixelRuns.filter((run) => run.label.startsWith("event-"));
+const callerReference = callerPixelRuns[0];
+const eventReference = eventPixelRuns[0];
+const pixelComparisons = [
+  ...callerPixelRuns.slice(1).map((run) => ({ label: run.label, requested: run.order, ...comparePixelsAgainst(callerReference, run) })),
+  ...eventPixelRuns.slice(1).map((run) => ({ label: run.label, requested: run.order, ...comparePixelsAgainst(eventReference, run) })),
+  { label: independent.label, requested: independent.order, ...comparePixelsAgainst(callerReference, independent) },
+];
 for (const comparison of pixelComparisons) {
   if (!comparison.equal) failures.push(`${comparison.label}: ${comparison.reason}`);
 }
@@ -264,9 +273,12 @@ for (const comparison of pixelComparisons) {
 const stateReference = stateRuns[0];
 const stateDistinct = new Set(Object.values(stateReference.frames)).size;
 const stateConclusive = stateDistinct > 1;
+const stateEventReference = stateRuns.find((run) => run.label.startsWith("state-event-"));
+const stateGroupReference = (run) => (run.label.startsWith("state-event-") ? stateEventReference : stateReference);
 const stateComparisons = stateRuns.slice(1).map((run) => {
-  const differing = Object.keys(stateReference.frames).filter(
-    (frame) => stateReference.frames[frame] !== run.frames[frame],
+  const reference = stateGroupReference(run);
+  const differing = Object.keys(reference.frames).filter(
+    (frame) => reference.frames[frame] !== run.frames[frame],
   );
   return {
     label: run.label,

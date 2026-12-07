@@ -31,3 +31,41 @@ production staging script reads it from `CLIPFORGE_QURAN_FONT_DIR` and still
 hash-checks it before rendering; it never downloads a font at render time.
 Use this style only for reviewed canonical Quran captions, not as evidence that
 an ASR transcript or pronunciation is correct.
+
+## Where the pinned builds come from
+
+The three hashes above are the stock Arch Linux packages, which is also why the
+license paths recorded in `apps/renderer/scripts/caption-fonts.mjs` are under
+`/usr/share/licenses`. Verified by downloading each package and hashing the file
+it installs:
+
+| Package | Version | File in package | Staged name | Verified SHA-256 |
+|---|---|---|---|---|
+| `ttf-dejavu` | `2.37+18+g9b5d1b2f-8` | `usr/share/fonts/TTF/DejaVuSans-Bold.ttf` | `clipforge-dejavu-bold.ttf` | matches pin |
+| `noto-fonts` | `1:2026.12.01-1` | `usr/share/fonts/noto/NotoSansArabic-Bold.ttf` | `clipforge-noto-arabic-bold.ttf` | matches pin |
+| `noto-fonts-cjk` | `20240730-1` | `usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc` | `clipforge-noto-cjk-bold.ttc` | matches pin |
+
+Package downloads: `https://archlinux.org/packages/extra/any/ttf-dejavu/download/`,
+`https://archlinux.org/packages/extra/any/noto-fonts/download/`,
+`https://archlinux.org/packages/extra/any/noto-fonts-cjk/download/`.
+
+Staging them for a local run without installing system packages:
+
+```bash
+mkdir -p /some/dir && cd /some/dir
+for p in ttf-dejavu noto-fonts noto-fonts-cjk; do
+  curl -sL -o "$p.pkg.tar.zst" "https://archlinux.org/packages/extra/any/$p/download/"
+  tar --zstd -xf "$p.pkg.tar.zst"
+done
+mkdir -p staged
+cp usr/share/fonts/TTF/DejaVuSans-Bold.ttf staged/clipforge-dejavu-bold.ttf
+cp usr/share/fonts/noto/NotoSansArabic-Bold.ttf staged/clipforge-noto-arabic-bold.ttf
+cp usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc staged/clipforge-noto-cjk-bold.ttc
+sha256sum staged/*   # must equal the pins in the table above
+export CLIPFORGE_CAPTION_FONT_DIR=/some/dir/staged
+```
+
+The staging step still verifies every hash, so a wrong build fails loudly instead
+of being substituted. Debian and Ubuntu packages are **not** the same builds:
+`fonts-dejavu-core` 2.37-6 and 2.37-8 hash differently from the pin, and the
+Noto CJK and Arabic files are packaged under different names there.
