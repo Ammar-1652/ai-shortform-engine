@@ -222,3 +222,24 @@ include.
 So the wrapped-height bound is improved but not proven. Next step is to stop estimating and measure:
 render the stack once offscreen at the resolved font size, read the actual block height, and use that
 as the occupied extent (or reject). Until then 2.D stays open.
+
+## Branch of record and commit ids
+
+From this point `round-38-v3-lemo-handoff` is the branch of record; `round-38-v3.0-lemo-opuscar` is kept
+untouched as an archive and is not built on.
+
+The handoff reconciliation replayed this work onto the imported lemo-opuscar worktree state, so the commit
+ids quoted earlier in this file belong to the archived branch. On the branch of record the same work is:
+
+| Work | Archived branch | Branch of record |
+|---|---|---|
+| Sticky grid layout contract and asset clock | 4bacae4 | bc8e185 |
+| Ledger state | 50fedca | 5656cb4 |
+| Per-frame determinism diagnostic | 9d6dd32 | 59570e4 |
+| Seek by composition id | f9868c1 | 09e646c |
+| Text stack bounds measurement | b3e09f8 | 117dc40 |
+| Text stack occupied extent | 9656a9c | f7c9ffe |
+| Text stack font size against both dimensions | 034ee84 | 490a5e2 |
+| Arch caption font provenance | ef1db76 | 31d7a23 |
+
+The imported state itself is 4f68271, and the digest refresh after reconciliation is e7b37f7.

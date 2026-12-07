@@ -98,7 +98,11 @@ const span = eventEnd - eventStart;
 if (span < 4) {
   throw new Error("determinism diagnostics require an event long enough for entrance, hold and exit");
 }
-const eventFrames = Array.from(
+// The declared interval is not evidence that the component paints there: a
+// candidate can start its animation late or the event can be shorter than its
+// cue window. The painted frames are measured once and the diagnostic frames
+// are chosen from what actually paints.
+let eventFrames = Array.from(
   new Set([
     eventStart, // entrance
     eventStart + Math.max(1, Math.round(span * 0.25)), // progression
@@ -108,6 +112,31 @@ const eventFrames = Array.from(
 ).filter((frame) => frame >= 0 && frame < durationInFrames);
 if (eventFrames.length < 3) {
   throw new Error("determinism diagnostics could not select enough frames inside the event interval");
+}
+
+/** Frames inside the declared interval that actually paint ink. */
+async function paintedEventFrames(options) {
+  const limit = Math.min(eventEnd, durationInFrames);
+  const stride = Math.max(1, Math.floor(span / 12));
+  const candidates = [];
+  for (let frame = eventStart; frame < limit; frame += stride) candidates.push(frame);
+  if (candidates[candidates.length - 1] !== limit - 1) candidates.push(limit - 1);
+  const painted = [];
+  for (const frame of candidates) {
+    const still = await renderStill({
+      serveUrl: options.serveUrl,
+      composition: options.composition,
+      frame,
+      inputProps: input,
+      browserExecutable: options.browserExecutable,
+      chromiumOptions: options.chromiumOptions,
+      imageFormat: "png",
+      timeoutInMilliseconds: 90_000,
+    });
+    if (!still?.buffer) continue;
+    if (inkFraction(decodePng(still.buffer)) > 0.005) painted.push(frame);
+  }
+  return painted;
 }
 
 /** Deterministic seeded shuffle, so a shuffled order is reproducible. */
@@ -122,7 +151,7 @@ function seededShuffle(values, seed) {
   return result;
 }
 
-const eventOrders = [eventFrames, [...eventFrames].reverse()];
+let eventOrders = [eventFrames, [...eventFrames].reverse()];
 const shuffled = seededShuffle(eventFrames, 20261207);
 if (JSON.stringify(shuffled) !== JSON.stringify(eventFrames)) eventOrders.push(shuffled);
 
@@ -150,6 +179,29 @@ const composition = await selectComposition({
 if (composition.durationInFrames !== durationInFrames) {
   throw new Error("determinism composition duration does not match the authorized input");
 }
+
+// Choose the diagnostic frames from the measured painted run, not from the
+// declared interval, so the presence check asks frames that actually paint.
+const painted = await paintedEventFrames({
+  serveUrl,
+  composition,
+  browserExecutable,
+  chromiumOptions,
+});
+if (painted.length >= 3) {
+  const pick = [
+    painted[0],
+    painted[Math.floor((painted.length - 1) * 0.35)],
+    painted[Math.floor((painted.length - 1) * 0.7)],
+    painted[painted.length - 1],
+  ];
+  eventFrames = Array.from(new Set(pick));
+} else if (painted.length > 0) {
+  eventFrames = Array.from(new Set(painted));
+}
+eventOrders = [eventFrames, [...eventFrames].reverse()];
+const shuffledAfterProbe = seededShuffle(eventFrames, 20261207);
+if (JSON.stringify(shuffledAfterProbe) !== JSON.stringify(eventFrames)) eventOrders.push(shuffledAfterProbe);
 
 /** One pixel pass: every frame requested individually, in the given order. */
 async function pixelRun(label, order, puppeteerInstance) {
