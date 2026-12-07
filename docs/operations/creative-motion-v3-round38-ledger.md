@@ -103,3 +103,37 @@ run yet, so no full-suite or browser-suite result is claimed for 2.A.
 - `pnpm typecheck` -> clean. `uv run ruff check .` -> clean. `uv run ruff format --check .` -> clean.
 - `uv run mypy` -> clean, 306 files. `uv run clipforge schema check` -> schemas match.
 - No full-suite or browser run has been claimed; none was completed.
+
+## Accumulated-state layer (2.A) — root cause and fix
+
+`window.remotion_setFrame(frame, composition, attempt)` keys its frame state by the
+**composition id string**, not the composition object. Remotion's own renderer passes
+`composition.id` (`@remotion/renderer` `render-still.js`, `render-frame-with-option-to-reject.js`);
+`remotion/dist/cjs/TimelineContext.js` writes `setFrame((s) => ({...s, [composition]: f}))`.
+The harness passed the whole `VideoConfig` object, so the state was written under the key
+`"[object Object]"` and the mounted composition kept reading frame 0. Every seek returned the
+same painted DOM.
+
+After passing `composition.id`, the same persistent page paints distinct frames: at frames
+10/45/60 of the kinetic-typography smoke the first word span reports
+`opacity 0 / 1 / 0` and `translateY 72px / 0px / 0px`, with root markup lengths 1012/1014/1008.
+
+## Environment blocker: pinned caption fonts are not present in this sandbox
+
+`tests/test_advanced_hero_chrome.py` cannot render here. The render stops in
+`apps/renderer/scripts/caption-fonts.mjs` before any frame is produced:
+
+    Error: caption font hash changed: clipforge-dejavu-bold.ttf; use a new reviewed font recipe
+
+Checked facts:
+- `/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf` hashes `d1c3ff99f1e1ce18…`,
+  the recipe pins `b5d64817b6331723…`.
+- `/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc` and
+  `/usr/share/fonts/noto/NotoSansArabic-Bold.ttf` are absent entirely.
+- Downloaded `dejavu-fonts-ttf-2.37` (`e6476c1b80502924…`) and upstream
+  `NotoSansArabic-Bold.ttf` (`0797be53027e43c8…`) also do not match the pinned hashes.
+
+The guard refuses unreviewed font substitution by design, so bypassing it would invalidate every
+visual proof it protects. The chrome suite (13 render tests plus the review page test) and the
+end-to-end `render-creative-determinism.mjs` run stay unverified in this sandbox until the pinned
+fonts are installed or `CLIPFORGE_CAPTION_FONT_DIR` is pointed at them.

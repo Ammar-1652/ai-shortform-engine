@@ -119,10 +119,15 @@ export async function openSeekPage({
 
   const seek = async (frame) => {
     await waitForReady(page);
+    // The page keys its frame state by composition id. Remotion's own
+    // renderer passes `composition.id` here (see @remotion/renderer
+    // render-still.js and render-frame-with-option-to-reject.js); passing the
+    // composition object keys the state under "[object Object]" and the
+    // mounted composition never changes frame.
     await page.evaluate(
-      (target, config, attempt) => window.remotion_setFrame(target, config, attempt),
+      (target, compositionId, attempt) => window.remotion_setFrame(target, compositionId, attempt),
       frame,
-      composition,
+      composition.id,
       1,
     );
     await waitForReady(page);
