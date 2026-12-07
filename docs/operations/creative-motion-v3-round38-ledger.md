@@ -759,3 +759,55 @@ both sides reading `apps/renderer/src/hero/creative-layout.fixtures.json`. The r
 Cost, stated so it is not a surprise: the module moved and every import with it, and the old clamp's
 tolerance for a four-card grid in a 420 px box is gone. Such a grid is now refused rather than drawn
 overlapping, which is the behaviour the brief asks for.
+
+## Round 39 amendment
+
+### 3.6 Repository-wide lint: clean, scripts included
+
+All 26 remaining Ruff findings were in `scripts/build_lemo_opuscar_inventory.py`, the file inherited from
+the imported worktree. It has been rewritten (behaviour preserved, structure changed) rather than
+suppressed: imports one per line, no semicolon or colon statement packing, lines within 112 characters,
+no unused names.
+
+    ruff check .            -> All checks passed!
+    ruff format --check .   -> 634 files already formatted
+
+Both run at the repository root, not restricted to `src/`, so the script defects cannot hide again.
+
+### 7 The inventory is not an investigation: the script and the lock file now say so
+
+Section 7 of the amendment is right about the old script: it wrote `reference_studied: True` for all 99
+styles from metadata and keyword matching, and it hardcoded the upstream commit into every row without
+checking what the checkout actually was. What changed, at script level:
+
+- `docs/third_party/lemo-opuscar.lock.json` is now schema 2.0.0. Each style carries an explicit
+  `maturity` object with the eleven dimensions the amendment names
+  (`inventory_captured`, `source_files_inspected` as a count, `dependency_closure_reviewed`,
+  `visual_grammar_understood`, `technical_reuse_strategy_decided`, `file_level_rights_cleared`,
+  `shared_capability_implemented`, `production_route_implemented`, `portrait_output_rendered`,
+  `creative_fidelity_evaluated`, `production_admitted`), plus `investigation.basis` and a note.
+- The mechanical dimension is true and nothing else is: 99 of 99 styles have
+  `inventory_captured: true`, `source_files_inspected: 0`, and every other dimension false. That is the
+  honest state: the files are listed and hashed, no style has been studied.
+- The old `reference_studied` flag is not deleted, it is demoted: preserved per style as
+  `investigation.legacy_reference_studied` so the earlier claim is auditable without being repeated.
+- Upstream identity is now a verified fact or an explicit non-fact. `build` runs
+  `git -C <checkout> rev-parse HEAD` and compares it with the pinned commit; without a checkout it writes
+  `identity: {verified: false, method: "no checkout supplied", reason: ...}`. The current lock file says
+  `verified: false` because this environment has no upstream checkout. The pinned commit is a claim, and
+  the file now says so instead of asserting it.
+- `--migrate` upgrades an existing inventory without a checkout. The migration preserved the styles tree
+  digest `fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586` and all 99 rows, and it
+  refuses to write anything unless the membership check passes: 99 styles, 15 categories, unique ids,
+  unique numbers.
+- `visual_grammar` is now `recorded_in_STYLE.md_not_analyzed` instead of `documented_in_STYLE.md`, which
+  read as though the grammar had been read.
+
+Consequence for the older document: in `docs/operations/lemo-opuscar-v3-integration-ledger.md` the
+"Research: done" column means the inventory was captured, nothing more. The lock file is now the
+authoritative statement of what has actually been done per style, and it says none of the 99 has been
+investigated.
+
+Still open in section 7: per-style source inspection, dependency closure review, visual grammar analysis,
+reuse decisions, file-level rights, and the upstream identity check, all of which need the pinned
+checkout in the environment.
