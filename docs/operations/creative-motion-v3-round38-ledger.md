@@ -811,3 +811,35 @@ investigated.
 Still open in section 7: per-style source inspection, dependency closure review, visual grammar analysis,
 reuse decisions, file-level rights, and the upstream identity check, all of which need the pinned
 checkout in the environment.
+
+### Round 39: the upstream checkouts exist now, and identity is verified rather than claimed
+
+The earlier "no checkout in this environment" was work not done, not a property of the box. Both upstreams
+are now acquired at their pinned revisions:
+
+| upstream | pinned revision | acquisition | archive sha256 | local path | acquired |
+| --- | --- | --- | --- | --- | --- |
+| lemo-opuscar | `439b98af08b04400f8fd8a8dd19cd773c0c96532` | `https://codeload.github.com/lemomo-ai/lemo-opuscar/tar.gz/439b98af08b04400f8fd8a8dd19cd773c0c96532` | `7ba429d3008b484534d50399e152ce58b8196980eccae075676af77fc68eca8f` | `/home/sandbox/upstreams/lemo-opuscar-439b98af...` | 2026-12-07 |
+| opus-motion-library | `7bde15aa904671fb0a1a06c2d88e7012dbab2069` | `https://codeload.github.com/GovinduSasanka/opus-motion-library/tar.gz/7bde15aa904671fb0a1a06c2d88e7012dbab2069` | `a59a7e230d820c59c830cf203716f3ca154787cafa8f9816214d2073adda2d45` | `/home/sandbox/upstreams/opus-motion-library-7bde15aa...` | 2026-12-07 |
+
+Why archives and not clones: the workspace shell refuses `git remote add` ("The workspace git remote is
+managed by setup"), so a git checkout of either upstream cannot be created there. A pinned-commit tarball
+is content-addressed, and the inventory now verifies identity by content rather than by a label.
+
+What the verification actually established for lemo-opuscar: recomputing the styles tree digest over the
+extracted tree gives `fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586`, which is the digest
+the manifest has carried since the handoff. The content is the pinned content. 99 style directories, 15
+categories, every style has a `style.json`. `docs/third_party/lemo-opuscar.lock.json` is rebuilt from that
+tree and now reports `identity.verified: true` with `observed_tree_sha256` equal to `expected_tree_sha256`,
+plus provenance (source, URL, archive sha256, date). `observed_commit` is null because an extracted
+archive has no `.git`; the script records that rather than inventing a commit.
+
+What exists in opus-motion-library, measured, not counted yet: `catalog.json` 1,984,900 bytes,
+`styles.json` 198,020, `transitions.json` 1,714, `props-schema.json` 1,985,943,
+`docs/technique-map.json` 6,327, `THIRD_PARTY_NOTICES.md` 6,722, `package.json` 4,066, and 20 entries under
+`src/motions`. Establishing actual component counts and reconciling the advertised ones is section 5 work
+and is not done.
+
+Still open in section 7 after this: per-style source inspection (`source_files_inspected` is still 0 for
+all 99), dependency closure, visual grammar analysis, reuse decisions and file-level rights. The checkout
+now exists, so those are work rather than blockers.

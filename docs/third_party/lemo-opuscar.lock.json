@@ -13,10 +13,18 @@
       "LICENSES/"
     ],
     "identity": {
-      "verified": false,
-      "method": "no checkout supplied",
+      "verified": true,
+      "method": "styles tree sha256 compared with the pinned digest",
       "observed_commit": null,
-      "reason": "this environment has no upstream checkout, so the pinned commit is a claim"
+      "observed_tree_sha256": "fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586",
+      "expected_tree_sha256": "fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586",
+      "reason": null
+    },
+    "provenance": {
+      "source": "pinned commit tarball from codeload",
+      "url": "https://codeload.github.com/lemomo-ai/lemo-opuscar/tar.gz/439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "archive_sha256": "7ba429d3008b484534d50399e152ce58b8196980eccae075676af77fc68eca8f",
+      "acquired_at": "2026-12-07"
     }
   },
   "maturity_definitions": {
@@ -39,6 +47,23 @@
       "category": "Instruments & Evidence",
       "number": "90",
       "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "investigation": {
+        "basis": "automated_inventory_only",
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
+      },
+      "maturity": {
+        "inventory_captured": true,
+        "source_files_inspected": 0,
+        "dependency_closure_reviewed": false,
+        "visual_grammar_understood": false,
+        "technical_reuse_strategy_decided": false,
+        "file_level_rights_cleared": false,
+        "shared_capability_implemented": false,
+        "production_route_implemented": false,
+        "portrait_output_rendered": false,
+        "creative_fidelity_evaluated": false,
+        "production_admitted": false
+      },
       "source_inventory": {
         "style_json": "styles/archive-lighttable/style.json",
         "style_md": "styles/archive-lighttable/STYLE.md",
@@ -98,11 +123,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "art-deco",
+      "display_name": "Art Deco",
+      "category": "Graphic & Type",
+      "number": "38",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -116,14 +147,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "art-deco",
-      "display_name": "Art Deco",
-      "category": "Graphic & Type",
-      "number": "38",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/art-deco/style.json",
         "style_md": "styles/art-deco/STYLE.md",
@@ -177,11 +201,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "ascii-crt",
+      "display_name": "CRT ASCII Terminal",
+      "category": "Film & Tape",
+      "number": "62",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -195,14 +225,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "ascii-crt",
-      "display_name": "CRT ASCII Terminal",
-      "category": "Film & Tape",
-      "number": "62",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/ascii-crt/style.json",
         "style_md": "styles/ascii-crt/STYLE.md",
@@ -260,11 +283,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "assembly-line-diagram",
+      "display_name": "Assembly-Line Diagram",
+      "category": "Line Diagrams",
+      "number": "51",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -278,14 +307,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "assembly-line-diagram",
-      "display_name": "Assembly-Line Diagram",
-      "category": "Line Diagrams",
-      "number": "51",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/assembly-line-diagram/style.json",
         "style_md": "styles/assembly-line-diagram/STYLE.md",
@@ -341,11 +363,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "backrooms",
+      "display_name": "Liminal Found Footage",
+      "category": "Film & Tape",
+      "number": "64",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -359,14 +387,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "backrooms",
-      "display_name": "Liminal Found Footage",
-      "category": "Film & Tape",
-      "number": "64",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/backrooms/style.json",
         "style_md": "styles/backrooms/STYLE.md",
@@ -422,11 +443,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "bauhaus-shapes",
+      "display_name": "Bauhaus Shapes",
+      "category": "Graphic & Type",
+      "number": "40",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -440,14 +467,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "bauhaus-shapes",
-      "display_name": "Bauhaus Shapes",
-      "category": "Graphic & Type",
-      "number": "40",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/bauhaus-shapes/style.json",
         "style_md": "styles/bauhaus-shapes/STYLE.md",
@@ -501,11 +521,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "blueprint",
+      "display_name": "Blueprint",
+      "category": "Line Diagrams",
+      "number": "44",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -519,14 +545,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "blueprint",
-      "display_name": "Blueprint",
-      "category": "Line Diagrams",
-      "number": "44",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/blueprint/style.json",
         "style_md": "styles/blueprint/STYLE.md",
@@ -582,11 +601,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "brick-toy",
+      "display_name": "Brick Toy",
+      "category": "3D & Miniature",
+      "number": "78",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -600,14 +625,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "brick-toy",
-      "display_name": "Brick Toy",
-      "category": "3D & Miniature",
-      "number": "78",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/brick-toy/style.json",
         "style_md": "styles/brick-toy/STYLE.md",
@@ -659,11 +677,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "briefing-board",
+      "display_name": "Engineering Briefing Board",
+      "category": "Instruments & Evidence",
+      "number": "87",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -677,14 +701,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "briefing-board",
-      "display_name": "Engineering Briefing Board",
-      "category": "Instruments & Evidence",
-      "number": "87",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/briefing-board/style.json",
         "style_md": "styles/briefing-board/STYLE.md",
@@ -738,11 +755,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "caption-news",
+      "display_name": "Caption News",
+      "category": "Edit & Documentary",
+      "number": "01",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -756,14 +779,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "caption-news",
-      "display_name": "Caption News",
-      "category": "Edit & Documentary",
-      "number": "01",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/caption-news/style.json",
         "style_md": "styles/caption-news/STYLE.md",
@@ -819,11 +835,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "cel-anime-80s",
+      "display_name": "80s Cel Anime",
+      "category": "Cartoons",
+      "number": "53",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -837,14 +859,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "cel-anime-80s",
-      "display_name": "80s Cel Anime",
-      "category": "Cartoons",
-      "number": "53",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/cel-anime-80s/style.json",
         "style_md": "styles/cel-anime-80s/STYLE.md",
@@ -898,11 +913,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "chalkboard",
+      "display_name": "Chalkboard",
+      "category": "Sketch & Board",
+      "number": "16",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -916,14 +937,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "chalkboard",
-      "display_name": "Chalkboard",
-      "category": "Sketch & Board",
-      "number": "16",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/chalkboard/style.json",
         "style_md": "styles/chalkboard/STYLE.md",
@@ -985,11 +999,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "circuit-board",
+      "display_name": "Circuit Board",
+      "category": "Light & Lines",
+      "number": "73",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1003,14 +1023,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "circuit-board",
-      "display_name": "Circuit Board",
-      "category": "Light & Lines",
-      "number": "73",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/circuit-board/style.json",
         "style_md": "styles/circuit-board/STYLE.md",
@@ -1068,11 +1081,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "city-symphony",
+      "display_name": "City Symphony",
+      "category": "Edit & Documentary",
+      "number": "04",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1086,14 +1105,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "city-symphony",
-      "display_name": "City Symphony",
-      "category": "Edit & Documentary",
-      "number": "04",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/city-symphony/style.json",
         "style_md": "styles/city-symphony/STYLE.md",
@@ -1147,11 +1159,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "colored-pencil",
+      "display_name": "Colored-Pencil Science Illustration",
+      "category": "Painting & Illustration",
+      "number": "13",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1165,14 +1183,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "colored-pencil",
-      "display_name": "Colored-Pencil Science Illustration",
-      "category": "Painting & Illustration",
-      "number": "13",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/colored-pencil/style.json",
         "style_md": "styles/colored-pencil/STYLE.md",
@@ -1228,11 +1239,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "comic-history",
+      "display_name": "Comic History Cartoon",
+      "category": "Cartoons",
+      "number": "56",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1246,14 +1263,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "comic-history",
-      "display_name": "Comic History Cartoon",
-      "category": "Cartoons",
-      "number": "56",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/comic-history/style.json",
         "style_md": "styles/comic-history/STYLE.md",
@@ -1307,11 +1317,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "countdown",
+      "display_name": "Live Countdown Split-screen",
+      "category": "Edit & Documentary",
+      "number": "03",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1325,14 +1341,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "countdown",
-      "display_name": "Live Countdown Split-screen",
-      "category": "Edit & Documentary",
-      "number": "03",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/countdown/style.json",
         "style_md": "styles/countdown/STYLE.md",
@@ -1388,11 +1397,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "crayon-book",
+      "display_name": "Crayon Picture Book",
+      "category": "Painting & Illustration",
+      "number": "09",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1406,14 +1421,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "crayon-book",
-      "display_name": "Crayon Picture Book",
-      "category": "Painting & Illustration",
-      "number": "09",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/crayon-book/style.json",
         "style_md": "styles/crayon-book/STYLE.md",
@@ -1469,11 +1477,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "crayon-world",
+      "display_name": "Crayon World 3D",
+      "category": "3D & Miniature",
+      "number": "85",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1487,14 +1501,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "crayon-world",
-      "display_name": "Crayon World 3D",
-      "category": "3D & Miniature",
-      "number": "85",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/crayon-world/style.json",
         "style_md": "styles/crayon-world/STYLE.md",
@@ -1550,11 +1557,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "dark-documentary",
+      "display_name": "Radar Sweep Documentary",
+      "category": "Instruments & Evidence",
+      "number": "92",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1568,14 +1581,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "dark-documentary",
-      "display_name": "Radar Sweep Documentary",
-      "category": "Instruments & Evidence",
-      "number": "92",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/dark-documentary/style.json",
         "style_md": "styles/dark-documentary/STYLE.md",
@@ -1635,11 +1641,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "dark-keynote",
+      "display_name": "Dark Tech Keynote",
+      "category": "Screens & Interfaces",
+      "number": "67",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1653,14 +1665,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "dark-keynote",
-      "display_name": "Dark Tech Keynote",
-      "category": "Screens & Interfaces",
-      "number": "67",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/dark-keynote/style.json",
         "style_md": "styles/dark-keynote/STYLE.md",
@@ -1716,11 +1721,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "data-physical",
+      "display_name": "Data Physicalization",
+      "category": "Data & Maps",
+      "number": "96",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1734,14 +1745,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "data-physical",
-      "display_name": "Data Physicalization",
-      "category": "Data & Maps",
-      "number": "96",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/data-physical/style.json",
         "style_md": "styles/data-physical/STYLE.md",
@@ -1799,11 +1803,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "dataviz",
+      "display_name": "Data Storytelling",
+      "category": "Data & Maps",
+      "number": "94",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1817,14 +1827,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "dataviz",
-      "display_name": "Data Storytelling",
-      "category": "Data & Maps",
-      "number": "94",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/dataviz/style.json",
         "style_md": "styles/dataviz/STYLE.md",
@@ -1878,11 +1881,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "desktop-flythrough",
+      "display_name": "Tabletop App Flythrough",
+      "category": "Screens & Interfaces",
+      "number": "70",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1896,14 +1905,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "desktop-flythrough",
-      "display_name": "Tabletop App Flythrough",
-      "category": "Screens & Interfaces",
-      "number": "70",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/desktop-flythrough/style.json",
         "style_md": "styles/desktop-flythrough/STYLE.md",
@@ -1959,11 +1961,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "double-exposure",
+      "display_name": "Double Exposure",
+      "category": "Film & Tape",
+      "number": "66",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -1977,14 +1985,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "double-exposure",
-      "display_name": "Double Exposure",
-      "category": "Film & Tape",
-      "number": "66",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/double-exposure/style.json",
         "style_md": "styles/double-exposure/STYLE.md",
@@ -2042,11 +2043,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "engraving",
+      "display_name": "Copperplate Engraving",
+      "category": "Print & Printmaking",
+      "number": "31",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2060,14 +2067,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "engraving",
-      "display_name": "Copperplate Engraving",
-      "category": "Print & Printmaking",
-      "number": "31",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/engraving/style.json",
         "style_md": "styles/engraving/STYLE.md",
@@ -2119,11 +2119,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "firefly-pointillism",
+      "display_name": "Firefly Pointillism",
+      "category": "Light & Lines",
+      "number": "74",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2137,14 +2143,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "firefly-pointillism",
-      "display_name": "Firefly Pointillism",
-      "category": "Light & Lines",
-      "number": "74",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/firefly-pointillism/style.json",
         "style_md": "styles/firefly-pointillism/STYLE.md",
@@ -2200,11 +2199,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "flat-space-explainer",
+      "display_name": "Scale Zoom Explainer",
+      "category": "Graphic & Type",
+      "number": "41",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2218,14 +2223,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "flat-space-explainer",
-      "display_name": "Scale Zoom Explainer",
-      "category": "Graphic & Type",
-      "number": "41",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/flat-space-explainer/style.json",
         "style_md": "styles/flat-space-explainer/STYLE.md",
@@ -2283,11 +2281,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "flow-field",
+      "display_name": "Flow-field Wind Lines",
+      "category": "Light & Lines",
+      "number": "75",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2301,14 +2305,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "flow-field",
-      "display_name": "Flow-field Wind Lines",
-      "category": "Light & Lines",
-      "number": "75",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/flow-field/style.json",
         "style_md": "styles/flow-field/STYLE.md",
@@ -2366,11 +2363,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "game-show",
+      "display_name": "Rhythm Game Show",
+      "category": "Games",
+      "number": "61",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2384,14 +2387,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "game-show",
-      "display_name": "Rhythm Game Show",
-      "category": "Games",
-      "number": "61",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/game-show/style.json",
         "style_md": "styles/game-show/STYLE.md",
@@ -2447,11 +2443,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "gilded-illumination",
+      "display_name": "Gilded Illumination",
+      "category": "Traditional Crafts",
+      "number": "27",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2465,14 +2467,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "gilded-illumination",
-      "display_name": "Gilded Illumination",
-      "category": "Traditional Crafts",
-      "number": "27",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/gilded-illumination/style.json",
         "style_md": "styles/gilded-illumination/STYLE.md",
@@ -2530,11 +2525,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "glass-product",
+      "display_name": "Glass Product Render",
+      "category": "3D & Miniature",
+      "number": "82",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2548,14 +2549,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "glass-product",
-      "display_name": "Glass Product Render",
-      "category": "3D & Miniature",
-      "number": "82",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/glass-product/style.json",
         "style_md": "styles/glass-product/STYLE.md",
@@ -2611,11 +2605,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "halftone-dossier",
+      "display_name": "Halftone Dossier",
+      "category": "Print & Printmaking",
+      "number": "29",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2629,14 +2629,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "halftone-dossier",
-      "display_name": "Halftone Dossier",
-      "category": "Print & Printmaking",
-      "number": "29",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/halftone-dossier/style.json",
         "style_md": "styles/halftone-dossier/STYLE.md",
@@ -2694,11 +2687,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "hardcore-info",
+      "display_name": "Line-Art Cutaway",
+      "category": "Line Diagrams",
+      "number": "47",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2712,14 +2711,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "hardcore-info",
-      "display_name": "Line-Art Cutaway",
-      "category": "Line Diagrams",
-      "number": "47",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/hardcore-info/style.json",
         "style_md": "styles/hardcore-info/STYLE.md",
@@ -2773,11 +2765,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "hd-2d",
+      "display_name": "2.5D Pixel Art",
+      "category": "Games",
+      "number": "59",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2791,14 +2789,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "hd-2d",
-      "display_name": "2.5D Pixel Art",
-      "category": "Games",
-      "number": "59",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/hd-2d/style.json",
         "style_md": "styles/hd-2d/STYLE.md",
@@ -2856,11 +2847,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "hologram-hud",
+      "display_name": "Sci-fi Hologram HUD",
+      "category": "Screens & Interfaces",
+      "number": "69",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2874,14 +2871,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "hologram-hud",
-      "display_name": "Sci-fi Hologram HUD",
-      "category": "Screens & Interfaces",
-      "number": "69",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/hologram-hud/style.json",
         "style_md": "styles/hologram-hud/STYLE.md",
@@ -2935,11 +2925,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "impasto",
+      "display_name": "Impasto Oil Painting",
+      "category": "Painting & Illustration",
+      "number": "11",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -2953,14 +2949,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "impasto",
-      "display_name": "Impasto Oil Painting",
-      "category": "Painting & Illustration",
-      "number": "11",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/impasto/style.json",
         "style_md": "styles/impasto/STYLE.md",
@@ -3014,11 +3003,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "ink-wash",
+      "display_name": "Chinese Ink Wash",
+      "category": "Traditional Crafts",
+      "number": "21",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3032,14 +3027,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "ink-wash",
-      "display_name": "Chinese Ink Wash",
-      "category": "Traditional Crafts",
-      "number": "21",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/ink-wash/style.json",
         "style_md": "styles/ink-wash/STYLE.md",
@@ -3093,11 +3081,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "instruction-manual",
+      "display_name": "Instruction Manual Art",
+      "category": "Line Diagrams",
+      "number": "49",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3111,14 +3105,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "instruction-manual",
-      "display_name": "Instruction Manual Art",
-      "category": "Line Diagrams",
-      "number": "49",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/instruction-manual/style.json",
         "style_md": "styles/instruction-manual/STYLE.md",
@@ -3172,11 +3159,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "ipad-sketch",
+      "display_name": "Tablet Sketch Explainer",
+      "category": "Sketch & Board",
+      "number": "19",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3190,14 +3183,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "ipad-sketch",
-      "display_name": "Tablet Sketch Explainer",
-      "category": "Sketch & Board",
-      "number": "19",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/ipad-sketch/style.json",
         "style_md": "styles/ipad-sketch/STYLE.md",
@@ -3257,11 +3243,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "iso-infographic",
+      "display_name": "Isometric Infographic",
+      "category": "Line Diagrams",
+      "number": "45",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3275,14 +3267,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "iso-infographic",
-      "display_name": "Isometric Infographic",
-      "category": "Line Diagrams",
-      "number": "45",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/iso-infographic/style.json",
         "style_md": "styles/iso-infographic/STYLE.md",
@@ -3338,11 +3323,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "isometric-picture-book",
+      "display_name": "Isometric People Scene",
+      "category": "3D & Miniature",
+      "number": "84",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3356,14 +3347,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "isometric-picture-book",
-      "display_name": "Isometric People Scene",
-      "category": "3D & Miniature",
-      "number": "84",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/isometric-picture-book/style.json",
         "style_md": "styles/isometric-picture-book/STYLE.md",
@@ -3421,11 +3405,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "kino-montage",
+      "display_name": "Constructivist Montage",
+      "category": "Edit & Documentary",
+      "number": "06",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3439,14 +3429,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "kino-montage",
-      "display_name": "Constructivist Montage",
-      "category": "Edit & Documentary",
-      "number": "06",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/kino-montage/style.json",
         "style_md": "styles/kino-montage/STYLE.md",
@@ -3504,11 +3487,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "lidar-survey",
+      "display_name": "LiDAR Survey",
+      "category": "Instruments & Evidence",
+      "number": "88",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3522,14 +3511,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "lidar-survey",
-      "display_name": "LiDAR Survey",
-      "category": "Instruments & Evidence",
-      "number": "88",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/lidar-survey/style.json",
         "style_md": "styles/lidar-survey/STYLE.md",
@@ -3589,11 +3571,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "living-screencast",
+      "display_name": "Mascot Screencast",
+      "category": "Screens & Interfaces",
+      "number": "68",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3607,14 +3595,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "living-screencast",
-      "display_name": "Mascot Screencast",
-      "category": "Screens & Interfaces",
-      "number": "68",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/living-screencast/style.json",
         "style_md": "styles/living-screencast/STYLE.md",
@@ -3666,11 +3647,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "lowpoly-island",
+      "display_name": "Low-poly Isometric Island",
+      "category": "3D & Miniature",
+      "number": "81",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3684,14 +3671,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "lowpoly-island",
-      "display_name": "Low-poly Isometric Island",
-      "category": "3D & Miniature",
-      "number": "81",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/lowpoly-island/style.json",
         "style_md": "styles/lowpoly-island/STYLE.md",
@@ -3749,11 +3729,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "manga-panels",
+      "display_name": "Manga Panels",
+      "category": "Cartoons",
+      "number": "57",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3767,14 +3753,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "manga-panels",
-      "display_name": "Manga Panels",
-      "category": "Cartoons",
-      "number": "57",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/manga-panels/style.json",
         "style_md": "styles/manga-panels/STYLE.md",
@@ -3824,11 +3803,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "map-explainer",
+      "display_name": "3D Map Explainer",
+      "category": "Data & Maps",
+      "number": "98",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3842,14 +3827,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "map-explainer",
-      "display_name": "3D Map Explainer",
-      "category": "Data & Maps",
-      "number": "98",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/map-explainer/style.json",
         "style_md": "styles/map-explainer/STYLE.md",
@@ -3903,11 +3881,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "marker-paper",
+      "display_name": "Marker on Paper",
+      "category": "Sketch & Board",
+      "number": "20",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -3921,14 +3905,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "marker-paper",
-      "display_name": "Marker on Paper",
-      "category": "Sketch & Board",
-      "number": "20",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/marker-paper/style.json",
         "style_md": "styles/marker-paper/STYLE.md",
@@ -3984,11 +3961,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "memphis-diorama",
+      "display_name": "Memphis Diorama",
+      "category": "3D & Miniature",
+      "number": "83",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4002,14 +3985,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "memphis-diorama",
-      "display_name": "Memphis Diorama",
-      "category": "3D & Miniature",
-      "number": "83",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/memphis-diorama/style.json",
         "style_md": "styles/memphis-diorama/STYLE.md",
@@ -4067,11 +4043,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "microgame",
+      "display_name": "Microgame Frenzy",
+      "category": "Games",
+      "number": "60",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4085,14 +4067,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "microgame",
-      "display_name": "Microgame Frenzy",
-      "category": "Games",
-      "number": "60",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/microgame/style.json",
         "style_md": "styles/microgame/STYLE.md",
@@ -4146,11 +4121,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "microscope",
+      "display_name": "Under the Microscope",
+      "category": "Instruments & Evidence",
+      "number": "89",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4164,14 +4145,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "microscope",
-      "display_name": "Under the Microscope",
-      "category": "Instruments & Evidence",
-      "number": "89",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/microscope/style.json",
         "style_md": "styles/microscope/STYLE.md",
@@ -4227,11 +4201,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "midcentury-toon",
+      "display_name": "Mid-century Cartoon",
+      "category": "Cartoons",
+      "number": "55",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4245,14 +4225,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "midcentury-toon",
-      "display_name": "Mid-century Cartoon",
-      "category": "Cartoons",
-      "number": "55",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/midcentury-toon/style.json",
         "style_md": "styles/midcentury-toon/STYLE.md",
@@ -4308,11 +4281,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "neon-tubes",
+      "display_name": "Neon Tubes",
+      "category": "Light & Lines",
+      "number": "77",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4326,14 +4305,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "neon-tubes",
-      "display_name": "Neon Tubes",
-      "category": "Light & Lines",
-      "number": "77",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/neon-tubes/style.json",
         "style_md": "styles/neon-tubes/STYLE.md",
@@ -4385,11 +4357,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "news-package",
+      "display_name": "Broadcast News Package",
+      "category": "Edit & Documentary",
+      "number": "08",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4403,14 +4381,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "news-package",
-      "display_name": "Broadcast News Package",
-      "category": "Edit & Documentary",
-      "number": "08",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/news-package/style.json",
         "style_md": "styles/news-package/STYLE.md",
@@ -4466,11 +4437,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "newsreel",
+      "display_name": "1920s Newsreel",
+      "category": "Edit & Documentary",
+      "number": "02",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4484,14 +4461,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "newsreel",
-      "display_name": "1920s Newsreel",
-      "category": "Edit & Documentary",
-      "number": "02",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/newsreel/style.json",
         "style_md": "styles/newsreel/STYLE.md",
@@ -4545,11 +4515,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "one-bit-dither",
+      "display_name": "1-bit Dither",
+      "category": "Screens & Interfaces",
+      "number": "72",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4563,14 +4539,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "one-bit-dither",
-      "display_name": "1-bit Dither",
-      "category": "Screens & Interfaces",
-      "number": "72",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/one-bit-dither/style.json",
         "style_md": "styles/one-bit-dither/STYLE.md",
@@ -4624,11 +4593,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "one-line",
+      "display_name": "One-line Drawing",
+      "category": "Sketch & Board",
+      "number": "14",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4642,14 +4617,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "one-line",
-      "display_name": "One-line Drawing",
-      "category": "Sketch & Board",
-      "number": "14",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/one-line/style.json",
         "style_md": "styles/one-line/STYLE.md",
@@ -4707,11 +4675,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "oscilloscope-math",
+      "display_name": "Oscilloscope Math",
+      "category": "Light & Lines",
+      "number": "76",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4725,14 +4699,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "oscilloscope-math",
-      "display_name": "Oscilloscope Math",
-      "category": "Light & Lines",
-      "number": "76",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/oscilloscope-math/style.json",
         "style_md": "styles/oscilloscope-math/STYLE.md",
@@ -4788,11 +4755,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "paper-lantern",
+      "display_name": "Paper-cut Lightbox",
+      "category": "Traditional Crafts",
+      "number": "25",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4806,14 +4779,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "paper-lantern",
-      "display_name": "Paper-cut Lightbox",
-      "category": "Traditional Crafts",
-      "number": "25",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/paper-lantern/style.json",
         "style_md": "styles/paper-lantern/STYLE.md",
@@ -4871,11 +4837,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "paper-popup",
+      "display_name": "Paper Pop-up Book",
+      "category": "3D & Miniature",
+      "number": "79",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4889,14 +4861,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "paper-popup",
-      "display_name": "Paper Pop-up Book",
-      "category": "3D & Miniature",
-      "number": "79",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/paper-popup/style.json",
         "style_md": "styles/paper-popup/STYLE.md",
@@ -4954,11 +4919,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "papercut-red",
+      "display_name": "Red Paper-cut",
+      "category": "Traditional Crafts",
+      "number": "24",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -4972,14 +4943,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "papercut-red",
-      "display_name": "Red Paper-cut",
-      "category": "Traditional Crafts",
-      "number": "24",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/papercut-red/style.json",
         "style_md": "styles/papercut-red/STYLE.md",
@@ -5035,11 +4999,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "pen-plotter",
+      "display_name": "Pen Plotter",
+      "category": "Line Diagrams",
+      "number": "50",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5053,14 +5023,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "pen-plotter",
-      "display_name": "Pen Plotter",
-      "category": "Line Diagrams",
-      "number": "50",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/pen-plotter/style.json",
         "style_md": "styles/pen-plotter/STYLE.md",
@@ -5120,11 +5083,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "pictogram-motion",
+      "display_name": "Pictogram Motion",
+      "category": "Graphic & Type",
+      "number": "39",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5138,14 +5107,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "pictogram-motion",
-      "display_name": "Pictogram Motion",
-      "category": "Graphic & Type",
-      "number": "39",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/pictogram-motion/style.json",
         "style_md": "styles/pictogram-motion/STYLE.md",
@@ -5197,11 +5159,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "pip-simulation",
+      "display_name": "Blob Simulation",
+      "category": "Data & Maps",
+      "number": "99",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5215,14 +5183,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "pip-simulation",
-      "display_name": "Blob Simulation",
-      "category": "Data & Maps",
-      "number": "99",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/pip-simulation/style.json",
         "style_md": "styles/pip-simulation/STYLE.md",
@@ -5278,11 +5239,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "pixel-rpg",
+      "display_name": "16-bit Pixel RPG",
+      "category": "Games",
+      "number": "58",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5296,14 +5263,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "pixel-rpg",
-      "display_name": "16-bit Pixel RPG",
-      "category": "Games",
-      "number": "58",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/pixel-rpg/style.json",
         "style_md": "styles/pixel-rpg/STYLE.md",
@@ -5355,11 +5315,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "pop-art",
+      "display_name": "Pop Art",
+      "category": "Print & Printmaking",
+      "number": "34",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5373,14 +5339,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "pop-art",
-      "display_name": "Pop Art",
-      "category": "Print & Printmaking",
-      "number": "34",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/pop-art/style.json",
         "style_md": "styles/pop-art/STYLE.md",
@@ -5436,11 +5395,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "precise-mechanism",
+      "display_name": "Color-Coded Mechanism",
+      "category": "Line Diagrams",
+      "number": "48",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5454,14 +5419,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "precise-mechanism",
-      "display_name": "Color-Coded Mechanism",
-      "category": "Line Diagrams",
-      "number": "48",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/precise-mechanism/style.json",
         "style_md": "styles/precise-mechanism/STYLE.md",
@@ -5515,11 +5473,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "printed-long-take",
+      "display_name": "Scratchboard Long Take",
+      "category": "Print & Printmaking",
+      "number": "33",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5533,14 +5497,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "printed-long-take",
-      "display_name": "Scratchboard Long Take",
-      "category": "Print & Printmaking",
-      "number": "33",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/printed-long-take/style.json",
         "style_md": "styles/printed-long-take/STYLE.md",
@@ -5596,11 +5553,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "risograph",
+      "display_name": "Risograph Print",
+      "category": "Print & Printmaking",
+      "number": "28",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5614,14 +5577,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "risograph",
-      "display_name": "Risograph Print",
-      "category": "Print & Printmaking",
-      "number": "28",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/risograph/style.json",
         "style_md": "styles/risograph/STYLE.md",
@@ -5677,11 +5633,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "rubber-hose",
+      "display_name": "1930s Rubber Hose Cartoon",
+      "category": "Cartoons",
+      "number": "52",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5695,14 +5657,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "rubber-hose",
-      "display_name": "1930s Rubber Hose Cartoon",
-      "category": "Cartoons",
-      "number": "52",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/rubber-hose/style.json",
         "style_md": "styles/rubber-hose/STYLE.md",
@@ -5752,11 +5707,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "satellite-briefing",
+      "display_name": "Satellite Briefing",
+      "category": "Instruments & Evidence",
+      "number": "86",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5770,14 +5731,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "satellite-briefing",
-      "display_name": "Satellite Briefing",
-      "category": "Instruments & Evidence",
-      "number": "86",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/satellite-briefing/style.json",
         "style_md": "styles/satellite-briefing/STYLE.md",
@@ -5837,11 +5791,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "scifi-toon",
+      "display_name": "Sci-Fi Sitcom Toon",
+      "category": "Cartoons",
+      "number": "54",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5855,14 +5815,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "scifi-toon",
-      "display_name": "Sci-Fi Sitcom Toon",
-      "category": "Cartoons",
-      "number": "54",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/scifi-toon/style.json",
         "style_md": "styles/scifi-toon/STYLE.md",
@@ -5912,11 +5865,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "scratch-film",
+      "display_name": "Scratch Film",
+      "category": "Film & Tape",
+      "number": "65",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -5930,14 +5889,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "scratch-film",
-      "display_name": "Scratch Film",
-      "category": "Film & Tape",
-      "number": "65",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/scratch-film/style.json",
         "style_md": "styles/scratch-film/STYLE.md",
@@ -5995,11 +5947,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "security-xray",
+      "display_name": "Security X-ray",
+      "category": "Instruments & Evidence",
+      "number": "91",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6013,14 +5971,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "security-xray",
-      "display_name": "Security X-ray",
-      "category": "Instruments & Evidence",
-      "number": "91",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/security-xray/style.json",
         "style_md": "styles/security-xray/STYLE.md",
@@ -6074,11 +6025,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "shadow-puppet",
+      "display_name": "Shadow Puppetry",
+      "category": "Traditional Crafts",
+      "number": "22",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6092,14 +6049,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "shadow-puppet",
-      "display_name": "Shadow Puppetry",
-      "category": "Traditional Crafts",
-      "number": "22",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/shadow-puppet/style.json",
         "style_md": "styles/shadow-puppet/STYLE.md",
@@ -6157,11 +6107,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "silent-film",
+      "display_name": "1920s Silent Film",
+      "category": "Film & Tape",
+      "number": "63",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6175,14 +6131,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "silent-film",
-      "display_name": "1920s Silent Film",
-      "category": "Film & Tape",
-      "number": "63",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/silent-film/style.json",
         "style_md": "styles/silent-film/STYLE.md",
@@ -6236,11 +6185,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "silhouette-rhythm",
+      "display_name": "Silhouette Rhythm",
+      "category": "Graphic & Type",
+      "number": "43",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6254,14 +6209,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "silhouette-rhythm",
-      "display_name": "Silhouette Rhythm",
-      "category": "Graphic & Type",
-      "number": "43",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/silhouette-rhythm/style.json",
         "style_md": "styles/silhouette-rhythm/STYLE.md",
@@ -6315,11 +6263,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "silkscreen-poster",
+      "display_name": "Silkscreen Travel Poster",
+      "category": "Print & Printmaking",
+      "number": "32",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6333,14 +6287,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "silkscreen-poster",
-      "display_name": "Silkscreen Travel Poster",
-      "category": "Print & Printmaking",
-      "number": "32",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/silkscreen-poster/style.json",
         "style_md": "styles/silkscreen-poster/STYLE.md",
@@ -6392,11 +6339,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "sketchnote",
+      "display_name": "Sketchnote",
+      "category": "Sketch & Board",
+      "number": "17",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6410,14 +6363,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "sketchnote",
-      "display_name": "Sketchnote",
-      "category": "Sketch & Board",
-      "number": "17",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/sketchnote/style.json",
         "style_md": "styles/sketchnote/STYLE.md",
@@ -6471,11 +6417,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "spreadsheet",
+      "display_name": "Spreadsheet Film",
+      "category": "Screens & Interfaces",
+      "number": "71",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6489,14 +6441,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "spreadsheet",
-      "display_name": "Spreadsheet Film",
-      "category": "Screens & Interfaces",
-      "number": "71",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/spreadsheet/style.json",
         "style_md": "styles/spreadsheet/STYLE.md",
@@ -6554,11 +6499,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "spy-titles",
+      "display_name": "60s Spy Title Sequence",
+      "category": "Graphic & Type",
+      "number": "37",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6572,14 +6523,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "spy-titles",
-      "display_name": "60s Spy Title Sequence",
-      "category": "Graphic & Type",
-      "number": "37",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/spy-titles/style.json",
         "style_md": "styles/spy-titles/STYLE.md",
@@ -6627,11 +6571,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "stained-glass",
+      "display_name": "Stained Glass",
+      "category": "Traditional Crafts",
+      "number": "26",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6645,14 +6595,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "stained-glass",
-      "display_name": "Stained Glass",
-      "category": "Traditional Crafts",
-      "number": "26",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/stained-glass/style.json",
         "style_md": "styles/stained-glass/STYLE.md",
@@ -6710,11 +6653,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "stick-explainer",
+      "display_name": "Stick-figure Explainer",
+      "category": "Sketch & Board",
+      "number": "18",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6728,14 +6677,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "stick-explainer",
-      "display_name": "Stick-figure Explainer",
-      "category": "Sketch & Board",
-      "number": "18",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/stick-explainer/style.json",
         "style_md": "styles/stick-explainer/STYLE.md",
@@ -6793,11 +6735,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "swiss-motion",
+      "display_name": "Swiss Motion Graphics",
+      "category": "Graphic & Type",
+      "number": "36",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6811,14 +6759,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "swiss-motion",
-      "display_name": "Swiss Motion Graphics",
-      "category": "Graphic & Type",
-      "number": "36",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/swiss-motion/style.json",
         "style_md": "styles/swiss-motion/STYLE.md",
@@ -6872,11 +6813,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "teardown",
+      "display_name": "Exploded Teardown",
+      "category": "Line Diagrams",
+      "number": "46",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6890,14 +6837,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "teardown",
-      "display_name": "Exploded Teardown",
-      "category": "Line Diagrams",
-      "number": "46",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/teardown/style.json",
         "style_md": "styles/teardown/STYLE.md",
@@ -6957,11 +6897,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "telestrator",
+      "display_name": "Sports Telestrator",
+      "category": "Edit & Documentary",
+      "number": "07",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -6975,14 +6921,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "telestrator",
-      "display_name": "Sports Telestrator",
-      "category": "Edit & Documentary",
-      "number": "07",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/telestrator/style.json",
         "style_md": "styles/telestrator/STYLE.md",
@@ -7040,11 +6979,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "text-flash-cuts",
+      "display_name": "Text Flash Cuts",
+      "category": "Graphic & Type",
+      "number": "42",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7058,14 +7003,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "text-flash-cuts",
-      "display_name": "Text Flash Cuts",
-      "category": "Graphic & Type",
-      "number": "42",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/text-flash-cuts/style.json",
         "style_md": "styles/text-flash-cuts/STYLE.md",
@@ -7115,11 +7053,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "thermal-camera",
+      "display_name": "Thermal Camera",
+      "category": "Instruments & Evidence",
+      "number": "93",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7133,14 +7077,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "thermal-camera",
-      "display_name": "Thermal Camera",
-      "category": "Instruments & Evidence",
-      "number": "93",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/thermal-camera/style.json",
         "style_md": "styles/thermal-camera/STYLE.md",
@@ -7196,11 +7133,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "tilt-shift",
+      "display_name": "Tilt-Shift Miniature",
+      "category": "3D & Miniature",
+      "number": "80",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7214,14 +7157,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "tilt-shift",
-      "display_name": "Tilt-Shift Miniature",
-      "category": "3D & Miniature",
-      "number": "80",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/tilt-shift/style.json",
         "style_md": "styles/tilt-shift/STYLE.md",
@@ -7275,11 +7211,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "transit-map",
+      "display_name": "Transit Map",
+      "category": "Data & Maps",
+      "number": "97",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7293,14 +7235,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "transit-map",
-      "display_name": "Transit Map",
-      "category": "Data & Maps",
-      "number": "97",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/transit-map/style.json",
         "style_md": "styles/transit-map/STYLE.md",
@@ -7358,11 +7293,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "ukiyoe",
+      "display_name": "Ukiyo-e",
+      "category": "Traditional Crafts",
+      "number": "23",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7376,14 +7317,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "ukiyoe",
-      "display_name": "Ukiyo-e",
-      "category": "Traditional Crafts",
-      "number": "23",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/ukiyoe/style.json",
         "style_md": "styles/ukiyoe/STYLE.md",
@@ -7435,11 +7369,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "urban-sketch",
+      "display_name": "Urban Sketch · Pen & Wash",
+      "category": "Painting & Illustration",
+      "number": "12",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7453,14 +7393,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "urban-sketch",
-      "display_name": "Urban Sketch · Pen & Wash",
-      "category": "Painting & Illustration",
-      "number": "12",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/urban-sketch/style.json",
         "style_md": "styles/urban-sketch/STYLE.md",
@@ -7514,11 +7447,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "vintage-collage",
+      "display_name": "Vintage Engraving Collage",
+      "category": "Print & Printmaking",
+      "number": "35",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7532,14 +7471,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "vintage-collage",
-      "display_name": "Vintage Engraving Collage",
-      "category": "Print & Printmaking",
-      "number": "35",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/vintage-collage/style.json",
         "style_md": "styles/vintage-collage/STYLE.md",
@@ -7591,11 +7523,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "visual-investigation",
+      "display_name": "Visual Investigation",
+      "category": "Edit & Documentary",
+      "number": "05",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7609,14 +7547,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "visual-investigation",
-      "display_name": "Visual Investigation",
-      "category": "Edit & Documentary",
-      "number": "05",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/visual-investigation/style.json",
         "style_md": "styles/visual-investigation/STYLE.md",
@@ -7672,11 +7603,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "watercolor",
+      "display_name": "Watercolor Brush",
+      "category": "Painting & Illustration",
+      "number": "10",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7690,14 +7627,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "watercolor",
-      "display_name": "Watercolor Brush",
-      "category": "Painting & Illustration",
-      "number": "10",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/watercolor/style.json",
         "style_md": "styles/watercolor/STYLE.md",
@@ -7751,11 +7681,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "white-model",
+      "display_name": "Projection-Mapped Model",
+      "category": "Data & Maps",
+      "number": "95",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7769,14 +7705,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "white-model",
-      "display_name": "Projection-Mapped Model",
-      "category": "Data & Maps",
-      "number": "95",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/white-model/style.json",
         "style_md": "styles/white-model/STYLE.md",
@@ -7836,11 +7765,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "whiteboard",
+      "display_name": "Whiteboard Explainer",
+      "category": "Sketch & Board",
+      "number": "15",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7854,14 +7789,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "whiteboard",
-      "display_name": "Whiteboard Explainer",
-      "category": "Sketch & Board",
-      "number": "15",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/whiteboard/style.json",
         "style_md": "styles/whiteboard/STYLE.md",
@@ -7917,11 +7845,17 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
+      ]
+    },
+    {
+      "upstream_id": "woodcut",
+      "display_name": "Woodcut Print",
+      "category": "Print & Printmaking",
+      "number": "30",
+      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "investigation": {
         "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
+        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied"
       },
       "maturity": {
         "inventory_captured": true,
@@ -7935,14 +7869,7 @@
         "portrait_output_rendered": false,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
-      }
-    },
-    {
-      "upstream_id": "woodcut",
-      "display_name": "Woodcut Print",
-      "category": "Print & Printmaking",
-      "number": "30",
-      "upstream_revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      },
       "source_inventory": {
         "style_json": "styles/woodcut/style.json",
         "style_md": "styles/woodcut/STYLE.md",
@@ -8000,25 +7927,7 @@
       "production_admission": "reference_only",
       "blockers": [
         "style-specific production adaptation and output proof pending"
-      ],
-      "investigation": {
-        "basis": "automated_inventory_only",
-        "note": "membership, hashes and keyword capabilities are mechanical; no style has been studied",
-        "legacy_reference_studied": null
-      },
-      "maturity": {
-        "inventory_captured": true,
-        "source_files_inspected": 0,
-        "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
-        "file_level_rights_cleared": false,
-        "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
-        "creative_fidelity_evaluated": false,
-        "production_admitted": false
-      }
+      ]
     }
   ]
 }

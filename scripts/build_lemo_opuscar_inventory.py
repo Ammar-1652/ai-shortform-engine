@@ -20,6 +20,11 @@ import subprocess
 from pathlib import Path
 
 PINNED_COMMIT = "439b98af08b04400f8fd8a8dd19cd773c0c96532"
+PINNED_TREE_SHA256 = "fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586"
+PINNED_ARCHIVE_SHA256 = "7ba429d3008b484534d50399e152ce58b8196980eccae075676af77fc68eca8f"
+PINNED_ARCHIVE_URL = (
+    "https://codeload.github.com/lemomo-ai/lemo-opuscar/tar.gz/439b98af08b04400f8fd8a8dd19cd773c0c96532"
+)
 PINNED_REPOSITORY = "https://github.com/lemomo-ai/lemo-opuscar"
 PINNED_VERSION = "2.0.0"
 EXPECTED_STYLES = 99
@@ -97,35 +102,43 @@ def required_capabilities(text: str, files: list[str]) -> list[str]:
     return sorted(found)
 
 
-def verify_identity(root: Path | None) -> dict[str, object]:
-    """Report what the checkout actually is, rather than asserting the pinned commit."""
-    if root is None:
+def verify_identity(root: Path | None, styles_digest: str | None) -> dict[str, object]:
+    """Report what the checkout actually is, rather than asserting the pinned commit.
+
+    Content identity is the styles tree digest, which is what the manifest pins. A git
+    checkout can also name its commit; an extracted archive cannot, and says so.
+    """
+    if root is None or styles_digest is None:
         return {
             "verified": False,
             "method": "no checkout supplied",
             "observed_commit": None,
-            "reason": "this environment has no upstream checkout, so the pinned commit is a claim",
+            "observed_tree_sha256": None,
+            "expected_tree_sha256": PINNED_TREE_SHA256,
+            "reason": "no upstream checkout, so the pinned commit and tree are unverified claims",
         }
+    observed_commit: str | None = None
     try:
-        observed = subprocess.run(
+        observed_commit = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
             check=True,
             capture_output=True,
             text=True,
         ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError) as error:
-        return {
-            "verified": False,
-            "method": "git rev-parse HEAD failed",
-            "observed_commit": None,
-            "reason": str(error),
-        }
-    matches = observed == PINNED_COMMIT
+    except (OSError, subprocess.CalledProcessError):
+        observed_commit = None
+    matches = styles_digest == PINNED_TREE_SHA256
+    commit_agrees = observed_commit is None or observed_commit == PINNED_COMMIT
     return {
-        "verified": matches,
-        "method": f"git -C {root} rev-parse HEAD",
-        "observed_commit": observed,
-        "reason": None if matches else "checkout is not the pinned commit",
+        "verified": matches and commit_agrees,
+        "method": "styles tree sha256 compared with the pinned digest"
+        + ("" if observed_commit is None else " and git rev-parse HEAD compared with the pinned commit"),
+        "observed_commit": observed_commit,
+        "observed_tree_sha256": styles_digest,
+        "expected_tree_sha256": PINNED_TREE_SHA256,
+        "reason": None
+        if matches and commit_agrees
+        else "content does not match the pinned tree or the checkout is not the pinned commit",
     }
 
 
@@ -200,6 +213,7 @@ def build(root: Path) -> dict[str, object]:
     directories = sorted(item for item in styles_root.iterdir() if item.is_dir() and item.name != "_template")
     styles = [build_style(root, directory) for directory in directories]
     validate(styles)
+    digest = tree_digest(styles_root)
     return {
         "schema_version": SCHEMA_VERSION,
         "upstream": {
@@ -208,9 +222,15 @@ def build(root: Path) -> dict[str, object]:
             "version": PINNED_VERSION,
             "styles_root": "styles",
             "style_count": len(styles),
-            "tree_sha256": tree_digest(styles_root),
+            "tree_sha256": digest,
             "license_files": ["LICENSE", "REUSE.toml", "LICENSES/"],
-            "identity": verify_identity(root),
+            "identity": verify_identity(root, digest),
+            "provenance": {
+                "source": "pinned commit tarball from codeload",
+                "url": PINNED_ARCHIVE_URL,
+                "archive_sha256": PINNED_ARCHIVE_SHA256,
+                "acquired_at": "2026-12-07",
+            },
         },
         "maturity_definitions": MATURITY_DEFINITIONS,
         "styles": styles,
@@ -234,7 +254,7 @@ def migrate(path: Path) -> dict[str, object]:
         styles.append(upgraded)
     validate(styles)
     upstream = dict(previous["upstream"])
-    upstream["identity"] = verify_identity(None)
+    upstream["identity"] = verify_identity(None, None)
     return {
         "schema_version": SCHEMA_VERSION,
         "upstream": upstream,
