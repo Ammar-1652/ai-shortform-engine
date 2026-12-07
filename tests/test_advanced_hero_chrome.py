@@ -604,6 +604,17 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         diagnostic_report = json.loads((diagnostic_dir / "determinism-report.json").read_text(encoding="utf-8"))
         assert diagnostic_report["equivalent"] is True
         assert diagnostic_report["orders"] == orders
+        # The pixel layer must be real evidence: frames requested individually in
+        # each order, compared by decoded pixels, plus an independently launched
+        # browser. An empty or identical-frame set is rejected by the script.
+        assert diagnostic_report["pixel_comparisons"]
+        assert all(comparison["equal"] for comparison in diagnostic_report["pixel_comparisons"])
+        assert diagnostic_report["independent_process"] == "independent"
+        assert diagnostic_report["presence"]
+        assert all(ink > 0.005 for ink in diagnostic_report["presence"].values())
+        assert diagnostic_report["distinct_event_pictures"] >= 2
+        assert diagnostic_report["event_frames"]
+        assert "state_probe" in diagnostic_report
     assert rendered["reframing_strategy"] == "contain"
     if creative_template:
         # Creative fixtures inspect the motion graphic itself; a full-frame

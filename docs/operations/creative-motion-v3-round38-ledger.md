@@ -52,15 +52,46 @@ twice. Now `startFrom` is a fixed source offset:
 - `creativeAssetPlaybackFrame` / `creativeAssetAvailableFrames` document the single
   progression and are unit-tested.
 
+
+### 2.A Genuine out-of-order frame determinism (in progress)
+
+The old diagnostic was confirmed hollow: `renderFrames({frames: order})` sorts its
+list inside `validateSelectedFrames`, so every "order" ran sequentially.
+
+Replaced with two layers:
+
+1. Pixel layer (`render-creative-determinism.mjs` + `png-pixels.mjs`). Every frame in
+   every order is requested as its own `renderStill` call, so the request order is the
+   order the renderer receives. Frames are chosen from the authorized event interval
+   (entrance, progression, hold, exit), decoded with a dependency-free PNG reader, and
+   compared with a stated tolerance (max channel delta 2, mean 0.5, justified by
+   `swangle` anti-aliasing on an otherwise lossless path). Blank frames, missing frames
+   and an all-identical frame set fail the run. One order is replayed by a browser that
+   Remotion launches for itself, which is the independent-process comparison.
+2. Accumulated-state layer (`creative-seek-harness.mjs`). One persistent page and one
+   mounted component instance are seeked through each order via
+   `window.remotion_setFrame`, recording the frame requests the page actually received
+   and the geometry, opacity and transform the component paints per frame.
+
+Validated so far, with real runs on this box:
+
+- Primitive smoke over frames 33/40/45/52 of a kinetic-typography event: ink 0.0206,
+  0.0324, 0.0528, 0.0465; reordered requests and an independently launched browser
+  both compared equal with max channel delta 0; the page's recorded request order was
+  exactly the order issued.
+- `png-pixels` unit tests: 4 passed, including a real encoded PNG, a 3-level channel
+  change rejected by tolerance, ink measurement and a non-PNG rejection.
+
+Open and not claimed: the accumulated-state layer is **inconclusive** in this
+environment. The persistent page accepted every seek and recorded the right order, but
+the painted signature was identical for every frame, even after waiting two animation
+frames for React to commit. Until that is understood, the report marks
+`state_probe.conclusive = false` and the run does not count that layer as evidence.
+The authorized end-to-end path (the chrome test that builds a real batch) has not been
+run yet, so no full-suite or browser-suite result is claimed for 2.A.
+
 ## Not started
 
-- 2.A genuine out-of-order frame determinism. The current script is confirmed weak:
-  `renderFrames({frames: order})` is sorted by `validateSelectedFrames`, so request order
-  is not honoured. The replacement needs a persistent page driven by
-  `window.remotion_setFrame` (the globals exist in the bundle), a dependency-free PNG
-  decoder for pixel comparison with tolerance, orders for sequential/reverse/seeded
-  shuffle/repeated, frames chosen from the real event interval, a visual-presence check,
-  and an independent-browser comparison.
 - 2.D dimensional typography bounds evidence.
 - Section 3 StickyGrid multi-asset card list, and section 4 the semantic diagram path.
 
@@ -68,7 +99,7 @@ twice. Now `startFrom` is a fixed source offset:
 
 - `uv run pytest -q tests/test_creative_motion_engine.py` -> 17 passed.
 - `uv run pytest -q tests/test_advanced_hero.py tests/test_direction.py tests/test_treatment.py tests/test_treatment_assets.py tests/test_treatment_observations.py tests/test_treatment_revisions.py` -> 110 passed.
-- `pnpm vitest run` -> 70 passed, 13 files (65 before this tranche).
+- `pnpm vitest run` -> 74 passed, 14 files (65 before this tranche).
 - `pnpm typecheck` -> clean. `uv run ruff check .` -> clean. `uv run ruff format --check .` -> clean.
 - `uv run mypy` -> clean, 306 files. `uv run clipforge schema check` -> schemas match.
 - No full-suite or browser run has been claimed; none was completed.

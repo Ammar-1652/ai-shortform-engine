@@ -1,9 +1,25 @@
 /**
- * Render selected global frames in caller-specified orders through Remotion.
+ * Genuine out-of-order frame determinism diagnostic.
  *
- * This is a diagnostic-only harness. It validates the existing service
- * authorization receipt, writes PNGs below the supplied diagnostic directory,
- * and never writes the authorized delivery output.
+ * The previous version passed different frame arrays to `renderFrames()`, which
+ * sorts them in `validateSelectedFrames`, so it never rendered out of order.
+ *
+ * This version has two independent layers:
+ *
+ *  1. Pixel evidence: every frame in every order is requested through
+ *     `renderStill`, so the request order is the order the renderer receives,
+ *     and the decoded pixels are compared with a justified tolerance. One order
+ *     is replayed by a browser that Remotion launches for itself, which is the
+ *     independent-process comparison.
+ *  2. Accumulated-state evidence: one persistent page and one mounted component
+ *     instance are seeked through each order via `window.remotion_setFrame`, and
+ *     the geometry, opacity and transform the component actually paints per
+ *     frame must be identical across orders. A stateful component shows up here
+ *     even when every isolated render matches.
+ *
+ * Diagnostic only: it validates the existing service authorization receipt,
+ * writes below the supplied diagnostic directory, and never writes the
+ * authorized delivery output.
  */
 
 import { createHash } from "node:crypto";
@@ -11,8 +27,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundle } from "@remotion/bundler";
-import { renderFrames, selectComposition } from "@remotion/renderer";
+import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 import { stageCaptionFonts } from "./caption-fonts.mjs";
+import { openSeekPage } from "./creative-seek-harness.mjs";
+import { comparePixels, decodePng, inkFraction } from "./png-pixels.mjs";
 import { validateRenderAuthorization } from "./render-authorization.mjs";
 
 const batchPath = path.resolve(process.argv[2] ?? "");
@@ -43,16 +61,70 @@ const stagingDir = path.join(path.dirname(batchPath), "staging");
 if (input.renderer_recipe_version === "advanced-hero-renderer-directed-v4") {
   stageCaptionFonts(stagingDir, input.motion_style?.font_sha256);
 }
-const chromiumOptions = { gl: "swangle" };
+
+const durationInFrames = Number(input.duration_in_frames);
 const orders = JSON.parse(process.env.CLIPFORGE_DETERMINISM_ORDERS ?? "[]");
 if (!Array.isArray(orders) || orders.length < 2 || !orders.every((order) => Array.isArray(order))) {
   throw new Error("determinism diagnostics require at least two frame orders");
 }
 for (const order of orders) {
-  if (!order.every((frame) => Number.isSafeInteger(frame) && frame >= 0 && frame < input.duration_in_frames)) {
+  if (
+    order.length === 0 ||
+    !order.every((frame) => Number.isSafeInteger(frame) && frame >= 0 && frame < durationInFrames)
+  ) {
     throw new Error("determinism diagnostic frame order is outside the composition");
   }
 }
+
+/** Canonical 30/1 output-grid frame for a microsecond cue. */
+function frameAtOrAfter(microseconds) {
+  if (!Number.isSafeInteger(microseconds) || microseconds < 0) {
+    throw new Error("determinism: cue time must be non-negative integer microseconds");
+  }
+  let frame = Math.floor((microseconds * 30) / 1_000_000);
+  while (Math.floor((frame * 1_000_000) / 30) < microseconds) frame += 1;
+  return frame;
+}
+
+// Frames are chosen from the authorized event interval, not from frame 0, so a
+// frame where the component is absent cannot stand in as proof.
+const graphic = Array.isArray(input.motion_graphics) ? input.motion_graphics[0] : undefined;
+if (!graphic || !graphic.interval) {
+  throw new Error("determinism diagnostics require one motion graphic with an output interval");
+}
+const eventStart = frameAtOrAfter(graphic.interval.output_start_us);
+const eventEnd = Math.max(eventStart + 1, frameAtOrAfter(graphic.interval.output_end_us));
+const span = eventEnd - eventStart;
+if (span < 4) {
+  throw new Error("determinism diagnostics require an event long enough for entrance, hold and exit");
+}
+const eventFrames = Array.from(
+  new Set([
+    eventStart, // entrance
+    eventStart + Math.max(1, Math.round(span * 0.25)), // progression
+    eventStart + Math.max(2, Math.round(span * 0.6)), // hold
+    eventEnd - 1, // exit
+  ]),
+).filter((frame) => frame >= 0 && frame < durationInFrames);
+if (eventFrames.length < 3) {
+  throw new Error("determinism diagnostics could not select enough frames inside the event interval");
+}
+
+/** Deterministic seeded shuffle, so a shuffled order is reproducible. */
+function seededShuffle(values, seed) {
+  const result = [...values];
+  let state = seed >>> 0;
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    const swap = state % (index + 1);
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+const eventOrders = [eventFrames, [...eventFrames].reverse()];
+const shuffled = seededShuffle(eventFrames, 20261207);
+if (JSON.stringify(shuffled) !== JSON.stringify(eventFrames)) eventOrders.push(shuffled);
 
 mkdirSync(outputRoot, { recursive: true });
 const serveUrl = await bundle({
@@ -66,6 +138,7 @@ const serveUrl = await bundle({
     return config;
   },
 });
+const chromiumOptions = { gl: "swangle" };
 const composition = await selectComposition({
   serveUrl,
   id: "CreativeMotionDiagnostic",
@@ -74,43 +147,204 @@ const composition = await selectComposition({
   chromiumOptions,
   timeoutInMilliseconds: 90_000,
 });
-if (composition.durationInFrames !== input.duration_in_frames) {
+if (composition.durationInFrames !== durationInFrames) {
   throw new Error("determinism composition duration does not match the authorized input");
 }
 
-const reports = [];
-for (const order of orders) {
-  const frameHashes = {};
-  await renderFrames({
+/** One pixel pass: every frame requested individually, in the given order. */
+async function pixelRun(label, order, puppeteerInstance) {
+  const frames = {};
+  const orderDir = path.join(outputRoot, "frames", label);
+  mkdirSync(orderDir, { recursive: true });
+  for (const frame of order) {
+    const still = await renderStill({
+      serveUrl,
+      composition,
+      frame,
+      inputProps: input,
+      browserExecutable,
+      chromiumOptions,
+      imageFormat: "png",
+      puppeteerInstance,
+      timeoutInMilliseconds: 90_000,
+    });
+    const buffer = still?.buffer;
+    if (!buffer || buffer.length === 0) throw new Error(`determinism: frame ${frame} produced no image`);
+    const decoded = decodePng(buffer);
+    writeFileSync(path.join(orderDir, `${frame}.png`), buffer);
+    frames[String(frame)] = {
+      sha256: createHash("sha256").update(buffer).digest("hex"),
+      ink: Number(inkFraction(decoded).toFixed(6)),
+      width: decoded.width,
+      height: decoded.height,
+      pixels: decoded,
+    };
+  }
+  return { label, kind: "pixels", order, frames };
+}
+
+/** One state pass: a single persistent page seeked through the order. */
+async function stateRun(label, order, browserInstance) {
+  const page = await openSeekPage({
     serveUrl,
     composition,
     inputProps: input,
     browserExecutable,
     chromiumOptions,
-    timeoutInMilliseconds: 90_000,
-    frames: order,
-    outputDir: null,
-    imageFormat: "png",
-    concurrency: 1,
-    onFrameBuffer: (buffer, frame) => {
-      frameHashes[String(frame)] = createHash("sha256").update(buffer).digest("hex");
-    },
+    browserInstance,
   });
-  reports.push({ order, frameHashes });
+  const frames = {};
+  try {
+    for (const frame of order) {
+      const state = await page.seek(frame);
+      if (!state || state.present !== true) {
+        throw new Error(`determinism: frame ${frame} painted no diagnostic root`);
+      }
+      frames[String(frame)] = state.signature;
+    }
+    const executed = await page.executedOrder();
+    return { label, kind: "state", order, executed, frames };
+  } finally {
+    await page.close();
+  }
 }
-const reference = reports[0].frameHashes;
-const equivalent = reports.every((report) =>
-  Object.keys(reference).every((frame) => report.frameHashes[frame] === reference[frame]),
-);
+
+const sharedBrowser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
+const pixelRuns = [];
+const stateRuns = [];
+try {
+  for (const [index, order] of orders.entries()) {
+    pixelRuns.push(await pixelRun(`caller-${index}`, order, sharedBrowser));
+  }
+  for (const [index, order] of eventOrders.entries()) {
+    pixelRuns.push(await pixelRun(`event-${index}`, order, sharedBrowser));
+  }
+  for (const [index, order] of [...orders.entries(), ...eventOrders.entries()]) {
+    stateRuns.push(await stateRun(`state-${index}`, order, sharedBrowser));
+  }
+} finally {
+  await sharedBrowser.close({ silent: true });
+}
+// Independent process: Remotion launches its own browser for this pass.
+const independent = await pixelRun("independent", orders[0], undefined);
+pixelRuns.push(independent);
+
+function comparePixelsAgainst(reference, candidate) {
+  const missing = Object.keys(reference.frames).filter((frame) => !(frame in candidate.frames));
+  if (missing.length > 0) {
+    return { comparable: false, equal: false, reason: `missing frames ${missing.join(",")}` };
+  }
+  let worstMax = 0;
+  let worstMean = 0;
+  for (const frame of Object.keys(reference.frames)) {
+    const result = comparePixels(reference.frames[frame].pixels, candidate.frames[frame].pixels);
+    if (!result.equal) {
+      return { comparable: true, equal: false, reason: `pixels differ at frame ${frame}`, ...result };
+    }
+    worstMax = Math.max(worstMax, result.maxDelta);
+    worstMean = Math.max(worstMean, result.meanDelta);
+  }
+  return { comparable: true, equal: true, reason: "within tolerance", maxDelta: worstMax, meanDelta: worstMean };
+}
+
+const failures = [];
+const reference = pixelRuns[0];
+const pixelComparisons = pixelRuns.slice(1).map((run) => ({
+  label: run.label,
+  requested: run.order,
+  ...comparePixelsAgainst(reference, run),
+}));
+for (const comparison of pixelComparisons) {
+  if (!comparison.equal) failures.push(`${comparison.label}: ${comparison.reason}`);
+}
+
+// State must match per frame across every order on a persistent instance.
+// A probe that never observes the component changing cannot prove anything, so
+// it is reported as inconclusive instead of being counted as evidence.
+const stateReference = stateRuns[0];
+const stateDistinct = new Set(Object.values(stateReference.frames)).size;
+const stateConclusive = stateDistinct > 1;
+const stateComparisons = stateRuns.slice(1).map((run) => {
+  const differing = Object.keys(stateReference.frames).filter(
+    (frame) => stateReference.frames[frame] !== run.frames[frame],
+  );
+  return {
+    label: run.label,
+    requested: run.order,
+    executed: run.executed,
+    orderHonoured: JSON.stringify(run.order) === JSON.stringify(run.executed),
+    differingFrames: differing.map(Number),
+    equal: differing.length === 0,
+  };
+});
+for (const comparison of stateComparisons) {
+  if (!comparison.orderHonoured) failures.push(`${comparison.label}: the page received a different frame order`);
+  if (stateConclusive && !comparison.equal) {
+    failures.push(`${comparison.label}: painted state differs at frames ${comparison.differingFrames.join(",")}`);
+  }
+}
+
+// Meaningful visual presence: the event frames must paint, and must not all be
+// the same picture.
+const eventRun = pixelRuns.find((run) => run.label === "event-0");
+const presence = Object.fromEntries(Object.entries(eventRun.frames).map(([frame, value]) => [frame, value.ink]));
+for (const [frame, ink] of Object.entries(presence)) {
+  if (ink <= 0.005) failures.push(`event frame ${frame} is visually empty (ink ${ink})`);
+}
+const distinctEventPictures = new Set(Object.values(eventRun.frames).map((value) => value.sha256)).size;
+if (distinctEventPictures < 2) {
+  failures.push("event frames are pixel-identical, so the diagnostic proves nothing about animation");
+}
+
 const report = {
-  schema_version: "1.0.0",
+  schema_version: "2.0.0",
   composition_id: "CreativeMotionDiagnostic",
   candidate_id: input.candidate_id,
-  duration_in_frames: input.duration_in_frames,
+  duration_in_frames: durationInFrames,
+  event_interval_frames: { start: eventStart, end: eventEnd },
+  event_frames: eventFrames,
   orders,
-  reports,
-  equivalent,
+  event_orders: eventOrders,
+  tolerance: { max_channel_delta: 2, mean_channel_delta: 0.5 },
+  presence,
+  distinct_event_pictures: distinctEventPictures,
+  pixel_runs: pixelRuns.map((run) => ({
+    label: run.label,
+    order: run.order,
+    frames: Object.fromEntries(
+      Object.entries(run.frames).map(([frame, value]) => [
+        frame,
+        { sha256: value.sha256, ink: value.ink, width: value.width, height: value.height },
+      ]),
+    ),
+  })),
+  pixel_comparisons: pixelComparisons,
+  state_runs: stateRuns.map((run) => ({
+    label: run.label,
+    order: run.order,
+    executed: run.executed,
+    order_honoured: JSON.stringify(run.order) === JSON.stringify(run.executed),
+    frame_signatures: Object.fromEntries(
+      Object.entries(run.frames).map(([frame, signature]) => [
+        frame,
+        createHash("sha256").update(signature).digest("hex"),
+      ]),
+    ),
+  })),
+  state_comparisons: stateComparisons,
+  state_probe: {
+    conclusive: stateConclusive,
+    distinct_frame_signatures: stateDistinct,
+    note: stateConclusive
+      ? "the persistent page observed frame-varying state, so accumulated state is covered"
+      : "the persistent page never observed the component changing between frames, so this probe is inconclusive and is not counted as evidence",
+  },
+  independent_process: independent.label,
+  equivalent: failures.length === 0,
+  failures,
   authorized_batch_sha256: createHash("sha256").update(readFileSync(batchPath)).digest("hex"),
 };
 writeFileSync(path.join(outputRoot, "determinism-report.json"), JSON.stringify(report, null, 2));
-if (!equivalent) throw new Error("decoded frames differ across render orders");
+if (failures.length > 0) {
+  throw new Error(`determinism diagnostic failed: ${failures.slice(0, 3).join("; ")}`);
+}

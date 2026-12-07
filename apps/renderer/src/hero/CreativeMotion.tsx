@@ -113,10 +113,9 @@ function GraphicAssetPlayback({
   mediaType,
   loop = false,
 }: Omit<Parameters<typeof GraphicAsset>[0], "eventStartFrame" | "eventDurationFrames">) {
-  // This hook is deliberately inside the Sequence descendant.  A hook in the
-  // parent runs on the global composition clock and cannot observe the local
-  // event frame created by the returned Sequence.
-  const localFrame = useCurrentFrame();
+  // The component is mounted inside the event Sequence, so OffthreadVideo's own
+  // frame context is already the event-local frame. Reading a local frame here
+  // and adding it to `startFrom` would advance the source clock twice.
   const source = staticFile(safeAssetName(name));
   const sourceStart = creativeAssetSourceStartFrame(typeof sourceInUs === "number" ? sourceInUs : 0);
   const availableFrames = creativeAssetAvailableFrames(

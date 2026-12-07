@@ -17,7 +17,12 @@ function DiagnosticComposition(input: DiagnosticInput) {
   const assetName = assetId ? input.asset_names?.[assetId] : undefined;
   return (
     <div style={{ width, height, position: "relative", overflow: "hidden", background: "#101722" }}>
-      <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} fontFamily="'DejaVu Sans', sans-serif" accent="#64d8ff" />
+      {/* The diagnostic reads the geometry and visibility this root actually
+          paints per requested frame; a component's declared rectangle is not
+          evidence of what it rendered. */}
+      <div data-creative-diagnostic="root" style={{ position: "absolute", inset: 0 }}>
+        <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} fontFamily="'DejaVu Sans', sans-serif" accent="#64d8ff" />
+      </div>
     </div>
   );
 }

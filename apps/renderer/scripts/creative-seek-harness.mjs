@@ -1,0 +1,166 @@
+/**
+ * Persistent-page frame-seeking harness.
+ *
+ * `renderFrames({frames})` sorts its frame list inside `validateSelectedFrames`,
+ * so it can never exercise an out-of-order request. This harness keeps one
+ * browser page and one mounted component instance alive and seeks it frame by
+ * frame in whatever order the caller asks for, which is the only way to catch
+ * state accumulated between frame requests.
+ *
+ * It records the geometry and visibility the component actually paints for each
+ * requested frame (from `[data-creative-diagnostic]`), plus the frame requests
+ * the page really received. Pixel evidence comes from `renderStill`, which
+ * returns a real decoded image per requested frame.
+ */
+
+import { openBrowser } from "@remotion/renderer";
+
+const READY_TIMEOUT_MS = 90_000;
+
+async function waitForReady(page) {
+  const deadline = Date.now() + READY_TIMEOUT_MS;
+  for (;;) {
+    const state = await page.evaluate(() => ({
+      ready: window.remotion_renderReady === true,
+      cancelled: typeof window.remotion_cancelledError === "string" ? window.remotion_cancelledError : null,
+    }));
+    if (state.cancelled) {
+      throw new Error(`determinism: page cancelled the render: ${state.cancelled.split("\n")[0]}`);
+    }
+    if (state.ready) return;
+    if (Date.now() > deadline) throw new Error("determinism: page never became render-ready");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+export async function openSeekPage({
+  serveUrl,
+  composition,
+  inputProps,
+  browserExecutable,
+  chromiumOptions = { gl: "swangle" },
+  browserInstance,
+}) {
+  const browser = browserInstance ?? (await openBrowser("chrome", { browserExecutable, chromiumOptions }));
+  const page = await browser.newPage({
+    context: null,
+    logLevel: "error",
+    indent: false,
+    pageIndex: 0,
+    onBrowserLog: () => undefined,
+    onLog: () => undefined,
+  });
+  await page.setViewport({ width: composition.width, height: composition.height, deviceScaleFactor: 1 });
+  const serializedProps = JSON.stringify(inputProps ?? {});
+  await page.evaluateOnNewDocument(
+    (props, timeout) => {
+      window.remotion_puppeteerTimeout = timeout;
+      window.remotion_isMainTab = true;
+      window.remotion_mediaCacheSizeInBytes = null;
+      window.remotion_initialMemoryAvailable = null;
+      window.remotion_sampleRate = null;
+      if (window.process === undefined) window.process = {};
+      if (window.process.env === undefined) window.process.env = {};
+      window.process.env.NODE_ENV = "production";
+      window.remotion_broadcastChannel = new BroadcastChannel("remotion-video-frame-extraction");
+      window.remotion_inputProps = props;
+      window.remotion_initialFrame = 0;
+      window.remotion_attempt = 1;
+      window.remotion_proxyPort = null;
+      window.remotion_audioEnabled = false;
+      window.remotion_videoEnabled = true;
+      window.remotion_logLevel = "error";
+      window.remotion_envVariables = "{}";
+    },
+    serializedProps,
+    READY_TIMEOUT_MS,
+  );
+  // `bundle()` returns a directory; the page needs a navigable URL.
+  const target =
+    serveUrl.startsWith("http://") || serveUrl.startsWith("https://") || serveUrl.startsWith("file://")
+      ? serveUrl
+      : serveUrl.endsWith(".html")
+        ? `file://${serveUrl}`
+        : `file://${serveUrl.replace(/\/+$/, "")}/index.html`;
+  await page.goto({ url: target, timeout: READY_TIMEOUT_MS });
+  await page.evaluate(
+    (config, props) => {
+      window.remotion_setBundleMode({
+        type: "composition",
+        compositionName: config.id,
+        serializedResolvedPropsWithSchema: props,
+        compositionDurationInFrames: config.durationInFrames,
+        compositionFps: config.fps,
+        compositionHeight: config.height,
+        compositionWidth: config.width,
+        compositionDefaultCodec: config.defaultCodec,
+        compositionDefaultOutName: config.defaultOutName,
+        compositionDefaultVideoImageFormat: config.defaultVideoImageFormat,
+        compositionDefaultPixelFormat: config.defaultPixelFormat,
+        compositionDefaultProResProfile: config.defaultProResProfile,
+        compositionDefaultSampleRate: config.defaultSampleRate,
+      });
+    },
+    composition,
+    serializedProps,
+  );
+  await waitForReady(page);
+  // The composition installs `window.remotion_setFrame` when it mounts, so the
+  // request log is installed after the first ready state, not before it.
+  await page.evaluate(() => {
+    window.__creativeSeekLog = [];
+    const original = window.remotion_setFrame;
+    if (typeof original !== "function") throw new Error("determinism: the page exposes no frame-seeking API");
+    window.remotion_setFrame = (...args) => {
+      window.__creativeSeekLog.push(args[0]);
+      return original(...args);
+    };
+  });
+
+  const seek = async (frame) => {
+    await waitForReady(page);
+    await page.evaluate(
+      (target, config, attempt) => window.remotion_setFrame(target, config, attempt),
+      frame,
+      composition,
+      1,
+    );
+    await waitForReady(page);
+    await page.evaluateHandle(() => document.fonts.ready);
+    // Let React commit the new frame before the DOM is measured.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))),
+    );
+    return page.evaluate(() => {
+      const root = document.querySelector('[data-creative-diagnostic="root"]');
+      if (!root) return { present: false };
+      const describe = (element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return [
+          element.tagName,
+          Math.round(rect.x * 100) / 100,
+          Math.round(rect.y * 100) / 100,
+          Math.round(rect.width * 100) / 100,
+          Math.round(rect.height * 100) / 100,
+          style.opacity,
+          style.transform === "none" ? "" : style.transform,
+        ].join("|");
+      };
+      return {
+        present: true,
+        signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
+        text: (root.innerText ?? "").slice(0, 200),
+      };
+    });
+  };
+
+  const executedOrder = () => page.evaluate(() => [...(window.__creativeSeekLog ?? [])]);
+
+  const close = async () => {
+    await page.close();
+    if (!browserInstance) await browser.close({ silent: true });
+  };
+
+  return { seek, executedOrder, close, browser };
+}
