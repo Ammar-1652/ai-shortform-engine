@@ -68,8 +68,13 @@ const measure = () => page.evaluate(() => {
     rects.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, tag: el.tagName });
   }
   if (!rects.length) return { painted: 0 };
+  const box = document.querySelector('[data-text-stack-box]');
+  const span = box ? box.querySelector('span') : null;
+  const br = box ? box.getBoundingClientRect() : null;
+  const sr = span ? span.getBoundingClientRect() : null;
+  const fs = box ? getComputedStyle(box).fontSize : null;
   const u = rects.reduce((a, r) => ({ l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) }), rects[0]);
-  return { painted: rects.length, left: +u.l.toFixed(1), top: +u.t.toFixed(1), right: +u.r.toFixed(1), bottom: +u.b.toFixed(1), width: +(u.r - u.l).toFixed(1), height: +(u.b - u.t).toFixed(1) };
+  return { painted: rects.length, left: +u.l.toFixed(1), top: +u.t.toFixed(1), right: +u.r.toFixed(1), bottom: +u.b.toFixed(1), width: +(u.r - u.l).toFixed(1), height: +(u.b - u.t).toFixed(1), fontSize: fs, boxRect: br ? { t: +br.top.toFixed(1), b: +br.bottom.toFixed(1), l: +br.left.toFixed(1), r: +br.right.toFixed(1) } : null, spanRect: sr ? { t: +sr.top.toFixed(1), b: +sr.bottom.toFixed(1), h: +sr.height.toFixed(1) } : null };
 });
 for (const f of [30, 40, 50, 58]) {
   await page.evaluate((t, cid, a) => window.remotion_setFrame(t, cid, a), f, composition.id, 1);

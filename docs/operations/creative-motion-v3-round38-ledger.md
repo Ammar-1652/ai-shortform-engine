@@ -324,3 +324,62 @@ finish: the run reaches the creative-determinism stage at about 100 s and the si
 150 s, while a shell call here is capped at 120 s, so every attempt was killed mid-render. The suite is
 therefore unverified on this commit; the geometry evidence above is from the bounds probe and the
 resolver, not from the suite.
+
+### 2.D entrance fit from the measured block
+
+The residual below the declared bottom at the entrance frame came from the font fit, not from a
+missing rotation reserve: at rotation 0 there is no unwind to reserve. The fit used an average glyph
+advance of 0.58 em, and the rendered DejaVu face wraps the long phrase into more lines than that
+predicts, so the block was taller than the content box the fit believed in.
+
+The component now measures the real block in the browser and shrinks the font until that block fits the
+content box, then hands the measurement to `resolveTextStackLayout`. The number of lines does not scale
+linearly with the font size, so the shrink is measured at each step rather than derived from one ratio.
+
+Measured with `apps/renderer/scripts/measure-text-stack-bounds.mjs`, declared rect 80,620 to 1000,1040:
+
+| frame | before (90b5258) | after |
+| --- | --- | --- |
+| 30 (entrance) | bottom 1057.6 (17.6 px past) | 658 to 1011.9, inside the rect |
+| 40 | bottom 1042.7 (2.7 px past) | 80,620 to 1000,1040, exact |
+| 50 | 80,620 to 1000,1040 | 80,620 to 1000,1040, exact |
+| 58 | 80,620 to 1000,1040 | 80,620 to 1000,1040, exact |
+
+Font size for that case is 70 px (the heuristic picked 78, which overflowed). The shipped suite
+configuration (200,900 420x260, depth 18, 4 layers, p900, rot_y 8, "A credit card costs $12.50,
+Café 説明.") still holds its declared rect exactly at frames 40/50/58 and paints inside it at frame 30,
+at 29 px instead of the previous 26 px.
+
+A first attempt derived the advance ratio from one measurement and shrank by that ratio once: it dropped
+the shipped configuration to font 10 and refused it, because at 65 px the phrase needs six lines and at
+26 px it needs two. A second attempt iterated on a stored measurement and over-shrank the long case to
+37 px. Both were reverted; the measured-per-step version is what is committed.
+
+### Suite status and the official command
+
+The Chrome suite verdicts on record, stated precisely: twelve came from pytest sessions that printed
+their own summary line, and two (image_reveal and mask_reveal, /tmp/chrome-b5.log at 17:36:50) came from
+a session that was cut while a later test was still running, so their evidence is the two pass dots
+pytest printed for those tests, not a session summary. The count of fourteen is right; the evidence is
+not uniform.
+
+The suite has not been run against the current commit. A single `-k text-stack-3d` run needs about
+105 s of pipeline plus a 90 s determinism stage, which is more than a shell call here allows. What was
+verified on this commit instead, in separate calls and against the pipeline's own artifacts, is every
+assertion that test makes about its outputs: advanced.mp4 is h264 1080x1920 at 30/1 with aac audio and
+yuv420p, render-input reframing_strategy is "contain", render.log carries bundleSeconds, render-stage
+events, workerRssBytes and a finished render stage, and determinism-report.json reports equivalent true,
+the four requested orders, six pixel comparisons all equal, independent_process "independent", presence
+0.006454/0.007857/0.007857, distinct_event_pictures 2, event_frames [26,28,30] and a state probe. That is
+not a pytest verdict and is not recorded as one.
+
+Official command, to be run wherever a process can outlive a 120 s call:
+
+    cd <repo> && CLIPFORGE_CAPTION_FONT_DIR=<dir with the three pinned fonts> \
+      .venv/bin/python -m pytest tests/test_advanced_hero_chrome.py -x -q
+
+Preserved evidence copy of the run used above:
+`/home/sandbox/cf-evidence/stack-ts3d` (source run dir:
+`/tmp/pytest-of-sandbox/pytest-32/test_chrome_advanced_render_sh0/stack/work/projects/project-1/sources/source-1/advanced-hero/runs/f5dc6895-5c01-42b4-91f7-eac25d60bfda`).
+
+Run directories, logs and pytest artifacts are evidence and are never deleted.

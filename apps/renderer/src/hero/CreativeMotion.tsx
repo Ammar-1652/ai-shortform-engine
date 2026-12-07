@@ -1,7 +1,8 @@
-import { Img, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { Img, continueRender, delayRender, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-import { resolveStickyGridLayout, resolveTextStackLayout } from "./creative-layout.js";
+import { resolveStickyGridLayout, resolveTextStackLayout, STACK_MIN_FONT_PX } from "./creative-layout.js";
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
 
@@ -180,6 +181,38 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   // One resolver owns the geometry the transformed stack actually occupies. It
   // throws rather than letting the painted text leave the declared rectangle or
   // the frame, which is what the earlier declared-box-only model allowed.
+  const maxFontPx = Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25)));
+  const [fitFontPx, setFitFontPx] = useState(maxFontPx);
+  const [measuredBlock, setMeasuredBlock] = useState<{ width: number; height: number } | undefined>(undefined);
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  const [measureHandle] = useState(() => delayRender("measuring the dimensional text stack"));
+  // The block is measured in the browser and the font shrinks until the real
+  // block fits the content box, then the resolver is given that measurement.
+  // A single analytic ratio is not enough: the rendered face wraps this text
+  // into more lines than an average glyph advance predicts, and the number of
+  // lines does not scale linearly with the font size.
+  useLayoutEffect(() => {
+    const element = measureRef.current;
+    const box = document.querySelector("[data-text-stack-box]");
+    if (element && box) {
+      const availWidth = Number(box.getAttribute("data-avail-w") ?? 0);
+      const availHeight = Number(box.getAttribute("data-avail-h") ?? 0);
+      let size = maxFontPx;
+      element.style.fontSize = `${size}px`;
+      let rect = element.getBoundingClientRect();
+      while (
+        size > STACK_MIN_FONT_PX &&
+        (rect.height > availHeight + 0.5 || rect.width > availWidth + 0.5)
+      ) {
+        size = Math.max(STACK_MIN_FONT_PX, Math.floor(size * 0.94));
+        element.style.fontSize = `${size}px`;
+        rect = element.getBoundingClientRect();
+      }
+      setFitFontPx(size);
+      setMeasuredBlock({ width: rect.width, height: rect.height });
+    }
+    continueRender(measureHandle);
+  }, [measureHandle, maxFontPx]);
   const stackLayout = resolveTextStackLayout({
     width: graphic.width ?? 300,
     height: graphic.height ?? 300,
@@ -189,7 +222,8 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
     rotationXDeg: rx,
     rotationYDeg: ry,
     textLength: (graphic.display_text ?? "").replace(/\s+/g, " ").trim().length,
-    maxFontSizePx: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
+    maxFontSizePx: fitFontPx,
+    measuredBlock,
   });
   // The declared rectangle is not the transformed bound: the occupied extent
   // the resolver reports must still sit inside the frame, or the text is
@@ -217,7 +251,26 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   };
   const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
   return <div style={textStyle} aria-hidden="true">
-    <div data-text-stack-box="" style={{ position: "absolute", left: stackLayout.contentLeft, top: stackLayout.contentTop, width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+    <div
+      ref={measureRef}
+      aria-hidden="true"
+      data-text-stack-measure=""
+      style={{
+        position: "absolute",
+        visibility: "hidden",
+        pointerEvents: "none",
+        width: stackLayout.contentWidth,
+        fontFamily: textStyle.fontFamily,
+        fontSize: maxFontPx,
+        fontWeight: 900,
+        lineHeight: 1.05,
+        textAlign: isRtl ? "right" : "left",
+        direction: isRtl ? "rtl" : "ltr",
+        unicodeBidi: "plaintext",
+        whiteSpace: "pre-wrap",
+      }}
+    >{value}</div>
+    <div data-text-stack-box="" data-avail-w={stackLayout.contentWidth} data-avail-h={stackLayout.contentHeight} style={{ position: "absolute", left: stackLayout.contentLeft, top: stackLayout.contentTop, width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
       {Array.from({ length: layers }, (_, index) => {
         const layer = layers - index;
         return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;
