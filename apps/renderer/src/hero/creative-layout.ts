@@ -135,6 +135,9 @@ export type TextStackLayout = {
   /** Box the text itself is laid out in, inside the declared rectangle. */
   contentWidth: number;
   contentHeight: number;
+  /** Offset of that box from the declared rectangle's top-left corner. */
+  contentLeft: number;
+  contentTop: number;
   /** Font size the wrapped text is laid out at so it fits the content box. */
   fontSizePx: number;
   /** Occupied extent relative to the declared rectangle's top-left corner. */
@@ -207,55 +210,26 @@ export function resolveTextStackLayout(input: {
   const scale = perspectivePermille / (perspectivePermille - maxOffsetPx);
   const radX = (Math.abs(rotationXDeg) * Math.PI) / 180;
   const radY = (Math.abs(rotationYDeg) * Math.PI) / 180;
-  // The rotated plane plus the deepest offset, projected through the perspective.
-  const projectedWidth = (width * Math.cos(radY) + height * Math.sin(radX) + maxOffsetPx) * scale;
-  const projectedHeight = (height * Math.cos(radX) + width * Math.sin(radY) + maxOffsetPx) * scale;
-  // The text is laid out inside the declared rectangle inset by what the depth
-  // and rotation can push past it, so the painted result stays where the
-  // occupied extent says it will.
-  // With a measured block the projection comes from what the text really
-  // occupies, so the content box stays the declared box and the font shrinks
-  // only by the ratio the measurement asks for.
-  if (measuredBlock && measuredBlock.width > 0 && measuredBlock.height > 0) {
-    const blockProjectedWidth =
-      (measuredBlock.width * Math.cos(radY) + measuredBlock.height * Math.sin(radX) + maxOffsetPx) * scale;
-    const blockProjectedHeight =
-      (measuredBlock.height * Math.cos(radX) +
-        measuredBlock.width * Math.sin(radY) +
-        maxOffsetPx +
-        STACK_ENTRY_TRANSLATE_PX) *
-      scale;
-    const ratio = Math.min(1, width / blockProjectedWidth, height / blockProjectedHeight);
-    const fittedFontPx = Math.max(1, Math.round(maxFontSizePx * ratio));
-    if (fittedFontPx < STACK_MIN_FONT_PX) {
-      throw new CreativeLayoutError(
-        `text stack cannot fit: the measured block projects to ${Math.ceil(blockProjectedWidth)}x` +
-          `${Math.ceil(blockProjectedHeight)}px inside a ${width}x${height}px box, and fitting it needs a ` +
-          `font below the ${STACK_MIN_FONT_PX}px legibility floor`,
-      );
-    }
-    const overflowX = Math.max(0, Math.ceil((blockProjectedWidth - width) / 2));
-    const overflowY = Math.max(0, Math.ceil((blockProjectedHeight - height) / 2));
-    return {
-      maxOffsetPx,
-      scale,
-      fontSizePx: fittedFontPx,
-      contentWidth: width,
-      contentHeight: height,
-      occupiedLeft: -overflowX,
-      occupiedTop: -overflowY,
-      occupiedRight: width + overflowX,
-      occupiedBottom: height + overflowY,
-    };
-  }
-  const insetX = Math.ceil((projectedWidth - width) / 2);
-  const insetY = Math.ceil((projectedHeight - height) / 2);
-  const contentWidth = width - insetX * 2;
-  const contentHeight = height - insetY * 2;
+  // The rotated declared box is symmetric about its centre, so half of what the
+  // rotation adds is taken from each side.
+  const projectedWidth = (width * Math.cos(radY) + height * Math.sin(radX)) * scale;
+  const projectedHeight = (height * Math.cos(radX) + width * Math.sin(radY)) * scale;
+  const insetX = Math.ceil(Math.max(0, projectedWidth - width) / 2);
+  const insetY = Math.ceil(Math.max(0, projectedHeight - height) / 2);
+  // Depth is not symmetric. Every layer behind the first is translated left and
+  // down (`translate3d(-layer*depth, +layer*depth, -layer*depth)`), so the room
+  // the deepest layer needs comes off the left edge and the bottom edge of the
+  // declared rectangle, not half off each side. Splitting it evenly is what let
+  // the measured stack paint 47 px below its declared bottom.
+  const depthReserve = Math.ceil(maxOffsetPx * scale);
+  const contentLeft = insetX + depthReserve;
+  const contentTop = insetY;
+  const contentWidth = width - insetX * 2 - depthReserve;
+  const contentHeight = height - insetY * 2 - depthReserve - STACK_ENTRY_TRANSLATE_PX;
   if (contentWidth < 1 || contentHeight < 1) {
     throw new CreativeLayoutError(
-      `text stack cannot fit: depth and rotation need ${insetX * 2}x${insetY * 2}px of inset inside a ` +
-        `${width}x${height}px box`,
+      `text stack cannot fit: depth and rotation need ${insetX * 2 + depthReserve}x` +
+        `${insetY * 2 + depthReserve + STACK_ENTRY_TRANSLATE_PX}px of room inside a ${width}x${height}px box`,
     );
   }
   // Wrapped text can grow taller than the content box, so the font size is
@@ -265,27 +239,32 @@ export function resolveTextStackLayout(input: {
     const perLine = Math.max(1, Math.floor(contentWidth / (size * STACK_AVERAGE_GLYPH_RATIO)));
     return Math.ceil(Math.max(1, textLength) / perLine);
   };
-  let fontSizePx = Math.max(12, Math.round(maxFontSizePx));
-  let lines = fit(fontSizePx);
+  let fontSizePx = Math.max(1, Math.round(maxFontSizePx));
   if (textLength > 0) {
-    while (fontSizePx > 12 && lines * fontSizePx * lineHeight > contentHeight) {
+    while (fontSizePx > STACK_MIN_FONT_PX && fit(fontSizePx) * fontSizePx * lineHeight > contentHeight) {
       fontSizePx -= 1;
-      lines = fit(fontSizePx);
+    }
+    if (fit(fontSizePx) * fontSizePx * lineHeight > contentHeight) {
+      throw new CreativeLayoutError(
+        `text stack cannot fit: ${textLength} characters need ${fit(fontSizePx)} lines at ` +
+          `${STACK_MIN_FONT_PX}px, which is taller than the ${contentHeight}px the declared rectangle leaves ` +
+          `once depth and rotation are paid for`,
+      );
     }
   }
-  // Whatever the text still overflows is part of the occupied extent; the
-  // extent is measured, not declared.
-  const textHeight = lines * fontSizePx * lineHeight;
-  const verticalOverflow = Math.max(0, Math.ceil((textHeight - contentHeight) / 2));
+  // The room reserved above is what the painted result may use, so the occupied
+  // extent is exactly the declared rectangle.
   return {
     maxOffsetPx,
     scale,
     fontSizePx,
+    contentLeft,
+    contentTop,
     contentWidth,
     contentHeight,
-    occupiedLeft: -insetX,
-    occupiedTop: -insetY - verticalOverflow,
-    occupiedRight: width + insetX,
-    occupiedBottom: height + insetY + verticalOverflow,
+    occupiedLeft: 0,
+    occupiedTop: 0,
+    occupiedRight: width,
+    occupiedBottom: height,
   };
 }

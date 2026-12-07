@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "2f85e1121cf59ab6f97dd5437dc5ea731c54fa7314eb227dfdf63475dfff8ad5",
+      "content_sha256": "64d706778af4fd0a44cbed2c2c8ec60bd57a1ff8fdb5dd329eca40a37c896c9f",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
