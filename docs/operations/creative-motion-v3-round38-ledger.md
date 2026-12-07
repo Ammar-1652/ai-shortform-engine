@@ -412,3 +412,33 @@ is loaded by `loadPinnedFonts` (`fonts.ts:35`). That is the code path, not a ren
 
 Still pending: the readable hold through the pipeline for Arabic, which needs a rendered Arabic advanced
 run and a legibility measurement on the output, not on the diagnostic page.
+
+### Section 3: multi-asset cards, status and one real gap
+
+The bounded typed card list exists (`MotionGraphicAssetCard`, `src/clipforge/schemas/motion_catalog.py:160`)
+and the renderer consumes it. Field by field against the brief:
+
+| brief field | where |
+| --- | --- |
+| stable identity | `card_id`, unique across cards (`advanced.py:310`) |
+| asset binding | `asset_id`, unique across cards (`advanced.py:312`), staged in `asset_names` (`advanced.py:915`) |
+| content hash | `content_sha256`, required on resolved cards (`advanced.py:314`) |
+| rights evidence | `license_record_id`, `license_status`, required on resolved cards |
+| media type | `media_type` |
+| optional source-in | `source_in_us`, passed to the renderer |
+| probed duration | `duration_us`, required for video (`motion_catalog.py:190`) |
+| playback and loop | `loop`, rejected for images (`motion_catalog.py:194`), consumed by `GraphicAsset` |
+| fit and crop | `fit`, consumed by `GraphicAsset` |
+| source evidence | `source_evidence_ids` |
+| semantic role | `semantic_role` |
+| geometry | resolved by the shared sticky-grid contract for all cards, not declared per card |
+| event-local timing | `local_start_frame`, `local_end_frame_exclusive` - carried and validated, but **not read by the renderer** (`CreativeMotion.tsx` has no reference to either) |
+
+Backward compatibility holds: a graphic without `asset_cards` falls back to `asset_id` and the repeated
+single asset (`advanced.py:317`). Card contract tests: `pytest tests/test_creative_motion_engine.py -k
+"card or sticky"` -> 4 passed in 1.6s on 3a27a51.
+
+The gap to close: event-local timing is advertised on the card and ignored by the renderer, which is the
+same class of defect the brief forbids in 2.C ("do not advertise parameter behavior that the renderer
+ignores"). Either the renderer honours the window per card, or the gate rejects non-default values until
+it does.
