@@ -472,3 +472,20 @@ merely faded, and a card inside it is present.
 
 Stills kept at `/tmp/sticky-frames/frame-{32,34,39,44}.png`. `pytest tests/test_creative_motion_engine.py`
 -> 17 passed on the same tree.
+
+### Arabic readable hold and section 4: the route, not yet the evidence
+
+The readable hold needs a rendered Arabic advanced run, and the pipeline is resumable by design:
+`clipforge advanced render <source_asset_id> --db <db> --work-dir <work> --resume <advanced_set_id>`
+(`src/clipforge/cli/hero_advanced_cmd.py:512`). The plan is to drive it in separate calls against a
+copy of the preserved stack, keeping the artifacts, then measure legibility on the output rather than on
+the diagnostic page: decode a frame inside the hold interval, crop the graphic rectangle, and require the
+Arabic ink to be present with contrast above the background for consecutive frames, which is what a hold
+means. Nothing of that has been run yet.
+
+Section 4, from reading the brief and the code: the builder initialises an empty diagram list, so the
+direction-to-diagram path is the missing integration. The existing model to extend rather than duplicate
+is `DiagramPayload` / `DiagramEvent` plus `AdvancedHeroPlanDocument.diagrams` and
+`AdvancedHeroRenderInput.diagrams`, with the render side in `AdvancedHeroDraft.tsx`. The required
+demonstration is a selected semantic representation reaching the builder, surviving authorization, and
+appearing in rendered output. Not started.
