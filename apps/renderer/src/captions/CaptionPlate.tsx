@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+
 import { layoutCaption } from "./layout.js";
 import { captionFontFamily } from "./fonts.js";
 import { measuredLines } from "./measured-layout.js";
@@ -94,6 +96,29 @@ export function CaptionPlate({ text, language, emoji, variant = "body", emphasis
   if (!centeredLarge && modern && y !== undefined && (y < layout.safe.top || y + plateHeight > layout.safe.bottom)) {
     throw new Error("caption card exceeds configured safe region; move or regroup it");
   }
+  // The drawn pill is the only truthful caption box. A body plate is
+  // bottom-pinned and its font is shrunk until the line fits, so neither the
+  // declared y nor a formula over fontSize reproduces where it paints; the
+  // collision policy reads this measured box back as evidence instead of
+  // mirroring a formula the fit loop rewrites at paint time.
+  const pillRef = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const element = pillRef.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    // An unlaid-out plate (jsdom, a detached tree) has no drawn box to publish.
+    if (rect.width < 1 || rect.height < 1) return;
+    element.setAttribute(
+      "data-caption-box",
+      JSON.stringify({
+        left: Math.round(rect.left),
+        top: Math.round(rect.top),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      }),
+    );
+  });
+
   let highlightedTokenUsed = false;
   let wordCursor = 0;
   return (
@@ -139,6 +164,7 @@ export function CaptionPlate({ text, language, emoji, variant = "body", emphasis
       }}
     >
       <div
+        ref={pillRef}
         style={{
           display: "inline-block",
           width: undefined,
