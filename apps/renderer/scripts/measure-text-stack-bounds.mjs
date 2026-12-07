@@ -35,7 +35,7 @@ const graphic = {
     exit_frames: 6,
   },
 };
-const input = { duration_in_frames: 90, motion_graphics: [graphic], asset_names: {} };
+const input = { duration_in_frames: 90, motion_graphics: [graphic], asset_names: {}, font_family: process.env.STACK_FONT };
 const be = "/usr/bin/google-chrome";
 const co = { gl: "swangle" };
 const serveUrl = await bundle({ entryPoint: path.join(repo, "apps/renderer/src/hero/determinism-entry.tsx"), publicDir: "/tmp/2d-staging", symlinkPublicDir: true, enableCaching: false, webpackOverride: (c) => { c.resolve = c.resolve ?? {}; c.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] }; return c; } });
@@ -56,6 +56,31 @@ await page.evaluateOnNewDocument((p, t) => {
 }, props, 90000);
 await page.goto({ url: `file://${serveUrl.replace(/\/+$/, "")}/index.html`, timeout: 90000 });
 await page.evaluate((c, p) => window.remotion_setBundleMode({ type: "composition", compositionName: c.id, serializedResolvedPropsWithSchema: p, compositionDurationInFrames: c.durationInFrames, compositionFps: c.fps, compositionHeight: c.height, compositionWidth: c.width, compositionDefaultCodec: c.defaultCodec, compositionDefaultOutName: c.defaultOutName, compositionDefaultVideoImageFormat: c.defaultVideoImageFormat, compositionDefaultPixelFormat: c.defaultPixelFormat, compositionDefaultProResProfile: c.defaultProResProfile, compositionDefaultSampleRate: c.defaultSampleRate }), composition, props);
+if (process.env.STACK_FONT_FILE) {
+  const { copyFileSync } = await import("node:fs");
+  const bundleDir = serveUrl.replace(/\/+$/, "");
+  copyFileSync(process.env.STACK_FONT_FILE, `${bundleDir}/diag-face.ttf`);
+  const loaded = await page.evaluate(async (url, family) => {
+    const face = new FontFace(family, `url(${url})`);
+    await face.load();
+    document.fonts.add(face);
+    return face.status;
+  }, `file://${bundleDir}/diag-face.ttf`, process.env.STACK_FONT);
+  console.log("face loaded:", loaded, process.env.STACK_FONT);
+  const widths = await page.evaluate((family, latin, text) => {
+    const make = (f) => {
+      const el = document.createElement("div");
+      el.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:900 100px ${f}`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      const w = el.getBoundingClientRect().width;
+      el.remove();
+      return +w.toFixed(1);
+    };
+    return { face: make(family), latin: make(latin), text };
+  }, process.env.STACK_FONT, "'DejaVu Sans', sans-serif", process.env.STACK_TEXT ?? "");
+  console.log("advance widths:", JSON.stringify(widths));
+}
 await new Promise((r) => setTimeout(r, 1500));
 const measure = () => page.evaluate(() => {
   const root = document.querySelector('[data-creative-diagnostic="root"]');

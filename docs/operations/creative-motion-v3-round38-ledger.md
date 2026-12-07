@@ -383,3 +383,32 @@ Preserved evidence copy of the run used above:
 `/tmp/pytest-of-sandbox/pytest-32/test_chrome_advanced_render_sh0/stack/work/projects/project-1/sources/source-1/advanced-hero/runs/f5dc6895-5c01-42b4-91f7-eac25d60bfda`).
 
 Run directories, logs and pytest artifacts are evidence and are never deleted.
+
+### Arabic and mixed direction: geometry verified, face measured, hold pending
+
+The diagnostic composition used to hardcode the Latin stack, so a probe of Arabic text said nothing
+about which face painted it. It now takes `font_family` from its input props, and the probe can load a
+face with `STACK_FONT` / `STACK_FONT_FILE` and print the same string's advance in that face and in the
+Latin stack.
+
+Measured, Arabic phrase "هل يستطيع الطفل إكمال الآية؟" at 100 px: 1339.4 px in
+`clipforge-noto-arabic-bold.ttf` against 1563.7 px in the Latin stack, a 224.3 px (14%) difference. The
+two faces render this string differently, so a probe without the Arabic face was not measuring what the
+pipeline paints.
+
+Geometry with the real Arabic face, shipped configuration (200,900 420x260, depth 18, 4 layers, p900,
+rot_y 8): font 30, frames 40/50/58 paint exactly 200,900 to 620,1160, entrance frame 30 paints inside
+the rectangle (254,970.6 to 606.2,1103.1).
+
+Mixed direction, long-text box (80,620 920x420, depth 10, 4 layers, p900, rot 0, "Café 説明 مرحبا بالعالم
+12.50 USD"): font 98, frames 40/50/58 paint exactly 80,620 to 1000,1040, entrance frame 30 inside
+(122.6,658 to 978,1011.9).
+
+In the shipped pipeline the family comes from `captionFontFamily(font_identity, "typography")`
+(`apps/renderer/src/hero/AdvancedHeroDraft.tsx:1080`), which resolves to
+`CAPTION_FONT_FAMILY = "'Clipforge DejaVu', 'Clipforge Noto CJK', 'Clipforge Noto Arabic'"`
+(`apps/renderer/src/captions/fonts.ts:9`); the Arabic glyphs come through that chain, and the pinned file
+is loaded by `loadPinnedFonts` (`fonts.ts:35`). That is the code path, not a rendered result.
+
+Still pending: the readable hold through the pipeline for Arabic, which needs a rendered Arabic advanced
+run and a legibility measurement on the output, not on the diagnostic page.

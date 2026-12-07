@@ -7,6 +7,8 @@ type DiagnosticInput = {
   duration_in_frames: number;
   motion_graphics?: Array<Record<string, unknown>>;
   asset_names?: Record<string, string>;
+  /** Font family the diagnostic paints with; defaults to the Latin stack. */
+  font_family?: string;
 };
 
 function DiagnosticComposition(input: DiagnosticInput) {
@@ -21,7 +23,7 @@ function DiagnosticComposition(input: DiagnosticInput) {
           paints per requested frame; a component's declared rectangle is not
           evidence of what it rendered. */}
       <div data-creative-diagnostic="root" style={{ position: "absolute", inset: 0 }}>
-        <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} fontFamily="'DejaVu Sans', sans-serif" accent="#64d8ff" />
+        <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} fontFamily={input.font_family ?? "'DejaVu Sans', sans-serif"} accent="#64d8ff" />
       </div>
     </div>
   );
