@@ -14,6 +14,7 @@ from typing import Literal, cast
 from clipforge import __version__
 from clipforge.campaign.overlays import TARTEEL_PROFILE_ID
 from clipforge.campaign.quran import canonicalize_quran_alignment
+from clipforge.emoji.registry import require_supported_emoji
 from clipforge.errors import MediaError, StorageError
 from clipforge.hero.advanced_assets import binding_for, require_asset
 from clipforge.hero.captions import hero_caption_pieces, validate_caption_word_coverage
@@ -752,6 +753,10 @@ def _directed_typography(
                 font_size=64,
             )
         )
+    for event in events:
+        # Round-39 3.1: an emoji without pinned artwork cannot be drawn, so the plan
+        # refuses it here instead of letting the renderer discover it.
+        require_supported_emoji(event.emoji, f"typography {event.component_id}")
     return events
 
 

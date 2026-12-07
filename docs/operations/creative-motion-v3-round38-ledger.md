@@ -894,7 +894,26 @@ candidate `e9e4014f`, frame 20:
 So the character is drawn from the pinned artwork, at the type size, on the text baseline, and the hollow
 box is gone. Stills: `/tmp/emoji-out/new20-crop.png` and `/tmp/emoji-out/old20-crop.png`.
 
-Not done yet in 3.1: the plan-time rule on the Python side (omit an unsupported optional emoji with a
-recorded reason, error on a required one) and its negative tests. The renderer currently refuses an
-unsupported emoji at validation time, which prevents tofu but is later than the amendment wants; the plan
-rule is the next piece.
+### 3.1 the plan-time rule, and why the set grew to the whole allowlist
+
+The first pass left the refusal at renderer validation, which is later than the amendment wants. Two
+changes close that:
+
+- The pinned set is now the whole typography allowlist, 22 sequences, so `TypographyEvent.emoji` and the
+  artwork set cannot drift. Parity is a test, not a convention:
+  `tests/test_emoji_assets.py::test_every_allowlisted_emoji_has_pinned_artwork` reads the schema's own
+  `Literal` and fails if any allowed emoji has no pinned file.
+- `src/clipforge/emoji/registry.py` resolves by codepoint sequence (variation selectors dropped) and
+  `require_supported_emoji` raises `MediaError` naming the sequence and pointing at the manifest. The
+  typography builder in `advanced_build.py` calls it for every event before returning, so an undrawable
+  emoji is refused while planning, before authorization, instead of at render.
+
+With the set covering the allowlist, the "omit an optional emoji with a recorded reason" branch has no
+case to act on for context lines: an allowlisted emoji always has artwork. The rule that remains live is
+the required-emoji one, which is the branch that raises. If the allowlist ever grows without artwork, the
+parity test fails first and the plan-time error is the second net.
+
+Tests: `pytest tests/test_emoji_assets.py` -> 5 passed (allowlist parity, per-file hashes and license hash
+against the manifest, variation-selector normalisation, refusal naming the sequence, every pinned sequence
+resolving from its own codepoints). `pytest tests/test_advanced_hero.py tests/test_emoji_assets.py` -> 57
+passed. `ruff check src/clipforge` clean.

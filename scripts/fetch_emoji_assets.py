@@ -41,6 +41,17 @@ SEQUENCES = (
     "1f44d_1f3fb",
     "2764_200d_1f525",
     "1f3c3_1f3fb_200d_2640",
+    # The rest of the typography allowlist, so the schema and the asset set cannot drift:
+    "1f4d6",
+    "1f9e0",
+    "1f50e",
+    "1f54c",
+    "1f602",
+    "1f62e",
+    "1f622",
+    "1f929",
+    "1f44f",
+    "1f604",
 )
 
 ASSET_DIR = Path("assets/emoji/noto")

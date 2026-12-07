@@ -166,6 +166,126 @@
       "view_box": "0 0 128 128",
       "source_path": "2D/svg/emoji_u1f3c3_1f3fb_200d_2640.svg",
       "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f4d6",
+      "codepoints": [
+        "U+1F4D6"
+      ],
+      "file": "1f4d6.svg",
+      "sha256": "57c8932ae631000c13924155071b37e2a39022e9da7216321394db127c9f6af0",
+      "bytes": 70657,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f4d6.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f9e0",
+      "codepoints": [
+        "U+1F9E0"
+      ],
+      "file": "1f9e0.svg",
+      "sha256": "77a7f330447c590c0b16d6b78553bb58e8d04d08570af77fbbd43c31d0fc54df",
+      "bytes": 11082,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f9e0.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f50e",
+      "codepoints": [
+        "U+1F50E"
+      ],
+      "file": "1f50e.svg",
+      "sha256": "15d032da90f398f3bcbbf86ed449bb5e22fe781fae8783f82a579a8eaa4085a4",
+      "bytes": 3362,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f50e.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f54c",
+      "codepoints": [
+        "U+1F54C"
+      ],
+      "file": "1f54c.svg",
+      "sha256": "82cf2e35cdc5166f720c26b483c98b89573a7d3a21b2cb5d9cdde03abfb0d569",
+      "bytes": 6164,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f54c.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f602",
+      "codepoints": [
+        "U+1F602"
+      ],
+      "file": "1f602.svg",
+      "sha256": "b553c8c7d447edbd684c436bdf49208ab142f3fc7004eb98fbe8ab6dc68451ab",
+      "bytes": 7425,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f602.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f62e",
+      "codepoints": [
+        "U+1F62E"
+      ],
+      "file": "1f62e.svg",
+      "sha256": "54ad6d9c2af5d4d3e7e32523333b97cfab0bcb93239c0d4446d15dba5bc000d0",
+      "bytes": 2040,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f62e.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f622",
+      "codepoints": [
+        "U+1F622"
+      ],
+      "file": "1f622.svg",
+      "sha256": "1fc143ad6d49c38e23db196ce4fa99d83f3bc93fbebd8de3164d56eba325f530",
+      "bytes": 3548,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f622.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f929",
+      "codepoints": [
+        "U+1F929"
+      ],
+      "file": "1f929.svg",
+      "sha256": "a95d2c62deb410326d977b4843e43d6c0e8d391952ae17a155d69722da1e2846",
+      "bytes": 4109,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f929.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f44f",
+      "codepoints": [
+        "U+1F44F"
+      ],
+      "file": "1f44f.svg",
+      "sha256": "34265e9431a758f6c4d3e88365b35a3e338cee0b1d84cfe9682a5779e52f452f",
+      "bytes": 5794,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f44f.svg",
+      "license": "Apache-2.0"
+    },
+    {
+      "sequence": "1f604",
+      "codepoints": [
+        "U+1F604"
+      ],
+      "file": "1f604.svg",
+      "sha256": "57f531a34e0c021cd6c989a2c68b15979d2a34b5bf3ae3fc0bd68b243824d5b2",
+      "bytes": 3179,
+      "view_box": "0 0 128 128",
+      "source_path": "2D/svg/emoji_u1f604.svg",
+      "license": "Apache-2.0"
     }
   ]
 }
