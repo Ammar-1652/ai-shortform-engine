@@ -442,3 +442,33 @@ The gap to close: event-local timing is advertised on the card and ignored by th
 same class of defect the brief forbids in 2.C ("do not advertise parameter behavior that the renderer
 ignores"). Either the renderer honours the window per card, or the gate rejects non-default values until
 it does.
+
+### Section 3: event-local card windows, honoured and measured
+
+`StickyGrid` now gates each card's opacity to its own window: a card whose `local_start_frame` /
+`local_end_frame_exclusive` do not contain the event-local frame is absent from the frame rather than
+faded. The interim rejection the brief would otherwise need is not required.
+
+Two defects surfaced while wiring the evidence, both fixed:
+- `CreativeMotionGraphic` called `safeAssetName(assetName)` before dispatching sticky-grid, so a card
+  list with no single staged asset threw "creative motion asset must be a staged local filename". The
+  sticky branch now treats the single asset as the backward-compatible fallback only.
+- the diagnostic entry passed only `assetName`, never `assetNames`, so per-card bindings could not
+  resolve there.
+
+Evidence by render, `apps/renderer/scripts/measure-sticky-window.mjs` plus a pixel measurement of the
+stills (cards 448x420 at x 80 and 552, y 620, gap 24, two cards, card A window [0,6), card B [8,inf)):
+
+| frame | event-local frame | mean red, card A region | mean red, card B region |
+| --- | --- | --- | --- |
+| 32 | 2 | 25.72 | 16.27 |
+| 34 | 4 | 35.92 | 16.37 |
+| 39 | 9 | 16.0 | 49.36 |
+| 44 | 14 | 16.0 | 78.23 |
+
+Background red level is 16. Card A is present at frames 32 and 34 and exactly background at 39 and 44;
+card B is background at 32 and 34 and present at 39 and 44. So a card outside its window is absent, not
+merely faded, and a card inside it is present.
+
+Stills kept at `/tmp/sticky-frames/frame-{32,34,39,44}.png`. `pytest tests/test_creative_motion_engine.py`
+-> 17 passed on the same tree.

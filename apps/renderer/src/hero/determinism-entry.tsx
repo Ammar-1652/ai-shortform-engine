@@ -23,7 +23,7 @@ function DiagnosticComposition(input: DiagnosticInput) {
           paints per requested frame; a component's declared rectangle is not
           evidence of what it rendered. */}
       <div data-creative-diagnostic="root" style={{ position: "absolute", inset: 0 }}>
-        <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} fontFamily={input.font_family ?? "'DejaVu Sans', sans-serif"} accent="#64d8ff" />
+        <CreativeMotionGraphic graphic={graphic as MotionGraphic} assetName={assetName} assetNames={input.asset_names} fontFamily={input.font_family ?? "'DejaVu Sans', sans-serif"} accent="#64d8ff" />
       </div>
     </div>
   );

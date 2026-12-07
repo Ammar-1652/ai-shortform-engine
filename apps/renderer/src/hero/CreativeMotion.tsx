@@ -157,10 +157,15 @@ export function CreativeMotionGraphic({ graphic, assetName, assetNames, fontFami
   if (fps !== 30) throw new Error("creative motion requires the canonical 30/1 program grid");
   if (graphic.template === "kinetic_typography") return <KineticTypography graphic={graphic} fontFamily={fontFamily} accent={accent} />;
   if (graphic.template === "text_stack_3d") return <TextStack3D graphic={graphic} fontFamily={fontFamily} accent={accent} />;
+  if (graphic.template === "sticky_grid") {
+    // A card list carries its own asset bindings; the single staged asset is
+    // only the backward-compatible fallback for the repeated-asset version.
+    const filename = assetName ? safeAssetName(assetName) : undefined;
+    return <StickyGrid graphic={graphic} assetName={filename} assetNames={assetNames} accent={accent} />;
+  }
   const filename = safeAssetName(assetName);
   if (graphic.template === "image_reveal") return <ImageExpansionReveal graphic={graphic} assetName={filename} accent={accent} />;
   if (graphic.template === "mask_reveal") return <GeometricMaskReveal graphic={graphic} assetName={filename} accent={accent} />;
-  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} assetNames={assetNames} accent={accent} />;
   throw new Error(`unsupported creative motion template ${String(graphic.template)}`);
 }
 
@@ -296,10 +301,17 @@ function StickyGrid({ graphic, assetName, assetNames, accent }: Props) {
   const layout = resolveStickyGridLayout({ axis, count, gapPx: gap, width, height });
   return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
     {layout.cards.map((card) => {
-      const progress = clamp(p * 1.2 - card.index * 0.12);
-      const travel = (1 - progress) * layout.entryTravelPx;
       const assetCard = graphic.asset_cards?.[card.index];
       const cardName = assetCard ? assetNames?.[assetCard.asset_id] : undefined;
+      // Each card may carry its own event-local window. A card outside its
+      // window is absent, not merely faded: the schema advertises the window,
+      // so the renderer honours it.
+      const localFrame = frame - start;
+      const windowStart = assetCard?.local_start_frame ?? 0;
+      const windowEnd = assetCard?.local_end_frame_exclusive ?? null;
+      const inWindow = localFrame >= windowStart && (windowEnd === null || localFrame < windowEnd);
+      const progress = inWindow ? clamp(p * 1.2 - card.index * 0.12) : 0;
+      const travel = (1 - progress) * layout.entryTravelPx;
       return <div key={`grid-${card.index}`} data-creative-card={card.index} style={{ position: "absolute", left: card.left, top: card.top, width: card.width, height: card.height, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
         <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={assetCard?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={assetCard?.source_in_us ?? graphic.asset_source_in_us} durationUs={assetCard?.duration_us ?? graphic.asset_duration_us} mediaType={assetCard?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={assetCard?.loop ?? graphic.asset_loop} />
       </div>;

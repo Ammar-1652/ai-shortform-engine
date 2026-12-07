@@ -15,7 +15,27 @@ import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { openBrowser, selectComposition } from "@remotion/renderer";
 const repo = "/home/sandbox/projects/clipforge";
-const graphic = {
+const stickyMode = process.env.STACK_MODE === "sticky";
+const graphic = stickyMode ? {
+  template: "sticky_grid",
+  interval: { output_start_us: 1000000, output_end_us: 2000000 },
+  display_text: "",
+  x: Number(process.env.STACK_X ?? 80),
+  y: Number(process.env.STACK_Y ?? 620),
+  width: Number(process.env.STACK_W ?? 920),
+  height: Number(process.env.STACK_H ?? 420),
+  language: "en-US",
+  parameters: {
+    parameter_set: "sticky_grid",
+    grid_count: 2,
+    grid_gap_px: 24,
+    grid_axis: "x",
+  },
+  asset_cards: [
+    { card_id: "card-a", asset_id: "asset-a", source_evidence_ids: ["ev-a"], semantic_role: "opening", local_start_frame: 0, local_end_frame_exclusive: 6 },
+    { card_id: "card-b", asset_id: "asset-b", source_evidence_ids: ["ev-b"], semantic_role: "comparison", local_start_frame: 8 },
+  ],
+} : {
   template: "text_stack_3d",
   interval: { output_start_us: 1000000, output_end_us: 2000000 },
   display_text: process.env.STACK_TEXT ?? "Dimensional typography evidence for the whole run text stack",
@@ -35,13 +55,23 @@ const graphic = {
     exit_frames: 6,
   },
 };
-const input = { duration_in_frames: 90, motion_graphics: [graphic], asset_names: {}, font_family: process.env.STACK_FONT };
+if (stickyMode) {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  mkdirSync("/tmp/2d-staging", { recursive: true });
+  writeFileSync("/tmp/2d-staging/card-a.png", png);
+  writeFileSync("/tmp/2d-staging/card-b.png", png);
+}
+const input = { duration_in_frames: 90, motion_graphics: [graphic], asset_names: stickyMode ? { "asset-a": "card-a.png", "asset-b": "card-b.png" } : {}, font_family: process.env.STACK_FONT };
 const be = "/usr/bin/google-chrome";
 const co = { gl: "swangle" };
 const serveUrl = await bundle({ entryPoint: path.join(repo, "apps/renderer/src/hero/determinism-entry.tsx"), publicDir: "/tmp/2d-staging", symlinkPublicDir: true, enableCaching: false, webpackOverride: (c) => { c.resolve = c.resolve ?? {}; c.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] }; return c; } });
 const composition = await selectComposition({ serveUrl, id: "CreativeMotionDiagnostic", inputProps: input, browserExecutable: be, chromiumOptions: co, timeoutInMilliseconds: 90000 });
 const browser = await openBrowser("chrome", { browserExecutable: be, chromiumOptions: co });
-const page = await browser.newPage({ context: null, logLevel: "error", indent: false, pageIndex: 0, onBrowserLog: () => undefined, onLog: () => undefined });
+const page = await browser.newPage({ context: null, logLevel: "error", indent: false, pageIndex: 0, onBrowserLog: (log) => { if (log.type === "error" || String(log.text || "").includes("Error")) console.log("PAGE:", String(log.text).slice(0, 400)); }, onLog: () => undefined });
 await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
 const props = JSON.stringify(input);
 await page.evaluateOnNewDocument((p, t) => {
@@ -98,10 +128,16 @@ const measure = () => page.evaluate(() => {
   const br = box ? box.getBoundingClientRect() : null;
   const sr = span ? span.getBoundingClientRect() : null;
   const fs = box ? getComputedStyle(box).fontSize : null;
+  const cards = [...document.querySelectorAll("[data-creative-card]")].map((el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { index: Number(el.getAttribute("data-creative-card")), opacity: Number(cs.opacity), visible: cs.visibility !== "hidden" && Number(cs.opacity) > 0, w: +r.width.toFixed(1), h: +r.height.toFixed(1) };
+  });
   const u = rects.reduce((a, r) => ({ l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) }), rects[0]);
-  return { painted: rects.length, left: +u.l.toFixed(1), top: +u.t.toFixed(1), right: +u.r.toFixed(1), bottom: +u.b.toFixed(1), width: +(u.r - u.l).toFixed(1), height: +(u.b - u.t).toFixed(1), fontSize: fs, boxRect: br ? { t: +br.top.toFixed(1), b: +br.bottom.toFixed(1), l: +br.left.toFixed(1), r: +br.right.toFixed(1) } : null, spanRect: sr ? { t: +sr.top.toFixed(1), b: +sr.bottom.toFixed(1), h: +sr.height.toFixed(1) } : null };
+  return { painted: rects.length, left: +u.l.toFixed(1), top: +u.t.toFixed(1), right: +u.r.toFixed(1), bottom: +u.b.toFixed(1), width: +(u.r - u.l).toFixed(1), height: +(u.b - u.t).toFixed(1), fontSize: fs, boxRect: br ? { t: +br.top.toFixed(1), b: +br.bottom.toFixed(1), l: +br.left.toFixed(1), r: +br.right.toFixed(1) } : null, cards,
+    spanRect: sr ? { t: +sr.top.toFixed(1), b: +sr.bottom.toFixed(1), h: +sr.height.toFixed(1) } : null };
 });
-for (const f of [30, 40, 50, 58]) {
+for (const f of stickyMode ? [32, 34, 39, 44] : [30, 40, 50, 58]) {
   await page.evaluate((t, cid, a) => window.remotion_setFrame(t, cid, a), f, composition.id, 1);
   await new Promise((r) => setTimeout(r, 900));
   console.log(`frame ${f}:`, JSON.stringify(await measure()));
