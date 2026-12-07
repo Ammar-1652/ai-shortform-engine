@@ -92,8 +92,9 @@ run yet, so no full-suite or browser-suite result is claimed for 2.A.
 
 ## Not started
 
-- 2.D dimensional typography bounds evidence.
-- Section 3 StickyGrid multi-asset card list, and section 4 the semantic diagram path.
+Nothing from the amendment or sections 3-4 at the time this line was written. That was true then and is
+stale now: all of it was built later in this tranche. Read the "Tranche closeout" section at the end of
+this file for what is done, what is proven and what is still open.
 
 ## Validation run in this tranche (actual commands)
 
@@ -538,3 +539,112 @@ instruction survives `save_direction_brief` and `plan_advanced_candidate` and la
 Not yet done: the rendered demonstration. The renderer side already supports `number_comparison`
 (`AdvancedHeroDraft.tsx:719-734`), so the next step is `clipforge hero advanced render` on that stack and
 a pixel measurement of the diagram rectangle, the same way the Arabic hold was measured.
+
+### Section 4 rendered demonstration: the diagram reaches pixels inside the authorized rectangle
+
+Rendered the Arabic stack, which now carries one diagram instruction in its direction document, through
+the same resumable CLI route the readable hold used:
+
+    cd <repo> && S=/home/sandbox/cf-ar/ar-stack && CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts \
+      .venv/bin/python -c "import sys; from clipforge.cli.main import app; \
+      sys.argv=['clipforge','hero','advanced','render','source-1','--db','$S/clipforge.sqlite3','--work-dir','$S/work']; app()"
+
+Result: status rendered, advanced_set_id 27764cf0-43d8-4224-a02c-d14ca915e391, cache_hit false, blocker
+none, 101.9 s, candidate e9e4014f-8a9c-5c61-990e-f88619c260ce, 36 frames at 30/1, 1080x1920.
+
+The chain the brief asks for, checked link by link on the artifacts rather than on the code:
+
+- direction document -> plan: `diagrams in plan: [('diagram-comparison-1','number_comparison',12,20,120,1400,840,360)]`.
+- plan -> authorized batch: `authorization.json` binds `batch_sha256` 69ffb09f62f767fc0201e1cc410c7e3b293641f95d3680a02ed47f370bc59729,
+  which `sha256sum` confirms is `batch-input.json`, and that file's `items[0].input.diagrams` carries
+  `diagram-comparison-1`. The authorized batch is the one containing the diagram, by hash.
+- authorized batch -> candidate input: `candidates/e9e4014f-.../render-input.json` `.diagrams` carries the same event.
+- candidate input -> pixels: measured below.
+
+The event: component `number-comparison-v1`, left label "before" value 12, right label "after" value 20,
+rect x 120 y 1400 w 840 h 360, interval output 400000-1200000 us, i.e. frames 12-35 of the 36-frame clip
+at 30 fps.
+
+Measurement: decoded frames from `advanced.mp4` with ffmpeg and measured the rectangle (120,1400)-(960,1760)
+with PIL/numpy, the same way the Arabic hold was measured.
+
+| frame | time | rect interior | gold border bbox | ink px inside rect |
+| --- | --- | --- | --- | --- |
+| 0, 6, 11 | 0-0.367 s | background green (32,125,4) | none | 53219-54675 (17.6-18.1 %), the caption line at y 1430-1527 |
+| 12 | 0.400 s | panel fill (12,29,33) | (120,1400)-(959,1759) | 16903 (5.59 %) |
+| 14 | 0.467 s | same | same | 16903 (5.59 %) |
+| 20 | 0.667 s | same | same | 16880 (5.58 %) |
+| 30 | 1.000 s | same | same | 16872 (5.58 %) |
+| 35 | 1.167 s | same | same | 16947 (5.60 %) |
+
+The rectangle is exact to the pixel. At frame 20 row y=1400 and column x=120 carry the border colour
+(209,167,67) while row 1399 and column 119 are background green; row 1759 and column 959 carry the border
+while row 1760 and column 960 are background. The gold border's own bounding box is (120,1400)-(959,1759),
+which is 840x360 at the specified origin. The panel is absent on every frame before the interval and
+present from frame 12 (the exact start, 0.400 s) to the last frame.
+
+The two values are drawn and legible. White text bands inside the rectangle at frame 20: labels
+"before" x 286-372 and "after" x 733-794 at y 1545-1571; values "12" x 315-343 and "20" x 748-778 at
+y 1588-1613, 26 px cap height; the grey "vs" at x 543-566. A crop of frame 20 shows the panel with
+"before 12 / vs / after 20" and the Arabic caption above it; the crop of frame 11 shows no panel.
+
+Two limits, stated rather than smoothed over:
+
+- the event's `output_end_us` 1200000 equals the clip's 1.2 s, so this render proves the appearance at
+  frame 12 and presence through the final frame, not the exit. The exit is covered only by the interval
+  gate in the component and its tests, not by pixels.
+- the Arabic caption pill occupies y 1430-1509, which is inside the rectangle's top strip. It does not
+  cover the comparison values (lowest caption pixel 1493, highest value pixel 1545), but diagram/caption
+  collision avoidance is not implemented. Nothing in the brief asks for it; it is recorded because it is
+  visible.
+
+Stills: `/downloads/diagram-frame20.png` (crop), `/downloads/diagram-frame11-before.png` (crop),
+`/downloads/diagram-full-frame20.png` (whole frame). Run directory:
+`/home/sandbox/cf-ar/ar-stack/work/projects/project-1/sources/source-1/advanced-hero/runs/27764cf0-43d8-4224-a02c-d14ca915e391`.
+
+## Tranche closeout
+
+Branch of record `round-38-v3-lemo-handoff`, HEAD `bb67bc6efe0627c1c2a6fb22d8da8c06aa8cdd7e`, tree
+clean, stacked on the reviewed round-37 head `1289ae3d8cd21547647e9f74e65b4b0fd5c7e570`. Local commits
+only: nothing pushed, nothing merged, no PR retargeted, PR #39 untouched. `round-38-v3.0-lemo-opuscar`
+remains an untouched archive.
+
+| Item | State | Evidence in this file | Reproduce |
+| --- | --- | --- | --- |
+| Round 38 baseline reconciliation (02.4) | done | header, commit 5656cb4, digest e7b37f7 | `git log --oneline 1289ae3d..HEAD` |
+| 2.A out-of-order frame determinism | done in code; verified against the pipeline's own artifacts, no pytest verdict | "2.A Genuine out-of-order frame determinism", "Suite status and the official command" | `node apps/renderer/scripts/render-creative-determinism.mjs <batch.json> <chrome> <isolation dir>`; report `determinism-report.json` in the run dir |
+| 2.B looping video source-frame semantics | done, unit-tested | "2.B Looping video source-frame semantics" (commit bc8e185) | `pnpm vitest run`, `pytest tests/test_creative_motion_engine.py` |
+| 2.C shared sticky-grid layout contract | done, one resolver mirrored in Python and TS, shared fixtures | "2.C Shared sticky-grid layout and geometry" (commit bc8e185) | `pytest tests/test_creative_motion_engine.py`, `pnpm vitest run` |
+| 2.D dimensional typography bounds evidence | done and closed | the 2.D sections from "first measurement" to "entrance fit from the measured block" (commits 90b5258, 77b410f, 3a27a51) | `STACK_W=920 STACK_H=420 STACK_DEPTH=10 STACK_LAYERS=4 STACK_PERSPECTIVE=900 STACK_ROT_X=0 STACK_ROT_Y=0 node apps/renderer/scripts/measure-text-stack-bounds.mjs` |
+| Section 3 multi-asset cards | done, per-card windows honoured and measured | "Section 3" sections (commits 139dc05, d5df333) | `node apps/renderer/scripts/measure-sticky-window.mjs` then measure the stills |
+| Section 4 semantic diagram path | done: instruction -> plan -> authorization -> rendered pixels | "Section 4" sections (commit bb67bc6 and the section above) | the `hero advanced render` command in the section above, then crop (120,1400,840,360) from `advanced.mp4` |
+| Arabic readable hold | done, measured | "Arabic readable hold, measured on a rendered pipeline run" | same render command on `/home/sandbox/cf-ar/ar-stack` |
+
+What is proven, and how: every number above came from a command run on this checkout, and the pixel
+claims came from decoded PNG frames rather than from reading the renderer. The two exceptions are named
+where they occur: the determinism report is the pipeline's own JSON from a run driven outside pytest, and
+the caption/diagram overlap is an observation, not a measurement of correctness.
+
+What is not proven, or open:
+
+1. No full Chrome-suite verdict on this commit. `tests/test_advanced_hero_chrome.py` has not been run
+   against `bb67bc6`; the recorded fourteen passes are from earlier sessions with unequal evidence
+   ("Suite status and the official command"). The official command, for a process that can outlive a
+   120 s call:
+
+        cd <repo> && CLIPFORGE_CAPTION_FONT_DIR=<dir with the three pinned fonts> \
+          .venv/bin/python -m pytest tests/test_advanced_hero_chrome.py -x -q
+
+2. The diagram's exit is not observed in pixels, only gated in code (interval end equals clip end).
+3. Diagram/caption collision avoidance is not implemented (numbers in the section above).
+4. An Arabic graphic cannot be drawn over an English alignment: the direction document has no language
+   field (it is extra-forbidden) and the evidence binding refuses a display text that is not the bound
+   evidence. Arabic work has to start from Arabic source.
+5. `pnpm install --frozen-lockfile` still fails on pnpm 12 with `ERR_PNPM_IGNORED_BUILDS`; the local
+   workaround is `--dangerously-allow-all-builds`. A durable fix is owed and is outside this tranche.
+6. The pinned caption fonts are staged at `/home/sandbox/fonts` and are not committed; any run that
+   measures text needs `CLIPFORGE_CAPTION_FONT_DIR` pointed at them.
+
+Run directories, logs and pytest artifacts from this tranche are evidence and are kept:
+`/home/sandbox/cf-evidence/stack-ts3d`, `/home/sandbox/cf-ar/ar-stack`, `/home/sandbox/cf-ar/frames`,
+`/tmp/sticky-frames`, `/tmp/chrome-*.log`.
