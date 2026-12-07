@@ -946,3 +946,27 @@ clean. Commits `10db689` and `1a673a3` on `round-38-v3-lemo-handoff`.
 Not done, and not claimed: no rendered frame has been measured against this geometry yet - the numbers above are
 plan geometry - and the mirrored TypeScript in `apps/renderer/src/hero/creative-layout.ts` does not yet carry
 `resolve_meaningful_box`, so the renderer cannot re-check the policy at paint time.
+
+### 3.2 Rendered check: the outcome holds in pixels, the lane model does not
+
+`render_advanced_drafts` on the Arabic stack case: run `740bb2d4-202b-487e-ab75-c5ff34cb3e60`,
+candidate `e9e4014f`, 103.2 s, `status=rendered`, `cache_hit=false`.
+
+Measured on `frame-000023.png` (0.767 s, inside the 0.4-1.2 s diagram interval):
+
+| element | measured |
+| --- | --- |
+| diagram card gold border | x 224-879, y 1520-1799 |
+| caption plate | y 1430-1509 |
+| clearance | 11 px, no overlap |
+
+So the policy's outcome is real in the render. But the lane model that produced it is still an estimate:
+the caption event is declared at y 1360 and `CaptionPlate`'s plate formula predicts 1360-1484, while the plate
+paints at 1430-1509. A body caption is bottom-pinned (`bottom: 1920 - safe_bottom + max_travel + 32`) and its
+font is shrunk by the in-browser fit loop, so neither the event y nor `lines * fontSize * 1.25 + 56` reproduces
+the drawn box. The 11 px of clearance is two errors cancelling, not a guarantee: a longer caption or a different
+face would close it.
+
+Next step for this item: have `CaptionPlate` publish its resolved box (a `data-caption-box` attribute, read back
+through the viewer-evidence path) and build the lane from the drawn box instead of a Python mirror of a formula
+the fit loop changes at paint time.
