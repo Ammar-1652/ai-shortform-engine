@@ -268,3 +268,26 @@ What the next attempt needs, in order: a margin bounded by the box (for example 
 0.05))`), a minimum legible font size that rejects the configuration instead of shrinking past it, and a
 fit loop that only runs when the measured block actually exceeds the content box. Verify it against both
 the probe configurations and the suite's own configuration before claiming anything.
+
+## 2.D next attempt: the design, written down before it is built
+
+The suite's own text-stack-3d configuration (x200 y900 w420 h260, depth 18, 4 layers, rotation_y 8,
+perspective 900) already paints inside its declared rectangle: measured left 200.0, top 900.0, right 620.0,
+bottom 1160.0 against a declared right 620 and bottom 1160. The overflow that 2.D found is the long-text
+case (x80 y620 w920 h420, 60 characters), which paints to bottom 1121.3 against a declared 1040.
+
+So the fix must leave the suite's configuration untouched and only act when the measured block genuinely
+does not fit:
+
+1. The content box stays the declared box; no inset from the analytic projection.
+2. Measure the text block at the current font size (hidden block, same font, width and direction).
+3. Project the measured block: width and height through the rotation, plus the depth offsets and the
+   entrance translate, scaled by the perspective factor.
+4. If the projection exceeds the declared box, shrink the font by the measured ratio, re-measure, repeat.
+   Stop at `STACK_MIN_FONT_PX` (24) and throw a `CreativeLayoutError` naming the projected size and the box
+   instead of shrinking past legibility.
+5. Report the occupied extent as the measured projection, so the frame check stays honest.
+
+A partial implementation of this was started and reverted before commit rather than left half-applied: the
+working tree is clean at 1e2928e, tsc is clean and the hero vitest files pass (35 tests). The next attempt
+starts from step 1.
