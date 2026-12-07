@@ -196,3 +196,29 @@ hold duration. Those need the same harness plus the pinned fonts for the Arabic 
 Verification run: `npx vitest run` -> 15 files, 78 tests passed. `pytest tests/test_creative_motion_engine.py`
 -> 17 passed after regenerating the `motion-ref-native` reference digest (now
 `3046cefc74e96d6ee0204cebba66c4f1ab8f4222deb9ddfab8df618b738b47e8`).
+
+## 2.D wrapped-height bound: partial, measured, still short
+
+The resolver now resolves a font size against both content-box dimensions (iterating down from the
+declared size until the estimated wrapped line count fits the content height) and adds whatever
+vertical overflow remains to the occupied extent.
+
+Re-measured, admitted configuration (depth 10, 4 layers, perspective 900, no rotation), declared
+rect x80 y620 w920 h420:
+
+| frame | left | top | right | bottom |
+|---|---|---|---|---|
+| 30 | 102.4 | 679.0 | 957.0 | 1108.7 |
+| 40 | 80.0 | 620.0 | 1000.0 | 1093.8 |
+| 50 | 80.0 | 620.0 | 1000.0 | 1081.9 |
+| 58 | 80.0 | 620.0 | 1000.0 | 1081.9 |
+
+Declared bottom is 1040 and the predicted occupied bottom is 1082, so the paint is 68.7 px past the
+declared rectangle and 26.7 px past the predicted extent. The model still under-counts: it estimates
+the wrapped block's height from a glyph-advance ratio, and the real layout also carries the per-layer
+y offsets (up to layer_count * depth_px) and the 18 px text shadow, which the estimate does not
+include.
+
+So the wrapped-height bound is improved but not proven. Next step is to stop estimating and measure:
+render the stack once offscreen at the resolved font size, read the actual block height, and use that
+as the occupied extent (or reject). Until then 2.D stays open.

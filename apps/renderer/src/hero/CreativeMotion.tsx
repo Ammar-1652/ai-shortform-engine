@@ -186,6 +186,8 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
     perspectivePermille: perspective,
     rotationXDeg: rx,
     rotationYDeg: ry,
+    textLength: (graphic.display_text ?? "").replace(/\s+/g, " ").trim().length,
+    maxFontSizePx: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
   });
   // The declared rectangle is not the transformed bound: the occupied extent
   // the resolver reports must still sit inside the frame, or the text is
@@ -207,7 +209,7 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   }
   const textStyle: CSSProperties = {
     ...baseBox(graphic), display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((stackLayout.contentHeight) * 0.25))),
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: stackLayout.fontSizePx,
     fontWeight: 900, lineHeight: 1.05, textAlign: isRtl ? "right" : "left", direction: isRtl ? "rtl" : "ltr",
     unicodeBidi: "plaintext", perspective: `${perspective}px`, opacity: p * exit, overflow: "visible",
   };

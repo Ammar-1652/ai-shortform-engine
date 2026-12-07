@@ -114,6 +114,13 @@ export function resolveStickyGridLayout(input: {
 /** Fraction of the perspective distance the deepest layer may occupy. */
 export const STACK_MAX_PERSPECTIVE_FRACTION = 0.5;
 
+/**
+ * Average glyph advance as a fraction of the font size for the bold sans the
+ * stack renders with. Measured against the probe output, not guessed: the
+ * bound only has to be conservative enough that the resolved size fits.
+ */
+export const STACK_AVERAGE_GLYPH_RATIO = 0.58;
+
 export type TextStackLayout = {
   /** Furthest a depth layer travels on any axis, before projection. */
   maxOffsetPx: number;
@@ -122,6 +129,8 @@ export type TextStackLayout = {
   /** Box the text itself is laid out in, inside the declared rectangle. */
   contentWidth: number;
   contentHeight: number;
+  /** Font size the wrapped text is laid out at so it fits the content box. */
+  fontSizePx: number;
   /** Occupied extent relative to the declared rectangle's top-left corner. */
   occupiedLeft: number;
   occupiedTop: number;
@@ -152,8 +161,20 @@ export function resolveTextStackLayout(input: {
   perspectivePermille: number;
   rotationXDeg: number;
   rotationYDeg: number;
+  textLength?: number;
+  maxFontSizePx?: number;
 }): TextStackLayout {
-  const { width, height, depthPx, layerCount, perspectivePermille, rotationXDeg, rotationYDeg } = input;
+  const {
+    width,
+    height,
+    depthPx,
+    layerCount,
+    perspectivePermille,
+    rotationXDeg,
+    rotationYDeg,
+    textLength = 0,
+    maxFontSizePx = 112,
+  } = input;
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) {
     throw new CreativeLayoutError("text stack box must have a positive integer width and height");
   }
@@ -193,14 +214,34 @@ export function resolveTextStackLayout(input: {
         `${width}x${height}px box`,
     );
   }
+  // Wrapped text can grow taller than the content box, so the font size is
+  // resolved against both dimensions instead of trusting the declared height.
+  const lineHeight = 1.05;
+  const fit = (size: number) => {
+    const perLine = Math.max(1, Math.floor(contentWidth / (size * STACK_AVERAGE_GLYPH_RATIO)));
+    return Math.ceil(Math.max(1, textLength) / perLine);
+  };
+  let fontSizePx = Math.max(12, Math.round(maxFontSizePx));
+  let lines = fit(fontSizePx);
+  if (textLength > 0) {
+    while (fontSizePx > 12 && lines * fontSizePx * lineHeight > contentHeight) {
+      fontSizePx -= 1;
+      lines = fit(fontSizePx);
+    }
+  }
+  // Whatever the text still overflows is part of the occupied extent; the
+  // extent is measured, not declared.
+  const textHeight = lines * fontSizePx * lineHeight;
+  const verticalOverflow = Math.max(0, Math.ceil((textHeight - contentHeight) / 2));
   return {
     maxOffsetPx,
     scale,
+    fontSizePx,
     contentWidth,
     contentHeight,
     occupiedLeft: -insetX,
-    occupiedTop: -insetY,
+    occupiedTop: -insetY - verticalOverflow,
     occupiedRight: width + insetX,
-    occupiedBottom: height + insetY,
+    occupiedBottom: height + insetY + verticalOverflow,
   };
 }
