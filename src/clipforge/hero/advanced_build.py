@@ -18,6 +18,15 @@ from clipforge.emoji.registry import require_supported_emoji
 from clipforge.errors import MediaError, StorageError
 from clipforge.hero.advanced_assets import binding_for, require_asset
 from clipforge.hero.captions import hero_caption_pieces, validate_caption_word_coverage
+from clipforge.hero.creative_layout import (
+    CAPTION_LINE_HEIGHT,
+    CONTEXT_LINE_HEIGHT,
+    FRAME_HEIGHT_PX,
+    FRAME_WIDTH_PX,
+    Box,
+    caption_lane,
+    resolve_meaningful_box,
+)
 from clipforge.hero.frame_palette import analyze_frame_palette
 from clipforge.hero.motion_style import style_for_id, style_for_renderer_version
 from clipforge.hero.reframe import (
@@ -188,6 +197,7 @@ def build_advanced_plan(
         motion_recipe_ids = list(selected_direction.motion_recipe_ids)
         motion_catalog_sha256 = direction.motion_catalog_sha256 or ""
         diagrams = _diagrams(selected_direction)
+        diagrams = _resolve_diagram_collisions(diagrams, typography, captions)
     # A directed clean-production recut gets a soft bridge by default. An
     # editorial arc that explicitly says `none` still retains that reviewed
     # hard-cut decision; legacy/no-direction plans remain unchanged.
@@ -657,6 +667,77 @@ def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
             )
         )
     return events
+
+
+def _caption_boxes(typography: list[TypographyEvent], captions: list[TypographyEvent]) -> list[Box]:
+    """The authoritative text boxes a meaningful graphic must not cover.
+
+    Captions and the context line are both authoritative; the upper safe lane is the
+    context line's own contract, so its height budget is the two lines it is allowed.
+    """
+    boxes: list[Box] = []
+    for event in captions:
+        width = FRAME_WIDTH_PX - 2 * event.x
+        boxes.append(
+            Box(
+                left=event.x,
+                top=event.y,
+                width=max(width, 0),
+                height=int(event.font_size * CAPTION_LINE_HEIGHT),
+            )
+        )
+    for event in typography:
+        if event.component_id != "context-line-v1":
+            continue
+        width = FRAME_WIDTH_PX - 2 * event.x
+        boxes.append(
+            Box(
+                left=event.x,
+                top=event.y,
+                width=max(width, 0),
+                height=int(event.font_size * CONTEXT_LINE_HEIGHT),
+            )
+        )
+    return boxes
+
+
+def _resolve_diagram_collisions(
+    diagrams: list[DiagramEvent],
+    typography: list[TypographyEvent],
+    captions: list[TypographyEvent],
+) -> list[DiagramEvent]:
+    """Move a meaningful diagram clear of the caption lane, or refuse it.
+
+    A diagram carries numbers and labels, so it is meaningful content: it may not sit on
+    top of an authoritative caption. Moving it is preferred to dropping it, and dropping
+    is preferred to covering the caption, which never happens here.
+    """
+    lane = caption_lane(_caption_boxes(typography, captions))
+    if lane is None or not diagrams:
+        return diagrams
+    resolved: list[DiagramEvent] = []
+    for diagram in diagrams:
+        box = Box(left=diagram.x, top=diagram.y, width=diagram.width, height=diagram.height)
+        moved, reason = resolve_meaningful_box(box, lane, frame_height=FRAME_HEIGHT_PX)
+        if moved is None:
+            raise MediaError(
+                f"diagram {diagram.event_id} cannot be placed without covering the caption lane "
+                f"at y {lane.top}-{lane.bottom}: {reason}"
+            )
+        if moved == box:
+            resolved.append(diagram)
+        else:
+            resolved.append(
+                diagram.model_copy(
+                    update={
+                        "x": moved.left,
+                        "y": moved.top,
+                        "width": moved.width,
+                        "height": moved.height,
+                    }
+                )
+            )
+    return resolved
 
 
 def _emphasis(alignment: ForcedAlignmentDocument, candidate_id: str) -> list[EmphasisEvent]:

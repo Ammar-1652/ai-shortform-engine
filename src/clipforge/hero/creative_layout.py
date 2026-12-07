@@ -135,11 +135,120 @@ def resolve_sticky_grid_layout(
     )
 
 
+# ---------------------------------------------------------------------------
+# Caption and creative-graphic collision policy (round-39 section 3.2)
+#
+# Authoritative captions and required source evidence take precedence over optional
+# creative graphics. A meaningful graphic - diagram values, labels, arrows - must not be
+# obscured, so a collision is resolved before authorization by moving the graphic, and
+# refused when no safe position exists. Decorative backgrounds are the caller's business;
+# this module only judges boxes it is given.
+# ---------------------------------------------------------------------------
+
+FRAME_WIDTH_PX = 1080
+FRAME_HEIGHT_PX = 1920
+CAPTION_LINE_HEIGHT = 1.4
+CONTEXT_LINE_HEIGHT = 2.4
+
+
+@dataclass(frozen=True, slots=True)
+class Box:
+    """An axis-aligned rectangle in frame pixels."""
+
+    left: int
+    top: int
+    width: int
+    height: int
+
+    @property
+    def right(self) -> int:
+        return self.left + self.width
+
+    @property
+    def bottom(self) -> int:
+        return self.top + self.height
+
+    def overlaps(self, other: Box) -> bool:
+        return (
+            self.left < other.right
+            and other.left < self.right
+            and self.top < other.bottom
+            and other.top < self.bottom
+        )
+
+    def intersection_area(self, other: Box) -> int:
+        width = min(self.right, other.right) - max(self.left, other.left)
+        height = min(self.bottom, other.bottom) - max(self.top, other.top)
+        if width <= 0 or height <= 0:
+            return 0
+        return width * height
+
+
+def caption_lane(boxes: list[Box]) -> Box | None:
+    """The union of the authoritative caption boxes, or None when there are none."""
+    if not boxes:
+        return None
+    left = min(box.left for box in boxes)
+    top = min(box.top for box in boxes)
+    right = max(box.right for box in boxes)
+    bottom = max(box.bottom for box in boxes)
+    return Box(left=left, top=top, width=right - left, height=bottom - top)
+
+
+def resolve_meaningful_box(
+    box: Box,
+    lane: Box | None,
+    *,
+    frame_height: int,
+    safe_top: int = 240,
+    safe_bottom_margin: int = 120,
+    gap: int = 24,
+    min_scale: float = 0.6,
+) -> tuple[Box | None, str]:
+    """Place a meaningful graphic clear of the caption lane.
+
+    Returns the graphic unchanged when it is already clear, a moved copy when a valid
+    position exists, and None with a reason when it cannot be placed at all.
+    """
+    if lane is None or not box.overlaps(lane):
+        return box, "clear of the caption lane"
+    above = Box(left=box.left, top=lane.top - gap - box.height, width=box.width, height=box.height)
+    if above.top >= safe_top:
+        return above, "moved above the caption lane"
+    below = Box(left=box.left, top=lane.bottom + gap, width=box.width, height=box.height)
+    if below.bottom <= frame_height - safe_bottom_margin:
+        return below, "moved below the caption lane"
+    bands = (
+        ("above the caption lane", safe_top, lane.top - gap),
+        ("below the caption lane", lane.bottom + gap, frame_height - safe_bottom_margin),
+    )
+    for label, band_top, band_bottom in bands:
+        band_height = band_bottom - band_top
+        if band_height <= 0:
+            continue
+        scale = min(1.0, band_height / box.height)
+        if scale < min_scale:
+            continue
+        width = max(1, int(box.width * scale))
+        height = max(1, int(box.height * scale))
+        left = box.left + (box.width - width) // 2
+        return (
+            Box(left=left, top=band_bottom - height, width=width, height=height),
+            f"scaled to {scale:.2f} {label}",
+        )
+    return None, "no position clears the caption lane inside the safe area"
+
+
 __all__ = [
+    "CAPTION_LINE_HEIGHT",
     "CARD_MAX_COUNT",
     "CARD_MIN_PX",
+    "CONTEXT_LINE_HEIGHT",
+    "Box",
     "CreativeLayoutError",
     "StickyGridCard",
     "StickyGridLayout",
+    "caption_lane",
+    "resolve_meaningful_box",
     "resolve_sticky_grid_layout",
 ]
