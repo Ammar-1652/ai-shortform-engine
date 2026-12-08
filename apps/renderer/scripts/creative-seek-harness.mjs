@@ -236,6 +236,10 @@ export async function openSeekPage({
         const rect = element.getBoundingClientRect();
         return {
           id: element.getAttribute("data-label") || "",
+          // A label that belongs inside a drawn frame names it, so the frame it lives in is not a
+          // collision. The rule is general: the owner is declared, not inferred from geometry.
+          owner: element.getAttribute("data-label-owner") || "",
+          element,
           left: rect.left,
           top: rect.top,
           right: rect.right,
@@ -255,6 +259,9 @@ export async function openSeekPage({
       for (const label of labels) {
         for (const obstacle of obstacles) {
           if (obstacle.id === label.id) continue;
+          // The same rule the captions get: a label inside a marked box is not colliding with it.
+          if (label.owner && label.owner === obstacle.id) continue;
+          if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element))) continue;
           if (intersects(label, obstacle)) {
             labelCollisions.push({ label: label.id, against: obstacle.id, kind: "obstacle" });
           }

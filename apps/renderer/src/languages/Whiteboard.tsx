@@ -31,9 +31,12 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   const t = tokens("whiteboard");
   const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 4, rows: 10, margin: 84, gutter: 24 });
   const boxWidth = (grid.width - 88) / 2;
-  // 300 not 360: with five nodes the third row ran to y 1764 and the caption, pinned below the
-  // grid, was drawn on top of it. The node boxes give up the height so the caption keeps its type.
-  const boxHeight = 300;
+  // The rows start where the band starts and the boxes take the height the band has to give: at 300
+  // with a 110 gap the cards cleared the caption by 26 px, which is not a margin at 1080, and the
+  // drawing filled only 85% of the space between the title and the words.
+  const boxHeight = 330;
+  const CARD_TOP = 220;
+  const ROW_GAP = 120;
   const boxAt = (index: number) => {
     // With an odd number of nodes the last row holds one box, and left-aligned it left the right
     // half of that row empty: the composition read as unfinished. The odd node out is centred in
@@ -41,7 +44,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
     const loneLast = scene.nodes.length % 2 === 1 && index === scene.nodes.length - 1;
     return {
       x: loneLast ? grid.left + (grid.width - boxWidth) / 2 : grid.left + (index % 2) * (boxWidth + 88),
-      y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 110),
+      y: CARD_TOP + Math.floor(index / 2) * (boxHeight + ROW_GAP),
       width: boxWidth,
       height: boxHeight,
     };
@@ -238,6 +241,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             key={`label-${node.id}`}
             data-obstacle={`label-${node.id}`}
             data-label={`label-${node.id}`}
+            data-label-owner={`card-${node.id}`}
             style={{
               position: "absolute",
               left: box.x,
@@ -276,7 +280,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
               position: "absolute",
               left: grid.left,
               // Below the last node row, not on it: the caption starts where the grid ends.
-              top: grid.top + 300 + 2 * (boxHeight + 110) + boxHeight + 40,
+              top: CARD_TOP + 2 * (boxHeight + ROW_GAP) + boxHeight + 94,
               width: grid.width,
               opacity: reveal,
               fontFamily: fontFor("whiteboard", line),
