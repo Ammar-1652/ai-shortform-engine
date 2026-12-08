@@ -2418,3 +2418,17 @@ Two more defects in the same pass, both from the owner's pixel inspection:
 Receipts after this pass: GPS keynote `81b26a53` (sha `ff80643e9bef`), spacing keynote `8e3f85a2`
 (sha `25865e3657ea`), GPS blueprint `510c8859` (sha `140fa9e61219`), spacing blueprint `0cab6314`
 (sha `c3b8f3bcc53c`), 182 frames each, caption measurement clean on all six pairs (12:08 and 12:09).
+
+## 10.25 Dark keynote: the void moved from the bottom of the card to the middle
+
+The previous fix gave the card a label, a note and a footer, but all three sat in the top 60 px of a
+420 px card, so the interior still read as a header over a dark void. The label and its note are now
+a block centred in the card body, the label at 34 px and the note at 18 px, with the footer rule and
+the order marker below them. Measured on frame 175 of the GPS film, ink in the card's three vertical
+thirds now reads 0 / 1,366-1,497 / 688-960 pixels, so the content sits in the middle of the card
+rather than at its top edge.
+
+Both films re-rendered and re-issued: GPS keynote `f69e6ce6` (sha `008378073ad0`), spacing keynote
+`9f188996` (sha `84e96cd2e346`), 182 frames each, caption measurement clean on both content sets.
+The receipt tables in the section 10 consolidated document were then rebuilt from the live receipts
+and the files on disk, so every id and hash in 10.3 and 10.4 is the current one.

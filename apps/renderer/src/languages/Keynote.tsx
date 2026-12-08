@@ -157,34 +157,44 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                 boxSizing: "border-box",
                 display: "flex",
                 flexDirection: "column",
-                padding: 18,
+                padding: 20,
               }}
             >
+              {/* The claim sits in the middle of the card, so the card reads as content rather than
+                  as a header with a void under it. */}
               <div
                 style={{
-                  fontFamily: fontFor("dark-keynote", node.label),
-                  fontSize: 30,
-                  lineHeight: 1.2,
-                  color: t.ink,
-                  direction: /[\u0600-\u06FF]/.test(node.label) ? "rtl" : "ltr",
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  gap: 14,
                 }}
               >
-                {node.label}
-              </div>
-              {node.note ? (
                 <div
                   style={{
-                    marginTop: 10,
-                    fontFamily: t.fontLatin,
-                    fontSize: 15,
-                    lineHeight: 1.35,
-                    color: t.quiet,
+                    fontFamily: fontFor("dark-keynote", node.label),
+                    fontSize: 34,
+                    lineHeight: 1.28,
+                    color: t.ink,
+                    direction: /[\u0600-\u06FF]/.test(node.label) ? "rtl" : "ltr",
                   }}
                 >
-                  {node.note}
+                  {node.label}
                 </div>
-              ) : null}
-              <div style={{ flex: 1 }} />
+                {node.note ? (
+                  <div
+                    style={{
+                      fontFamily: t.fontLatin,
+                      fontSize: 18,
+                      lineHeight: 1.35,
+                      color: t.quiet,
+                    }}
+                  >
+                    {node.note}
+                  </div>
+                ) : null}
+              </div>
               <div
                 style={{
                   display: "flex",
