@@ -35,20 +35,24 @@ export type LanguageTokens = {
 };
 
 /**
- * The one colour a measured value is drawn in, in every language, stated once.
+ * The quantity ink: the colour a measured value is drawn in, in every language, stated once.
  *
- * The six grounds bracket it: four light papers, a near-black keynote and blueprint's mid-blue.
- * A single colour has to sit between a luminance that clears the papers and one that clears
- * blueprint's #123A6B, and that window is narrow. #CC6A22 is the best single value in it and
- * measures 3.06:1 at its worst (swiss 3.06, blueprint 3.07, iso 3.24, whiteboard 3.44, pictogram
- * 3.47, dark-keynote 5.30). Three to one is the large-text threshold, so a value drawn at display
- * or headline size clears it and a value drawn at body size does not: where a language paints the
- * quantity at body size it needs a ground-side fix, not a different colour.
+ * One identity, two lightnesses. The identity is that a value is drawn in the quantity ink and never
+ * in a language's own accent; the lightness varies with the ground because one hex cannot serve both.
+ * Same hue (24 degrees), two values, each clearing 4.5:1 on every ground it can land on:
+ *   on light grounds  #A2511A  swiss 4.64, whiteboard 5.21, iso 4.92, pictogram 5.26
+ *   on dark grounds   #E49058  dark-keynote 7.90, blueprint 4.57
  *
- * tokens.test.ts holds those ratios, so a later edit to this colour or to a ground fails there
- * rather than in a film.
+ * The single hex this replaces, #CC6A22, was rejected: it topped out at 3.06:1 (swiss 3.06,
+ * blueprint 3.07), which is the large-text threshold and only survives if every language is forced
+ * to draw the value at display size. That is a composition rule invented to rescue a colour, not a
+ * property of the design. tokens.test.ts keeps the 3.06 figure and asserts it is under 4.5, so it
+ * cannot be re-proposed later as an improvement.
  */
-export const QUANTITY_INK = "#CC6A22";
+export const QUANTITY_INK_ON_LIGHT = "#A2511A";
+export const QUANTITY_INK_ON_DARK = "#E49058";
+/** The hex that was rejected, kept for the test that says why. */
+export const QUANTITY_INK_REJECTED = "#CC6A22";
 
 export const TOKENS: Record<LanguageId, LanguageTokens> = {
   "swiss-motion": {
