@@ -151,7 +151,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const BAND_TOP = 240;
   // The band ends where the caption's words begin, which is lower than the region reserved for it:
   // the drawing was fitted to a box that stopped short and left a strip nobody uses.
-  const BAND_BOTTOM = 1560;
+  const BAND_BOTTOM = 1596;
   const bandW = 1080 - 2 * SAFE;
   const bandH = BAND_BOTTOM - BAND_TOP;
   // The composition is the blocks *and* their labels: the labels hang off the right of the chain,
@@ -169,7 +169,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const natural = fitFor(scale);
   // Scale up until a real edge is touched: the side margins or the band between the title and the
   // caption. The base scale used to be a ceiling, which left the drawing small in a large field.
-  const fittedScale = scale * Math.min((bandW * 0.98) / Math.max(1, natural.width), (bandH * 0.98) / Math.max(1, natural.height));
+  const fittedScale = scale * Math.min((bandW * 0.995) / Math.max(1, natural.width), (bandH * 0.995) / Math.max(1, natural.height));
   const fitExtent = fitFor(fittedScale);
   const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
   const fitShiftY = BAND_TOP + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
