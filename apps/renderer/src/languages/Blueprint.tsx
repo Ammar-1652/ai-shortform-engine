@@ -197,9 +197,14 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
                     [goesRight ? toPlate.x : bRight, midB],
                   ]
                 : [
+                    // A relation that changes row runs below the source plate's label band before
+                    // it turns across: turning at the plate's mid-height put the vertical run
+                    // through the label's ink, which the ink-rect measurement showed plainly.
                     [goesRight ? aRight : fromPlate.x, midA],
                     [gutterA, midA],
-                    [gutterA, midB],
+                    [gutterA, fromPlate.y + fromPlate.h + 104],
+                    [gutterB, fromPlate.y + fromPlate.h + 104],
+                    [gutterB, midB],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
@@ -322,9 +327,13 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             const x1 = item.x + 12;
             const y1 = item.y + item.h;
             const x2 = item.x + 12;
-            const y2 = item.y + item.h + 10;
+            // The tick's dot stops clear of the label's ink: at +10 with a 3 px dot the leader's
+            // own box reached into the label and every frame measured as a collision.
+            const y2 = item.y + item.h + 5;
+            // Marked on the group, not the line: a vertical hairline has zero width and the
+            // obstacle sweep drops zero-area boxes, so the line alone would never be measured.
             return (
-              <g key={`leader-${item.id}`} opacity={p}>
+              <g key={`leader-${item.id}`} data-obstacle={`leader-${item.id}`} opacity={p}>
                 <line x1={x1} y1={y1} x2={x1 + (x2 - x1) * p} y2={y1 + (y2 - y1) * p} />
                 <circle cx={x2} cy={y2} r={3} />
               </g>
@@ -343,6 +352,9 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             key={`label-${item.id}`}
             data-obstacle={`label-${item.id}`}
             data-label={`label-${item.id}`}
+            // The label's own plate and its own callout tick are not collisions: they are the
+            // annotation the label belongs to, declared rather than inferred.
+            data-label-owner={`plate-${item.id},leader-${item.id}`}
             style={{
               position: "absolute",
               // Inset labels were tried and reverted: at 64 px a side the Arabic labels broke words

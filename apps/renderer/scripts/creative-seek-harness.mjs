@@ -232,13 +232,37 @@ export async function openSeekPage({
         .filter((entry) => entry.right > entry.left && entry.bottom > entry.top);
       // Labels are obstacles too, and they are subjects of their own: a label that lands on a block
       // face, a leader, the spine or another label is the same defect a caption on the artwork is.
+      // A label's footprint is its ink, not its container. A short centred word in a plate-wide box
+      // carries a box the width of the plate, so a line entering the plate reads as "inside the
+      // label" without touching a glyph. The Range over the label's contents gives the text's own
+      // rects, and their union is what the label occupies.
+      const inkRect = (element) => {
+        const box = element.getBoundingClientRect();
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+          if (rects.length === 0) return box;
+          return rects.reduce(
+            (union, rect) => ({
+              left: Math.min(union.left, rect.left),
+              top: Math.min(union.top, rect.top),
+              right: Math.max(union.right, rect.right),
+              bottom: Math.max(union.bottom, rect.bottom),
+            }),
+            { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
+          );
+        } catch {
+          return box;
+        }
+      };
       const labels = Array.from(document.querySelectorAll("[data-label]")).filter(isDrawn).map((element) => {
-        const rect = element.getBoundingClientRect();
+        const rect = inkRect(element);
         return {
           id: element.getAttribute("data-label") || "",
           // A label that belongs inside a drawn frame names it, so the frame it lives in is not a
           // collision. The rule is general: the owner is declared, not inferred from geometry.
-          owner: element.getAttribute("data-label-owner") || "",
+          owners: (element.getAttribute("data-label-owner") || "").split(",").map((entry) => entry.trim()).filter(Boolean),
           element,
           left: rect.left,
           top: rect.top,
@@ -255,12 +279,16 @@ export async function openSeekPage({
         .filter((entry) => entry.id.startsWith("leader-"))
         .map((entry) => Math.round(Math.hypot(entry.right - entry.left, entry.bottom - entry.top) * 10) / 10);
       const labelCollisions = [];
-      const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      // Boxes that touch at an edge are adjacent, not overlapping: a line that ends exactly where
+      // the ink begins is the composition working, so the test needs more than a boundary contact.
+      const TOUCH = 2;
+      const intersects = (a, b) =>
+        a.left < b.right - TOUCH && b.left < a.right - TOUCH && a.top < b.bottom - TOUCH && b.top < a.bottom - TOUCH;
       for (const label of labels) {
         for (const obstacle of obstacles) {
           if (obstacle.id === label.id) continue;
           // The same rule the captions get: a label inside a marked box is not colliding with it.
-          if (label.owner && label.owner === obstacle.id) continue;
+          if (label.owners && label.owners.includes(obstacle.id)) continue;
           if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element))) continue;
           if (intersects(label, obstacle)) {
             labelCollisions.push({
