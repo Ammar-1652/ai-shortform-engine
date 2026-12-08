@@ -1082,3 +1082,23 @@ Measured on the Arabic stack case, same caption line, four attempts:
 The finding to keep: this four-word line needs roughly 984x420 px of caption-safe area to hold body scale, because
 the depth and rotation envelope consumes 279 px of the declared height before any text is measured. A template that
 wants body-scale 3D stacks in a 260 px lane will need a shallower depth budget or fewer layers.
+
+### 3.4 The browser phases run as separate commands
+
+`scripts/browser_phases.py` performs preparation, rendering, diagnostics and comparison as four commands, each
+resuming from what the previous phase wrote under `--root`. Measured on the `text_stack_3d` Chrome case:
+
+| phase | command | result |
+| --- | --- | --- |
+| preparation | `browser_phases.py prepare --root /tmp/cf-phases --case text_stack_3d` | 6.0 s, candidate `f6c7f890` planned |
+| rendering | `browser_phases.py render --root /tmp/cf-phases` | 86.0 s, status `rendered`, set `002ec707` |
+| diagnostics | `browser_phases.py diagnose --root /tmp/cf-phases` | 11 decoded frames measured for ink inside the declared graphic box |
+| comparison | `browser_phases.py compare --root /tmp/cf-phases` | half-open interval honoured: ink inside 12-36, none outside (frames 0, 1, 3, 4, 11 empty) |
+
+No phase exceeds the command cap, no timeout was raised and no phase is skipped: a phase that cannot run exits
+non-zero with the reason. Frames 12 and 35 are inside the interval and empty, which is the entrance and exit ramp,
+so the comparison requires presence inside the interval and absence outside it rather than ink on every frame.
+
+Scope of this result: one case through the runner. The remaining parametrized cases in
+`test_advanced_hero_chrome.py` have not been run through it yet, and the test itself is still unverified as a whole
+in this environment.
