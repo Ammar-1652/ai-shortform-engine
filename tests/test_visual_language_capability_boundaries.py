@@ -1,10 +1,9 @@
 """A visual language owns grammar, not content.
 
 The brief's test: a language must be able to draw any subject, so its implementation may not require
-a particular story object. Pictogram's implementation draws an umbrella, a bus and rain regardless of
-what the scene says, which is the failure the brief names. That module is expected to fail this guard
-until section 5 repairs it; the xfail is strict, so the guard turns green only by removing the
-hardcoded objects, and a silent regression in any other language fails the suite.
+a particular story object. Pictogram used to draw an umbrella, a bus and rain regardless of what
+the scene said, which is the failure the brief names; section 5 removed that cast, so every language
+is now held to the guard and a silent regression in any of them fails the suite.
 """
 
 from __future__ import annotations
@@ -39,8 +38,6 @@ def _source(language: str) -> str:
 
 @pytest.mark.parametrize("language", sorted(LANGUAGES))
 def test_language_names_no_story_object(language: str) -> None:
-    if language == "pictogram-motion":
-        pytest.xfail("Pictogram draws a fixed umbrella, bus and rain; section 5 repairs it against the vocabulary")
     text = _source(language).lower()
     found = [word for word in STORY_OBJECTS if word in text]
     assert not found, f"{language} hardcodes story objects: {found}"
