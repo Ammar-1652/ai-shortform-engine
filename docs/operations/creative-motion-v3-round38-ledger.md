@@ -1659,3 +1659,18 @@ vacuously), takes the first selected recipe, drops exactly that one from the rel
 the same call returns every other recipe and not that one. Combined run at 08:50:53 EET:
 `pytest tests/test_editorial_arc.py tests/test_direction.py tests/test_tarteel_overlay_direction.py
 tests/test_editorial_knowledge.py -q` 79 passed.
+
+The motion question, measured rather than argued (08:51:19 EET). Rebuilt the same direction the 4.5 evidence run used:
+`CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts .venv/bin/python scripts/browser_phases.py prepare --case
+text_stack_3d --language ar --root /tmp/cf-sec9a` (candidate cbaf38b5-b523-5abb-a32c-508bc7b152c9). Compared
+`options[].motion_recipe_ids` against the pre-change bundle at `/tmp/cf-det10/stack/work/direction-brief.json`:
+
+| option | before the release named the catalog | after |
+| --- | --- | --- |
+| option-a | motion-hook-card-v1 | motion-hook-card-v1 |
+| option-b | motion-text-stack-3d-v1 | motion-text-stack-3d-v1 |
+| option-c | motion-hook-card-v1 | motion-hook-card-v1 |
+
+Identical selection, same style (`kinetic-caption-v1`), same selected option (`option-b`). The admitted set equals the
+catalog's approved set, so making membership real narrowed nothing: section 8's motion dimension is closed with a
+measurement, not an inference.
