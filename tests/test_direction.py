@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
+from clipforge.editorial.motion_catalog import MotionCatalog
 from clipforge.errors import MediaError
 from clipforge.hero.direction_lint import lint_direction
 from clipforge.hero.direction_service import validate_source_evidence
@@ -23,6 +24,7 @@ from clipforge.schemas.direction import (
 )
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.hero import AlignedWord, ForcedAlignmentDocument
+from clipforge.schemas.motion_catalog import MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from clipforge.schemas.time import TimelineSegment, TimeMapDocument
 
@@ -586,4 +588,47 @@ def test_measured_source_native_text_requires_geometry_dependency() -> None:
             visual_scene_ids=["scene-1"],
             note="Measured post-transform source title.",
             output_region=DirectionPlacementRegion(x=100, y=300, width=500, height=120),
+        )
+
+
+def test_visual_language_graphic_binds_its_admitted_component_and_fits_one_beat() -> None:
+    recipe = MotionCatalog.load().find("motion-visual-language-swiss-v1")
+    fields = {
+        "graphic_id": "visual-language-1",
+        "template": "visual_language",
+        "interval": OutputInterval(output_start_us=0, output_end_us=2_000_000),
+        "source_evidence_ids": ["e-option-a-0"],
+        "purpose": MotionPurpose.CONCEPT,
+        "display_text": "GPS needs four satellites",
+        "x": 72,
+        "y": 900,
+        "width": 840,
+        "height": 520,
+        "recipe_id": recipe.recipe_id,
+        "recipe_version": recipe.recipe_version,
+        "recipe_sha256": recipe.recipe_sha256,
+        "component_id": recipe.component_id,
+        "parameters": MotionGraphicParameters(
+            parameter_set="visual_language", visual_language="swiss-motion", beat_frames=24
+        ),
+    }
+    graphic = DirectionMotionGraphic(**fields)
+    assert graphic.parameters is not None
+    assert graphic.parameters.parameter_set == "visual_language"
+    assert graphic.component_id == "motion-visual-language-swiss-v1"
+
+    with pytest.raises(ValidationError, match="admitted component"):
+        DirectionMotionGraphic(
+            **{
+                **fields,
+                "component_id": "motion-visual-language-whiteboard-v1",
+            }
+        )
+
+    with pytest.raises(ValidationError, match="30-frame tail"):
+        DirectionMotionGraphic(
+            **{
+                **fields,
+                "interval": OutputInterval(output_start_us=0, output_end_us=1_000_000),
+            }
         )

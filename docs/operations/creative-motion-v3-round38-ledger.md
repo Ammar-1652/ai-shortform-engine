@@ -1983,3 +1983,20 @@ its pixel assertions, so the case has not yet been observed green end to end; th
 Every render and every Chrome case in this checkout needs `CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts` (and
 `CLIPFORGE_QURAN_FONT_DIR` where the Quran pack is expected) until the pinned files are copied into
 `apps/renderer/assets/fonts`.
+
+### 10.4 Step 3 exists now: visual_language is a direction treatment template
+
+`DirectionMotionGraphic.template` and the advanced render event's template are no longer closed against the visual
+languages. `visual_language` is a template, the six admitted components are its allowed `component_id` values, and
+`MotionGraphicParameters` carries `visual_language` (one of the six language ids) and `beat_frames` (6-60, default 24)
+under its own `parameter_set`. `VISUAL_LANGUAGE_COMPONENTS` in `src/clipforge/schemas/motion_catalog.py` is the single
+mapping from a language to its component, and both schemas refuse a graphic whose component does not match its declared
+language, refuse a visual-language graphic with no parameter set, refuse asset timing on it, and refuse an authorized
+interval shorter than one beat plus the composition's 30-frame tail, with the numbers in the message. The
+`direction_service` evidence gate treats the template like the other creative recipes: exact source evidence and a
+reviewed interval, with no invented semantic terms.
+
+Evidence at 09:45 EET: `pytest tests/test_direction.py -q` → 19 passed (18 existing plus one new case that accepts the
+swiss graphic, refuses a whiteboard component on a swiss declaration, and refuses a 30-frame interval);
+`pytest tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py tests/test_motion_interval_frames.py -q`
+→ 50 passed; `pytest tests/test_advanced_hero.py -q` → 52 passed in 62 s.

@@ -48,6 +48,16 @@ class MotionParameter(Versioned):
         return self
 
 
+VISUAL_LANGUAGE_COMPONENTS: dict[str, str] = {
+    "swiss-motion": "motion-visual-language-swiss-v1",
+    "whiteboard": "motion-visual-language-whiteboard-v1",
+    "iso-infographic": "motion-visual-language-iso-v1",
+    "dark-keynote": "motion-visual-language-keynote-v1",
+    "blueprint": "motion-visual-language-blueprint-v1",
+    "pictogram-motion": "motion-visual-language-pictogram-v1",
+}
+
+
 class MotionGraphicParameters(Versioned):
     """Closed, bounded values for admitted frame-driven motion components."""
 
@@ -58,6 +68,7 @@ class MotionGraphicParameters(Versioned):
             "mask_reveal",
             "text_stack_3d",
             "sticky_grid",
+            "visual_language",
         ]
         | None
     ) = None
@@ -94,6 +105,15 @@ class MotionGraphicParameters(Versioned):
     grid_count: int = Field(default=3, ge=1, le=4)
     grid_gap_px: int = Field(default=24, ge=0, le=80)
     grid_axis: Literal["x", "y"] = "x"
+    visual_language: Literal[
+        "swiss-motion",
+        "whiteboard",
+        "iso-infographic",
+        "dark-keynote",
+        "blueprint",
+        "pictogram-motion",
+    ] = "swiss-motion"
+    beat_frames: int = Field(default=24, ge=6, le=60)
 
     def validate_for_template(self, template: str) -> None:
         """Reject explicitly supplied fields that the selected component ignores."""
@@ -141,6 +161,10 @@ class MotionGraphicParameters(Versioned):
                 "grid_gap_px",
                 "grid_axis",
                 "asset_fit",
+            },
+            "visual_language": {
+                "visual_language",
+                "beat_frames",
             },
         }.get(template)
         if allowed is None:

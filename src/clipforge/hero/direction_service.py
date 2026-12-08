@@ -894,6 +894,7 @@ def validate_source_evidence(
                 "mask_reveal": (),
                 "text_stack_3d": (),
                 "sticky_grid": (),
+                "visual_language": (),
             }[graphic.template]
             if graphic.template in {
                 "kinetic_typography",
@@ -901,6 +902,7 @@ def validate_source_evidence(
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }:
                 # The new recipes still require exact source evidence and a
                 # reviewed interval. Their semantic purpose is carried by the

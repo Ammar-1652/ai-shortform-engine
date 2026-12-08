@@ -19,6 +19,7 @@ from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.direction import DirectionDiagramClaim, MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    VISUAL_LANGUAGE_COMPONENTS,
     MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
@@ -232,6 +233,7 @@ class MotionGraphicEvent(Versioned):
         "mask_reveal",
         "text_stack_3d",
         "sticky_grid",
+        "visual_language",
     ]
     interval: OutputInterval
     purpose: MotionPurpose
@@ -255,6 +257,12 @@ class MotionGraphicEvent(Versioned):
             "motion-geometric-mask-reveal-v1",
             "motion-text-stack-3d-v1",
             "motion-sticky-grid-v1",
+            "motion-visual-language-swiss-v1",
+            "motion-visual-language-whiteboard-v1",
+            "motion-visual-language-iso-v1",
+            "motion-visual-language-keynote-v1",
+            "motion-visual-language-blueprint-v1",
+            "motion-visual-language-pictogram-v1",
         ]
         | None
     ) = None
@@ -282,6 +290,7 @@ class MotionGraphicEvent(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }
         ):
             self.parameters = MotionGraphicParameters(parameter_set=self.template)
@@ -320,6 +329,14 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("text stack must use its admitted component")
         if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
             raise ValueError("sticky grid must use its admitted component")
+        if self.template == "visual_language":
+            if self.component_id is None or self.parameters is None:
+                raise ValueError("visual language graphics require their admitted component and parameter set")
+            admitted = VISUAL_LANGUAGE_COMPONENTS.get(self.parameters.visual_language)
+            if admitted != self.component_id:
+                raise ValueError(
+                    f"visual language {self.parameters.visual_language} must use its admitted component"
+                )
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_media_type is None:
@@ -354,7 +371,7 @@ class MotionGraphicEvent(Versioned):
                     raise ValueError("sticky grid binds more card assets than the grid has cards")
         if self.asset_media_type == "video" and self.asset_duration_us is None:
             raise ValueError("video motion graphics require probed media duration")
-        if self.template in {"kinetic_typography", "text_stack_3d"} and (
+        if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -370,6 +387,7 @@ class MotionGraphicEvent(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }
         ):
             self.parameters = self.parameters.effective_for_template(self.template)

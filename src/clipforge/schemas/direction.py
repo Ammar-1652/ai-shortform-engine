@@ -17,6 +17,7 @@ from clipforge.schemas.claims import claim_display_agrees
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    VISUAL_LANGUAGE_COMPONENTS,
     MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
@@ -329,6 +330,7 @@ class DirectionMotionGraphic(Versioned):
         "mask_reveal",
         "text_stack_3d",
         "sticky_grid",
+        "visual_language",
     ]
     interval: OutputInterval
     source_evidence_ids: list[EntityId] = Field(min_length=1)
@@ -348,6 +350,12 @@ class DirectionMotionGraphic(Versioned):
             "motion-geometric-mask-reveal-v1",
             "motion-text-stack-3d-v1",
             "motion-sticky-grid-v1",
+            "motion-visual-language-swiss-v1",
+            "motion-visual-language-whiteboard-v1",
+            "motion-visual-language-iso-v1",
+            "motion-visual-language-keynote-v1",
+            "motion-visual-language-blueprint-v1",
+            "motion-visual-language-pictogram-v1",
         ]
         | None
     ) = None
@@ -386,9 +394,17 @@ class DirectionMotionGraphic(Versioned):
             raise ValueError("text stack must use its admitted component")
         if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
             raise ValueError("sticky grid must use its admitted component")
+        if self.template == "visual_language":
+            if self.component_id is None or self.parameters is None:
+                raise ValueError("visual language graphics require their admitted component and parameter set")
+            admitted = VISUAL_LANGUAGE_COMPONENTS.get(self.parameters.visual_language)
+            if admitted != self.component_id:
+                raise ValueError(
+                    f"visual language {self.parameters.visual_language} must use its admitted component"
+                )
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
-        if self.template in {"kinetic_typography", "text_stack_3d"} and (
+        if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -422,6 +438,7 @@ class DirectionMotionGraphic(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }:
                 # Persist the exact defaults the renderer will use.  This
                 # makes the effective parameter payload part of the direction
@@ -464,6 +481,18 @@ class DirectionMotionGraphic(Versioned):
                         f"entrance {self.parameters.duration_frames} + read hold "
                         f"{self.parameters.read_hold_frames} + exit {self.parameters.exit_frames} needs "
                         f"{needed} frames, the interval has {span_frames}"
+                    )
+            elif self.template == "visual_language":
+                # One beat plus the composition's fixed 30-frame tail has to fit the
+                # authorized interval; a shorter window would cut the last beat.
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = self.parameters.beat_frames + 30
+                if needed > span_frames:
+                    raise ValueError(
+                        "visual language needs one beat plus the 30-frame tail: "
+                        f"needs {needed} frames but has {span_frames}"
                     )
             elif self.template in {"image_reveal", "mask_reveal", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
