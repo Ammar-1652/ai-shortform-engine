@@ -83,6 +83,7 @@ for (const [propsPath, outPath] of pairs) {
       measured.push({
         frame,
         captions: state.caption_fit ?? [],
+        text_edge_margins: state.text_edge_margins ?? null,
         labels: state.label_collisions ?? [],
         headlines: state.headline_collisions ?? [],
         headline_boxes: state.headline_boxes ?? [],
@@ -600,6 +601,21 @@ for (const [propsPath, outPath] of pairs) {
     // fail while the layout is derived from that band, so it is not the coverage claim; frame_ink is.
     band_box_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
     separation_floors: separationFloors,
+    // The tightest text-box edge margin over the whole film, per edge, with margin furniture
+    // excluded. A single frame would read whatever that frame happens to paint.
+    text_edge_margins: measured.reduce((worst, entry) => {
+      const edges = entry.text_edge_margins;
+      if (!edges) return worst;
+      for (const edge of ["left", "top", "right", "bottom"]) {
+        const value = edges[edge];
+        if (typeof value !== "number") continue;
+        if (worst[edge] === null || value < worst[edge]) {
+          worst[edge] = value;
+          worst[`${edge}_frame`] = entry.frame;
+        }
+      }
+      return worst;
+    }, { left: null, top: null, right: null, bottom: null }),
     frame_ink: frameInk,
     union_overflow: unionOverflow,
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.

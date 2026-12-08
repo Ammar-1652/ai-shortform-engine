@@ -209,6 +209,9 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
       {scene.statements.map((_, index) => (
         <div
           key={`signal-${index}`}
+          // Margin furniture, declared: a counter column in the page margin, the folio case. The
+          // frame-margin measure excludes it by this attribute rather than reading it as a defect.
+          data-margin-furniture="counter"
           style={{
             position: "absolute",
             right: 24,

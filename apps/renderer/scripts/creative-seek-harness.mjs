@@ -592,8 +592,34 @@ export async function openSeekPage({
         }
         covered = Math.max(covered, entry.bottom);
       }
+      // Text-box edge margins: how close the drawn text sits to the frame edge. The pixel probe reads
+      // ground and panels as ink (dark-keynote and whiteboard read 0-1 px on three edges, iso 0 on
+      // the left), so the frame margin is read from the text boxes instead, with declared margin
+      // furniture excluded: a folio column in the margin is furniture by intent, not a violation.
+      const frameWidth = document.documentElement.clientWidth;
+      const frameHeight = document.documentElement.clientHeight;
+      const textEdgeMargins = { left: null, top: null, right: null, bottom: null, frame: { width: frameWidth, height: frameHeight } };
+      const considerEdge = (rect, element) => {
+        if (!rect) return;
+        const width = rect.width ?? (rect.right - rect.left);
+        const height = rect.height ?? (rect.bottom - rect.top);
+        if (!(width > 0) || !(height > 0)) return;
+        if (element && element.closest && element.closest("[data-margin-furniture]")) return;
+        const edges = {
+          left: rect.left,
+          top: rect.top,
+          right: frameWidth - (rect.left + width),
+          bottom: frameHeight - (rect.top + height),
+        };
+        for (const [edge, value] of Object.entries(edges)) {
+          if (textEdgeMargins[edge] === null || value < textEdgeMargins[edge]) textEdgeMargins[edge] = Math.round(value * 10) / 10;
+        }
+      };
+      captionFit.forEach((caption, index) => considerEdge(caption.ink_rect ?? caption.text_rect, captionElements[index]));
+      for (const label of labels) considerEdge(label, label.element ?? null);
       const measuredScene = {
         caption_fit: captionFit,
+        text_edge_margins: textEdgeMargins,
         label_collisions: labelCollisions,
         headline_collisions: headlineCollisions,
         headline_boxes: headlineSubjects.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
