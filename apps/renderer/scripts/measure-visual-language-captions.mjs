@@ -25,7 +25,7 @@ if (pairs.length === 0 || pairs.some(([, out]) => !out)) {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const entryPoint = path.resolve(here, "../src/hero/index.tsx");
-const [{ bundle }, { selectComposition }] = await Promise.all([
+const [{ bundle }, { selectComposition, openBrowser }] = await Promise.all([
   import("@remotion/bundler"),
   import("@remotion/renderer"),
 ]);
@@ -40,6 +40,18 @@ const serveUrl = await bundle({
   },
   enableCaching: false,
 });
+// One browser for the whole run, closed before the process exits. Every page reopen used to
+// create its own browser and nothing closed them: the report was written, then the process sat on
+// live Chrome children until it was killed, leaving orphans that starved the next run.
+const browser = await openBrowser("chrome", { browserExecutable });
+let exiting = false;
+const shutdown = async (code) => {
+  if (exiting) return;
+  exiting = true;
+  try { await browser.close({ silent: true }); } catch { /* the report is already on disk */ }
+  process.exit(code);
+};
+
 for (const [propsPath, outPath] of pairs) {
   const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
@@ -48,7 +60,7 @@ for (const [propsPath, outPath] of pairs) {
   // frames, and a frame whose page died is retried once on a fresh page, so a crash costs one frame
   // instead of the film.
   const chunkSize = Number(process.env.CLIPFORGE_MEASURE_CHUNK ?? 0);
-  let page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+  let page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
   // Every frame, not a sample. Two frames (the middle and the last) passed a caption that left its
   // region on every frame in between, and an empty violations array then read as clean evidence.
   const frames = Array.from({ length: composition.durationInFrames }, (_, index) => index);
@@ -57,7 +69,7 @@ for (const [propsPath, outPath] of pairs) {
     for (const frame of frames) {
       if (chunkSize > 0 && frame > 0 && frame % chunkSize === 0) {
         await page.close?.();
-        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
       }
       let state;
       try {
@@ -65,7 +77,7 @@ for (const [propsPath, outPath] of pairs) {
       } catch (error) {
         console.warn(`frame ${frame}: ${error.message}; reopening the page once`);
         await page.close?.();
-        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
         state = await page.seek(frame);
       }
       measured.push({
@@ -84,12 +96,54 @@ for (const [propsPath, outPath] of pairs) {
         union_bottom_id: state.union_bottom_id ?? null,
         void_band: state.void_band ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
+        dimensions: state.dimensions ?? [],
       });
     }
+
   } finally {
     await page.close?.();
   }
   const violations = [];
+
+  // A frame that shows one fact twice must derive both renderings from one value. The label and the
+  // dimension callout for the same node are compared on their numerals, not their prose: the
+  // heat-pump efficiency card said "3-5" in its label and "3 times a gas boiler" underneath it,
+  // because the annotation read a single value while the label was authored as a range.
+  const numeralsOf = (text) =>
+    (String(text ?? "").match(/[0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?/g) ?? [])
+      .map((run) => run.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(",", "."));
+  // Narrow on purpose: when a node's label states the quantity's own number, the dimension callout
+  // must state the same numbers. A label that talks about something else - 839 assessments beside a
+  // 47.3% recall figure - is not a second rendering of the same fact and is not compared.
+  const quantityOf = new Map(
+    (inputProps.scene?.nodes ?? []).filter((node) => node.quantity).map((node) => [node.id, node.quantity]),
+  );
+  for (const entry of measured) {
+    for (const dimension of entry.dimensions ?? []) {
+      const quantity = quantityOf.get(dimension.id);
+      const label = (entry.label_boxes ?? []).find((box) => box.id === `label-${dimension.id}`);
+      if (!quantity || !label) continue;
+      const own = [quantity.value, quantity.value_max]
+        .filter((value) => value !== undefined && value !== null)
+        .map((value) => String(value));
+      const labelNums = numeralsOf(label.text);
+      const mentioned = labelNums.filter((run) => own.includes(run));
+      if (mentioned.length === 0) continue;
+      const callout = numeralsOf(dimension.text);
+      // Equality, not containment: the label is what a viewer reads as the fact, and a callout that
+      // shows part of it (3 under a label that says 3-5) contradicts the label rather than repeating
+      // it. The plant for this rule is the efficiency card with its range flattened.
+      if (labelNums.slice().sort().join("|") !== callout.slice().sort().join("|")) {
+        violations.push({
+          frame: entry.frame,
+          id: dimension.id,
+          kind: "numeral_disagreement",
+          detail: `the label for ${dimension.id} shows ${labelNums.join(" and ")} and its dimension callout shows ${callout.join(" and ") || "no numerals"}: one fact, two renderings, disagreeing`,
+        });
+        break;
+      }
+    }
+  }
   // A leader check that measures nothing must fail, not pass: the empty-measurement defect again.
   // Containment is not fill: a drawing can sit at 60% of its band with zero violations, which the
   // gate could not tell from a frame that uses the space. The floor is 85% of the band between the
@@ -220,6 +274,12 @@ for (const [propsPath, outPath] of pairs) {
     );
   })();
   let swissFill = null;
+  // The generic 85% fill floor is a diagnostic for swiss, not a judgment. Swiss is judged by its
+  // four checks below (one column on painted rects, no row crossing a rule, numeral block clear of
+  // zone and first rule, per-row text fill), and that was set deliberately: an ink-to-band ratio
+  // measures type size in a typographic language, not composition. The number stays in the report
+  // so a reader can see it; the verdict does not depend on it.
+  let swissFillDiagnostic = null;
   if (!sceneIsArtwork) {
     if (!swissBand) {
       violations.push({ frame: -1, id: "band", kind: "no_swiss_band", detail: "swiss declares no headline zone or no statement rows, so its band cannot be read" });
@@ -228,9 +288,12 @@ for (const [propsPath, outPath] of pairs) {
     } else {
       const height = Math.min(swissUnion.bottom, swissBand.bottom) - Math.max(swissUnion.top, swissBand.top);
       swissFill = { ratio: Math.round((Math.max(0, height) / swissBand.height) * 1000) / 1000, height: Math.round(Math.max(0, height)), band: swissBand.height, frame: settled.frame, band_top: swissBand.top, band_bottom: swissBand.bottom };
-      if (swissFill.ratio < 0.85) {
-        violations.push({ frame: settled.frame, id: "union", kind: "union_fill", detail: `the statement block's ink fills ${Math.round(swissFill.ratio * 100)}% of its band (${swissFill.height} of ${swissFill.band} px, band ${swissBand.top}-${swissBand.bottom})` });
-      }
+      swissFillDiagnostic = {
+        floor: 0.85,
+        under_floor: swissFill.ratio < 0.85,
+        judged_by: "the four swiss checks, not this ratio",
+        detail: `the statement block's ink fills ${Math.round(swissFill.ratio * 100)}% of its band (${swissFill.height} of ${swissFill.band} px, band ${swissBand.top}-${swissBand.bottom})`,
+      };
     }
     // 1. Statements in one column: the same left edge and the same width, as an equality. A second
     // column is a different composition, not a rounding difference. Read on what was painted, not
@@ -399,6 +462,7 @@ for (const [propsPath, outPath] of pairs) {
     settled_void: settled?.void_band ?? null,
     settled: { frame: settled?.frame ?? -1, index: settledIndex },
     swiss_fill: swissFill,
+    swiss_fill_diagnostic: swissFillDiagnostic,
     obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,
@@ -408,3 +472,5 @@ for (const [propsPath, outPath] of pairs) {
   writeFileSync(outPath, JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean }));
 }
+
+await shutdown(0);

@@ -1,0 +1,48 @@
+{
+ "language": "whiteboard",
+ "props": "/tmp/params/spr-whiteboard.json",
+ "measure_report": "/tmp/params/rep211-sp-whiteboard.json",
+ "command": "",
+ "frames_total": 1011,
+ "duration_s": 33.7,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement",
+   "text": "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
+   "first_frame": 106,
+   "last_frame": 462,
+   "frames": 357,
+   "available_s": 11.9,
+   "required_s": 11.3,
+   "cjk_chars": 0,
+   "other_chars": 147,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+   "first_frame": 464,
+   "last_frame": 734,
+   "frames": 271,
+   "available_s": 9.03,
+   "required_s": 8.43,
+   "cjk_chars": 0,
+   "other_chars": 104,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة.",
+   "first_frame": 736,
+   "last_frame": 980,
+   "frames": 245,
+   "available_s": 8.17,
+   "required_s": 7.57,
+   "cjk_chars": 0,
+   "other_chars": 91,
+   "verdict": "pass"
+  }
+ ],
+ "under": 0
+}

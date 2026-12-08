@@ -5,17 +5,73 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present } from "../vocabulary/objects.js";
 
 export type BlueprintProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   stepFrames?: number;
 };
 
-type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
+// The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
+// row derivation and the dimension callout both need it, and a second copy would drift.
+// The label band is an output of the text, not a constant: the source's own wording wraps to three
+// lines at the three-column width, and a two-line reserve let the third line run into the callout
+// and the relation runs (2286 label collisions, heat-pump blueprint, rep247). Three lines of 34 plus
+// the 12 px gap under the plate.
+const PLATE_LABEL_INK = 124;
+
+/** How many lines a label takes in a plate of this width. Arabic sets about 13 px a character at
+ *  26 px type, so the plate's inner width gives the characters a line holds. */
+export function labelLines(label: string, charsPerLine: number): number {
+  return Math.max(1, Math.ceil(label.length / Math.max(1, charsPerLine)));
+}
+
+/** The band a label needs: its lines at 26 px type with 1.3 leading, plus the 12 px gap under the
+ *  plate. The line is 38 px, not 34: a four-line label measured 150 px of ink and ran 6 px past a
+ *  band that allowed 34 px a line (spacing set, rep268). */
+export function labelBandFor(lines: number): number {
+  return 12 + 38 * Math.max(1, lines);
+}
+
+export type RowLayout =
+  | { ok: true; plateHeight: number; rowGap: number; rowBands: number[] }
+  | { ok: false; reason: string; needed: number; band: number };
+
+/** Total derivation of a stacked layout: band, per-row label bands and the void floor in, a plate
+ *  height and a row gap out, for any input, or a refusal that names the numbers.
+ *
+ *  The gap never exceeds the void floor less a margin, so the empty strip between two rows stays
+ *  inside the floor. The plate is what remains of the band after the row gaps and the label bands.
+ *  When that leaves less than a plate's minimum, this refuses rather than shaving: a silently
+ *  smaller plate is exactly the class of defect the rule is here to stop. */
+export function deriveRows(input: { band: number; rowBands: number[]; voidFloor: number; minPlate?: number }): RowLayout {
+  const rows = input.rowBands.length;
+  const minPlate = input.minPlate ?? 160;
+  const rowGap = Math.min(Math.max(24, input.voidFloor - 8), Math.round(input.band * 0.1));
+  const bands = input.rowBands.reduce((total, band) => total + band, 0);
+  const gaps = rowGap * Math.max(0, rows - 1);
+  const plateHeight = (input.band - bands - gaps) / rows;
+  if (!Number.isFinite(plateHeight) || plateHeight < minPlate) {
+    const needed = rows * (minPlate + 0) + bands + gaps;
+    return {
+      ok: false,
+      reason:
+        `${rows} rows of ${input.rowBands.map((band) => `${band}`).join("+")} px label bands and ${rowGap} px gaps ` +
+        `leave ${Math.round(plateHeight)} px for a plate in a ${input.band} px band; the minimum is ${minPlate}`,
+      needed,
+      band: input.band,
+    };
+  }
+  return { ok: true, plateHeight, rowGap, rowBands: input.rowBands };
+}
+
+type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity; labelBand: number };
 
 /**
  * Lay the scene out from its own structure. Nodes are ordered by walking the edges, so the drawing
@@ -44,7 +100,11 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const ends = scene.nodes.filter((node) => (degree.get(node.id) ?? 0) <= 1).map((node) => node.id);
   for (const id of [...ends, ...scene.nodes.map((node) => node.id)]) walk(id);
 
-  const columns = order.length > 4 ? 3 : 2;
+  // Three columns from four nodes up, not from five: the title block is a cell on the sheet too, and
+  // at two columns a four-node scene fills the bottom-right cell it needs, which is how the block
+  // came to be painted inside the fourth card (3998 collisions, heat-pump set, 8 December). At three
+  // columns the last row holds the fourth plate and leaves the block's corner free.
+  const columns = order.length >= 4 ? 3 : 2;
   const rows = Math.ceil(order.length / columns);
   const cellW = (sheet.width - 100) / columns;
   // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
@@ -60,11 +120,31 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // Asked why the plates are that size, the answer is the band, the row count and the gap rule; the
   // fill floor is not part of the derivation.
   const BAND = { top: 192, bottom: 1440 };
-  const LABEL_INK = 87; // the label's drawn height under a plate, ink measured on the settled frame
-  const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.1);
-  const ROW_BLOCK = (BAND.bottom - BAND.top - ROW_GAP * (rows - 1)) / rows;
-  const PLATE_H = ROW_BLOCK - LABEL_INK;
-  const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
+  // The plate, the label band and the row gap are one derivation, not three constants: a fixed 87 px
+  // band, a fixed callout block and a fixed row gap were the same mistake three times, a constant
+  // standing where an output belonged. Each row's band is its own tallest label, the gap is the void
+  // floor less a margin, and the plate is whatever remains for the given band and row count.
+  const plateWidth = cellW - 30;
+  const charsPerLine = Math.max(8, Math.floor((plateWidth - 40) / 13));
+  const rowBands: number[] = [];
+  order.forEach((id, index) => {
+    const row = Math.floor(index / columns);
+    rowBands[row] = Math.max(rowBands[row] ?? 0, labelBandFor(labelLines(byId.get(id)?.label ?? "", charsPerLine)));
+  });
+  const bandHeight = BAND.bottom - BAND.top;
+  const layout = deriveRows({ band: bandHeight, rowBands, voidFloor: Math.round(bandHeight * 0.1) });
+  if (!layout.ok) {
+    // Refuse with the numbers rather than shaving the plate to fit: a drawing that silently shrinks
+    // below the minimum is the defect this rule exists to prevent.
+    throw new Error(`blueprint layout refused: ${layout.reason}`);
+  }
+  const PLATE_H = layout.plateHeight;
+  const rowTops: number[] = [];
+  let cursor = BAND.top;
+  for (let row = 0; row < rows; row += 1) {
+    rowTops[row] = cursor;
+    cursor += PLATE_H + (layout.rowBands[row] ?? 0) + layout.rowGap;
+  }
   return order.map((id, index) => {
     const node = byId.get(id)!;
     const column = index % columns;
@@ -75,25 +155,33 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       note: node.note,
       object: node.object,
       x: sheet.left + 50 + column * cellW,
-      y: sheet.top + 72 + row * cellH,
+      y: rowTops[row] ?? BAND.top,
       w: cellW - 30,
       h: PLATE_H,
       quantity: node.quantity,
+      labelBand: layout.rowBands[row] ?? PLATE_LABEL_INK,
     };
   });
 }
 
+/** A share's fraction, read from the unit the source states: a percent is a hundredth, and a
+ *  quantity the source already states as a fraction of the whole is used as it stands. Dividing 0.5
+ *  by a hundred drew half of a whole as nothing. */
+function shareFraction(quantity: { value: number; unit: string }): number {
+  return /percent|٪|%/.test(quantity.unit) ? quantity.value / 100 : quantity.value;
+}
+
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
-function drawingFor(object: string | undefined, fraction?: number) {
+function drawingFor(object: string | undefined, fraction?: number, count?: number, fraction2?: number) {
   try {
-    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
+    return present(object ?? "plate", "line", "rest", { fraction, count, fraction2 }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
 }
 
-export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
+export function Blueprint({ scene, stepFrames = 24, captionSchedule }: BlueprintProps) {
   const frame = useCurrentFrame();
   const t = tokens("blueprint");
   const ink = t.ink;
@@ -198,6 +286,13 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             // Two plates in one column are joined by a run down the side of the column, not between
             // them: the label band under the upper plate spans its full width, so any gutter inside
             // that width puts the vertical run through the words.
+            // A last-row plate has no row gap under it: dropping the cross-run below its callout
+            // left the band (1460 in a band that ends at 1440, heat-pump blueprint, frame 58,
+            // rep241). The run takes its y from the row the plate is in, so a middle-row plate
+            // drops below its callout and a last-row plate goes up through the gap above its row.
+            const bandBottom = sheet.top + 72 + sheet.height - 82;
+            const idealCross = fromPlate.y + fromPlate.h + fromPlate.labelBand + 20;
+            const crossY = idealCross > bandBottom - 40 ? fromPlate.y - 60 : idealCross;
             const sameColumn = Math.abs(fromPlate.x - toPlate.x) < 2;
             const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
             // The gutter clears the plates' label boxes, which are wider than the plates' edges:
@@ -221,8 +316,8 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
                     // ink at x 525. Dropping at the edge itself clears both plates and both label
                     // bands, and the cross-run stays below them.
                     [goesRight ? aRight : fromPlate.x, midA],
-                    [goesRight ? aRight : fromPlate.x, fromPlate.y + fromPlate.h + 104],
-                    [goesRight ? toPlate.x : bRight, fromPlate.y + fromPlate.h + 104],
+                    [goesRight ? aRight + 20 : fromPlate.x, crossY],
+                    [goesRight ? toPlate.x : bRight + 20, crossY],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
@@ -277,7 +372,26 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             }}
           >
             <Primitives
-              primitives={drawingFor(item.object, scale)}
+              primitives={drawingFor(
+                item.object,
+                // A glyph that carries a value draws to that value, not to the entrance's progress:
+                // a share fills its whole by its own number, and a curve rises to its own height
+                // against the largest value that shares its metric. Both still grow with the draw,
+                // so a plate does not appear with a finished glyph.
+                item.object === "share" && item.quantity
+                  ? Math.min(1, Math.max(0, shareFraction(item.quantity))) * scale
+                  : item.object === "comparison" && item.quantity
+                    ? Math.min(1, Math.max(0, shareFraction(item.quantity))) * scale
+                  : item.object === "curve" && item.quantity
+                    ? Math.max(0.15, item.quantity.value / Math.max(1e-6, metrics.get(item.quantity.metric) ?? item.quantity.value)) * scale
+                    : scale,
+                // A count is counted: four is four strokes.
+                item.object === "tally" && item.quantity ? item.quantity.value : undefined,
+                // A comparison draws its second value in the same frame, against the same whole.
+                item.object === "comparison" && item.quantity && item.quantity.value_second !== undefined && item.quantity.value_second !== null
+                  ? Math.min(1, Math.max(0, shareFraction({ value: item.quantity.value_second, unit: item.quantity.unit }))) * scale
+                  : undefined,
+              )}
               left={0}
               top={0}
               size={size}
@@ -289,51 +403,6 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         );
       })}
 
-      {/* A dimension only where the content has a measurement. The bar is scaled against nodes that
-          share its metric and the callout states the value with its unit; no millimetres are invented
-          for a subject that has no physical size. Numbers are isolated so Arabic text and a Latin
-          range do not reorder each other. */}
-      {placements.map((item, index) => {
-        if (!item.quantity) return null;
-        const p = progress(frame, 70 + index * 6, 20);
-        if (p <= 0) return null;
-        const max = metrics.get(item.quantity.metric) ?? item.quantity.value;
-        const width = 60 + (item.quantity.value / Math.max(1, max)) * (item.w - 120);
-        const rtl = /[\u0600-\u06FF]/.test(item.quantity.scope);
-        return (
-          <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
-            <svg width={item.w} height={14} style={{ display: "block" }}>
-              {/* Witness lines drop from the plate edge; the dimension line runs between them with
-                  arrowheads at both ends. */}
-              <line x1={0} y1={0} x2={0} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
-              <line x1={0} y1={7} x2={width * p} y2={7} stroke={t.signal} strokeWidth={t.stroke.hair} />
-              {p >= 1 ? (
-                <>
-                  <polygon points={`0,7 10,3 10,11`} fill={t.signal} />
-                  <polygon points={`${width},7 ${width - 10},3 ${width - 10},11`} fill={t.signal} />
-                  <line x1={width} y1={0} x2={width} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
-                </>
-              ) : null}
-            </svg>
-            <div
-              style={{
-                marginTop: 6,
-                fontFamily: fontFor("blueprint", item.quantity.unit),
-                fontSize: 20,
-                lineHeight: 1.25,
-                color: t.signal,
-                direction: rtl ? "rtl" : "ltr",
-                unicodeBidi: "plaintext",
-                textAlign: rtl ? "right" : "left",
-              }}
-            >
-              {`\u2066${item.quantity.value} ${
-                item.quantity.value === 1 ? item.quantity.unit.replace(/s$/, "") : item.quantity.unit
-              }\u2069`}
-            </div>
-          </div>
-        );
-      })}
 
       {/* Leaders: a drafting tick from each plate's lower edge to the label that names it, so the
           label is attached to its element the way a technical drawing attaches a callout. */}
@@ -458,9 +527,14 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
 
       {/* The one sentence of explanation, in the drafting voice. */}
       {(() => {
-        const p = progress(frame, 96, 22);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("blueprint", scene.statements, scene.nodes.length, stepFrames ?? 19)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const p = progress(frame, segment ? segment.from : 96, 22);
         if (p <= 0) return null;
-        const line = scene.statements[0] ?? "";
+        const line = segment ? segment.text : scene.statements[0] ?? "";
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

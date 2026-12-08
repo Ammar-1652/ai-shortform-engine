@@ -16,12 +16,13 @@
         "unit": "satellites",
         "value": 4,
         "scope": "minimum for a three-dimensional fix, per the interface specification",
-        "comparison": "minimum"
+        "comparison": "minimum",
+        "unit_ar": "أقمار"
       },
       "evidence": [
         1
       ],
-      "object": "unit"
+      "object": "tally"
     },
     {
       "id": "clocks",
@@ -35,7 +36,8 @@
         "unit": "clocks",
         "value": 1,
         "scope": "one per satellite in this explanation",
-        "comparison": "exact"
+        "comparison": "exact",
+        "unit_ar": "ساعة ذرية"
       },
       "evidence": [
         0,
@@ -53,7 +55,7 @@
       "evidence": [
         0
       ],
-      "object": "plate"
+      "object": "signal"
     },
     {
       "id": "offset",
@@ -67,12 +69,13 @@
         "unit": "microseconds per day",
         "value": 38,
         "scope": "on-orbit clock relative to a ground clock",
-        "comparison": "approximate"
+        "comparison": "approximate",
+        "unit_ar": "ميكروثانية يوميا"
       },
       "evidence": [
         0
       ],
-      "object": "bar"
+      "object": "rate"
     },
     {
       "id": "fix",
@@ -85,7 +88,7 @@
         0,
         1
       ],
-      "object": "receiver"
+      "object": "position"
     }
   ],
   "edges": [

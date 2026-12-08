@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "e1da3535734c3f941711c5f1379a6291637db4d7f373a4deb5a8abd0fdc33786";
+export const SPACING_SCENE_SHA256 = "d29223245ce66b007d178e6742761820ac88466f12364f3db313883fe377a90c";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -34,7 +34,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one hour",
       "style": "number",
-      "object": "bar",
+      "object": "share",
       "role": "quantity",
       "evidence": [
         0
@@ -46,7 +46,10 @@ export const SPACING_SCENE: Scene = {
         "unit": "share of original",
         "value": 0.5,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
-        "comparison": "approximate"
+        "comparison": "approximate",
+        "unit_ar": "من الأصل",
+        "value_max": null,
+        "value_second": null
       }
     },
     {
@@ -55,7 +58,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one month",
       "style": "number",
-      "object": "bar",
+      "object": "share",
       "role": "quantity",
       "evidence": [
         0
@@ -67,28 +70,34 @@ export const SPACING_SCENE: Scene = {
         "unit": "share of original",
         "value": 0.2,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
-        "comparison": "approximate"
+        "comparison": "approximate",
+        "unit_ar": "من الأصل",
+        "value_max": null,
+        "value_second": null
       }
     },
     {
       "id": "meta",
-      "label": "839 قياسا",
+      "label": "التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو",
       "kind": "measurement",
-      "semantic_role": "pooled evidence for spacing",
+      "semantic_role": "recall after spaced versus massed study",
       "style": "number",
-      "object": "tally",
+      "object": "comparison",
       "role": "quantity",
       "evidence": [
         1
       ],
-      "note": "839 assessments",
+      "note": "47.3% recall after spaced study against 36.7% after massed study",
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "recall after spaced versus massed study",
         "unit": "percent recall",
         "value": 47.3,
         "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
-        "comparison": "spaced versus massed"
+        "comparison": "spaced versus massed",
+        "unit_ar": "بالمئة تذكر",
+        "value_max": null,
+        "value_second": 36.7
       }
     },
     {
@@ -109,7 +118,10 @@ export const SPACING_SCENE: Scene = {
         "unit": "percent of the test delay",
         "value": 20.0,
         "scope": "1,354 participants; about 20-40% of a one-week delay, 5-10% of a one-year delay",
-        "comparison": "range 20-40%"
+        "comparison": "range 20-40%",
+        "unit_ar": "بالمئة من مدة التأجيل",
+        "value_max": 40.0,
+        "value_second": null
       }
     }
   ],

@@ -1,0 +1,48 @@
+{
+ "language": "swiss-motion",
+ "props": "/tmp/params/gpsr-swiss-motion.json",
+ "measure_report": "/tmp/params/rep211-gps-swiss-motion.json",
+ "command": "",
+ "frames_total": 564,
+ "duration_s": 18.8,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement-0",
+   "text": "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+   "first_frame": 0,
+   "last_frame": 563,
+   "frames": 564,
+   "available_s": 18.8,
+   "required_s": 3.7,
+   "cjk_chars": 0,
+   "other_chars": 33,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement-1",
+   "text": "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+   "first_frame": 0,
+   "last_frame": 563,
+   "frames": 564,
+   "available_s": 18.8,
+   "required_s": 4.7,
+   "cjk_chars": 0,
+   "other_chars": 48,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement-2",
+   "text": "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين.",
+   "first_frame": 0,
+   "last_frame": 563,
+   "frames": 564,
+   "available_s": 18.8,
+   "required_s": 4.43,
+   "cjk_chars": 0,
+   "other_chars": 44,
+   "verdict": "pass"
+  }
+ ],
+ "under": 0
+}

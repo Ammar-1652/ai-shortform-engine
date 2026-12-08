@@ -5,12 +5,15 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneNode } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type IsometricProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   /** Screen scale: px per world unit. */
   scale?: number;
@@ -72,7 +75,7 @@ function drawingFor(object: string | undefined, fraction?: number) {
   }
 }
 
-export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProps) {
+export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule }: IsometricProps) {
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
@@ -122,6 +125,27 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
     return context.measureText(text).width;
   };
   const LABEL_ALLOWANCE = LEAD_GAP + Math.max(...blocks.map((block) => labelWidth(block.label))) + 16;
+  // A label wraps inside the frame instead of running past it: the type is drawn at 34 px and does
+  // not scale with the drawing, so a long label left the frame at the right edge while the blocks
+  // shrank to fit (iso-infographic, spacing set: "التذكر ... مقابل 36.7% مع الح" clipped mid-word).
+  const FRAME_WIDTH = 1080;
+  const FRAME_MARGIN = 84;
+  const wrapLabel = (text: string, maxWidth: number): string[] => {
+    const width = Math.max(120, maxWidth);
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (labelWidth(next) <= width || !line) line = next;
+      else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
 
   const centre = { x: 220, y: 800 };
   // Fit the diagram inside the frame. The grid is laid out from a fixed centre, so a five-station
@@ -328,7 +352,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
                 fill={t.ink}
                 direction={rtl ? "rtl" : "ltr"}
               >
-                {block.label}
+                {wrapLabel(block.label, rtl ? labelX - FRAME_MARGIN : FRAME_WIDTH - FRAME_MARGIN - labelX).map((line, lineIndex) => (
+                  <tspan key={`line-${lineIndex}`} x={labelX} dy={lineIndex === 0 ? 0 : 40}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             </g>
           );
@@ -404,11 +432,16 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
       })()}
       {/* Closing statement at the foot, ink on ground. */}
       {(() => {
-        const reveal = progress(frame, 30 + blocks.length * 8, 20);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("iso-infographic", scene.statements, scene.nodes.length, stepFrames ?? 19)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const reveal = progress(frame, segment ? segment.from : 30 + blocks.length * 8, 20);
         if (reveal <= 0) return null;
         // The caption carries both sources the scene draws from, so it is the first statement in
         // the content set: one caption that accounts for every node, not one source per stem.
-        const line = scene.statements[0] ?? scene.subtitle ?? "";
+        const line = segment ? segment.text : scene.statements[0] ?? scene.subtitle ?? "";
         if (!line) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (

@@ -146,3 +146,36 @@ def test_python_and_typescript_agree_on_the_archetypes() -> None:
     registry = source.split("export const ARCHETYPES", 1)[1].split("\n};", 1)[0]
     declared = set(re.findall(r"^  ([a-z]+): \{$", registry, flags=re.MULTILINE))
     assert declared == set(OBJECT_ARCHETYPES), f"drifted: {declared ^ set(OBJECT_ARCHETYPES)}"
+
+
+def test_a_label_that_repeats_a_word_is_refused() -> None:
+    """A merge of two phrasings of one fact leaves the word they share twice.
+
+    The heat-pump efficiency label read "3-5 efficiency times efficiency of the gas boiler" in a
+    settled still, and every gate passed it: the number was right, the words were in the film's
+    language, and nothing compared the label to itself.
+    """
+    with pytest.raises(ValidationError, match="repeats"):
+        SceneNode(
+            id="efficiency", label="\u20663-5\u2069 كفاءة أضعاف كفاءة غلاية الغاز", kind="quantity",
+            semantic_role="efficiency against a natural gas boiler", style="number", object="interval",
+            evidence=[0],
+            quantity=SceneQuantity(metric="efficiency", unit="times", value=3, scope="s", comparison="c"),
+        )
+
+
+def test_a_label_with_one_number_twice_is_refused() -> None:
+    """The other shape of a concatenation: two sentences about the same number, printed as one."""
+    with pytest.raises(ValidationError, match="twice"):
+        SceneNode(
+            id="share", label="نحو \u206610\u2069% من التدفئة العالمية، و\u206610\u2069 بالمئة منها", kind="quantity",
+            semantic_role="share of global space heating", style="number", object="share", evidence=[0],
+            quantity=SceneQuantity(metric="share", unit="percent", value=10, scope="s", comparison="c"),
+        )
+
+
+def test_the_heat_pump_labels_say_each_fact_once() -> None:
+    """The real content set, checked against the rule the still taught."""
+    root, module = _generator()
+    scene = _scene(root, module, "configs/editorial/visual-language-heatpump-v1.json")
+    assert len(scene.nodes) == 4

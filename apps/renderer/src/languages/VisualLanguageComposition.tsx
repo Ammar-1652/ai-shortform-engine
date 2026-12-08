@@ -36,7 +36,7 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
     throw new Error(`visual language not implemented: ${language}`);
   }
   if (language === "pictogram-motion") {
-    const pictogramProps: PictogramProps = { scene, beatFrames };
+    const pictogramProps: PictogramProps = { scene, beatFrames, captionSchedule };
     return (
       <AbsoluteFill>
         <Pictogram {...pictogramProps} />
@@ -44,7 +44,7 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
     );
   }
   if (language === "blueprint") {
-    const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames };
+    const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
       <AbsoluteFill>
         <Blueprint {...blueprintProps} />
@@ -60,7 +60,7 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
     );
   }
   if (language === "iso-infographic") {
-    const isoProps: IsometricProps = { scene, stepFrames: beatFrames };
+    const isoProps: IsometricProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
       <AbsoluteFill>
         <Isometric {...isoProps} />
@@ -68,7 +68,7 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
     );
   }
   if (language === "whiteboard") {
-    const whiteboardProps: WhiteboardProps = { scene, stepFrames: beatFrames };
+    const whiteboardProps: WhiteboardProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
       <AbsoluteFill>
         <Whiteboard {...whiteboardProps} />

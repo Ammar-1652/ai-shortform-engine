@@ -1,0 +1,48 @@
+{
+ "language": "dark-keynote",
+ "props": "/tmp/params/gpsr-dark-keynote.json",
+ "measure_report": "/tmp/params/rep210-gps-dark-keynote.json",
+ "command": "",
+ "frames_total": 564,
+ "duration_s": 18.8,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement",
+   "text": "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+   "first_frame": 96,
+   "last_frame": 223,
+   "frames": 128,
+   "available_s": 4.27,
+   "required_s": 3.7,
+   "cjk_chars": 0,
+   "other_chars": 33,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+   "first_frame": 225,
+   "last_frame": 382,
+   "frames": 158,
+   "available_s": 5.27,
+   "required_s": 4.7,
+   "cjk_chars": 0,
+   "other_chars": 48,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين.",
+   "first_frame": 384,
+   "last_frame": 533,
+   "frames": 150,
+   "available_s": 5.0,
+   "required_s": 4.43,
+   "cjk_chars": 0,
+   "other_chars": 44,
+   "verdict": "pass"
+  }
+ ],
+ "under": 0
+}

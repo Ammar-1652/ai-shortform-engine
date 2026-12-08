@@ -122,6 +122,24 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 3, exit: 1 },
   },
+  rate: {
+    id: "rate",
+    semantic_role: "a quantity accumulating at a constant rate",
+    states: ["rest", "active", "measured"],
+    // A straight line at constant slope over a time axis, with an arrowhead where it leaves the
+    // frame. A falling curve said the offset decays to zero; a constant offset does not decay, and a
+    // glyph that says otherwise asserts something false about the number it encodes.
+    base: [
+      { shape: "line", x1: 14, y1: 86, x2: 90, y2: 86 },
+      { shape: "line", x1: 14, y1: 86, x2: 14, y2: 16 },
+      { shape: "line", x1: 30, y1: 86, x2: 30, y2: 82 },
+      { shape: "line", x1: 52, y1: 86, x2: 52, y2: 82 },
+      { shape: "line", x1: 74, y1: 86, x2: 74, y2: 82 },
+      { shape: "path", d: "M 16 82 L 86 26" },
+      { shape: "path", d: "M 78 27 L 86 26 L 84 34" },
+    ],
+    envelope: { entrance: 2, hold: 4, exit: 1 },
+  },
   curve: {
     id: "curve",
     semantic_role: "a measured change over a span",
@@ -202,6 +220,61 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 2, exit: 1 },
   },
+  position: {
+    id: "position",
+    semantic_role: "a place inside a bounded area",
+    states: ["rest", "active", "highlighted"],
+    // A bounded area with one marked point in it. A handset with waves was read as a phone, not as
+    // where the phone is: the fact is a location, so the drawing has to show a place in a frame.
+    base: [
+      { shape: "rect", x: 6, y: 14, w: 88, h: 72 },
+      { shape: "circle", cx: 62, cy: 44, r: 7, fill: true },
+      { shape: "line", x1: 62, y1: 26, x2: 62, y2: 62 },
+      { shape: "line", x1: 44, y1: 44, x2: 80, y2: 44 },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
+  comparison: {
+    id: "comparison",
+    semantic_role: "two parts of the same whole, compared",
+    states: ["rest", "active", "highlighted", "measured"],
+    // One frame is the whole, and both values fill it: a card whose label compares 47.3% with 36.7%
+    // drew a single share, so it drew half its own sentence. The two fills share the frame, so the
+    // comparison is the drawing.
+    base: [
+      { shape: "rect", x: 0, y: 14, w: 100, h: 32 },
+      { shape: "rect", x: 0, y: 14, w: 100, h: 32, fill: true },
+      { shape: "rect", x: 0, y: 54, w: 100, h: 32 },
+      { shape: "rect", x: 0, y: 54, w: 100, h: 32, fill: true },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
+  share: {
+    id: "share",
+    semantic_role: "a part of a whole, measured against the whole",
+    states: ["rest", "active", "highlighted", "measured"],
+    // A 100% frame with the filled portion inside it. The frame is the whole, so a reader can see
+    // what the number is a fraction of: a bar alone was read as 39% of its card under a label that
+    // said 10%. Both share facts use this one grammar, so 10% and 60% are comparable drawings.
+    base: [
+      { shape: "rect", x: 0, y: 25, w: 100, h: 50 },
+      { shape: "rect", x: 0, y: 25, w: 100, h: 50, fill: true },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
+  transfer: {
+    id: "transfer",
+    semantic_role: "a quantity moved across a boundary",
+    states: ["rest", "active", "highlighted"],
+    // A solid arrow through a wall. It carries no terminals and no junction dot, so it cannot be
+    // read as another relation: the sheet's relations are dashed, join two plates and meet a dot.
+    base: [
+      { shape: "line", x1: 50, y1: 6, x2: 50, y2: 94 },
+      { shape: "path", d: "M 6 50 H 94" },
+      { shape: "path", d: "M 80 40 L 94 50 L 80 60" },
+    ],
+    envelope: { entrance: 12, hold: 40, exit: 0 },
+  },
   plate: {
     id: "plate",
     semantic_role: "a surface that carries a label",
@@ -229,7 +302,7 @@ export function present(
   archetypeId: string,
   style: PresentationStyle,
   state: ObjectState = "rest",
-  options: { fraction?: number } = {},
+  options: { fraction?: number; count?: number; fraction2?: number } = {},
 ): Presentation {
   const archetype = ARCHETYPES[archetypeId];
   if (!archetype) throw new Error(`unknown archetype: ${archetypeId}`);
@@ -239,7 +312,17 @@ export function present(
   // A magnitude draws to a fraction of its own scale, about its own baseline, so two values of the
   // same metric are different drawings rather than the same shape with different numbers.
   const base =
-    archetypeId === "bar" && options.fraction !== undefined ? scaleBar(archetype.base, options.fraction) : archetype.base;
+    archetypeId === "tally" && options.count !== undefined
+      ? tallyMarks(options.count)
+      : archetypeId === "bar" && options.fraction !== undefined
+        ? scaleBar(archetype.base, options.fraction)
+        : archetypeId === "curve" && options.fraction !== undefined
+          ? scaleCurve(archetype.base, options.fraction)
+          : archetypeId === "share" && options.fraction !== undefined
+            ? scaleShare(archetype.base, options.fraction)
+            : archetypeId === "comparison" && options.fraction !== undefined
+              ? scaleComparison(archetype.base, options.fraction, options.fraction2 ?? 0)
+            : archetype.base;
   return {
     archetype: archetypeId,
     style,
@@ -247,6 +330,67 @@ export function present(
     primitives: transform(base, style, state),
     envelope: archetype.envelope,
   };
+}
+
+/** A count draws itself: four strokes for four, a strike through each completed five.
+ *
+ *  The tally was a fixed five-mark drawing, so a card whose label said four printed the mark for
+ *  five. A count that cannot take the count is decoration.
+ */
+function tallyMarks(count: number): Primitive[] {
+  const whole = Math.max(0, Math.floor(count));
+  const groups = Math.floor(whole / 5);
+  const rest = whole % 5;
+  const out: Primitive[] = [];
+  let x = 10;
+  const top = 22;
+  const bottom = 78;
+  for (let g = 0; g < groups; g += 1) {
+    for (let i = 0; i < 4; i += 1) out.push({ shape: "line", x1: x + i * 12, y1: top, x2: x + i * 12, y2: bottom });
+    out.push({ shape: "path", d: `M ${x - 5} ${bottom - 8} L ${x + 41} ${top + 8}` });
+    x += 54;
+  }
+  for (let i = 0; i < rest; i += 1) out.push({ shape: "line", x1: x + i * 12, y1: top, x2: x + i * 12, y2: bottom });
+  out.push({ shape: "line", x1: 4, y1: bottom + 8, x2: 96, y2: bottom + 8 });
+  return out;
+}
+
+/** A curve draws to a fraction of its own height, about its own baseline. */
+function scaleCurve(base: Primitive[], fraction: number): Primitive[] {
+  const f = Math.max(0, Math.min(1, fraction));
+  return base.map((primitive) => {
+    if (primitive.shape === "path" && primitive.d.includes("C")) {
+      // The plotted curve is the only cubic path: squash it about the baseline at y 84.
+      const scaled = primitive.d.replace(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g, (m, a, b) => {
+        const y = 84 - (84 - Number(b)) * f;
+        return `${a} ${Math.round(y * 100) / 100}`;
+      });
+      return { ...primitive, d: scaled };
+    }
+    return primitive;
+  });
+}
+
+/** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */
+/** Fill both bars of a comparison to their own fractions, leaving both frames whole. */
+export function scaleComparison(base: Primitive[], first: number, second: number): Primitive[] {
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  let index = 0;
+  return base.map((primitive) => {
+    if (primitive.shape === "rect" && primitive.fill) {
+      const width = primitive.w * clamp(index === 0 ? first : second);
+      index += 1;
+      return { ...primitive, w: width };
+    }
+    return primitive;
+  });
+}
+
+export function scaleShare(base: Primitive[], fraction: number): Primitive[] {
+  const filled = Math.max(0, Math.min(1, fraction));
+  return base.map((primitive) =>
+    primitive.shape === "rect" && primitive.fill ? { ...primitive, w: primitive.w * filled } : primitive,
+  );
 }
 
 /** Shorten the bar's column to a fraction of its height, keeping its baseline where it is. */
@@ -265,10 +409,10 @@ function transform(base: Primitive[], style: PresentationStyle, state: ObjectSta
   const emphasised = state === "active" || state === "highlighted";
   switch (style) {
     case "line":
-      // Outline only: strokes, no fills, the label kept as a slot.
-      return base.map((item) => ("fill" in item || item.shape === "rect" || item.shape === "circle" || item.shape === "path"
-        ? { ...item, fill: false }
-        : item));
+      // Outline only, except the regions an archetype declares as filled: a share's portion is ink
+      // inside its frame and the value is the ink. Stripping the fill left a divider, and the reader
+      // had to guess which side of it was the quantity - on a 10% card a wrong guess reads 90%.
+      return base.map((item) => ("fill" in item ? { ...item, fill: item.fill === true } : item));
     case "pictogram":
       // Flat silhouette: closed shapes filled, and a stroke becomes a ribbon so a pictogram reads as
       // a solid mark rather than a hairline.
