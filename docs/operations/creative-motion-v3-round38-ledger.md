@@ -2280,3 +2280,17 @@ has to say so per language next to each receipt.
 Receipts re-issued after the fixes: GPS swiss `f4092e67` (sha `9c00236720a1`), GPS whiteboard
 `6c96a16f` (sha `676b111ea07e`), spacing swiss `8773d7d0` (sha `3e04f613cc44`), spacing whiteboard
 `be2b7853` (sha `3063727f5160`).
+
+## 10.16 Every receipt now binds the code that produced its film
+
+The caption contract changed renderer files, so the receipts issued before it no longer bound the
+current renderer dependency hash. Rather than leave eight receipts describing an older renderer,
+all eight films were re-rendered and re-issued: GPS iso `d5ce2ba1`, keynote `b468b5c0`, blueprint
+`5b1668f8`, pictogram `c2637eb8`; spacing iso `0fcdf029`, keynote `e1425763`, blueprint `a7c6926d`,
+pictogram `1e64bcdc`. Each verifies at 182 measured frames against the MP4 on disk. The renders are
+deterministic: eight of the twelve MP4 hashes are unchanged from the earlier run of the same
+content set, which is the check that the caption work did not quietly alter films it did not
+touch.
+
+The twelve contact sheets under `docs/operations/assets/round39/` were regenerated from these
+renders and are current.
