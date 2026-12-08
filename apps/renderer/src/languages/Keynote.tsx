@@ -143,11 +143,12 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                 style={{
                   fontFamily: t.fontLatin,
                   fontSize: 13,
-                  letterSpacing: "0.02em",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
                   color: t.quiet,
                 }}
               >
-                {`${node.id}.app`}
+                {node.id}
               </div>
             </div>
             <div
@@ -201,7 +202,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                     color: isSubject ? accent : t.ink,
                   }}
                 >
-                  {node.value ?? ""}
+                  {typeof node.value === "number" ? String(node.value).padStart(2, "0") : ""}
                 </div>
                 <div
                   style={{

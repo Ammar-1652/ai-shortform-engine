@@ -34,7 +34,7 @@ CAPTION_REGIONS = {
     "whiteboard": [{"left": 84, "top": 1544, "width": 912, "height": FRAME_H - SAFE - 1544}],
     "iso-infographic": [{"left": 84, "top": 1440, "width": 912, "height": FRAME_H - SAFE - 1440}],
     "dark-keynote": [{"left": 96, "top": 1440, "width": 888, "height": FRAME_H - SAFE - 1440}],
-    "blueprint": [{"left": 124, "top": 1500, "width": 836, "height": FRAME_H - SAFE - 1500}],
+    "blueprint": [{"left": 124, "top": 1440, "width": 836, "height": FRAME_H - SAFE - 1440}],
     "pictogram-motion": [{"left": 96, "top": 1320, "width": 888, "height": FRAME_H - SAFE - 1320}],
 }
 

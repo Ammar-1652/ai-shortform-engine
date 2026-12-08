@@ -2390,3 +2390,31 @@ the caption has its own band, and the caption starts 44 px below the sheet insid
 Both films re-rendered and re-issued: GPS blueprint `a8db89ae` (sha `d6eb32fa9e29`), spacing
 blueprint `4b439539` (sha `4c273e201eb6`), 182 frames each. Caption measurement clean on both
 content sets, and `tests/test_visual_language_caption_fit.py` passes (run 12:01, 39.9 s).
+
+## 10.24 The iso pair was receipted across sets, and two labels read as debris
+
+Regenerating the iso props for the final pass, I transposed the two output names: the file named for
+spacing was built from the default GPS scene and the file named for GPS from the spacing scene. The
+films were then rendered from the names rather than from the content, both receipts were issued
+against the crossed pair, and the two iso contact sheets carried the other set's content. The owner
+was sent the swapped spacing sheet and read the GPS title on it. Confirmed by hashing each film
+against the props it was rendered from, and by printing the first statement of each props file.
+
+Corrected: props rebuilt with the right scenes, both films re-rendered (GPS `1aa23277ae5e`, spacing
+`8b481ccecb78`), captions re-measured clean on both sets, receipts re-issued: GPS iso `02a95241`,
+spacing iso `7f228166`, 182 frames each. Sheets regenerated from the corrected films, and the
+spacing sheet now opens on the spacing title. This supersedes the iso receipts in 10.21.
+
+Two more defects in the same pass, both from the owner's pixel inspection:
+
+- dark-keynote: the card title bar read `<node id>.app`, which at contact-sheet scale read as
+  fixture debris. It is now the node id in mono caps (`HOUR`, `CONV`). The corner numerals are the
+  scene's own node order (the node `value`), not debug output; they are now two digits so they read
+  as sequence markers, with the role tag beside them.
+- blueprint: the sheet now ends at 1450 and the caption starts at 1490, so a three-line caption
+  ends near 1680 with about 240 px under it; the rotated `340 mm` label moved 21 px in from the
+  sheet border, clear of the margin.
+
+Receipts after this pass: GPS keynote `81b26a53` (sha `ff80643e9bef`), spacing keynote `8e3f85a2`
+(sha `25865e3657ea`), GPS blueprint `510c8859` (sha `140fa9e61219`), spacing blueprint `0cab6314`
+(sha `c3b8f3bcc53c`), 182 frames each, caption measurement clean on all six pairs (12:08 and 12:09).

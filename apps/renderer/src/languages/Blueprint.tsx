@@ -44,7 +44,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
   const ink = t.ink;
   // 1450 not 1500: the caption below the sheet needs the band the stress fixture occupies, and
   // the drawing gives up the height rather than the caption giving up its type size.
-  const sheet = { left: 84, top: 120, width: 912, height: 1400 };
+  const sheet = { left: 84, top: 120, width: 912, height: 1330 };
 
   const drawn = (index: number) => progress(frame, 6 + index * 8, 20);
 
@@ -152,7 +152,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             <div
               style={{
                 position: "absolute",
-                left: height.line - 84,
+                left: height.line - 63,
                 top: heightMid - 14,
                 width: 60,
                 whiteSpace: "nowrap",
@@ -267,7 +267,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
               position: "absolute",
               left: sheet.left + 40,
               right: 120,
-              top: sheet.top + sheet.height + 44,
+              top: sheet.top + sheet.height + 40,
               opacity: p,
               fontFamily: fontFor("blueprint", line),
               fontSize: 38,
