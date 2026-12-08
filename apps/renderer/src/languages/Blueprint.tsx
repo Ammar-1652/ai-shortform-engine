@@ -102,6 +102,13 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   });
 }
 
+/** A share's fraction, read from the unit the source states: a percent is a hundredth, and a
+ *  quantity the source already states as a fraction of the whole is used as it stands. Dividing 0.5
+ *  by a hundred drew half of a whole as nothing. */
+function shareFraction(quantity: { value: number; unit: string }): number {
+  return /percent|٪|%/.test(quantity.unit) ? quantity.value / 100 : quantity.value;
+}
+
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
 function drawingFor(object: string | undefined, fraction?: number, count?: number) {
@@ -310,7 +317,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                 // against the largest value that shares its metric. Both still grow with the draw,
                 // so a plate does not appear with a finished glyph.
                 item.object === "share" && item.quantity
-                  ? Math.min(1, Math.max(0, item.quantity.value / 100)) * scale
+                  ? Math.min(1, Math.max(0, shareFraction(item.quantity))) * scale
                   : item.object === "curve" && item.quantity
                     ? Math.max(0.15, item.quantity.value / Math.max(1e-6, metrics.get(item.quantity.metric) ?? item.quantity.value)) * scale
                     : scale,
