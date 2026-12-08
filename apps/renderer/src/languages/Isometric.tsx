@@ -95,9 +95,9 @@ function insideFace(point: { x: number; y: number }, polygon: { x: number; y: nu
 }
 
 /** The station number, sized to the face it is set in: the largest size at which both digits stay
- * inside the parallelogram with a margin. It refuses with the face's own measurements rather than
- * drawing something smaller than a legible floor, because a silently shrunken index is the defect
- * this exists to avoid. */
+ * inside the parallelogram with a margin. It returns null when nothing at or above the legible floor
+ * fits, which is what a block mid-entrance looks like - its face is a flat sliver until it has
+ * risen - so the number appears when its face can hold it rather than shrinking below the floor. */
 function indexFit(polygon: { x: number; y: number }[], digits: number, max = 26, margin = 5, floor = 14) {
   const centre = faceCentre(polygon);
   for (let size = max; size >= floor; size -= 1) {
@@ -111,14 +111,7 @@ function indexFit(polygon: { x: number; y: number }[], digits: number, max = 26,
     ];
     if (corners.every((corner) => insideFace(corner, polygon, margin))) return { size, centre };
   }
-  const xs = polygon.map((point) => point.x);
-  const ys = polygon.map((point) => point.y);
-  const width = Math.max(...xs) - Math.min(...xs);
-  const height = Math.max(...ys) - Math.min(...ys);
-  throw new Error(
-    `iso: the station number of ${digits} digits does not fit its left face at ${floor} px or more ` +
-      `(face ${width.toFixed(1)} x ${height.toFixed(1)} px) - the block size or the node count has to change`,
-  );
+  return null;
 }
 
 /** The line drawing of a node's own object; the block carries it on its top face. */
@@ -443,6 +436,21 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               {(() => {
                 const digits = String(blocks.indexOf(block) + 1).padStart(2, "0");
                 const fitted = indexFit(left, digits.length);
+                if (!fitted) {
+                  // A block that has not finished rising has a face too flat to hold its number. The
+                  // number arrives with the face; a settled block that cannot hold it is a layout
+                  // failure, and says so with its own measurements rather than drawing a smaller one.
+                  if (draw >= 0.98) {
+                    const xs = left.map((point) => point.x);
+                    const ys = left.map((point) => point.y);
+                    throw new Error(
+                      `iso: station ${digits} has no room for its number on a settled block ` +
+                        `(face ${(Math.max(...xs) - Math.min(...xs)).toFixed(1)} x ` +
+                        `${(Math.max(...ys) - Math.min(...ys)).toFixed(1)} px)`,
+                    );
+                  }
+                  return null;
+                }
                 return (
                   <text
                     data-obstacle={`index-${block.label}`}
