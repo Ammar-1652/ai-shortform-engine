@@ -125,7 +125,14 @@ for (const [propsPath, outPath] of pairs) {
       const value = caption.text_rect?.top;
       return Number.isFinite(value) ? Math.min(top, value) : top;
     }, Number.POSITIVE_INFINITY);
-    const top = Number.isFinite(headlineBottom) ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
+    // A masthead defines the band's top; a title block that sits inside the drawing does not. The
+    // test is geometric: a headline whose ink starts above the drawn scene is a masthead, and one
+    // that sits within it is part of the artwork. Blueprint's title block lives at the bottom of
+    // its sheet, and treating it as a masthead collapsed the band to nothing (fill 0.0).
+    const headlineTop = (entry.headline_boxes ?? []).reduce((top, box) => Math.min(top, box.top), Number.POSITIVE_INFINITY);
+    const sceneTop = entry.union ? entry.union.top : Number.POSITIVE_INFINITY;
+    const isMasthead = Number.isFinite(headlineBottom) && headlineTop < sceneTop;
+    const top = isMasthead ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
     const bottom = Number.isFinite(captionTop) ? Math.round(captionTop) : fallbackBandBottom;
     return { frame: entry.frame, top, bottom, height: Math.max(1, bottom - top) };
   });
