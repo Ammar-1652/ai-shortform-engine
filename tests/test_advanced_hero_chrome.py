@@ -295,7 +295,7 @@ def _persist_clean_direction(
                                     source_evidence_ids=[graphic_evidence.evidence_id],
                                     semantic_role="first card",
                                     fit="contain",
-                                    source_in_us=500_000,
+                                    source_in_us=1_800_000,
                                     duration_us=2_000_000,
                                     loop=True,
                                     local_start_frame=0,
