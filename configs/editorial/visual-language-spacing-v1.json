@@ -127,12 +127,12 @@
     }
   ],
   "statements_ar": [
-    "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يحتاج المرء نصف الجهد الأصلي، وبعد شهر يبقى نحو الخمس.",
+    "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، والفجوة المثلى 20-40% من مدة التأجيل.",
     "تحليل تلوي لـ Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، التذكر 47.3% مع التكرار المتباعد مقابل 36.7% مع الحشو.",
     "وفي 2008: 1354 مشاركا، وأفضل فجوة بين جلستين نحو 20-40% من مدة التأجيل لأسبوع، وتنزل إلى 5-10% لسنة."
   ],
   "statements_en": [
-    "In 1885 Ebbinghaus measured forgetting: an hour later half the original work was needed again, and after a month about one fifth survived.",
+    "In 1885 Ebbinghaus measured forgetting: half the effort survived an hour, about a fifth a month. Cepeda et al.'s 2006 meta-analysis: 839 assessments in 317 experiments, the best gap 20-40% of the delay.",
     "Cepeda et al.'s 2006 meta-analysis: 839 assessments in 317 experiments, 47.3% recall after spaced study against 36.7% after massed study.",
     "Then 2008: 1,354 participants, with the best gap between two sessions about 20-40% of a one-week delay, falling to 5-10% of a year."
   ],
@@ -143,7 +143,8 @@
   ],
   "statement_evidence": [
     [
-      0
+      0,
+      1
     ],
     [
       1

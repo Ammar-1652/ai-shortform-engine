@@ -151,7 +151,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const BAND_TOP = 240;
   // The band ends where the caption's words begin, which is lower than the region reserved for it:
   // the drawing was fitted to a box that stopped short and left a strip nobody uses.
-  const BAND_BOTTOM = 1596;
+  // The band ends where the combined caption's first line begins: the longer caption reaches
+  // higher up the frame, and a band tuned to the shorter one left the drawing 27.6 px from the
+  // words, under the 72 px standard.
+  const BAND_BOTTOM = 1440;
   const bandW = 1080 - 2 * SAFE;
   const bandH = BAND_BOTTOM - BAND_TOP;
   // The composition is the blocks *and* their labels: the labels hang off the right of the chain,
@@ -403,7 +406,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
       {(() => {
         const reveal = progress(frame, 30 + blocks.length * 8, 20);
         if (reveal <= 0) return null;
-        const line = scene.statements[1] ?? scene.subtitle ?? "";
+        // The caption carries both sources the scene draws from, so it is the first statement in
+        // the content set: one caption that accounts for every node, not one source per stem.
+        const line = scene.statements[0] ?? scene.subtitle ?? "";
         if (!line) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (

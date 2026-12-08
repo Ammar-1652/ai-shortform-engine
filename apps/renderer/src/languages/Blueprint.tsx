@@ -187,7 +187,10 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
             // The gutter clears the plates' label boxes, which are wider than the plates' edges:
             // 15 px put the vertical run inside the label band and the line ended on the words.
-            const GUTTER = 44;
+            // The label's ink, not its box, is what the run has to clear: a short word in a
+            // plate-wide box ends well before the box does, and the ink measurement found the line
+            // 8 px inside it at 44.
+            const GUTTER = 68;
             const gutterA = goesRight ? aRight + GUTTER : fromPlate.x - GUTTER;
             const gutterB = goesRight ? toPlate.x - GUTTER : bRight + GUTTER;
             const pts: Array<[number, number]> =
@@ -364,6 +367,11 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
               left: item.x,
               top: item.y + item.h + 12,
               width: item.w,
+              // The label is right-aligned in an RTL sheet, so its ink sits at the box's right edge
+              // and reaches towards the gutter a relation runs down. The padding holds the ink back
+              // from the edge without narrowing the box and breaking words.
+              paddingLeft: 20,
+              paddingRight: 20,
               display: "flex",
               alignItems: "flex-start",
               justifyContent: rtl ? "flex-end" : "flex-start",
