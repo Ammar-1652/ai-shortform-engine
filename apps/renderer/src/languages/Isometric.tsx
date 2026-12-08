@@ -273,7 +273,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
               textAlign: rtl ? "right" : "left",
             }}
           >
-            {line}
+            <span data-caption-text="statement">{line}</span>
           </div>
         );
       })()}

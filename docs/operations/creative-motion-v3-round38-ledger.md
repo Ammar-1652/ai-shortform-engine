@@ -2245,3 +2245,38 @@ with the wider rows.
 Receipts re-issued for both: GPS swiss `76a06f0e` at 182 frames, MP4 sha256 `5ee59337c298...`;
 spacing swiss `e82abf71` at 182 frames, MP4 sha256 `9f9cc2da1f26...`. Contact sheets for both are
 under `docs/operations/assets/round39/`, regenerated from the new renders.
+
+## 10.15 Caption fit is measured, declared and refused, not eyeballed
+
+Six layouts sized their caption geometry for the short GPS lines, and the longer spacing set
+exposed them one at a time. Fixing that per layout would have left the next content set free to
+rediscover it, so the rule is now the same for every language.
+
+The contract: each layout declares the rect it reserves for its caption, as data in
+`scripts/build_visual_language_props.py` (`captionRegions`), and the caption's text element is
+marked `data-caption-text`. `scripts/measure-visual-language-captions.mjs` mounts the composition
+in the browser through the existing seek harness, reads each caption's drawn rect against its
+declared region, and writes a report with the overflow on each side and the line count. The
+caption must be inside its region, and an element that can clip (overflow not `visible`) must not
+have content larger than its own box. `authorize_visual_language_film` refuses a film whose report
+is for another language or shows any violation, and can refuse a film with no report at all
+(`allow_unverified_caption=False`). `tests/test_visual_language_caption_fit.py` measures all six
+languages against the longest content set we have and asserts containment, so the rule is checked
+rather than remembered.
+
+What the measurement found, before and after (frame 181, spacing set): swiss 6 violations,
+whiteboard 1, iso 2, pictogram 2, keynote 0, blueprint 0; after the fixes, zero in all six. The
+fixes were structural, never a smaller type: swiss captions took two grid rows and a line box of
+1.4 instead of 1.16, and its statement container no longer clips; whiteboard's node boxes gave up
+60 px of height and 40 px of row gap so the caption sits below the grid instead of on top of the
+third row; iso's closing statement is the marked element (the headline had been marked by mistake);
+the pictogram and iso regions were declared where their captions actually sit.
+
+Coverage, stated because it is not uniform: swiss renders all three statements, iso renders
+`statements[1]`, and whiteboard, keynote, blueprint and pictogram each render `statements[0]`. The
+films are not comparable on how much of the content set they carry, and the consolidated document
+has to say so per language next to each receipt.
+
+Receipts re-issued after the fixes: GPS swiss `f4092e67` (sha `9c00236720a1`), GPS whiteboard
+`6c96a16f` (sha `676b111ea07e`), spacing swiss `8773d7d0` (sha `3e04f613cc44`), spacing whiteboard
+`be2b7853` (sha `3063727f5160`).

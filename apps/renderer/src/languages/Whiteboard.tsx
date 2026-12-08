@@ -20,10 +20,12 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   const t = tokens("whiteboard");
   const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 4, rows: 10, margin: 84, gutter: 24 });
   const boxWidth = (grid.width - 88) / 2;
-  const boxHeight = 360;
+  // 300 not 360: with five nodes the third row ran to y 1764 and the caption, pinned below the
+  // grid, was drawn on top of it. The node boxes give up the height so the caption keeps its type.
+  const boxHeight = 300;
   const boxAt = (index: number) => ({
     x: grid.left + (index % 2) * (boxWidth + 88),
-    y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 150),
+    y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 110),
     width: boxWidth,
     height: boxHeight,
   });
@@ -205,18 +207,19 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             style={{
               position: "absolute",
               left: grid.left,
-              top: grid.top + 300 + 2 * (boxHeight + 150) + 46,
+              // Below the last node row, not on it: the caption starts where the grid ends.
+              top: grid.top + 300 + 2 * (boxHeight + 110) + boxHeight + 40,
               width: grid.width,
               opacity: reveal,
               fontFamily: fontFor("whiteboard", line),
               fontSize: 52,
-              lineHeight: 1.1,
+              lineHeight: 1.3,
               color: ink,
               direction: rtl ? "rtl" : "ltr",
               textAlign: rtl ? "right" : "left",
             }}
           >
-            <span style={{ display: "inline-block", borderBottom: `${t.stroke.heavy}px solid ${accent}`, paddingBottom: 8 }}>
+            <span data-caption-text="statement" style={{ display: "inline-block", borderBottom: `${t.stroke.heavy}px solid ${accent}`, paddingBottom: 8 }}>
               {line}
             </span>
           </div>

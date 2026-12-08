@@ -138,7 +138,6 @@ export async function openSeekPage({
     );
     return page.evaluate(() => {
       const root = document.querySelector('[data-creative-diagnostic="root"]');
-      if (!root) return { present: false };
       const describe = (element) => {
         const rect = element.getBoundingClientRect();
         const style = getComputedStyle(element);
@@ -165,8 +164,47 @@ export async function openSeekPage({
           }
         },
       );
+      // Caption fit: every caption text element is measured against the region its layout
+      // declares for it. A layout that draws its caption outside that region, or that lets the
+      // text overflow its own box, shows up here as numbers rather than as a reviewer's glance.
+      const declaredRegions = (window.remotion_inputProps && JSON.parse(window.remotion_inputProps).captionRegions) || [];
+      const captionFit = Array.from(document.querySelectorAll("[data-caption-text]")).map((element) => {
+        const text = element.getBoundingClientRect();
+        const id = element.getAttribute("data-caption-text") ?? "";
+        const declared = declaredRegions.find((entry) => entry.id === id) ?? null;
+        const region = declared
+          ? { left: declared.left, top: declared.top, width: declared.width, height: declared.height,
+              right: declared.left + declared.width, bottom: declared.top + declared.height }
+          : null;
+        const style = getComputedStyle(element);
+        const lineHeight = Number.parseFloat(style.lineHeight) || 0;
+        return {
+          id,
+          text_rect: { left: text.left, top: text.top, width: text.width, height: text.height },
+          region_rect: region ? { left: region.left, top: region.top, width: region.width, height: region.height } : null,
+          declared_region: declared,
+          overflow: region
+            ? {
+                left: Math.max(0, region.left - text.left),
+                right: Math.max(0, text.right - region.right),
+                top: Math.max(0, region.top - text.top),
+                bottom: Math.max(0, text.bottom - region.bottom),
+              }
+            : null,
+          lines: lineHeight > 0 ? Math.round(text.height / lineHeight) : null,
+          overflow_style: style.overflow,
+          scroll_overflow_x: Math.max(0, element.scrollWidth - element.clientWidth),
+          scroll_overflow_y: Math.max(0, element.scrollHeight - element.clientHeight),
+          font_size: style.fontSize,
+        };
+      });
+      if (!root) {
+        // A composition without a diagnostic root still has captions to measure.
+        return { present: false, caption_fit: captionFit };
+      }
       return {
         present: true,
+        caption_fit: captionFit,
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
         caption_boxes: captionBoxes,

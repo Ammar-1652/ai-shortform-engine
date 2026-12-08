@@ -137,7 +137,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
               textAlign: rtl ? "right" : "left",
             }}
           >
-            {line}
+            <span data-caption-text="statement">{line}</span>
           </div>
         );
       })()}

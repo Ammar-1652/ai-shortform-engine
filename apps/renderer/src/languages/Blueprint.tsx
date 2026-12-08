@@ -214,7 +214,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
               textAlign: rtl ? "right" : "left",
             }}
           >
-            {line}
+            <span data-caption-text="statement">{line}</span>
           </div>
         );
       })()}

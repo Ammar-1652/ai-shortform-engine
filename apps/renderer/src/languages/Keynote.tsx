@@ -217,7 +217,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               textAlign: /[\u0600-\u06FF]/.test(line) ? "right" : "left",
             }}
           >
-            {line}
+            <span data-caption-text="statement">{line}</span>
           </div>
         );
       })()}

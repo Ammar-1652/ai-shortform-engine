@@ -1,0 +1,79 @@
+/**
+ * Measure a visual-language film's captions against the regions its layout declares.
+ *
+ * usage: node measure-visual-language-captions.mjs PROPS_JSON OUT_JSON [BROWSER_EXECUTABLE]
+ *
+ * The numbers come from the mounted composition in the browser: each caption text element's
+ * drawn rect against the region named in the props. A caption that draws outside its region is a
+ * violation with pixels attached, and the receipt path refuses a film without a clean report.
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { openSeekPage } from "./creative-seek-harness.mjs";
+
+const args = process.argv.slice(2);
+// The optional browser is the only argument that is not a JSON path.
+const browserExecutable = args.length % 2 === 1 ? args.pop() : "/opt/google/chrome/google-chrome";
+// Each pair is PROPS_JSON OUT_JSON; several languages share one bundle.
+const pairs = [];
+for (let i = 0; i < args.length; i += 2) pairs.push([args[i], args[i + 1]]);
+if (pairs.length === 0 || pairs.some(([, out]) => !out)) {
+  throw new Error("usage: measure-visual-language-captions.mjs PROPS OUT [PROPS OUT ...] [BROWSER]");
+}
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const entryPoint = path.resolve(here, "../src/hero/index.tsx");
+const [{ bundle }, { selectComposition }] = await Promise.all([
+  import("@remotion/bundler"),
+  import("@remotion/renderer"),
+]);
+
+const serveUrl = await bundle({
+  entryPoint,
+  onProgress: () => {},
+  webpackOverride: (config) => {
+    config.resolve = config.resolve ?? {};
+    config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
+    return config;
+  },
+  enableCaching: false,
+});
+for (const [propsPath, outPath] of pairs) {
+  const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
+  const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+  const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+  const frames = [composition.durationInFrames - 1, Math.floor(composition.durationInFrames / 2)];
+  const measured = [];
+  try {
+    for (const frame of frames) {
+      const state = await page.seek(frame);
+      measured.push({ frame, captions: state.caption_fit ?? [] });
+    }
+  } finally {
+    await page.close?.();
+  }
+  const violations = [];
+  for (const entry of measured) {
+    for (const caption of entry.captions) {
+      const overflow = caption.overflow ?? {};
+      const worst = Math.max(overflow.left ?? 0, overflow.right ?? 0, overflow.top ?? 0, overflow.bottom ?? 0);
+      const clips = (caption.overflow_style ?? "visible") !== "visible";
+      const selfOverflow = clips && ((caption.scroll_overflow_x ?? 0) > 0 || (caption.scroll_overflow_y ?? 0) > 0);
+      if (worst > 0.5 || selfOverflow) {
+        violations.push({ frame: entry.frame, id: caption.id, overflow, scroll_x: caption.scroll_overflow_x, scroll_y: caption.scroll_overflow_y });
+      }
+    }
+  }
+  const report = {
+    language: inputProps.language,
+    composition: { width: composition.width, height: composition.height, fps: composition.fps, durationInFrames: composition.durationInFrames },
+    declared_regions: inputProps.captionRegions ?? [],
+    measured,
+    violations,
+    clean: violations.length === 0,
+  };
+  writeFileSync(outPath, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ language: report.language, captions: measured.flatMap((m) => m.captions).length, violations: violations.length, clean: report.clean }));
+}

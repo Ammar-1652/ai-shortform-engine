@@ -142,7 +142,6 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               width: row.width,
               borderTop: `${t.stroke.rule}px solid ${index === activeIndex ? t.ink : t.quiet}`,
               paddingTop: 14,
-              overflow: "hidden",
             }}
           >
             <div
@@ -151,7 +150,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 opacity: reveal,
                 fontFamily: fontFor("swiss-motion", statement),
                 fontSize: t.type.body,
-                lineHeight: 1.16,
+                lineHeight: 1.4,
                 fontWeight: index === activeIndex ? 600 : 400,
                 // A revealed statement has been stated. Quiet grey was the "not yet" state used for
                 // the wrong rows; at 2.88:1 on white it was also a legibility defect.
@@ -160,7 +159,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 textAlign: rtl ? "right" : "left",
               }}
             >
-              {statement}
+              <span data-caption-text={`statement-${index}`} style={{ display: "block", whiteSpace: "pre-wrap" }}>{statement}</span>
             </div>
           </div>
         );

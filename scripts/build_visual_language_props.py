@@ -14,6 +14,30 @@ from clipforge.paths import find_repo_root
 
 DATA = Path("apps/renderer/src/languages/demo-scene.generated.json")
 
+# The rect each layout reserves for its caption, in frame pixels. This is the container the
+# caption's drawn box is measured against: a layout that draws outside it is a plan-time failure,
+# not a reviewer's judgement. Kept here rather than in the components so the declaration is data
+# that a check can read without running the renderer's DOM.
+FRAME_W, FRAME_H, SAFE = 1080, 1920, 72
+SWISS_ROWS = {"margin": 72, "gutter": 20, "rows": 12}
+
+
+def _swiss_row(index: int) -> dict:
+    row_h = (FRAME_H - 2 * SWISS_ROWS["margin"] - (SWISS_ROWS["rows"] - 1) * SWISS_ROWS["gutter"]) / SWISS_ROWS["rows"]
+    top = SWISS_ROWS["margin"] + (6 + index * 2) * (row_h + SWISS_ROWS["gutter"])
+    return {"left": SWISS_ROWS["margin"], "top": round(top, 2),
+            "width": FRAME_W - 2 * SWISS_ROWS["margin"], "height": round(2 * row_h + SWISS_ROWS["gutter"], 2)}
+
+
+CAPTION_REGIONS = {
+    "swiss-motion": [_swiss_row(i) for i in range(3)],
+    "whiteboard": [{"left": 84, "top": 1544, "width": 912, "height": FRAME_H - SAFE - 1544}],
+    "iso-infographic": [{"left": 84, "top": 1240, "width": 912, "height": FRAME_H - SAFE - 1240}],
+    "dark-keynote": [{"left": 96, "top": 900, "width": 888, "height": FRAME_H - SAFE - 900}],
+    "blueprint": [{"left": 124, "top": 1640, "width": 836, "height": FRAME_H - SAFE - 1640}],
+    "pictogram-motion": [{"left": 96, "top": 1320, "width": 888, "height": FRAME_H - SAFE - 1320}],
+}
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -27,6 +51,10 @@ def main() -> int:
     artifact = json.loads((root / args.scene_json).read_text(encoding="utf-8"))
     props = {
         "language": args.language,
+        "captionRegions": [
+            {"id": f"statement-{index}" if len(CAPTION_REGIONS.get(args.language, [])) > 1 else "statement", **region}
+            for index, region in enumerate(CAPTION_REGIONS.get(args.language, []))
+        ],
         "beatFrames": args.beat_frames,
         "showGrid": True,
         "scene": artifact["scene"],
