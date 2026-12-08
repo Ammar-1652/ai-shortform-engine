@@ -25,7 +25,7 @@ if (pairs.length === 0 || pairs.some(([, out]) => !out)) {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const entryPoint = path.resolve(here, "../src/hero/index.tsx");
-const [{ bundle }, { selectComposition }] = await Promise.all([
+const [{ bundle }, { selectComposition, openBrowser }] = await Promise.all([
   import("@remotion/bundler"),
   import("@remotion/renderer"),
 ]);
@@ -40,6 +40,18 @@ const serveUrl = await bundle({
   },
   enableCaching: false,
 });
+// One browser for the whole run, closed before the process exits. Every page reopen used to
+// create its own browser and nothing closed them: the report was written, then the process sat on
+// live Chrome children until it was killed, leaving orphans that starved the next run.
+const browser = await openBrowser("chrome", { browserExecutable });
+let exiting = false;
+const shutdown = async (code) => {
+  if (exiting) return;
+  exiting = true;
+  try { await browser.close({ silent: true }); } catch { /* the report is already on disk */ }
+  process.exit(code);
+};
+
 for (const [propsPath, outPath] of pairs) {
   const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
@@ -48,7 +60,7 @@ for (const [propsPath, outPath] of pairs) {
   // frames, and a frame whose page died is retried once on a fresh page, so a crash costs one frame
   // instead of the film.
   const chunkSize = Number(process.env.CLIPFORGE_MEASURE_CHUNK ?? 0);
-  let page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+  let page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
   // Every frame, not a sample. Two frames (the middle and the last) passed a caption that left its
   // region on every frame in between, and an empty violations array then read as clean evidence.
   const frames = Array.from({ length: composition.durationInFrames }, (_, index) => index);
@@ -57,7 +69,7 @@ for (const [propsPath, outPath] of pairs) {
     for (const frame of frames) {
       if (chunkSize > 0 && frame > 0 && frame % chunkSize === 0) {
         await page.close?.();
-        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
       }
       let state;
       try {
@@ -65,7 +77,7 @@ for (const [propsPath, outPath] of pairs) {
       } catch (error) {
         console.warn(`frame ${frame}: ${error.message}; reopening the page once`);
         await page.close?.();
-        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
         state = await page.seek(frame);
       }
       measured.push({
@@ -408,3 +420,5 @@ for (const [propsPath, outPath] of pairs) {
   writeFileSync(outPath, JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean }));
 }
+
+await shutdown(0);
