@@ -7,6 +7,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
+import { Primitives } from "../vocabulary/Primitives.js";
+import { present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type WhiteboardProps = {
@@ -14,6 +16,15 @@ export type WhiteboardProps = {
   /** Frames per drawn element. */
   stepFrames?: number;
 };
+
+/** The line drawing of a node's own object, drawn the way the rest of the board is drawn. */
+function drawingFor(object: string | undefined) {
+  try {
+    return present(object ?? "plate", "line").primitives;
+  } catch {
+    return present("plate", "line").primitives;
+  }
+}
 
 export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   const frame = useCurrentFrame();
@@ -35,6 +46,18 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
       height: boxHeight,
     };
   };
+  // A bar draws to its own value against the nodes that share its metric, so two shares of the same
+  // thing are different drawings rather than the same shape with different numbers.
+  const metricMax = new Map<string, number>();
+  for (const node of scene.nodes) {
+    if (node.object === "bar" && node.quantity) {
+      metricMax.set(node.quantity.metric, Math.max(metricMax.get(node.quantity.metric) ?? 0, node.quantity.value));
+    }
+  }
+  const barScale = (node: { object?: string; quantity?: { metric: string; value: number } }) =>
+    node.object === "bar" && node.quantity
+      ? Math.max(0.15, node.quantity.value / Math.max(1e-6, metricMax.get(node.quantity.metric) ?? node.quantity.value))
+      : 1;
   const ink = t.ink;
   const signal = "#2a5cb3";
   const accent = "#d97757";
@@ -167,6 +190,42 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         </g>
       </svg>
 
+      {/* Each card carries a line drawing of the object it stands for, revealed stroke by stroke on
+          the card's own beat. A card with nothing inside it is a text box; the drawing is what lets
+          the chain be read without the labels. */}
+      {scene.nodes.map((node, index) => {
+        const box = boxAt(index);
+        const start = 10 + index * stepFrames + Math.round(stepFrames * 0.3);
+        const p = progress(frame, start, Math.max(8, Math.round(stepFrames * 0.8)));
+        if (p <= 0) return null;
+        const size = Math.min(box.width * 0.46, box.height * 0.42);
+        const primitives = drawingFor(node.object);
+        const shown = primitives.slice(0, Math.max(1, Math.ceil(primitives.length * p)));
+        return (
+          <div
+            key={`drawing-${node.id}`}
+            style={{
+              position: "absolute",
+              left: box.x + (box.width - size) / 2,
+              top: box.y + box.height * 0.08,
+              width: size,
+              height: size,
+              transform: `rotate(-1.2deg) scaleY(${barScale(node)})`,
+              transformOrigin: "center bottom",
+            }}
+          >
+            <Primitives
+              primitives={shown}
+              left={0}
+              top={0}
+              size={size}
+              ink={index === 0 ? signal : ink}
+              strokeWidth={6}
+            />
+          </div>
+        );
+      })}
+
       {/* Lettering is HTML so the Arabic stack shapes correctly; it sits on the ink layer. */}
       {scene.nodes.map((node, index) => {
         const box = boxAt(index);
@@ -179,9 +238,9 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             style={{
               position: "absolute",
               left: box.x,
-              top: box.y,
+              top: box.y + box.height * 0.54,
               width: box.width,
-              height: box.height,
+              height: box.height * 0.44,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

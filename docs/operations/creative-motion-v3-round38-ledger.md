@@ -2856,3 +2856,31 @@ Open, reported to the parent: the whiteboard language draws its nodes as empty h
 no object drawing inside them, and iso-infographic tiles carry a step number and a colour but no
 object drawing, so neither explains its subject without the labels. Both are the next pass. The
 spacing-stem films for these four languages have not been rendered yet.
+
+## 11.14 - whiteboard and iso-infographic carry their objects
+
+Whiteboard (`apps/renderer/src/languages/Whiteboard.tsx`): each card now draws the line presentation of
+its own node's object, revealed primitive by primitive on the card's own beat, in the marker weight of
+the board; the label moved to the lower part of the card so the drawing has the upper part. A `bar`
+node scales to its value against the nodes that share its metric, so the two shares in the spacing set
+are different drawings. The card outlines keep their hand-drawn wobble.
+
+iso-infographic (`apps/renderer/src/languages/Isometric.tsx`): each block carries its object on the
+visible top face, mapped into the same 30 degree plane with a matrix transform, and the step number is
+demoted to a small caption under the label. The leader line now leaves from the back edge of the top
+face so it does not cross the drawing.
+
+Stale props found and fixed: the four films rendered earlier in this round used props files built
+before the typed scene, so they carried no `object`, `kind` or `quantity` for any node. Rebuilt from
+the generated scenes; the language ids are `iso-infographic`, `dark-keynote`, `swiss-motion`,
+`pictogram-motion`, `whiteboard` and `blueprint`, and passing `isometric` or `pictogram` makes the
+composition throw "visual language not implemented".
+
+Measured this run, every frame: pictogram GPS and spacing (17:32) 182/182, 119 captions, 0 violations
+each; whiteboard GPS (17:35 and again 17:43 after the bar scaling) 182/182, 76, 0; iso-infographic GPS
+(17:39) 182/182, 111, 0; iso-infographic spacing (17:39) 182/182, 111, 0. Reports at
+/tmp/params/rep11-*.json and rep12-gps-whiteboard.json.
+
+Pending, next run: whiteboard spacing, dark-keynote GPS and spacing, swiss-motion GPS and spacing,
+blueprint GPS and spacing were re-rendered after their last measurement, so each needs a fresh
+every-frame measurement before any of them is called clean.

@@ -6,6 +6,8 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { progress, type Scene, type SceneNode } from "./scene.js";
+import { Primitives } from "../vocabulary/Primitives.js";
+import { present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type IsometricProps = {
@@ -40,7 +42,16 @@ function mix(hex: string, target: string, amount: number): string {
 // cup. Two adjacent stations never share a tone, which is what a single hue per role produced.
 const RAMP = ["#3F7F5E", "#3E9E8B", "#3E6EA8", "#7A5FA8", "#C4661F", "#A8452E"];
 
-type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string };
+type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string; object?: string };
+
+/** The line drawing of a node's own object; the block carries it on its top face. */
+function drawingFor(object: string | undefined) {
+  try {
+    return present(object ?? "plate", "line").primitives;
+  } catch {
+    return present("plate", "line").primitives;
+  }
+}
 
 export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps) {
   const frame = useCurrentFrame();
@@ -64,6 +75,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
     hue: RAMP[index % RAMP.length] ?? "#3F7F5E",
     label: node.label,
     note: node.note,
+    object: node.object,
   }));
 
   // Painter sort: depth is x + y + z, far blocks first.
@@ -186,7 +198,10 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           // Three baselines, not two: with five stations the alternating pair put neighbours'
           // labels on the same line and they collided. Three levels separate every neighbour.
           const labelY = labelBand - (index % 3) * 70;
-          const leaderFrom = anchor.y;
+          // The leader leaves from the back edge of the top face, so it does not cross the object
+          // drawing that now sits on that face.
+          const leaderAnchor = p(block.x + block.size / 2, block.y, h);
+          const leaderFrom = leaderAnchor.y;
           const leaderTo = labelY + 16;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
           // A centred label on a block near the frame edge runs past the picture: the first
@@ -203,21 +218,22 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
               <polygon points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />
               {/* Leader and label sit above the block, in ink. */}
               <line
-                x1={anchor.x}
+                x1={leaderAnchor.x}
                 y1={leaderFrom}
                 x2={labelX}
                 y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
               />
+              {/* The step number is a caption under its label now, not the content of the block. */}
               <text
-                x={anchor.x}
-                y={anchor.y + 12}
+                x={labelX}
+                y={labelY + 34}
                 textAnchor="middle"
                 fontFamily={t.fontLatin}
-                fontSize={30}
+                fontSize={22}
                 fontWeight={700}
-                fill="#FFFFFF"
+                fill={t.quiet}
                 opacity={0.9}
               >
                 {String(index + 1).padStart(2, "0")}
@@ -237,6 +253,40 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           );
         })}
       </svg>
+
+      {/* Each block carries the object it stands for, lying on its top face in the same 30 degree
+          plane, so the block itself says what it is and the number is only a caption. */}
+      {sorted.map((block, index) => {
+        const draw = progress(frame, 6 + index * 8, 18);
+        if (draw < 0.98) return null;
+        const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
+        const cx = centre.x + fitShift + point.x;
+        const cy = centre.y + point.y + camera;
+        const side = block.size * scale * 0.86;
+        return (
+          <div
+            key={`glyph-${index}`}
+            style={{
+              position: "absolute",
+              left: cx - side / 2,
+              top: cy - side / 2,
+              width: side,
+              height: side,
+              transform: "matrix(0.866, 0.5, -0.866, 0.5, 0, 0)",
+              opacity: draw,
+            }}
+          >
+            <Primitives
+              primitives={drawingFor(block.object)}
+              left={0}
+              top={0}
+              size={side}
+              ink={mix(block.hue, "#231A2C", 0.78)}
+              strokeWidth={4}
+            />
+          </div>
+        );
+      })}
 
       {/* Headline: the story line, drawn last. */}
       {(() => {
