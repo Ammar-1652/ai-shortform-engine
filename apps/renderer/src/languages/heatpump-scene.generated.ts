@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const HEATPUMP_SCENE_ID = "visual-language-heatpump-v1";
 
-export const HEATPUMP_SCENE_SHA256 = "b9d39170360f1e050c9b6b7f2f966805dfdbbae27005060287ae1c1c4c05cfe5";
+export const HEATPUMP_SCENE_SHA256 = "ce242f734c5f0e3213079aaaa403c27388fa737649fdbf16c011870dedbc4b08";
 
 export const HEATPUMP_SCENE: Scene = {
   "scene_id": "visual-language-heatpump-v1",
@@ -21,7 +21,7 @@ export const HEATPUMP_SCENE: Scene = {
       "kind": "entity",
       "semantic_role": "the device that moves heat",
       "style": "icon",
-      "object": "unit",
+      "object": "link",
       "role": "concept",
       "evidence": [
         0
@@ -34,7 +34,7 @@ export const HEATPUMP_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
       "style": "number",
-      "object": "instrument",
+      "object": "interval",
       "role": "quantity",
       "evidence": [
         0
