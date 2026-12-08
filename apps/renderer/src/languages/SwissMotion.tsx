@@ -81,6 +81,9 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
         {String(activeIndex + 1).padStart(2, "0")}
       </div>
 
+      {/* The masthead's zone: two lines at 96 px from y 600, the tallest title this language
+          paints. The band starts below it. */}
+      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 600, width: grid.width, height: 330 }} />
       {/* Headline: flush left, ragged right, clip-revealed from below the baseline. */}
       {(() => {
         const reveal = snap(progress(frame, 0, 18));
@@ -108,7 +111,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
             }}
           >
             <div
-              data-headline="headline"
+              data-headline="masthead"
               style={{
                 transform: `translateY(${(1 - reveal) * 100}%)`,
                 fontFamily: fontFor("swiss-motion", scene.title),

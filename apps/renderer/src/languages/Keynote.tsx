@@ -26,7 +26,10 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
 
   const cards = scene.nodes.slice(0, 6);
   const scattered = [
-    { x: 96, y: 360 },
+    // The first card starts at the band top, not at 360: 360 is 60 px above the band the headline
+    // zone leaves, and it was the only card whose entrance began outside it. This array has six
+    // entries, one per possible node, and the earlier edits here were landing on the second one.
+    { x: 96, y: 430 },
     // The entrance starts and the grid settles inside the band the headline and the caption leave:
     // card 0 at 300 sat inside the two-line headline's ink, and the second row at 1120 put a card
     // 56 px below the spacing caption's ink top. Both are containment defects on every frame.
@@ -277,7 +280,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
         }}
       />
       <div
-        data-headline="headline"
+        data-headline="masthead"
         style={{
           position: "absolute",
           left: 96,

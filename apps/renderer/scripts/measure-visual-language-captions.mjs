@@ -75,6 +75,7 @@ for (const [propsPath, outPath] of pairs) {
         headlines: state.headline_collisions ?? [],
         headline_boxes: state.headline_boxes ?? [],
         headline_zones: state.headline_zones ?? [],
+        card_styles: state.card_styles ?? [],
         numerals: state.numerals ?? [],
         label_boxes: state.label_boxes ?? [],
         obstacle_boxes: state.obstacle_boxes ?? [],
@@ -126,6 +127,7 @@ for (const [propsPath, outPath] of pairs) {
   // bottom and its bottom is the caption's ink top. A headline that wraps to two lines therefore
   // lowers the band on exactly the frames where it is taller, and the artwork is judged against the
   // space it actually has rather than against a fixed margin.
+  let missingZone = null;
   const frameBands = measured.map((entry) => {
     const headlineBottom = (entry.headline_boxes ?? []).reduce((bottom, box) => Math.max(bottom, box.bottom), Number.NEGATIVE_INFINITY);
     const captionTop = entry.captions.reduce((top, caption) => {
@@ -142,6 +144,14 @@ for (const [propsPath, outPath] of pairs) {
     // A declared headline zone is the language's own statement of how much room its masthead needs,
     // so the band starts below the zone and is the same on both stems.
     const zoneBottom = (entry.headline_zones ?? []).reduce((bottom, zone) => Math.max(bottom, zone.bottom), Number.NEGATIVE_INFINITY);
+    // A masthead must declare its zone. Otherwise a new language passes by omitting the attribute
+    // and being measured against a default it never chose. A title that sits inside the drawing is
+    // artwork, not a masthead, and needs no zone.
+    const declaredMasthead = (entry.headline_boxes ?? []).some((box) => box.id === "masthead");
+    if (declaredMasthead && !Number.isFinite(zoneBottom) && !missingZone) {
+      missingZone = { frame: entry.frame, id: (entry.headline_boxes ?? [])[0]?.id ?? "headline" };
+      violations.push({ frame: entry.frame, id: missingZone.id, kind: "no_headline_zone", detail: "the language paints a masthead above the scene but declares no headline zone, so its band top is a default it did not choose" });
+    }
     const top = Number.isFinite(zoneBottom)
       ? Math.round(zoneBottom)
       : isMasthead ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);

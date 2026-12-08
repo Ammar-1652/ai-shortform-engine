@@ -524,6 +524,9 @@ export async function openSeekPage({
         headline_collisions: headlineCollisions,
         headline_boxes: headlineSubjects.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         headline_zones: headlineZones,
+        // The inline top and transform of every card, so a box that sits where the layout does not
+        // put it can be traced to the style that moved it rather than guessed at from the rect.
+        card_styles: obstacles.filter((entry) => entry.id.startsWith("card-")).map((entry) => ({ id: entry.id, top: entry.element.style.top, transform: entry.element.style.transform })),
         numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),

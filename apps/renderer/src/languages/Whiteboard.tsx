@@ -90,6 +90,9 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         }}
       />
 
+      {/* The masthead's zone: two lines at 84 px from y 84, which is the tallest title this
+          language paints. The band starts below it whatever the sentence does. */}
+      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 84, width: grid.width, height: 240 }} />
       {(() => {
         const rtl = /[\u0600-\u06FF]/.test(scene.title);
         return (
@@ -108,7 +111,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             }}
           >
             <span
-              data-headline="headline"
+              data-headline="masthead"
               style={{
                 display: "inline-block",
                 borderBottom: `${t.stroke.heavy}px solid ${accent}`,
