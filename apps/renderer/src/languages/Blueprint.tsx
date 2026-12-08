@@ -313,7 +313,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           : `${item.quantity.value}`;
         const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
-          <div key={`dim-${item.id}`} data-dimension={item.id} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
+          <div key={`dim-${item.id}`} data-dimension={item.id} data-obstacle={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
               {/* Witness lines drop from the plate edge; the dimension line runs between them with
                   arrowheads at both ends. */}
@@ -329,7 +329,10 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             </svg>
             <div
               style={{
-                marginTop: 6,
+                // The callout clears its own dimension line by the same margin every other subject
+                // uses, not by whatever was left under the arrowheads: at 6 px the line and the
+                // arrowheads sat on the words in the bottom row (parent, 8 December).
+                marginTop: 24,
                 fontFamily: fontFor("blueprint", unitText),
                 fontSize: 20,
                 lineHeight: 1.25,
