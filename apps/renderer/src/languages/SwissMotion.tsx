@@ -177,6 +177,10 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 backgroundColor: index === activeIndex ? t.ink : t.quiet,
               }}
             />
+            {/* One active statement row at a time, the owner's decision: the three hairlines stay as
+                structure and only the active statement's text is painted, so the rows already left
+                go quiet without losing the rule that marks them. */}
+            {index === activeIndex ? (
             <div
               style={{
                 // The entrance used to translate the caption down by 60% of its own height. A
@@ -199,6 +203,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
             >
               <span data-caption-text={`statement-${index}`} style={{ display: "block", whiteSpace: "pre-wrap" }}>{statement}</span>
             </div>
+            ) : null}
           </div>
         );
       })}
