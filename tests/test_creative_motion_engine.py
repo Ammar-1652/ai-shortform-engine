@@ -393,3 +393,53 @@ def test_sticky_grid_that_cannot_fit_is_rejected_before_authorization() -> None:
                 grid_axis="x",
             ),
         )
+
+
+def test_text_stack_envelope_rejects_a_stack_that_cannot_settle() -> None:
+    # 20 entrance frames + 2 read-hold + 6 exit inside a 24-frame interval: the
+    # entrance and the exit overlap, so the stack never holds a settled frame.
+    with pytest.raises(ValueError, match="text stack entrance does not fit"):
+        _event(
+            template="text_stack_3d",
+            interval=OutputInterval(output_start_us=400_000, output_end_us=1_200_000),
+            display_text="What does this moment reveal?",
+            x=200,
+            y=900,
+            width=420,
+            height=260,
+            recipe_id="motion-text-stack-3d-v1",
+            resolved_recipe_id="motion-text-stack-3d-v1",
+            component_id="motion-text-stack-3d-v1",
+            resolved_component_id="motion-text-stack-3d-v1",
+            parameters=MotionGraphicParameters(
+                parameter_set="text_stack_3d",
+                duration_frames=20,
+                layer_count=4,
+                read_hold_frames=2,
+                exit_frames=6,
+            ),
+        )
+
+
+def test_text_stack_envelope_accepts_a_stack_that_settles_with_room_to_hold() -> None:
+    event = _event(
+        template="text_stack_3d",
+        interval=OutputInterval(output_start_us=400_000, output_end_us=1_200_000),
+        display_text="What does this moment reveal?",
+        x=200,
+        y=900,
+        width=420,
+        height=260,
+        recipe_id="motion-text-stack-3d-v1",
+        resolved_recipe_id="motion-text-stack-3d-v1",
+        component_id="motion-text-stack-3d-v1",
+        resolved_component_id="motion-text-stack-3d-v1",
+        parameters=MotionGraphicParameters(
+            parameter_set="text_stack_3d",
+            duration_frames=8,
+            layer_count=3,
+            read_hold_frames=2,
+            exit_frames=6,
+        ),
+    )
+    assert event.template == "text_stack_3d"

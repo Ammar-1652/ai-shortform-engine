@@ -2,7 +2,12 @@ import { Img, continueRender, delayRender, interpolate, Loop, OffthreadVideo, Se
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-import { resolveStickyGridLayout, resolveTextStackLayout, STACK_MIN_FONT_PX } from "./creative-layout.js";
+import {
+  resolveStickyGridLayout,
+  resolveTextStackLayout,
+  STACK_MIN_FONT_PX,
+  STACK_MIN_SCALE_OF_DECLARED,
+} from "./creative-layout.js";
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
 
@@ -212,6 +217,16 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
         size = Math.max(STACK_MIN_FONT_PX, Math.floor(size * 0.94));
         element.style.fontSize = `${size}px`;
         rect = element.getBoundingClientRect();
+      }
+      // A silent shrink is a quiet defect: a 65 px declared size drawn at 24 px
+      // reads as broken type with nothing said. Refuse below the floor instead,
+      // the same way the diagram resolver refuses below 0.6.
+      const floor = Math.max(STACK_MIN_FONT_PX, Math.round(maxFontPx * STACK_MIN_SCALE_OF_DECLARED));
+      if (size < floor) {
+        throw new Error(
+          `text stack cannot honour its declared box: the line only fits at ${size} px, ` +
+            `${floor} px is the floor for a ${maxFontPx} px declared size; widen the box or shorten the text`,
+        );
       }
       setFitFontPx(size);
       setMeasuredBlock({ width: rect.width, height: rect.height });

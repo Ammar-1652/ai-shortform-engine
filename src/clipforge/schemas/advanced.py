@@ -424,7 +424,28 @@ class MotionGraphicEvent(Versioned):
                         "kinetic typography entrance does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
-            elif self.template in {"image_reveal", "mask_reveal", "text_stack_3d", "sticky_grid"}:
+            elif self.template == "text_stack_3d":
+                # The stack's layers enter together (no per-layer stagger; the
+                # renderer reads a single progress value), so the envelope is
+                # entrance + the promised read hold + exit. The old check counted
+                # entrance + exit only and silently dropped the hold the direction
+                # asks for, so a stack could settle with no settled frame at all.
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = (
+                    self.parameters.duration_frames
+                    + self.parameters.read_hold_frames
+                    + self.parameters.exit_frames
+                )
+                if needed > span_frames:
+                    raise ValueError(
+                        "text stack entrance does not fit its authorized interval: "
+                        f"entrance {self.parameters.duration_frames} + read hold "
+                        f"{self.parameters.read_hold_frames} + exit {self.parameters.exit_frames} needs "
+                        f"{needed} frames, the interval has {span_frames}"
+                    )
+            elif self.template in {"image_reveal", "mask_reveal", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
