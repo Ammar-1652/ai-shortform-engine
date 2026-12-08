@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "generated_by": "scripts/build_capability_overlap.py",
   "sources": {
-    "clipforge_revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+    "clipforge_revision": "f8733c59f5224ad36916ece08b98872b427a0253",
     "lemo_opuscar": {
       "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "styles": 99,
@@ -133,7 +133,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -183,7 +183,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -233,7 +233,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/emoji-glyphs.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -283,7 +283,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/types.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -591,6 +591,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -891,8 +892,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#three_spatial",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "image_asset",
@@ -993,7 +995,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "src/clipforge/hero/advanced_assets.py",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1043,7 +1045,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "src/clipforge/hero/treatment_assets.py",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1333,6 +1335,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -1433,7 +1436,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/gain.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1674,6 +1677,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -1923,6 +1927,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -2201,8 +2206,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#geospatial_data",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "canvas_drawing",
@@ -2481,8 +2487,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#canvas_drawing",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "source_data",
@@ -2563,7 +2570,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
           "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -2855,6 +2862,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -3106,6 +3114,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -3331,6 +3340,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -3545,6 +3555,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     },
     {
@@ -3762,6 +3773,7 @@
         }
       ],
       "reviewed": false,
+      "review_ref": null,
       "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
     }
   ],

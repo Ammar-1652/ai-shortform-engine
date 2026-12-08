@@ -57,6 +57,14 @@ MECHANISMS: dict[str, tuple[str, ...]] = {
 
 UNSET_REASON = "not established by a machine: needs a per-candidate read of the source and a rendered check"
 
+# Mechanisms whose judgement fields a person has recorded, and where. The map stays generated; the review lives in
+# prose so the two cannot overwrite each other.
+REVIEWS = {
+    "three_spatial": "docs/third_party/capability-overlap-shortlist.md#three_spatial",
+    "geospatial_data": "docs/third_party/capability-overlap-shortlist.md#geospatial_data",
+    "canvas_drawing": "docs/third_party/capability-overlap-shortlist.md#canvas_drawing",
+}
+
 
 def unset() -> dict[str, object]:
     return {"value": None, "reason": UNSET_REASON}
@@ -271,8 +279,14 @@ def main() -> int:
                 "candidates": candidates,
                 "candidate_count": len(candidates),
                 "body_only_mentions": weak_mentions,
-                "reviewed": False,
-                "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism",
+                "reviewed": mechanism in REVIEWS,
+                "review_ref": REVIEWS.get(mechanism),
+                "review_note": (
+                    "a first read of named candidates is recorded at review_ref; nothing has been rendered and no "
+                    "candidate has been measured for determinism"
+                    if mechanism in REVIEWS
+                    else "candidates are keyword matches; none has been read or rendered for this mechanism"
+                ),
             }
         )
 

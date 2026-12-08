@@ -1549,3 +1549,20 @@ nine are written as unset with their reason, because they are judgements about h
 match is a place to look, not a finding, and a missing candidate does not prove a missing capability. Section 6 is
 therefore not finished: the judgement fields still have to be recorded per candidate, starting with the shortlist of
 mechanisms that block the most styles.
+
+Shortlist pass: `docs/third_party/capability-overlap-shortlist.md` records the judgement fields for the three
+mechanisms that block the most styles, from reading the named files at the pinned revisions, and the generated map
+now marks exactly those three as reviewed and points at the page.
+
+- `three_spatial`: `src/motions/3d/globe-3d.tsx` (Opus, 408 lines) is a real candidate — three.js, a camera rig,
+  lat/lon points and arcs, `durationInFrames: 240`, aspect taken from `useVideoConfig()`. Rejected for the V3
+  tranche because section 11 forbids GPU effects; kept as the reference for a later tranche. Portrait, Arabic
+  shaping and determinism are recorded as unverified rather than assumed.
+- `geospatial_data`: `src/motions/map/choropleth-fill.tsx` is a grid of SVG cells with no projection code, so the
+  `map` category match is a false positive and it is rejected for this mechanism. The real capability is
+  `core/r2-pr2-kit` (`llToVec`, `earthMask`, coastline data), which `globe-3d` uses; it is the next file to read.
+- `canvas_drawing`: `src/motions/text/handwrite-on.tsx` uses canvas only for text measurement and draws with SVG
+  text, so it covers handwriting, not painting. The `r2-*-kit` family generates canvas textures and is the likelier
+  source of real canvas work.
+
+Nothing on this list has been rendered or measured for determinism, and no production binding changed.
