@@ -2516,3 +2516,45 @@ still the only reachable path for an Advanced Hero graphic. Adding the field cha
 digest of every direction that serializes it (the schemas do not dump with `exclude_none`), which
 touches the direction digests Round 39 receipts bind. That consequence is surfaced to the parent
 before the field lands rather than absorbed quietly.
+
+## 11.3 A visual-language direction now owns its scene (route 1, owner-approved)
+
+Approved by the owner at 16:07 EET: the scene is content the direction authorizes, so it belongs
+inside the direction digest rather than beside it.
+
+Schema field added, named explicitly as required:
+- `DirectionMotionGraphic` (`src/clipforge/schemas/direction.py`) and `MotionGraphicEvent`
+  (`src/clipforge/schemas/advanced.py`) each gained `scene_id`, `scene_sha256`, `scene`.
+  Validation: the three arrive together or not at all; the digest must match the canonical JSON of
+  the scene; a scene needs non-empty nodes and statements; only `template == "visual_language"` may
+  carry one.
+- `_motion_graphics` (`src/clipforge/hero/advanced_build.py`) passes the scene through and refuses a
+  visual-language graphic with no scene, so the renderer's demo scene stays diagnostic.
+- The visual-language frame check now counts every beat (`beat_frames * beats + 30`). It previously
+  counted one beat, so a three-beat scene passed a one-beat check and the 30-frame tail cut the last
+  beats off. This is the same class of defect as the clipped headline.
+
+What it does to direction digests: `canonical_digest` dumps every field, including a null one, so any
+direction carrying a motion graphic gets a different canonical digest after this change. Round 39
+receipts are unaffected in practice because they bind file bytes, not model digests: each
+authorization records `items[0].staged_sha256` as the sha256 of the staged `direction.json` and
+`scene.json`. Rehashed from disk at 16:13 EET across 38 receipts: 37 staged files, 0 mismatches. The
+stored Round 39 direction files and their receipts were not modified, deleted, or relabelled.
+
+What this does invalidate: `configs/editorial/motion-recipes.json` regenerated its
+`motion-ref-native` content digest (`b106be0a5841`) because the native renderer source changed in
+11.2, so the motion catalog fingerprint moved. The twelve Round 39 directions bind the old catalog
+fingerprint and would refuse re-authorization as stale; that is expected, and re-saving the twelve
+under new direction ids is a Round 40 act per the owner's condition.
+
+Tests, 16:09 EET: `.venv/bin/python -m pytest tests/test_visual_language_direction_scene.py -q` ->
+5 passed, and the same command over `tests/test_visual_language_direction_scene.py
+tests/test_direction.py tests/test_creative_motion_engine.py tests/test_visual_language_render.py
+tests/test_visual_language_production_lineage.py tests/test_visual_language_caption_fit.py` -> all
+passed, 36 s.
+
+Separate, not caused by this change and not fixed here: `tests/test_advanced_hero_chrome.py` fails
+at font staging with "caption font hash changed: clipforge-dejavu-bold.ttf". That check compares a
+system font (`/usr/share/fonts/.../DejaVuSans-Bold.ttf`) against a pinned hash in
+`apps/renderer/scripts/caption-fonts.mjs`; the font is not a repo file and no font file or hash is
+touched by 11.2 or 11.3, so this machine's font does not match the pinned recipe.

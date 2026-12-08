@@ -274,6 +274,11 @@ class MotionGraphicEvent(Versioned):
     parameters: MotionGraphicParameters | None = None
     language: str | None = Field(default=None, max_length=20)
     asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
+    # The direction's semantic content for a visual-language event. Carried through the plan so the
+    # renderer draws the authorized scene instead of the demo scene it used to hardcode.
+    scene_id: str | None = Field(default=None, min_length=1, max_length=120)
+    scene_sha256: str | None = Field(default=None, pattern=_SHA)
+    scene: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
@@ -337,6 +342,16 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError(
                     f"visual language {self.parameters.visual_language} must use its admitted component"
                 )
+        if self.scene is not None:
+            if self.template != "visual_language":
+                raise ValueError(f"{self.template} graphics cannot carry a visual language scene")
+            if self.scene_id is None or self.scene_sha256 is None:
+                raise ValueError("a visual language scene requires its id and digest")
+            digest = hashlib.sha256(
+                json.dumps(self.scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            if digest != self.scene_sha256:
+                raise ValueError("visual language scene digest does not match its content")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_media_type is None:

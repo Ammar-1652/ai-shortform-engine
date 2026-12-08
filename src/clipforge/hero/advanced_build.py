@@ -538,6 +538,14 @@ def _motion_graphics(
     if direction is None:
         return []
     option = next(item for item in direction.options if item.option_id == direction.selected_option_id)
+    for graphic in option.motion_graphics:
+        if graphic.template == "visual_language" and graphic.scene is None:
+            # The renderer keeps a demo scene as a diagnostic fallback. A production graphic that
+            # reached it would show content the direction never authorized, so refuse here instead.
+            raise MediaError(
+                f"visual language graphic {graphic.graphic_id} carries no authorized scene; "
+                "the renderer's demo scene is diagnostic only"
+            )
     return [
         MotionGraphicEvent(
             event_id=stable_id("direction-graphic", direction.direction_id, graphic.graphic_id),
@@ -588,6 +596,9 @@ def _motion_graphics(
             parameters=graphic.parameters,
             language=language,
             asset_cards=_enriched_cards(graphic, asset_bindings or {}),
+            scene_id=graphic.scene_id,
+            scene_sha256=graphic.scene_sha256,
+            scene=graphic.scene,
         )
         for graphic in option.motion_graphics
     ]

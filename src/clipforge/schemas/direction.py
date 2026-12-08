@@ -7,9 +7,11 @@ from, and the renderer only accepts the allowlisted style identifiers below.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import date
 from itertools import pairwise
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import AwareDatetime, Field, model_validator
 
@@ -365,6 +367,12 @@ class DirectionMotionGraphic(Versioned):
     asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
     asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
+    # Semantic content for a visual-language graphic. The direction owns the content, so it sits
+    # inside the direction digest rather than beside it: a scene kept outside could drift from the
+    # words the direction authorized. Absent only on historical directions that predate the field.
+    scene_id: str | None = Field(default=None, min_length=1, max_length=120)
+    scene_sha256: str | None = Field(default=None, pattern=_SHA)
+    scene: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def stays_out_of_caption_lane(self) -> Self:
@@ -402,6 +410,23 @@ class DirectionMotionGraphic(Versioned):
                 raise ValueError(
                     f"visual language {self.parameters.visual_language} must use its admitted component"
                 )
+        scene_fields = (self.scene_id, self.scene_sha256, self.scene)
+        if any(value is not None for value in scene_fields) and not all(
+            value is not None for value in scene_fields
+        ):
+            raise ValueError("a visual language scene requires its id, digest, and content together")
+        if self.scene is not None:
+            if self.template != "visual_language":
+                raise ValueError(f"{self.template} graphics cannot carry a visual language scene")
+            digest = hashlib.sha256(
+                json.dumps(self.scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            if digest != self.scene_sha256:
+                raise ValueError("visual language scene digest does not match its content")
+            nodes = self.scene.get("nodes") or []
+            statements = self.scene.get("statements") or []
+            if not nodes or not statements:
+                raise ValueError("a visual language scene needs nodes and statements, not artwork alone")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
@@ -483,12 +508,16 @@ class DirectionMotionGraphic(Versioned):
                         f"{needed} frames, the interval has {span_frames}"
                     )
             elif self.template == "visual_language":
-                # One beat plus the composition's fixed 30-frame tail has to fit the
-                # authorized interval; a shorter window would cut the last beat.
+                # One beat per node and statement plus the composition's fixed 30-frame tail has to
+                # fit the authorized interval. Counting a single beat let a multi-beat scene pass
+                # its own frame check while the tail cut the last beats off.
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
-                needed = self.parameters.beat_frames + 30
+                beats = 1
+                if self.scene is not None:
+                    beats = max(1, len(self.scene.get("nodes") or []) + len(self.scene.get("statements") or []))
+                needed = self.parameters.beat_frames * beats + 30
                 if needed > span_frames:
                     raise ValueError(
                         "visual language needs one beat plus the 30-frame tail: "
