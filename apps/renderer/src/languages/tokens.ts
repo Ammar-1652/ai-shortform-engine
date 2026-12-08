@@ -34,6 +34,22 @@ export type LanguageTokens = {
   dark: boolean;
 };
 
+/**
+ * The one colour a measured value is drawn in, in every language, stated once.
+ *
+ * The six grounds bracket it: four light papers, a near-black keynote and blueprint's mid-blue.
+ * A single colour has to sit between a luminance that clears the papers and one that clears
+ * blueprint's #123A6B, and that window is narrow. #CC6A22 is the best single value in it and
+ * measures 3.06:1 at its worst (swiss 3.06, blueprint 3.07, iso 3.24, whiteboard 3.44, pictogram
+ * 3.47, dark-keynote 5.30). Three to one is the large-text threshold, so a value drawn at display
+ * or headline size clears it and a value drawn at body size does not: where a language paints the
+ * quantity at body size it needs a ground-side fix, not a different colour.
+ *
+ * tokens.test.ts holds those ratios, so a later edit to this colour or to a ground fails there
+ * rather than in a film.
+ */
+export const QUANTITY_INK = "#CC6A22";
+
 export const TOKENS: Record<LanguageId, LanguageTokens> = {
   "swiss-motion": {
     surfaces: ["#EAE9E5", "#FFFFFF"],
