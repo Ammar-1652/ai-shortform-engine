@@ -1487,3 +1487,22 @@ Caveat recorded rather than smoothed over: the four parts were written before th
 so `script_sha256` is null in them and the identity was filled from the batch that produced them
 (`cd64f11e-.../batch.json`). The merge ran under a re-minted receipt for the same candidate and plan, which is
 why the parts are pinned to candidate and plan rather than to a run id.
+
+### 4.6 second half: the same audit for the card and event interval calculations
+
+Audited every microsecond-to-frame conversion that feeds a card window or an event interval.
+
+- Card windows are frame-native: `local_start_frame` and `local_end_frame_exclusive` are integer fields on the
+  catalog schema with their own validation (`local_end_frame_exclusive > local_start_frame`, and both inside the
+  graphic's frame count), so no microsecond boundary is converted and nothing can drift there.
+- The Python hero modules already use `frame_at_or_after` throughout: motion payload (`service.py`), caption
+  evidence, editorial arc, viewer evidence, alignment, and `motion_graphic_interval_frames` from the first half.
+- The renderer carried a second, floor-based conversion: `frameAt` in `AdvancedHeroDraft.tsx` used
+  `Math.floor((microseconds * FPS) / 1_000_000)` for the b-roll and SFX `trimBefore` offsets, while
+  `CreativeMotion.tsx` used the canonical `frameAtOrAfter` for the same kind of cue. A source-in of 1_000_001 us
+  therefore trimmed to frame 30 in one place and started at frame 31 in the other: the same cue, two boundaries,
+  33 ms apart. `frameAt` is removed and both call sites use `frameAtOrAfter`, which already returns 0 for an
+  absent cue and rejects a negative or non-integer one.
+
+Checked at 08:41:58 EET: `npx vitest run src/hero/program-frames.test.ts src/hero/advanced.test.ts
+src/hero/hero.test.ts` -> 3 files, 17 tests passed.

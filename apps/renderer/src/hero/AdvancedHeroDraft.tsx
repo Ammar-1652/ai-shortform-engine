@@ -303,13 +303,6 @@ export type AdvancedHeroInput = {
 const FPS = 30;
 const NEUTRAL_DARK = "#111111";
 
-function frameAt(microseconds: number | undefined): number {
-  if (typeof microseconds !== "number") {
-    return 0;
-  }
-  return Math.floor((microseconds * FPS) / 1_000_000);
-}
-
 function active(frame: number, interval: Interval | undefined): boolean {
   const start = frameAtOrAfter(interval?.output_start_us);
   // A positive cue shorter than one output frame still owns the frame that
@@ -1004,7 +997,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
             <AbsoluteFill>
               <Video
                 src={staticFile(name)}
-                trimBefore={frameAt(item.broll_source_in_us)}
+                trimBefore={frameAtOrAfter(item.broll_source_in_us)}
                 durationInFrames={window.duration}
                 muted
                 style={{ ...contained, objectFit: "cover" }}
@@ -1026,7 +1019,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           <Sequence key={`sfx-${name}-${window.from}`} from={window.from} durationInFrames={window.duration}>
             <Audio
               src={staticFile(name)}
-              trimBefore={frameAt(item.sfx_source_in_us)}
+              trimBefore={frameAtOrAfter(item.sfx_source_in_us)}
               volume={(localFrame) => {
                 const remaining = window.duration - localFrame;
                 const inScale = fadeIn > 0 ? Math.min(1, (localFrame + 1) / fadeIn) : 1;
