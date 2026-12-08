@@ -178,8 +178,23 @@ export async function openSeekPage({
 
   // Pixels are the evidence a procedural Canvas or WebGL component leaves; a DOM
   // signature cannot see them. The capture happens on the same mounted instance
-  // the seeks drive, so accumulated state shows up in the picture itself.
-  const capture = async () => page.screenshot({ type: "png", captureBeyondViewport: false });
+  // the seeks drive, so accumulated state shows up in the picture itself. The
+  // page object has no screenshot method of its own, so this goes through the
+  // CDP session the page already holds.
+  const capture = async () => {
+    // Mirrors @remotion/renderer's own screenshot task: the CDP command answers with
+    // `{ value: { data } }`, and the clip is what makes the capture the composition size
+    // rather than whatever the viewport happens to be.
+    const client = page._client();
+    const { value } = await client.send("Page.captureScreenshot", {
+      format: "png",
+      clip: { x: 0, y: 0, width: composition.width, height: composition.height, scale: 1 },
+      captureBeyondViewport: true,
+      optimizeForSpeed: true,
+      fromSurface: true,
+    });
+    return Buffer.from(value.data, "base64");
+  };
 
   const close = async () => {
     await page.close();

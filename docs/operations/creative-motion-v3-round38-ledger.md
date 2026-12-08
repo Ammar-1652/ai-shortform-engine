@@ -1387,3 +1387,35 @@ With this the 4.4 painted-bounds set is complete: English (126,726)-(952,882), A
 mixed direction (136,724)-(960,884), and two instances in one composition on their own fixture
 (126,726)-(952,882) and (72,476)-(932,718). Every one sits inside its declared rectangle and paints only inside
 its own interval.
+
+### 4.5 Stateful determinism: pixels on the mounted instance
+
+The diagnostic used to compare DOM state, geometry and transforms on its persistent page. That cannot see a
+procedural Canvas or WebGL component change without a DOM mutation, so the state pass now also captures the
+picture after every out-of-order seek and compares it with the isolated still for the same frame.
+
+Executed, not just implemented. Command and inputs:
+`node apps/renderer/scripts/render-creative-determinism.mjs <batch> /opt/google/chrome/google-chrome <staging>`
+with `CLIPFORGE_DETERMINISM_ORDERS=[[0,6,12,24],[24,12,6,0],[6,12,24,0],[0,6,12,24]]`, against the authorized
+batch of run f5001950 at 07:52:04. Result: `equivalent: true`, `failures: []`.
+
+- state pixel comparisons: all seven state runs equal to the isolated render, `maxDelta 0`, `meanDelta 0` on
+  every frame. The screenshot tolerance (channel 8, mean 1.5) is recorded in the report with its reason and was
+  not needed at all on this composition.
+- repeated-frame checks: every state run revisited its first frame and painted the same picture and the same DOM
+  signature (7 of 7 equal).
+- order honoured: every state run received the exact order it asked for.
+- missing frames: none in any run.
+- state probe: conclusive, 2 distinct frame signatures, so the probe is counted as evidence rather than reported
+  as inconclusive.
+- independent process: the `independent` pass still replays the first caller order in a browser Remotion launches
+  itself, and matched at delta 0.
+- artifacts: frames, state-frames and determinism-report.json under the diagnostic output root only; nothing
+  reaches the delivery output.
+
+The harness captures through the page's own CDP session, mirroring `@remotion/renderer`'s screenshot task
+(`Page.captureScreenshot` answering `{ value: { data } }`, clipped to the composition). The page object has no
+screenshot method of its own, which is why the first attempt failed with `ERR_INVALID_ARG_TYPE`.
+
+Still owed on 4.5: per-instance isolation between two mounted instances inside the diagnostic, and recording
+explicit render readiness in the report rather than only awaiting it in the harness.
