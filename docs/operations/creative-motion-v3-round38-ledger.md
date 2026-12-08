@@ -2558,3 +2558,34 @@ at font staging with "caption font hash changed: clipforge-dejavu-bold.ttf". Tha
 system font (`/usr/share/fonts/.../DejaVuSans-Bold.ttf`) against a pinned hash in
 `apps/renderer/scripts/caption-fonts.mjs`; the font is not a repo file and no font file or hash is
 touched by 11.2 or 11.3, so this machine's font does not match the pinned recipe.
+
+## 11.4 Caption evidence covers every frame, and coverage is part of the evidence
+
+The measurement sampled two frames per film: the middle frame and the last one
+(`measure-visual-language-captions.mjs`). A caption that left its declared region on every frame in
+between produced an empty `violations` array, and the receipt path read an empty array as clean.
+
+Changed:
+- the script measures every frame of the composition (`frame_stride: 1`) and the report records
+  `frames_total`, `frames_measured`, `captions_measured` and `complete`;
+- `require_complete_caption_evidence` in `visual_language_render.py` refuses a report whose measured
+  frames do not cover the film, whose count disagrees with the authorization's expected frames, or
+  which measured no captions at all;
+- both the authorization path (`authorize_visual_language_film`) and the output path
+  (`verify_output`) call it, so neither a receipt nor an output can rest on a sample;
+- `tests/test_visual_language_caption_fit.py` runs all six languages, so its subprocess timeout went
+  from 300 s to 900 s: full coverage costs about 35 s per film.
+
+Evidence, run at 16:19 and 16:21 EET, `node apps/renderer/scripts/measure-visual-language-captions.mjs`
+over the six GPS props with the new full-frame measurement:
+swiss 182/182 frames, 546 caption measurements, 0 violations; whiteboard 182/182, 76, 0;
+iso-infographic 182/182, 111, 0; dark-keynote 182/182, 103, 0; blueprint 182/182, 85, 0;
+pictogram-motion 182/182, 119, 0. Every report records `complete: true`.
+
+Tests, 16:17 EET: `tests/test_visual_language_render.py` and
+`tests/test_visual_language_production_lineage.py` -> 14 passed, then 8 passed in the render file
+after the two new gate tests ("covers 2 of 182 frames", "measured no captions") were added.
+
+What this does not yet prove: the six films above are the GPS content set. The stress set (three
+long Arabic statements) has not been re-measured on every frame in this run; the preview test that
+does it now covers every frame but was not executed here.

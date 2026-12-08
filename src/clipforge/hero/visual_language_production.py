@@ -26,7 +26,12 @@ from clipforge.editorial.knowledge import KnowledgeLibrary
 from clipforge.editorial.motion_catalog import MotionCatalog
 from clipforge.errors import MediaError
 from clipforge.hero.render_checkpoint import renderer_dependency_files
-from clipforge.hero.visual_language_render import load_scene_artifact, required_film_frames, _scene_beat_count
+from clipforge.hero.visual_language_render import (
+    _scene_beat_count,
+    load_scene_artifact,
+    require_complete_caption_evidence,
+    required_film_frames,
+)
 from clipforge.media.hashing import sha256_file
 from clipforge.schemas.advanced import advanced_fingerprint
 from clipforge.schemas.direction import DirectionDocument
@@ -227,6 +232,7 @@ def verify_output(
         raise MediaError("visual language output has no caption evidence")
     if caption_report.get("language") != plan.film_input.language:
         raise MediaError("caption evidence is for a different language")
+    require_complete_caption_evidence(caption_report, expected_frames=authorization.expected_frames)
     if (caption_report.get("violations") or []):
         raise MediaError("caption evidence reports a violation")
     if caption_report.get("scene_sha256") not in (None, authorization.scene_sha256):

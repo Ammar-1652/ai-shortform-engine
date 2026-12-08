@@ -44,7 +44,9 @@ for (const [propsPath, outPath] of pairs) {
   const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
   const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
-  const frames = [composition.durationInFrames - 1, Math.floor(composition.durationInFrames / 2)];
+  // Every frame, not a sample. Two frames (the middle and the last) passed a caption that left its
+  // region on every frame in between, and an empty violations array then read as clean evidence.
+  const frames = Array.from({ length: composition.durationInFrames }, (_, index) => index);
   const measured = [];
   try {
     for (const frame of frames) {
@@ -66,14 +68,20 @@ for (const [propsPath, outPath] of pairs) {
       }
     }
   }
+  const captionsMeasured = measured.reduce((total, entry) => total + entry.captions.length, 0);
   const report = {
     language: inputProps.language,
     composition: { width: composition.width, height: composition.height, fps: composition.fps, durationInFrames: composition.durationInFrames },
     declared_regions: inputProps.captionRegions ?? [],
+    frame_stride: 1,
+    frames_total: composition.durationInFrames,
+    frames_measured: measured.length,
+    captions_measured: captionsMeasured,
+    complete: measured.length === composition.durationInFrames,
     measured,
     violations,
     clean: violations.length === 0,
   };
   writeFileSync(outPath, JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ language: report.language, captions: measured.flatMap((m) => m.captions).length, violations: violations.length, clean: report.clean }));
+  console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean }));
 }

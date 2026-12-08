@@ -51,6 +51,27 @@ def load_scene_artifact(path: Path) -> dict:
     return artifact
 
 
+def require_complete_caption_evidence(report: dict, *, expected_frames: int | None = None) -> None:
+    """A caption report is evidence only when it covers the film frame by frame.
+
+    The measurement used to sample two frames (the middle and the last). A caption that left its
+    region on every frame in between produced an empty violations array, and an empty array read as
+    clean. Coverage is now part of the evidence: the report says how many frames it measured, and a
+    report that does not cover all of them is refused rather than trusted.
+    """
+    total = report.get("frames_total")
+    measured = report.get("frames_measured")
+    if not isinstance(total, int) or not isinstance(measured, int):
+        raise MediaError("caption evidence does not record which frames it measured")
+    if report.get("complete") is not True or measured != total:
+        raise MediaError(f"caption evidence covers {measured} of {total} frames")
+    if expected_frames is not None and total != expected_frames:
+        raise MediaError(f"caption evidence covers {total} frames but the film has {expected_frames}")
+    captions = report.get("captions_measured")
+    if not isinstance(captions, int) or captions < 1:
+        raise MediaError("caption evidence measured no captions")
+
+
 def authorize_visual_language_film(
     *,
     root: Path,
@@ -78,6 +99,7 @@ def authorize_visual_language_film(
     else:
         if caption_report.get("language") != film_input.language:
             raise MediaError("caption fit report is for a different language")
+        require_complete_caption_evidence(caption_report)
         violations = caption_report.get("violations") or []
         if violations:
             first = violations[0]

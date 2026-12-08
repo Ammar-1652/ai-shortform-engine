@@ -72,7 +72,7 @@ def test_every_language_keeps_its_caption_inside_its_region(tmp_path: Path) -> N
         args.extend([str(props), str(report)])
         reports.append(report)
     args.append(chrome)
-    completed = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=300)
+    completed = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=900)  # six films measured on every frame, ~35 s each
     assert completed.returncode == 0, completed.stderr[-2000:]
 
     problems = []

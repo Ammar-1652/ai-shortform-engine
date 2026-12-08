@@ -62,6 +62,20 @@ def _film(tmp_path: Path, frames: int) -> tuple[VisualLanguageFilmInput, Path, P
     return film, direction_path, run_dir
 
 
+
+def _clean_report(language: str, frames: int) -> dict:
+    """A caption report that covers every frame, which is what the receipt path now requires."""
+    return {
+        "language": language,
+        "frame_stride": 1,
+        "frames_total": frames,
+        "frames_measured": frames,
+        "captions_measured": frames * 3,
+        "complete": True,
+        "violations": [],
+        "clean": True,
+    }
+
 def test_visual_language_film_receipt_binds_every_hash_and_covers_the_frame(tmp_path: Path) -> None:
     frames = required_film_frames(json.loads(SCENE_ARTIFACT.read_text(encoding="utf-8"))["scene"], 24)
     film, direction_path, run_dir = _film(tmp_path, frames)
@@ -74,7 +88,7 @@ def test_visual_language_film_receipt_binds_every_hash_and_covers_the_frame(tmp_
         output=run_dir / "film.mp4",
         dependency_sha256=film.renderer_dependency_sha256,
         actor="test",
-        caption_report={"language": film.language, "violations": []},
+        caption_report=_clean_report(film.language, 182),
     )
     assert receipt.treatment_kind == "full_frame_visual_language"
     assert receipt.frame_coverage == "full_frame"
@@ -95,7 +109,7 @@ def test_visual_language_film_is_refused_when_the_clip_cannot_carry_the_composit
             output=run_dir / "film.mp4",
             dependency_sha256=film.renderer_dependency_sha256,
             actor="test",
-            caption_report={"language": film.language, "violations": []},
+            caption_report=_clean_report(film.language, 182),
         )
 
 
@@ -163,7 +177,7 @@ def test_visual_language_film_is_refused_when_a_caption_leaves_its_region(tmp_pa
             output=run_dir / "film.mp4",
             dependency_sha256=film.renderer_dependency_sha256,
             actor="test",
-            caption_report={"language": film.language,
+            caption_report={**_clean_report(film.language, 182),
                             "violations": [{"id": "statement", "frame": 181, "overflow": {"bottom": 17}}]},
         )
 
@@ -182,3 +196,34 @@ def test_visual_language_film_is_refused_without_a_caption_report(tmp_path: Path
             dependency_sha256=film.renderer_dependency_sha256,
             actor="test",
         )
+
+
+def test_caption_evidence_has_to_cover_every_frame(tmp_path: Path) -> None:
+    """Two sampled frames with an empty violations array used to read as clean evidence."""
+    from clipforge.hero.visual_language_render import require_complete_caption_evidence
+
+    sampled = {
+        "language": "swiss-motion",
+        "frames_total": 182,
+        "frames_measured": 2,
+        "captions_measured": 6,
+        "complete": False,
+        "violations": [],
+    }
+    with pytest.raises(MediaError, match="covers 2 of 182 frames"):
+        require_complete_caption_evidence(sampled)
+
+
+def test_caption_evidence_with_no_captions_is_not_evidence() -> None:
+    from clipforge.hero.visual_language_render import require_complete_caption_evidence
+
+    empty = {
+        "language": "swiss-motion",
+        "frames_total": 182,
+        "frames_measured": 182,
+        "captions_measured": 0,
+        "complete": True,
+        "violations": [],
+    }
+    with pytest.raises(MediaError, match="measured no captions"):
+        require_complete_caption_evidence(empty)

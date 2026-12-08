@@ -86,7 +86,16 @@ def _execution(authorization, output, *, started_offset=timedelta(seconds=1)) ->
 
 
 def _caption(language="swiss-motion") -> dict:
-    return {"language": language, "violations": [], "clean": True}
+    return {
+        "language": language,
+        "frame_stride": 1,
+        "frames_total": 182,
+        "frames_measured": 182,
+        "captions_measured": 546,
+        "complete": True,
+        "violations": [],
+        "clean": True,
+    }
 
 
 def test_authorization_follows_plan_and_precedes_render(tmp_path):
