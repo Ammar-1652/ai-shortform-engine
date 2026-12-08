@@ -1,0 +1,48 @@
+{
+ "language": "swiss-motion",
+ "props": "/tmp/params/sp20-swiss.json",
+ "measure_report": "/tmp/params/rep204-sp-swiss.json",
+ "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs PROPS OUT /opt/google/chrome/google-chrome",
+ "frames_total": 182,
+ "duration_s": 6.07,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement-0",
+   "text": "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
+   "first_frame": 0,
+   "last_frame": 181,
+   "frames": 182,
+   "available_s": 6.07,
+   "required_s": 11.3,
+   "cjk_chars": 0,
+   "other_chars": 147,
+   "verdict": "under"
+  },
+  {
+   "id": "statement-1",
+   "text": "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+   "first_frame": 0,
+   "last_frame": 181,
+   "frames": 182,
+   "available_s": 6.07,
+   "required_s": 8.43,
+   "cjk_chars": 0,
+   "other_chars": 104,
+   "verdict": "under"
+  },
+  {
+   "id": "statement-2",
+   "text": "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة.",
+   "first_frame": 0,
+   "last_frame": 181,
+   "frames": 182,
+   "available_s": 6.07,
+   "required_s": 7.57,
+   "cjk_chars": 0,
+   "other_chars": 91,
+   "verdict": "under"
+  }
+ ],
+ "under": 3
+}
