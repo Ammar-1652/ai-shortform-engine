@@ -7,13 +7,15 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
+import { Primitives } from "../vocabulary/Primitives.js";
+import { present } from "../vocabulary/objects.js";
 
 export type BlueprintProps = {
   scene: Scene;
   stepFrames?: number;
 };
 
-type Placement = { id: string; label: string; note?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
+type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
 /**
  * Lay the scene out from its own structure. Nodes are ordered by walking the edges, so the drawing
@@ -44,10 +46,10 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
 
   const columns = order.length > 4 ? 3 : 2;
   const rows = Math.ceil(order.length / columns);
-  const cellW = (sheet.width - 120) / columns;
+  const cellW = (sheet.width - 100) / columns;
   // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
   // reads as an unfinished drawing.
-  const cellH = (sheet.height - 220) / Math.max(1, rows);
+  const cellH = (sheet.height - 200) / Math.max(1, rows);
   return order.map((id, index) => {
     const node = byId.get(id)!;
     const column = index % columns;
@@ -56,13 +58,24 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       id,
       label: node.label,
       note: node.note,
-      x: sheet.left + 60 + column * cellW,
-      y: sheet.top + 130 + row * cellH,
-      w: cellW - 40,
-      h: Math.min(220, cellH - 140),
+      object: node.object,
+      x: sheet.left + 50 + column * cellW,
+      y: sheet.top + 120 + row * cellH,
+      w: cellW - 30,
+      h: Math.min(290, cellH - 110),
       quantity: node.quantity,
     };
   });
+}
+
+/** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
+ *  has no rest state for it, so a missing state never breaks a render. */
+function drawingFor(object: string | undefined) {
+  try {
+    return present(object ?? "plate", "line").primitives;
+  } catch {
+    return present("plate", "line").primitives;
+  }
 }
 
 export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
@@ -76,7 +89,18 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
   const drawn = (index: number) => progress(frame, 6 + index * 8, 20);
   const placements = place(scene, sheet);
   const centre = new Map(placements.map((item) => [item.id, { x: item.x + item.w / 2, y: item.y + item.h / 2 }]));
+  const plates = new Map(placements.map((item) => [item.id, item]));
   // A quantity is drawn to scale only against nodes that measure the same thing.
+  // Exactly one element is cross-sectioned: the one carrying the largest declared quantity, so the
+  // hatch marks the dimensioned part of the drawing rather than every plate.
+  let hatched: string | null = null;
+  let hatchedValue = Number.NEGATIVE_INFINITY;
+  for (const item of placements) {
+    if (item.quantity && item.quantity.value > hatchedValue) {
+      hatched = item.id;
+      hatchedValue = item.quantity.value;
+    }
+  }
   const metrics = new Map<string, number>();
   for (const item of placements) {
     if (item.quantity) metrics.set(item.quantity.metric, Math.max(metrics.get(item.quantity.metric) ?? 0, item.quantity.value));
@@ -97,6 +121,11 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         }}
       />
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <pattern id="hatch" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="12" stroke={t.signal} strokeWidth={2} />
+          </pattern>
+        </defs>
         <g stroke={t.quiet} strokeWidth={1} opacity={0.28}>
           {Array.from({ length: 24 }, (_, index) => (
             <line key={`gv-${index}`} x1={sheet.left + index * 40} y1={sheet.top} x2={sheet.left + index * 40} y2={sheet.top + sheet.height} />
@@ -113,7 +142,17 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             if (p <= 0) return null;
             const dash = 4000;
             const style = { strokeDasharray: dash, strokeDashoffset: dash * (1 - p) };
-            return <rect key={`node-${item.id}`} x={item.x} y={item.y} width={item.w} height={item.h} style={style} />;
+            const c = 14;
+            const path = `M ${item.x + c} ${item.y} H ${item.x + item.w - c} L ${item.x + item.w} ${item.y + c} V ${item.y + item.h - c} L ${item.x + item.w - c} ${item.y + item.h} H ${item.x + c} L ${item.x} ${item.y + item.h - c} V ${item.y + c} Z`;
+            return (
+              <g key={`node-${item.id}`}>
+                <path d={path} style={style} />
+                {item.id === hatched ? (
+                  // The section is hatched only where the content gives it a measurable extent.
+                  <path d={path} fill="url(#hatch)" stroke="none" opacity={0.3 * p} />
+                ) : null}
+              </g>
+            );
           })}
         </g>
 
@@ -122,31 +161,78 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
           {scene.edges.map((edge, index) => {
             const from = centre.get(edge.from);
             const to = centre.get(edge.to);
-            if (!from || !to) return null;
+            const fromPlate = plates.get(edge.from);
+            const toPlate = plates.get(edge.to);
+            if (!from || !to || !fromPlate || !toPlate) return null;
             const p = progress(frame, 40 + index * 6, 18);
             if (p <= 0) return null;
-            const ex = from.x + (to.x - from.x) * p;
-            const ey = from.y + (to.y - from.y) * p;
-            const midX = (from.x + to.x) / 2;
+            // A relation runs orthogonally and keeps to the gutters between plates: it leaves the
+            // edge facing its target, turns in the gutter, and enters the target's facing edge, so
+            // it never crosses a plate, a label or a dimension line.
+            const midA = fromPlate.y + fromPlate.h / 2;
+            const midB = toPlate.y + toPlate.h / 2;
+            const aRight = fromPlate.x + fromPlate.w;
+            const bRight = toPlate.x + toPlate.w;
+            const goesRight = toPlate.x > fromPlate.x;
+            const gutterA = goesRight ? aRight + 15 : fromPlate.x - 15;
+            const gutterB = goesRight ? toPlate.x - 15 : bRight + 15;
+            const pts: Array<[number, number]> =
+              Math.abs(midA - midB) < 2
+                ? [
+                    [goesRight ? aRight : fromPlate.x, midA],
+                    [goesRight ? toPlate.x : bRight, midB],
+                  ]
+                : [
+                    [goesRight ? aRight : fromPlate.x, midA],
+                    [gutterA, midA],
+                    [gutterA, midB],
+                    [goesRight ? toPlate.x : bRight, midB],
+                  ];
+            const segments = pts.length - 1;
+            let remaining = p * segments;
+            const drawnPts: string[] = [`${pts[0]![0]},${pts[0]![1]}`];
+            for (let i = 0; i < segments && remaining > 0; i += 1) {
+              const [x1, y1] = pts[i]!;
+              const [x2, y2] = pts[i + 1]!;
+              const f = Math.min(1, remaining);
+              drawnPts.push(`${x1 + (x2 - x1) * f},${y1 + (y2 - y1) * f}`);
+              remaining -= 1;
+            }
+            const tip = pts[pts.length - 1]!;
             return (
               <g key={`edge-${index}`}>
-                <line x1={from.x} y1={from.y} x2={ex} y2={ey} strokeDasharray={edge.relation === "supports" || edge.relation === "measures" ? "10 8" : undefined} />
-                {p >= 1 ? (
-                  <circle
-                    cx={to.x + (from.x - to.x) * 0.09}
-                    cy={to.y + (from.y - to.y) * 0.09}
-                    r={5}
-                    fill={t.signal}
-                    stroke="none"
-                    opacity={0.85}
-                  />
-                ) : null}
+                <polyline
+                  points={drawnPts.join(" ")}
+                  strokeDasharray={edge.relation === "supports" || edge.relation === "measures" ? "10 8" : undefined}
+                />
+                {p >= 1 ? <circle cx={tip[0]} cy={tip[1]} r={5} fill={t.signal} stroke="none" opacity={0.85} /> : null}
               </g>
             );
           })}
         </g>
 
       </svg>
+
+      {/* Each plate carries a line drawing of the object it stands for, so the sheet reads as detail
+          views of the parts rather than as empty boxes on a grid. */}
+      {placements.map((item, index) => {
+        const p = drawn(index);
+        if (p <= 0) return null;
+        const size = Math.min(item.w, item.h) - 56;
+        return (
+          <Primitives
+            key={`drawing-${item.id}`}
+            primitives={drawingFor(item.object)}
+            left={item.x + (item.w - size) / 2}
+            top={item.y + (item.h - size) / 2}
+            size={size}
+            ink={ink}
+            accent={t.signal}
+            strokeWidth={2.6}
+            opacity={p}
+          />
+        );
+      })}
 
       {/* A dimension only where the content has a measurement. The bar is scaled against nodes that
           share its metric and the callout states the value with its unit; no millimetres are invented
@@ -160,8 +246,20 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         const width = 60 + (item.quantity.value / Math.max(1, max)) * (item.w - 120);
         const rtl = /[\u0600-\u06FF]/.test(item.quantity.scope);
         return (
-          <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 18, width: item.w - 20, opacity: p }}>
-            <div style={{ height: 2, width: width * p, backgroundColor: t.signal }} />
+          <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
+            <svg width={item.w} height={14} style={{ display: "block" }}>
+              {/* Witness lines drop from the plate edge; the dimension line runs between them with
+                  arrowheads at both ends. */}
+              <line x1={0} y1={0} x2={0} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
+              <line x1={0} y1={7} x2={width * p} y2={7} stroke={t.signal} strokeWidth={t.stroke.hair} />
+              {p >= 1 ? (
+                <>
+                  <polygon points={`0,7 10,3 10,11`} fill={t.signal} />
+                  <polygon points={`${width},7 ${width - 10},3 ${width - 10},11`} fill={t.signal} />
+                  <line x1={width} y1={0} x2={width} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
+                </>
+              ) : null}
+            </svg>
             <div
               style={{
                 marginTop: 6,
@@ -174,11 +272,34 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
                 textAlign: rtl ? "right" : "left",
               }}
             >
-              {`\u2066${item.quantity.value} ${item.quantity.unit}\u2069`}
+              {`\u2066${item.quantity.value} ${
+                item.quantity.value === 1 ? item.quantity.unit.replace(/s$/, "") : item.quantity.unit
+              }\u2069`}
             </div>
           </div>
         );
       })}
+
+      {/* Leaders: a drafting tick from each plate's lower edge to the label that names it, so the
+          label is attached to its element the way a technical drawing attaches a callout. */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <g stroke={t.signal} fill={t.signal} strokeWidth={t.stroke.hair}>
+          {placements.map((item, index) => {
+            const p = progress(frame, 16 + index * 6, 14);
+            if (p <= 0) return null;
+            const x1 = item.x + 12;
+            const y1 = item.y + item.h;
+            const x2 = item.x + 12;
+            const y2 = item.y + item.h + 10;
+            return (
+              <g key={`leader-${item.id}`} opacity={p}>
+                <line x1={x1} y1={y1} x2={x1 + (x2 - x1) * p} y2={y1 + (y2 - y1) * p} />
+                <circle cx={x2} cy={y2} r={3} />
+              </g>
+            );
+          })}
+        </g>
+      </svg>
 
       {/* Node labels, inside their plates and wrapping there. */}
       {placements.map((item, index) => {
@@ -190,12 +311,11 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             key={`label-${item.id}`}
             style={{
               position: "absolute",
-              left: item.x + 16,
-              top: item.y + 16,
-              width: item.w - 32,
-              height: item.h - 32,
+              left: item.x,
+              top: item.y + item.h + 12,
+              width: item.w,
               display: "flex",
-              alignItems: "center",
+              alignItems: "flex-start",
               justifyContent: rtl ? "flex-end" : "flex-start",
               fontFamily: fontFor("blueprint", item.label),
               // The label wraps inside the plate rather than spilling past its edge: 26 px holds a

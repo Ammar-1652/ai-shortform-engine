@@ -2788,3 +2788,41 @@ Re-measured after the change, 16:50 EET, every frame:
 Contact sheets, three frames each, built with ffmpeg tile from those four films:
 /downloads/sheet-bp-gps.png, /downloads/sheet-bp-sp5.png, /downloads/sheet-pg-gps2.png,
 /downloads/sheet-pg-sp3.png.
+
+## 11.12 - Round 40 pass on blueprint and pictogram (vocabulary presentation, drafting grammar, composition)
+
+Scope: the four films of the two languages on the two content sets (GPS demo stem, spacing stem).
+Nothing merged, nothing published, PR #39 untouched.
+
+Vocabulary (`apps/renderer/src/vocabulary/objects.ts`): every archetype now carries a recognisable,
+subject-neutral silhouette instead of a proportioned rectangle. unit = body with cap and feet;
+instrument = dial with bezel ticks and a needle on a stem; signal = shaft with a head and two waves;
+receiver = handset with a screen and two incoming waves; curve = axes with heads, ticks and a
+decaying curve; interval = bracket with witness ticks and arrowheads; bar = bar on a ruled baseline
+with scale ticks; link = two terminals joined by a headed line; plate = card with a folded corner and
+a ruled label band. No archetype names a subject: an instrument is a dial, and the scene decides
+which instrument.
+
+Blueprint (`apps/renderer/src/languages/Blueprint.tsx`): chamfered technical plate paths instead of
+plain rectangles; a line drawing of the plate's own object inside each plate, taken from the same
+vocabulary the pictogram uses (`present(object, "line")`), so a plate is a detail view of a part
+rather than an empty box; exactly one element cross-sectioned with a hatch (the node carrying the
+largest declared quantity), at 0.3 opacity so the drawing stays legible; dimension lines with
+arrowheads and witness lines; a leader tick from each plate edge to the label that names it;
+relations routed orthogonally through the column gutters so no line crosses a plate, a label or a
+dimension; plates grown to 290 and rows filling the sheet height.
+
+Pictogram (`apps/renderer/src/languages/Pictogram.tsx`): glyph box 220 -> 250 and rows spread over
+the drawing band (380 to 1150) instead of a 420 pitch anchored at 480, so the pictograms use the
+frame.
+
+Measured, this run, every frame, in the browser (command in the report):
+`measure-visual-language-captions.mjs` on the four props files - blueprint GPS 182/182 frames,
+85 caption measurements, 0 violations; blueprint spacing 182/182, 85, 0; pictogram GPS 182/182, 119,
+0; pictogram spacing 182/182, 119, 0. Reports at /tmp/params/rep9-{gps,sp}-{blueprint,pictogram}.json.
+
+Vocabulary tests: `npx vitest run src/vocabulary` - 7 passed, 17:04:47.
+
+Known residual, reported to the parent rather than smoothed over: the sheet still has an empty band
+across its lower left below the last row of plates (the title block occupies the lower right), and
+the GPS pictogram keeps a clear band above the first row. Neither is a caption or legibility defect.

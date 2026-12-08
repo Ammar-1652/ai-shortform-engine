@@ -33,6 +33,11 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
   const frame = useCurrentFrame();
   const t = tokens("pictogram-motion");
   const grid = 320; // one square cell = 1/6 of the frame height
+  // The glyph is sized for legibility at 1080 wide, and the rows spread over the drawing band so the
+  // sheet is used rather than leaving two thirds of it blank above and below the pictograms.
+  const GLYPH = 250;
+  const rows = Math.ceil(scene.nodes.length / Math.min(3, Math.max(2, Math.ceil(Math.sqrt(scene.nodes.length)))));
+  const rowPitch = rows > 1 ? Math.min(620, 770 / (rows - 1)) : 0;
 
   const columns = Math.min(3, Math.max(2, Math.ceil(Math.sqrt(scene.nodes.length))));
   const slots = new Map<string, { cx: number; cy: number }>();
@@ -40,7 +45,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
     const column = index % columns;
     const row = Math.floor(index / columns);
     const cellW = 960 / columns;
-    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: 480 + row * 420 });
+    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: 380 + row * rowPitch });
   });
   const slot = (id: string) => slots.get(id);
   // A bar drawn at a fixed height for every value would assert that 0.5 and 0.2 are the same size.
@@ -107,10 +112,10 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
             <div
               style={{
                 position: "absolute",
-                left: spot.cx - 110,
-                top: spot.cy - 110,
-                width: 220,
-                height: 220,
+                left: spot.cx - GLYPH / 2,
+                top: spot.cy - GLYPH / 2,
+                width: GLYPH,
+                height: GLYPH,
                 transform: `scaleY(${barScale(node.id)})`,
                 transformOrigin: "center bottom",
               }}
@@ -119,7 +124,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
                 primitives={present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step)).primitives}
                 left={0}
                 top={0}
-                size={220}
+                size={GLYPH}
                 ink={INK}
                 accent={GOLD}
                 strokeWidth={6}
@@ -130,7 +135,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
               style={{
                 position: "absolute",
                 left: spot.cx - 150,
-                top: spot.cy + 116,
+                top: spot.cy + GLYPH / 2 + 8,
                 width: 300,
                 textAlign: "center",
                 fontFamily: fontFor("pictogram-motion", node.label),
