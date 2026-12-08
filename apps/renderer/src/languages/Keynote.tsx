@@ -27,15 +27,21 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
   const cards = scene.nodes.slice(0, 6);
   const scattered = [
     { x: 96, y: 360 },
-    { x: 430, y: 300 },
-    { x: 180, y: 760 },
-    { x: 540, y: 700 },
-    { x: 120, y: 1120 },
-    { x: 480, y: 1060 },
+    // The entrance starts and the grid settles inside the band the headline and the caption leave:
+    // card 0 at 300 sat inside the two-line headline's ink, and the second row at 1120 put a card
+    // 56 px below the spacing caption's ink top. Both are containment defects on every frame.
+    { x: 430, y: 430 },
+    { x: 180, y: 700 },
+    { x: 540, y: 620 },
+    { x: 120, y: 1005 },
+    { x: 480, y: 940 },
   ];
   // Centred grid: a last row that is short sits in the middle rather than leaving a hole on the right.
   const CARD_W = 296;
-  const CARD_H = 420;
+  // 478 with 115 between rows: two rows reach y 1501, the ink top of a three-line spacing caption,
+  // and the gap stays under the void floor. At 420 with a 232 gap the grid filled the band by
+  // leaving a hole in it, which is the trade the row gap is not allowed to make.
+  const CARD_H = 478;
   const PER_ROW = 3;
   const GUTTER = 8;
   const tidy = cards.map((_, index) => {
@@ -44,7 +50,10 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
     const rowWidth = inRow * CARD_W + (inRow - 1) * GUTTER;
     return {
       x: (1080 - rowWidth) / 2 + (index % PER_ROW) * (CARD_W + GUTTER),
-      y: 430 + row * (CARD_H + 30),
+      // The grid fills the band the caption leaves: two rows of 420 with 232 between them reach
+      // y 1502, the ink top of a three-line spacing caption. At the old 30 px gap the settled grid
+      // was 870 px tall in a 1150 px band, which is 75.7% of it.
+      y: 430 + row * (CARD_H + 115),
     };
   });
 
