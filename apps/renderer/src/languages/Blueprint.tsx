@@ -21,6 +21,9 @@ export type BlueprintProps = {
 // The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
 // row derivation and the dimension callout both need it, and a second copy would drift.
 const PLATE_LABEL_INK = 87;
+/** The row reserves the dimension callout as well as the label: svg 14 + 24 clearance + a two-line
+ *  text, measured at 69. Module scope because the relation router has to clear the same block. */
+const CALLOUT_BLOCK = 76;
 
 type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
@@ -78,7 +81,6 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
   // row block was derived as plate plus label and nothing else. The row now reserves the callout too,
   // so the plate is what remains after the label and the callout.
-  const CALLOUT_BLOCK = 76;  // svg 14 + 24 clearance + a two-line text, measured at 69
   const PLATE_H = ROW_BLOCK - LABEL_INK - CALLOUT_BLOCK;
   const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
   return order.map((id, index) => {
@@ -237,8 +239,8 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                     // ink at x 525. Dropping at the edge itself clears both plates and both label
                     // bands, and the cross-run stays below them.
                     [goesRight ? aRight : fromPlate.x, midA],
-                    [goesRight ? aRight + 20 : fromPlate.x, fromPlate.y + fromPlate.h + 104],
-                    [goesRight ? toPlate.x : bRight + 20, fromPlate.y + fromPlate.h + 104],
+                    [goesRight ? aRight + 20 : fromPlate.x, fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20],
+                    [goesRight ? toPlate.x : bRight + 20, fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
