@@ -1303,3 +1303,26 @@ When the two disagree, the renderer wins by refusing. If the text only fits belo
 ("text stack cannot honour its declared box: the line only fits at N px, 48 px is the floor ...") rather than
 drawing smaller than declared. A plan that passed pre-authorization can therefore fail at render, and that
 failure is the correct outcome: pre-authorization was never a layout validation.
+
+### 4.4 Two stacks on their own proof fixture
+
+The pair proof runs on its own fixture, `prepare --case text_stack_pair`: a separate 1.9 s spoken line and its
+own stack directory, so the reviewed case keeps its 1.2 s line and TimeMap untouched. Two text stacks are placed
+sequentially in one composition: the first at 48,600 sized 984x420 over frames 12-36, the second at 48,440 sized
+984x300 over frames 36-56.
+
+Measured on render 054e09cd (82.4 s, decoded 07:18:56 and 07:19:00), ink located against a frame with no
+graphic and sampled every second pixel:
+
+| stack | declared rect | painted ink bbox | frames with ink | frames without |
+| --- | --- | --- | --- | --- |
+| first | x 48-1032, y 600-1020 | (126,726)-(952,882) | 16-34 | 10-14, 36-38 |
+| second | x 48-1032, y 440-740 | (72,476)-(932,718) | 40-55 | 38, 56 |
+
+Both stacks paint inside their own declared rectangle on all four sides, and neither paints outside its interval,
+so two instances in one composition keep their own geometry.
+
+The refusal path also has direct evidence from this fixture. The first attempt used a longer line and the render
+failed with "text stack cannot honour its declared box: the line only fits at 46 px, 48 px is the floor for a
+105 px declared size; widen the box or shorten the text" (render log under run f01ad600). The plan had passed
+pre-authorization; the browser measurement refused it rather than drawing 46 px.

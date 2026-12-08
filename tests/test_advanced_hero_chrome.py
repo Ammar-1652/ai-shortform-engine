@@ -327,12 +327,12 @@ def _persist_clean_direction(
                         DirectionMotionGraphic(
                             graphic_id=f"{option_id}-{creative_template}-second",
                             template=template_key,  # type: ignore[arg-type]
-                            interval=OutputInterval(output_start_us=1_300_000, output_end_us=2_000_000),
+                            interval=OutputInterval(output_start_us=1_200_000, output_end_us=1_866_667),
                             source_evidence_ids=[graphic_evidence.evidence_id],
                             purpose=MotionPurpose.KEY_PHRASE,
-                            display_text="a second stack after the first one clears",
+                            display_text=graphic_evidence.source_text,
                             x=48,
-                            y=320,
+                            y=440,
                             width=984,
                             height=300,
                             recipe_id=recipe_ids[0],

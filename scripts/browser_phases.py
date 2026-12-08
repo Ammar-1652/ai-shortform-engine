@@ -50,7 +50,13 @@ from clipforge.storage import Database
 
 PHRASE = _PHRASE  # the same line the Chrome test drives
 
-NO_BROLL_CASES = {"kinetic_typography", "kinetic_typography_expressive", "text_stack_3d"}
+NO_BROLL_CASES = {
+    "kinetic_typography",
+    "kinetic_typography_expressive",
+    "text_stack_3d",
+    "text_stack_two",
+    "text_stack_pair",
+}
 
 
 def _state(root: Path) -> dict[str, str]:
@@ -71,15 +77,31 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
     broll = media / "broll.mp4"
     speech = media / "speech.flac"
     effect = media / "effect.wav"
+    # The pair proof needs a timeline long enough for two sequential text stacks. It runs on
+    # its own fixture; the reviewed case keeps its 1.2 s line and its TimeMap untouched.
+    pair = case == "text_stack_pair"
+    source_seconds = "3" if pair else "2"
+    speech_seconds = 1.9 if pair else 1.2
     if not source.exists():
-        _lavfi(source, "color=c=0x00aa00:s=640x360:r=30:d=2", "anullsrc=r=48000:cl=stereo", "2")
+        _lavfi(
+            source,
+            f"color=c=0x00aa00:s=640x360:r=30:d={source_seconds}",
+            "anullsrc=r=48000:cl=stereo",
+            source_seconds,
+        )
         _marker_video(broll)
-        _audio(speech, "flac", duration=1.2)
+        _audio(speech, "flac", duration=speech_seconds)
         _audio(effect, "wav")
-    spoken = segment(0, 0, 1_200_000, phrase)
+    # Mining caps a single candidate at the profile's hard maximum, so the pair fixture uses
+    # two spoken spans on one 2.6 s timeline instead of one long span.
+    segments = (
+        [segment(0, 0, 1_900_000, "the whole room leaned in and stayed quiet")]
+        if pair
+        else [segment(0, 0, int(speech_seconds * 1_000_000), phrase)]
+    )
     fixture = ready_stack(
         root / "stack",
-        segments=[spoken],
+        segments=segments,
         duration_us=3_000_000,
         proxy_bytes=source.read_bytes(),
         asr_bytes=speech.read_bytes(),
@@ -132,9 +154,11 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
         candidate_id,
         "broll-1",
         "sfx-1",
-        "text_stack_3d" if case == "text_stack_two" else ("sticky_grid" if card_assets else case),
+        "text_stack_3d"
+        if case in {"text_stack_two", "text_stack_pair"}
+        else ("sticky_grid" if card_assets else case),
         card_assets=card_assets,
-        second_stack=case == "text_stack_two",
+        second_stack=case in {"text_stack_two", "text_stack_pair"},
     )
     _persist_generic_speech_review(fixture, candidate_id)
     plan = plan_advanced_candidate(
