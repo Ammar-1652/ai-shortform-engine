@@ -32,9 +32,11 @@ export function labelLines(label: string, charsPerLine: number): number {
   return Math.max(1, Math.ceil(label.length / Math.max(1, charsPerLine)));
 }
 
-/** The band a label needs: three lines' worth of type plus the gap under the plate. */
+/** The band a label needs: its lines at 26 px type with 1.3 leading, plus the 12 px gap under the
+ *  plate. The line is 38 px, not 34: a four-line label measured 150 px of ink and ran 6 px past a
+ *  band that allowed 34 px a line (spacing set, rep268). */
 export function labelBandFor(lines: number): number {
-  return 12 + 34 * Math.max(1, lines);
+  return 12 + 38 * Math.max(1, lines);
 }
 
 export type RowLayout =
