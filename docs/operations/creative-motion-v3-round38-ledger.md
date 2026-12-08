@@ -2332,3 +2332,11 @@ re-rendered and re-issued: GPS pictogram `0a7099ce` (sha `73cf0685c17b`), spacin
 
 Also added: `scripts/issue_visual_language_receipt.py`, which re-issues one film's receipt with its
 caption report attached, so a re-render does not need a bespoke script each time.
+
+## 10.20 Whiteboard: the odd node left half a row empty
+
+Five nodes in a two-column grid put the fifth alone in the left column, with the right half of that
+row empty; the composition read as unfinished. The odd node out is now centred in its row, so the
+diagram reads 2-2-1 and the closing caption keeps the band below the grid that 10.15 gave it. Both
+films re-rendered, caption fit re-measured clean, receipts re-issued: GPS whiteboard `7c4b6472`
+(sha `8a8f8dc5b209`), spacing whiteboard `7fec4910` (sha `53492cc47915`).

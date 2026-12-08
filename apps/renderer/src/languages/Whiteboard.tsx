@@ -23,12 +23,18 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   // 300 not 360: with five nodes the third row ran to y 1764 and the caption, pinned below the
   // grid, was drawn on top of it. The node boxes give up the height so the caption keeps its type.
   const boxHeight = 300;
-  const boxAt = (index: number) => ({
-    x: grid.left + (index % 2) * (boxWidth + 88),
-    y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 110),
-    width: boxWidth,
-    height: boxHeight,
-  });
+  const boxAt = (index: number) => {
+    // With an odd number of nodes the last row holds one box, and left-aligned it left the right
+    // half of that row empty: the composition read as unfinished. The odd node out is centred in
+    // the row instead.
+    const loneLast = scene.nodes.length % 2 === 1 && index === scene.nodes.length - 1;
+    return {
+      x: loneLast ? grid.left + (grid.width - boxWidth) / 2 : grid.left + (index % 2) * (boxWidth + 88),
+      y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 110),
+      width: boxWidth,
+      height: boxHeight,
+    };
+  };
   const ink = t.ink;
   const signal = "#2a5cb3";
   const accent = "#d97757";
