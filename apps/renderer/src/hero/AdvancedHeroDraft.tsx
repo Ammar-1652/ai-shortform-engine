@@ -11,6 +11,7 @@ import { CreativeMotionGraphic } from "./CreativeMotion.js";
 import { ConcatTransitionOverlay, type ConcatTransitionStyle } from "./ConcatMotion.js";
 import { cueWindow, frameAtOrAfter } from "./program-frames.js";
 import { requireEmojiGlyph, resolveEmojiGlyph } from "./emoji-glyphs.js";
+import { renderEmojiGlyph } from "./emoji-glyph-element.js";
 import { containRect } from "./portrait-transform.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
 import {
@@ -1409,7 +1410,8 @@ const ContextEmoji: React.FC<{ emoji?: string | null }> = ({ emoji }) => {
         verticalAlign: "-0.125em",
         marginInlineEnd: "0.25em",
       }}
-      dangerouslySetInnerHTML={{ __html: glyph.markup }}
-    />
+    >
+      {renderEmojiGlyph(glyph)}
+    </span>
   );
 };

@@ -18,8 +18,8 @@ describe("emoji glyph resolution", () => {
     for (const key of sequences) {
       const glyph = resolveEmojiGlyph(fromKey(key));
       expect(glyph, key).not.toBeNull();
-      expect(glyph?.markup).toContain("<svg");
-      expect(glyph?.markup).toContain('width="100%"');
+      expect(glyph?.root.tag).toBe("svg");
+      expect(glyph?.root.props.width).toBe("100%");
       expect(glyph?.viewBox).toBe("0 0 128 128");
     }
   });
