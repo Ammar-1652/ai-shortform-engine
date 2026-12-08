@@ -53,6 +53,8 @@ def main() -> int:
     parser.add_argument("language")
     parser.add_argument("--beat-frames", type=int, default=19)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--caption-schedule", choices=["reading"], default=None,
+                        help="derive the film duration and caption reveals from the text")
     parser.add_argument("--scene-json", type=Path, default=DATA,
                         help="generated scene artifact to build from (default: the GPS demo scene)")
     args = parser.parse_args()
@@ -65,6 +67,7 @@ def main() -> int:
             for index, region in enumerate(CAPTION_REGIONS.get(args.language, []))
         ],
         "beatFrames": args.beat_frames,
+        **({"captionSchedule": args.caption_schedule} if args.caption_schedule else {}),
         "showGrid": True,
         "scene": artifact["scene"],
         # The digest of the scene these props were built from, so a render can refuse stale props.

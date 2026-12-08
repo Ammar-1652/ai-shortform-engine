@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 
 import { AdvancedHeroDraft } from "./AdvancedHeroDraft.js";
 import { DEFAULT_SCENE, VisualLanguage, type VisualLanguageProps } from "../languages/VisualLanguageComposition.js";
+import { buildCaptionSchedule, entranceFor } from "../languages/captionSchedule.js";
 import { HeroDraft } from "./HeroDraft.js";
 import type { HeroDraftInput } from "./types.js";
 import { compositionFacts, parseHeroInput } from "./validation.js";
@@ -88,10 +89,17 @@ export function HeroRoot() {
       height={1920}
       defaultProps={{ language: "swiss-motion", scene: DEFAULT_SCENE, beatFrames: 24, showGrid: true } as VisualLanguageProps}
       calculateMetadata={({ props }) => ({
-        durationInFrames: Math.max(
-          150,
-          (props.beatFrames ?? 24) * Math.max(1, props.scene.nodes.length + props.scene.statements.length) + 30,
-        ),
+        // With a reading schedule the film is as long as its own script needs: the scene enters on
+        // its beats, then each statement is held for exactly the time its text takes to read. The
+        // fixed formula below stays for the films built before that existed.
+        durationInFrames: props.captionSchedule === "reading"
+          ? buildCaptionSchedule(props.scene.statements, {
+            entranceFrames: entranceFor(props.scene.nodes.length, props.beatFrames ?? 24),
+          }).durationInFrames
+          : Math.max(
+            150,
+            (props.beatFrames ?? 24) * Math.max(1, props.scene.nodes.length + props.scene.statements.length) + 30,
+          ),
         fps: 30,
         width: 1080,
         height: 1920,

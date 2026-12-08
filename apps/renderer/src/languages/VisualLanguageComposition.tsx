@@ -16,6 +16,8 @@ export type VisualLanguageProps = {
   scene: Scene;
   beatFrames?: number;
   showGrid?: boolean;
+  /** "reading" derives the film's duration and its caption reveals from the text (captionSchedule.ts). */
+  captionSchedule?: "reading";
 };
 
 const IMPLEMENTED: LanguageId[] = [
@@ -27,7 +29,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-export function VisualLanguage({ language, scene, beatFrames, showGrid }: VisualLanguageProps) {
+export function VisualLanguage({ language, scene, beatFrames, showGrid, captionSchedule }: VisualLanguageProps) {
   if (!IMPLEMENTED.includes(language)) {
     // Loud rather than a silent fallback: a language that is not built must not render
     // as some other language's layout.
@@ -50,7 +52,7 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid }: Visual
     );
   }
   if (language === "dark-keynote") {
-    const keynoteProps: KeynoteProps = { scene };
+    const keynoteProps: KeynoteProps = { scene, beatFrames, captionSchedule };
     return (
       <AbsoluteFill>
         <Keynote {...keynoteProps} />

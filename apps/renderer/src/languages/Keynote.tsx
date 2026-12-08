@@ -5,16 +5,21 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, buildCaptionSchedule, entranceFor } from "./captionSchedule.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type KeynoteProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   /** Frame at which the cursor clicks and the windows settle. */
   clickFrame?: number;
+  /** Frames per beat, the rate the scene enters at; the reading schedule starts after it. */
+  beatFrames?: number;
 };
 
-export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
+export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedule }: KeynoteProps) {
   const frame = useCurrentFrame();
   const t = tokens("dark-keynote");
   const accent = "#B7F34A";
@@ -297,9 +302,17 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
         {scene.title}
       </div>
       {(() => {
-        const reveal = progress(frame, clickFrame + 18, 18);
+        // With a reading schedule the caption is the statement whose own reading time covers this
+        // frame, and it starts when its segment does. Without one the film keeps its old single
+        // caption, so props built before this existed render exactly as they did.
+        const schedule = captionSchedule === "reading"
+          ? buildCaptionSchedule(scene.statements, { entranceFrames: entranceFor(scene.nodes.length, beatFrames) })
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const reveal = progress(frame, segment ? segment.from : clickFrame + 18, 18);
         if (reveal <= 0) return null;
-        const line = scene.statements[0] ?? "";
+        const line = segment ? segment.text : scene.statements[0] ?? "";
         return (
           <div
             style={{
