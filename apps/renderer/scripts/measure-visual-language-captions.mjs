@@ -175,7 +175,22 @@ for (const [propsPath, outPath] of pairs) {
   // composition: a card flying into place can cross the whole band and say nothing about how much
   // of it the drawing uses. The settled frame is the last one measured, with the headline and the
   // caption excluded from the union because they are what defines the band in the first place.
-  const settled = measured.length > 0 ? measured[measured.length - 1] : null;
+  // The settled frame is the last frame in which no scene element's geometry changes between it and
+  // the frame before. Not "the last frame": a film that ends mid-motion has no settled frame at all,
+  // and the honest answer then is the last frame where the picture stopped moving, not a frame
+  // picked because it happens to be last.
+  const geometryOf = (entry) => JSON.stringify({
+    obstacles: (entry.obstacle_boxes ?? []).map((box) => [box.id, Math.round(box.left), Math.round(box.top), Math.round(box.right), Math.round(box.bottom)]),
+    labels: (entry.label_boxes ?? []).map((box) => [box.id, Math.round(box.left), Math.round(box.top), Math.round(box.right), Math.round(box.bottom)]),
+    captions: (entry.captions ?? []).map((caption) => [caption.id, Math.round(caption.text_rect?.left ?? 0), Math.round(caption.text_rect?.top ?? 0), Math.round(caption.text_rect?.width ?? 0), Math.round(caption.text_rect?.height ?? 0)]),
+  });
+  const settledIndex = (() => {
+    for (let index = measured.length - 1; index >= 1; index -= 1) {
+      if (geometryOf(measured[index]) === geometryOf(measured[index - 1])) return index;
+    }
+    return measured.length - 1;
+  })();
+  const settled = measured.length > 0 ? measured[settledIndex] : null;
   const settledBand = settled ? bandFor(settled.frame) : { top: bandTop, bottom: bandBottom, height: bandHeight };
   const unionFill = (() => {
     if (!settled || !settled.union) return { ratio: Number.NEGATIVE_INFINITY, frame: -1, height: 0 };
@@ -183,8 +198,99 @@ for (const [propsPath, outPath] of pairs) {
     const ratio = Math.round((Math.max(0, height) / settledBand.height) * 1000) / 1000;
     return { ratio, frame: settled.frame, height: Math.round(Math.max(0, height)), band: settledBand.height };
   })();
+  // Swiss: the statements are the scene, so its union is the statement block's ink and its band is
+  // the region those rows were laid out in, headline zone bottom to the last row's declared bottom.
+  // Reading its union from the drawn rules instead made a full-width hairline look like a filled
+  // band: 100% of a 40 px sliver between the headline zone and the first rule, a number that could
+  // not move whatever the page did.
+  const swissRegions = (inputProps.captionRegions ?? []).filter((region) => String(region.id ?? "").startsWith("statement"));
+  const swissZoneBottom = (settled?.headline_zones ?? []).find((zone) => zone.id === "headline")?.bottom;
+  const swissBand = (() => {
+    const top = Number.isFinite(swissZoneBottom) ? Math.round(swissZoneBottom) : null;
+    const bottom = swissRegions.length > 0 ? Math.round(Math.max(...swissRegions.map((region) => region.top + region.height))) : null;
+    if (top === null || bottom === null || bottom <= top) return null;
+    return { top, bottom, height: bottom - top };
+  })();
+  const swissUnion = (() => {
+    const inks = (settled?.captions ?? []).map((caption) => caption.ink_rect).filter((rect) => rect && rect.height > 0);
+    if (inks.length === 0) return null;
+    return inks.reduce(
+      (box, rect) => ({ left: Math.min(box.left, rect.left), top: Math.min(box.top, rect.top), right: Math.max(box.right, rect.right), bottom: Math.max(box.bottom, rect.bottom) }),
+      { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
+    );
+  })();
+  let swissFill = null;
   if (!sceneIsArtwork) {
-    // nothing to check: the statements are the scene here
+    if (!swissBand) {
+      violations.push({ frame: -1, id: "band", kind: "no_swiss_band", detail: "swiss declares no headline zone or no statement rows, so its band cannot be read" });
+    } else if (!swissUnion) {
+      violations.push({ frame: settled?.frame ?? -1, id: "union", kind: "no_swiss_union", detail: "no statement ink was measured on the settled frame" });
+    } else {
+      const height = Math.min(swissUnion.bottom, swissBand.bottom) - Math.max(swissUnion.top, swissBand.top);
+      swissFill = { ratio: Math.round((Math.max(0, height) / swissBand.height) * 1000) / 1000, height: Math.round(Math.max(0, height)), band: swissBand.height, frame: settled.frame, band_top: swissBand.top, band_bottom: swissBand.bottom };
+      if (swissFill.ratio < 0.85) {
+        violations.push({ frame: settled.frame, id: "union", kind: "union_fill", detail: `the statement block's ink fills ${Math.round(swissFill.ratio * 100)}% of its band (${swissFill.height} of ${swissFill.band} px, band ${swissBand.top}-${swissBand.bottom})` });
+      }
+    }
+    // 1. Statements in one column: the same left edge and the same width, as an equality. A second
+    // column is a different composition, not a rounding difference. Read on what was painted, not
+    // on the props: a statement shifted 40 px to the right leaves its declared region untouched, and
+    // a check that reads the declaration passes the frame that shows the defect. Planted and
+    // confirmed on 8 December (rep170: the declared-only version reported no column violation).
+    const paintedRows = (settled?.captions ?? []).filter((caption) => caption.text_rect);
+    const lefts = new Set((paintedRows.length > 0 ? paintedRows.map((caption) => Math.round(caption.text_rect.left)) : swissRegions.map((region) => Math.round(region.left))));
+    const widths = new Set((paintedRows.length > 0 ? paintedRows.map((caption) => Math.round(caption.text_rect.width)) : swissRegions.map((region) => Math.round(region.width))));
+    if (swissRegions.length === 0) {
+      violations.push({ frame: -1, id: "column", kind: "swiss_no_column", detail: "swiss declares no statement rows, so its column cannot be read" });
+    } else if (lefts.size > 1 || widths.size > 1) {
+      violations.push({ frame: settled?.frame ?? -1, id: "column", kind: "swiss_column", detail: `statement rows do not share one column: lefts ${[...lefts].join(", ")}, widths ${[...widths].join(", ")}` });
+    }
+    // 2. No row crossing a rule hairline: each statement's ink starts below its own rule and ends
+    // above the next one. Checked on the ink, every frame, because a caption sliding through a rule
+    // during its reveal is visible on the frame it happens.
+    for (const entry of measured) {
+      const rules = (entry.obstacle_boxes ?? []).filter((box) => /^rule-\d+$/.test(box.id));
+      for (const caption of entry.captions ?? []) {
+        const index = Number(String(caption.id).replace("statement-", ""));
+        if (!Number.isInteger(index)) continue;
+        const ink = caption.ink_rect;
+        if (!ink) continue;
+        const own = rules.find((rule) => rule.id === `rule-${index}`);
+        const next = rules.find((rule) => rule.id === `rule-${index + 1}`);
+        const overOwn = own ? Math.round(own.bottom - ink.top) : 0;
+        const overNext = next ? Math.round(ink.bottom - next.top) : 0;
+        if (overOwn > 0 || overNext > 0) {
+          violations.push({ frame: entry.frame, id: caption.id, kind: "swiss_row_crossing", detail: `${caption.id} ink ${Math.round(ink.top)}-${Math.round(ink.bottom)} crosses ${overOwn > 0 ? `its rule (bottom ${Math.round(own.bottom)})` : `the next rule (top ${Math.round(next.top)})`}` });
+        }
+      }
+    }
+    // 3. Numerals on row baselines. Swiss paints no numeral per row: its one numeral block is
+    // `rule-number` at the top of the frame. The check is therefore that the numeral block clears
+    // the headline zone and the first rule, which is the same question (a numeral that sits on no
+    // row at all) in the shape this language draws it.
+    const numeralBlock = (settled?.obstacle_boxes ?? []).find((box) => box.id === "rule-number");
+    if (!numeralBlock) {
+      violations.push({ frame: settled?.frame ?? -1, id: "rule-number", kind: "swiss_no_numeral", detail: "swiss painted no numeral block, so its numeral placement cannot be read" });
+    } else {
+      const firstRule = (settled?.obstacle_boxes ?? []).find((box) => box.id === "rule-0");
+      const zoneBottom = swissZoneBottom;
+      const crossesZone = Number.isFinite(zoneBottom) ? Math.round(numeralBlock.bottom - zoneBottom) : 0;
+      const crossesRule = firstRule ? Math.round(numeralBlock.bottom - firstRule.top) : 0;
+      if (crossesZone > 0 || crossesRule > 0) {
+        violations.push({ frame: settled?.frame ?? -1, id: "rule-number", kind: "swiss_numeral_baseline", detail: `the numeral block ends at ${Math.round(numeralBlock.bottom)}, ${crossesZone > 0 ? `${crossesZone} px into the headline zone` : `${crossesRule} px into the first rule`}` });
+      }
+    }
+    // 4. Text-block fill per row: the share of the column its ink occupies. The band fill above
+    // cannot see inside a row, and a row holding one short line is a layout that gave up the row.
+    for (const caption of settled?.captions ?? []) {
+      const ink = caption.ink_rect;
+      const region = caption.declared_region;
+      if (!ink || !region || region.width <= 0) continue;
+      const share = Math.round((ink.width / region.width) * 1000) / 1000;
+      if (share < 0.5) {
+        violations.push({ frame: settled.frame, id: caption.id, kind: "swiss_text_fill", detail: `${caption.id} ink covers ${Math.round(share * 100)}% of its ${Math.round(region.width)} px column` });
+      }
+    }
   } else if (!Number.isFinite(unionFill.ratio)) {
     violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
   } else if (unionFill.ratio < 0.85) {
@@ -213,8 +319,13 @@ for (const [propsPath, outPath] of pairs) {
     if (!entry.void_band) return worst;
     return entry.void_band.gap > worst.gap ? { ...entry.void_band, frame: entry.frame } : worst;
   }, { gap: 0, top: 0, bottom: 0, frame: -1 });
-  if (sceneIsArtwork && worstVoid.gap > Math.round(bandHeight * VOID_FLOOR)) {
-    violations.push({ frame: worstVoid.frame, id: "void", kind: "void_band", detail: `an empty band ${worstVoid.gap} px tall between y ${worstVoid.top} and ${worstVoid.bottom}, over the ${Math.round(bandHeight * VOID_FLOOR)} px floor` });
+  // A void is a property of the composition, and there is no composition while elements are in
+  // transit, so it is read on the settled frame exactly as fill is. Containment stays every frame:
+  // a collision mid-entrance is still a collision.
+  const settledVoid = settled?.void_band ?? { gap: 0, top: 0, bottom: 0 };
+  const settledBandHeight = settled ? bandFor(settled.frame).height : bandHeight;
+  if (sceneIsArtwork && settledVoid.gap > Math.round(settledBandHeight * VOID_FLOOR)) {
+    violations.push({ frame: settled.frame, id: "void", kind: "void_band", detail: `an empty band ${settledVoid.gap} px tall between y ${settledVoid.top} and ${settledVoid.bottom}, over the ${Math.round(settledBandHeight * VOID_FLOOR)} px floor` });
   }
   const leaderSpread = measured.reduce((widest, entry) => {
     const lengths = entry.leaders ?? [];
@@ -283,7 +394,11 @@ for (const [propsPath, outPath] of pairs) {
     leader_length_spread: leaderSpread,
     union_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
     union_overflow: unionOverflow,
+    // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
     void_band: worstVoid,
+    settled_void: settled?.void_band ?? null,
+    settled: { frame: settled?.frame ?? -1, index: settledIndex },
+    swiss_fill: swissFill,
     obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,

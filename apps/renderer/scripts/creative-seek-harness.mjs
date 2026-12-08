@@ -180,9 +180,26 @@ export async function openSeekPage({
           : null;
         const style = getComputedStyle(element);
         const lineHeight = Number.parseFloat(style.lineHeight) || 0;
+        // A box is not its ink: the span that carries a caption is display:block, so its rect is the
+        // full column width whatever the words do, and a short line reads as a full row. The line
+        // rects of a range over the element's contents are the ink, so a measure that claims to
+        // judge text (row width, row baseline) has the drawn thing to judge.
+        const inkRange = document.createRange();
+        inkRange.selectNodeContents(element);
+        const inkLines = Array.from(inkRange.getClientRects())
+          .filter((rect) => rect.width > 0 && rect.height > 0)
+          .map((rect) => ({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }));
+        const ink = inkLines.reduce(
+          (box, rect) => ({ left: Math.min(box.left, rect.left), top: Math.min(box.top, rect.top), right: Math.max(box.right, rect.right), bottom: Math.max(box.bottom, rect.bottom) }),
+          { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
+        );
         return {
           id,
           text_rect: { left: text.left, top: text.top, width: text.width, height: text.height },
+          ink_rect: inkLines.length > 0
+            ? { left: ink.left, top: ink.top, right: ink.right, bottom: ink.bottom, width: ink.right - ink.left, height: ink.bottom - ink.top }
+            : null,
+          ink_lines: inkLines.length,
           region_rect: region ? { left: region.left, top: region.top, width: region.width, height: region.height } : null,
           declared_region: declared,
           overflow: region
