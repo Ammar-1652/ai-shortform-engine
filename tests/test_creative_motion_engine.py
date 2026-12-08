@@ -348,6 +348,85 @@ def test_sticky_grid_layout_matches_shared_renderer_fixtures() -> None:
         assert layout.occupied_bottom == case["expected"]["occupiedBottom"]
 
 
+def _parity_layout_cases() -> dict[str, object]:
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "apps/renderer/src/hero/creative-layout.parity.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _refusal_reason(message: str) -> str:
+    if message.startswith("sticky grid axis"):
+        return "axis"
+    if message.startswith("sticky grid supports"):
+        return "count"
+    if message.startswith("sticky grid gap"):
+        return "gap"
+    if message.startswith("sticky grid box"):
+        return "box"
+    if message.startswith("sticky grid cards cannot fit"):
+        return "cannot-fit"
+    return "unknown"
+
+
+def test_sticky_grid_layout_matches_generated_parity_cases() -> None:
+    from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
+
+    payload = _parity_layout_cases()
+    cases = payload["cases"]
+    assert len(cases) >= 100
+    accepted = 0
+    refused = 0
+    for case in cases:
+        kwargs = {
+            "axis": case["axis"],
+            "count": case["count"],
+            "gap_px": case["gapPx"],
+            "width": case["width"],
+            "height": case["height"],
+        }
+        if case.get("rejects"):
+            refused += 1
+            with pytest.raises(CreativeLayoutError) as caught:
+                resolve_sticky_grid_layout(**kwargs)
+            assert _refusal_reason(str(caught.value)) == case["reason"], case["name"]
+            continue
+        accepted += 1
+        layout = resolve_sticky_grid_layout(**kwargs)
+        assert layout.card_width == case["expected"]["cardWidth"], case["name"]
+        assert layout.card_height == case["expected"]["cardHeight"], case["name"]
+        assert layout.entry_travel_px == case["expected"]["entryTravelPx"], case["name"]
+        assert [
+            {"index": c.index, "left": c.left, "top": c.top, "width": c.width, "height": c.height}
+            for c in layout.cards
+        ] == case["expected"]["cards"], case["name"]
+        assert layout.content_width == case["expected"]["contentWidth"], case["name"]
+        assert layout.content_height == case["expected"]["contentHeight"], case["name"]
+        assert layout.occupied_left == case["expected"]["occupiedLeft"], case["name"]
+        assert layout.occupied_top == case["expected"]["occupiedTop"], case["name"]
+        assert layout.occupied_right == case["expected"]["occupiedRight"], case["name"]
+        assert layout.occupied_bottom == case["expected"]["occupiedBottom"], case["name"]
+    assert accepted > 50
+    assert refused > 20
+
+
+def test_generated_parity_file_is_current() -> None:
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "scripts/generate_layout_parity.py", "--check"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_sticky_grid_cards_stay_inside_the_declared_box() -> None:
     from clipforge.hero.creative_layout import resolve_sticky_grid_layout
 

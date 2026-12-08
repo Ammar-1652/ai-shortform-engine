@@ -38,6 +38,12 @@ class CreativeLayoutError(ValueError):
     """A configuration that the renderer cannot honour without changing meaning."""
 
 
+def _is_plain_int(value: object) -> bool:
+    """True for an integer that is not a bool; mirrors `Number.isSafeInteger` in the renderer."""
+
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 @dataclass(frozen=True)
 class StickyGridCard:
     """One settled card rectangle, relative to the declared grid box."""
@@ -86,12 +92,15 @@ def resolve_sticky_grid_layout(
 
     if axis not in ("x", "y"):
         raise CreativeLayoutError(f"sticky grid axis must be x or y, got {axis!r}")
-    if count < 1 or count > CARD_MAX_COUNT:
+    # Integer-ness is part of the contract, not a detail: the renderer rounds nothing, so a
+    # fractional card or box would paint at a size this resolver never reported. The
+    # TypeScript mirror rejects the same inputs with the same messages.
+    if not _is_plain_int(count) or count < 1 or count > CARD_MAX_COUNT:
         raise CreativeLayoutError(f"sticky grid supports 1-{CARD_MAX_COUNT} cards, got {count}")
-    if gap_px < 0 or gap_px > GAP_MAX_PX:
+    if not _is_plain_int(gap_px) or gap_px < 0 or gap_px > GAP_MAX_PX:
         raise CreativeLayoutError(f"sticky grid gap must be 0-{GAP_MAX_PX}px, got {gap_px}")
-    if width < 1 or height < 1:
-        raise CreativeLayoutError("sticky grid box must have a positive width and height")
+    if not _is_plain_int(width) or not _is_plain_int(height) or width < 1 or height < 1:
+        raise CreativeLayoutError("sticky grid box must have a positive integer width and height")
 
     along = width if axis == "x" else height
     per_card = (along - gap_px * (count - 1)) // count

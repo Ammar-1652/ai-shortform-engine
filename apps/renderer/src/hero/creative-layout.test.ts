@@ -54,6 +54,65 @@ describe("sticky grid layout contract", () => {
     }
   });
 
+  it("reproduces the generated parity cases, including how it refuses", () => {
+    const parity = JSON.parse(
+      readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "creative-layout.parity.json"), "utf8"),
+    ) as {
+      cases: (FixtureCase & { rejects?: boolean; reason?: string })[];
+    };
+    expect(parity.cases.length).toBeGreaterThan(100);
+    const reasonFor = (message: string): string => {
+      if (message.startsWith("sticky grid axis")) return "axis";
+      if (message.startsWith("sticky grid supports")) return "count";
+      if (message.startsWith("sticky grid gap")) return "gap";
+      if (message.startsWith("sticky grid box")) return "box";
+      if (message.startsWith("sticky grid cards cannot fit")) return "cannot-fit";
+      return "unknown";
+    };
+    let accepted = 0;
+    let refused = 0;
+    for (const fixture of parity.cases) {
+      const input = {
+        axis: fixture.axis,
+        count: fixture.count,
+        gapPx: fixture.gapPx,
+        width: fixture.width,
+        height: fixture.height,
+      };
+      if (fixture.rejects) {
+        refused += 1;
+        let message = "";
+        try {
+          resolveStickyGridLayout(input);
+        } catch (error) {
+          message = error instanceof CreativeLayoutError ? error.message : String(error);
+        }
+        expect(message, fixture.name).not.toBe("");
+        expect(reasonFor(message), fixture.name).toBe(fixture.reason);
+        continue;
+      }
+      accepted += 1;
+      const layout = resolveStickyGridLayout(input);
+      expect(
+        {
+          cardWidth: layout.cardWidth,
+          cardHeight: layout.cardHeight,
+          entryTravelPx: layout.entryTravelPx,
+          cards: layout.cards,
+          contentWidth: layout.contentWidth,
+          contentHeight: layout.contentHeight,
+          occupiedLeft: layout.occupiedLeft,
+          occupiedTop: layout.occupiedTop,
+          occupiedRight: layout.occupiedRight,
+          occupiedBottom: layout.occupiedBottom,
+        },
+        fixture.name,
+      ).toEqual(fixture.expected);
+    }
+    expect(accepted).toBeGreaterThan(50);
+    expect(refused).toBeGreaterThan(20);
+  });
+
   it("never lets a card exceed the declared box", () => {
     const layout = resolveStickyGridLayout({ axis: "x", count: 4, gapPx: 80, width: 700, height: 320 });
     for (const card of layout.cards) {

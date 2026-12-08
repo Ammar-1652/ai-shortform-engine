@@ -1150,3 +1150,46 @@ has no creative template, so both need a no-direction mode before they can be dr
 "Honoured" means ink inside the declared graphic box on the sampled frames inside the half-open interval and none
 outside it. The runner uses the Chrome test's own phrases (`_PHRASE`, `_ARABIC_PHRASE`) and the same fixtures, so a case here is the
 same authorization the test drives.
+### 3.5 Package-manager reproducibility
+
+pnpm 12.26.0 is the supported package manager (node 22.23.5, floor `>=22`; pnpm floor `>=12`). The single
+approved dependency build script is `esbuild`, declared in `apps/renderer/pnpm-workspace.yaml`, the file pnpm 12
+actually reads. `pnpm install --frozen-lockfile` in `apps/renderer` completes with no flag. The full record,
+including the cold-store caveat, is in `docs/environment-report.md`.
+
+### 3.7 Reproducible fonts
+
+`configs/fonts/fonts.lock.json` records every pinned font: staged name, sha256, byte size, original source and
+exact version or commit, license and notice, language coverage and the packs that use it.
+`scripts/bootstrap_fonts.py` refuses a mutable endpoint, verifies the artifact hash before extraction and each
+font hash before and after staging. `tests/test_font_bootstrap.py` covers the refusals (15 tests). The corrected
+provenance, including the Arabic pin being the upstream `NotoSansArabic-v2.013` hinted build rather than the Arch
+package, is in `docs/architecture/caption-fonts.md`. `AmiriQuran.ttf` is marked `unrecorded`: its hash and license
+are pinned, but the upstream artifact was never recorded, and that is an open item rather than a silent pass.
+
+### 3.8 Shared layout resolver: parity coverage
+
+The corrected sticky-grid resolver is unchanged in its geometry. What changed is what the two implementations are
+tested against, and one real drift the shared fixtures never reached.
+
+Drift found and fixed: the Python resolver accepted fractional `count`, `gap_px`, `width` and `height`, and
+accepted `True` as a count, while the TypeScript mirror rejected all of them through `Number.isSafeInteger`. A
+fractional box was resolved in Python at a size the renderer never paints. Python now requires a plain integer
+(not a bool) and refuses with the same messages the renderer uses.
+
+Parity artifact: `scripts/generate_layout_parity.py` writes
+`apps/renderer/src/hero/creative-layout.parity.json` deterministically (seed `20261208`, an explicit LCG, no
+`random`). 131 cases: every admitted boundary on both axes, counts 1-4 with gaps 0, 12 and 80, the exact minimum
+box, one pixel short and one pixel over, the limit refusals, the fractional and boolean inputs, and a seeded sweep
+of 48 representative inputs. 82 accepted, 49 refused: 38 `cannot-fit`, 4 `count`, 3 `gap`, 3 `box`, 1 `axis`.
+
+Both suites read that one file. `tests/test_creative_motion_engine.py` asserts every accepted case's numbers and
+that each refusal fires for the recorded reason; `apps/renderer/src/hero/creative-layout.test.ts` asserts the same
+expected objects and maps its error messages to the same reason labels. A test runs the generator with `--check`,
+so a stale parity file fails the suite instead of quietly passing.
+
+What this does and does not prove: the shared fixtures and the generated cases show the two implementations agree
+on those inputs, including how they refuse. They are not proof that two independent implementations can never
+drift. The residual risk is an input outside the generated space, or an edit made to one side only; the mitigations
+are the single authoritative resolver, the mirrored copy, the boundary sweep, the refusal-reason assertions and the
+stale check, not a proof of equivalence.
