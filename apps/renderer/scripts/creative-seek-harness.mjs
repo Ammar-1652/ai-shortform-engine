@@ -516,6 +516,7 @@ export async function openSeekPage({
         caption_fit: captionFit,
         label_collisions: labelCollisions,
         headline_collisions: headlineCollisions,
+        headline_boxes: headlineSubjects.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),

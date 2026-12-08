@@ -73,6 +73,7 @@ for (const [propsPath, outPath] of pairs) {
         captions: state.caption_fit ?? [],
         labels: state.label_collisions ?? [],
         headlines: state.headline_collisions ?? [],
+        headline_boxes: state.headline_boxes ?? [],
         numerals: state.numerals ?? [],
         label_boxes: state.label_boxes ?? [],
         obstacle_boxes: state.obstacle_boxes ?? [],
@@ -111,9 +112,25 @@ for (const [propsPath, outPath] of pairs) {
     }
     return top;
   }, Number.POSITIVE_INFINITY);
-  const bandBottom = Number.isFinite(drawnCaptionTop)
+  const fallbackBandBottom = Number.isFinite(drawnCaptionTop)
     ? Math.round(drawnCaptionTop)
     : (inputProps.captionRegions ?? []).reduce((top, region) => Math.min(top, region.top), composition.height);
+  // The band is defined by what is drawn around it, read per frame: its top is the headline's ink
+  // bottom and its bottom is the caption's ink top. A headline that wraps to two lines therefore
+  // lowers the band on exactly the frames where it is taller, and the artwork is judged against the
+  // space it actually has rather than against a fixed margin.
+  const frameBands = measured.map((entry) => {
+    const headlineBottom = (entry.headline_boxes ?? []).reduce((bottom, box) => Math.max(bottom, box.bottom), Number.NEGATIVE_INFINITY);
+    const captionTop = entry.captions.reduce((top, caption) => {
+      const value = caption.text_rect?.top;
+      return Number.isFinite(value) ? Math.min(top, value) : top;
+    }, Number.POSITIVE_INFINITY);
+    const top = Number.isFinite(headlineBottom) ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
+    const bottom = Number.isFinite(captionTop) ? Math.round(captionTop) : fallbackBandBottom;
+    return { frame: entry.frame, top, bottom, height: Math.max(1, bottom - top) };
+  });
+  const bandFor = (frame) => frameBands.find((band) => band.frame === frame) ?? { top: Math.round(composition.height * 0.1), bottom: fallbackBandBottom, height: Math.max(1, fallbackBandBottom - Math.round(composition.height * 0.1)) };
+  const bandBottom = fallbackBandBottom;
   const bandTop = Math.round(composition.height * 0.1);
   const bandHeight = Math.max(1, bandBottom - bandTop);
   // Measured on the composed frame, not on the first one: the scene builds in over the film, so the
@@ -125,34 +142,40 @@ for (const [propsPath, outPath] of pairs) {
   // Leaders belong to the annotated diagram languages; a language that draws none is not failing
   // a leader gate, it simply has none to check, and the table reports the count.
   const leaderLanguages = new Set(["iso-infographic", "blueprint"]);
-  const unionFill = measured.reduce((worst, entry) => {
-    if (!entry.union) return worst;
-    // Fill is the part of the union that is actually inside the band. A union that is tall but sits
-    // above the band would otherwise report a healthy fill and an overflow at the same time, which
-    // reads as a contradiction: those are two facts about one box, and the fill has to be the
-    // overlap, not the height.
-    const height = Math.min(entry.union.bottom, bandBottom) - Math.max(entry.union.top, bandTop);
-    const ratio = Math.round((Math.max(0, height) / bandHeight) * 1000) / 1000;
-    // The scene's fullest frame is the one that has to fill the band: a film that fades out at the
-    // end would otherwise fail a fill floor with the drawing at its most complete.
-    return ratio > worst.ratio ? { ratio, frame: entry.frame, height: Math.round(Math.max(0, height)) } : worst;
-  }, { ratio: Number.NEGATIVE_INFINITY, frame: -1, height: 0 });
+  // Fill is measured on the settled frame, not on the fullest transient one. An entrance is not a
+  // composition: a card flying into place can cross the whole band and say nothing about how much
+  // of it the drawing uses. The settled frame is the last one measured, with the headline and the
+  // caption excluded from the union because they are what defines the band in the first place.
+  const settled = measured.length > 0 ? measured[measured.length - 1] : null;
+  const settledBand = settled ? bandFor(settled.frame) : { top: bandTop, bottom: bandBottom, height: bandHeight };
+  const unionFill = (() => {
+    if (!settled || !settled.union) return { ratio: Number.NEGATIVE_INFINITY, frame: -1, height: 0 };
+    const height = Math.min(settled.union.bottom, settledBand.bottom) - Math.max(settled.union.top, settledBand.top);
+    const ratio = Math.round((Math.max(0, height) / settledBand.height) * 1000) / 1000;
+    return { ratio, frame: settled.frame, height: Math.round(Math.max(0, height)), band: settledBand.height };
+  })();
   if (!sceneIsArtwork) {
     // nothing to check: the statements are the scene here
   } else if (!Number.isFinite(unionFill.ratio)) {
     violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
   } else if (unionFill.ratio < 0.85) {
-    violations.push({ frame: unionFill.frame, id: "union", kind: "union_fill", detail: `the drawn scene fills ${Math.round(unionFill.ratio * 100)}% of the band (${unionFill.height} of ${bandHeight} px)` });
+    violations.push({ frame: unionFill.frame, id: "union", kind: "union_fill", detail: `the drawn scene fills ${Math.round(unionFill.ratio * 100)}% of the settled band (${unionFill.height} of ${unionFill.band} px)` });
   }
   // Fill is not the only thing: a drawing that fills the band by spilling over the headline or into
   // the caption is not composed, so containment is checked on the same box.
-  const unionOverflow = measured.reduce((worst, entry) => {
-    if (!entry.union) return worst;
-    const over = Math.max(0, Math.round(bandTop - entry.union.top), Math.round(entry.union.bottom - bandBottom));
-    return over > worst.over ? { over, frame: entry.frame, top: Math.round(entry.union.top), bottom: Math.round(entry.union.bottom), bottom_id: entry.union_bottom_id?.id ?? "" } : worst;
-  }, { over: 0, frame: -1, top: 0, bottom: 0 });
+  // Containment is every frame, entrance included, and it is checked on what is drawn rather than on
+  // the union box: the band is read per frame, and a card that dips below the caption zone during
+  // the entrance is an element colliding with the caption even though the settled frame is clean.
+  let unionOverflow = { over: 0, frame: -1, top: 0, bottom: 0, id: "" };
+  for (const entry of measured) {
+    const band = bandFor(entry.frame);
+    for (const box of [...(entry.obstacle_boxes ?? []).filter((item) => item.id !== "headline"), ...(entry.label_boxes ?? [])]) {
+      const over = Math.max(0, Math.round(band.top - box.top), Math.round(box.bottom - band.bottom));
+      if (over > unionOverflow.over) unionOverflow = { over, frame: entry.frame, top: box.top, bottom: box.bottom, id: box.id, band: `${band.top}-${band.bottom}` };
+    }
+  }
   if (sceneIsArtwork && unionOverflow.over > 0) {
-    violations.push({ frame: unionOverflow.frame, id: "union", kind: "union_overflow", detail: `the drawn scene runs ${unionOverflow.over} px outside the band (top ${unionOverflow.top}, bottom ${unionOverflow.bottom}, band ${bandTop}-${bandBottom})` });
+    violations.push({ frame: unionOverflow.frame, id: unionOverflow.id || "union", kind: "union_overflow", detail: `${unionOverflow.id} runs ${unionOverflow.over} px outside the band (${unionOverflow.top}-${unionOverflow.bottom} against band ${unionOverflow.band})` });
   }
   // A hole in the picture is a defect a fill ratio cannot see. The floor is a share of the band: an
   // empty horizontal strip taller than this is the composition giving up its middle.
