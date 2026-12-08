@@ -3,6 +3,8 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_SCENE_ID = "visual-language-demo-gps-v1";
 
+export const DEMO_SCENE_SHA256 = "ab7664f91bdb04ff5677fe3c41b10e8a40e40c3eaa42f9b886540b1e7aaaac1e";
+
 export const DEMO_SCENE: Scene = {
   "title": "كيف يعرف هاتفك مكانك",
   "subtitle": "How your phone knows where you are",

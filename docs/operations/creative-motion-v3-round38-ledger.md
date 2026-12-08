@@ -2118,3 +2118,38 @@ Two facts the chain produced:
 - These receipts authorize a film; they do not prove one was rendered. No MP4 exists for these six yet, so the next step
   is to render each film through the film path and verify the output against its receipt (frame count, hash, and the
   treatment kind it declares), rather than treating the receipt as a delivery.
+
+### 10.9 Receipts that equal their films, six of six
+
+Environment limit, stated here rather than in a footnote: this sandbox has no production aligner (whisperx is not
+installed; the pipeline reports `model_missing`). Every film below is therefore proved against the fixture aligner and a
+synthetic 10 s source (`/tmp/film-stack`, candidate `39b67ea4-ede6-5464-bd54-7aba7e15f5f2`, labelled synthetic). Nothing
+here is Ammar's footage and nothing here ran through a production alignment.
+
+The scene is data now. `scripts/generate_visual_language_scene.py` writes both
+`apps/renderer/src/languages/demo-scene.generated.json` (scene plus its sha256) and the TypeScript module, which carries
+the same digest; `--check` refuses a missing, stale or differently-generated pair, and a test enforces it.
+`scripts/build_visual_language_props.py` builds renderer props from the JSON artifact, so no tool parses TypeScript to
+recover data the generator already had. The scene is 5 nodes and 3 statements, 8 beats; at 19 frames per beat the
+composition needs 182 frames.
+
+Six films were rendered from that artifact and then authorized at the measured count, so receipt and film agree exactly:
+
+| language | authorization_id | frames authorized | frames measured (ffprobe) | mp4 sha256 | receipt equals film |
+| --- | --- | --- | --- | --- | --- |
+| swiss-motion | 437eb00b-… | 182 | 182 | 2657d20ed990… | yes |
+| whiteboard | 79db3ba8-… | 182 | 182 | eb719e25c607… | yes |
+| iso-infographic | 6d75d20b-… | 182 | 182 | 036c024e9828… | yes |
+| dark-keynote | 559cc44f-… | 182 | 182 | 751a39d1c21b… | yes |
+| blueprint | 7334dcee-… | 182 | 182 | 830d783da7ed… | yes |
+| pictogram-motion | 3d8e1a3e-… | 182 | 182 | fe1b4fd40ba0… | yes |
+
+All six bind the same scene digest, catalog fingerprint, release `knowledge-release-creative-motion-v4`, source sha256
+`7f28ba79acf8…` and renderer dependency hash, and each its own direction (`direction-film-<language>-final2`) and
+`batch-input.json`. Receipts, films and stable direction copies live together in `/tmp/film-run-<language>/`. The earlier
+six receipts at 240 frames are superseded: 240 came from counting both statement languages, while the generated scene
+carries the Arabic statements only, which is what the renderer paints. Frame 120 of the swiss film was decoded and
+inspected: the shared Arabic title and all three statements are painted, so the film carries the content set rather than an
+empty stage.
+
+Evidence at 10:28 EET: `pytest tests/test_visual_language_render.py tests/test_direction.py tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py -q` → 62 passed; `npx tsc --noEmit` in `apps/renderer` → clean.

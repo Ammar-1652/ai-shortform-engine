@@ -14,7 +14,7 @@ from clipforge.schemas.advanced import advanced_fingerprint
 from clipforge.schemas.visual_language import VisualLanguageFilmInput
 from tests.test_direction import _document
 
-CONTENT_SET = Path("configs/editorial/visual-language-demo-gps-v1.json")
+SCENE_ARTIFACT = Path("apps/renderer/src/languages/demo-scene.generated.json")
 
 
 def _direction():
@@ -37,7 +37,7 @@ def _film(tmp_path: Path, frames: int) -> tuple[VisualLanguageFilmInput, Path, P
     catalog = MotionCatalog.load()
     recipe = catalog.find("motion-visual-language-swiss-v1")
     release = KnowledgeLibrary.load().active_release()
-    content_set = json.loads(CONTENT_SET.read_text(encoding="utf-8"))
+    artifact = json.loads(SCENE_ARTIFACT.read_text(encoding="utf-8"))
     film = VisualLanguageFilmInput(
         film_id="film-swiss-1",
         language="swiss-motion",
@@ -50,8 +50,8 @@ def _film(tmp_path: Path, frames: int) -> tuple[VisualLanguageFilmInput, Path, P
         catalog_fingerprint=catalog.fingerprint(),
         knowledge_release_id=release.release_id,
         knowledge_release_manifest_sha256=release.manifest_sha256,
-        content_set_id=content_set["scene_id"],
-        content_set_sha256=sha256_file(CONTENT_SET),
+        scene_id=artifact["scene_id"],
+        scene_sha256=artifact["scene_sha256"],
         source_asset_id="source-1",
         source_sha256="a" * 64,
         beat_frames=24,
@@ -63,14 +63,14 @@ def _film(tmp_path: Path, frames: int) -> tuple[VisualLanguageFilmInput, Path, P
 
 
 def test_visual_language_film_receipt_binds_every_hash_and_covers_the_frame(tmp_path: Path) -> None:
-    frames = required_film_frames(json.loads(CONTENT_SET.read_text(encoding="utf-8")), 24)
+    frames = required_film_frames(json.loads(SCENE_ARTIFACT.read_text(encoding="utf-8"))["scene"], 24)
     film, direction_path, run_dir = _film(tmp_path, frames)
     receipt = authorize_visual_language_film(
         root=tmp_path / "work",
         run_dir=run_dir,
         film_input=film,
         direction_path=direction_path,
-        content_set_path=CONTENT_SET,
+        scene_path=SCENE_ARTIFACT,
         output=run_dir / "film.mp4",
         dependency_sha256=film.renderer_dependency_sha256,
         actor="test",
@@ -90,7 +90,7 @@ def test_visual_language_film_is_refused_when_the_clip_cannot_carry_the_composit
             run_dir=run_dir,
             film_input=film,
             direction_path=direction_path,
-            content_set_path=CONTENT_SET,
+            scene_path=SCENE_ARTIFACT,
             output=run_dir / "film.mp4",
             dependency_sha256=film.renderer_dependency_sha256,
             actor="test",
@@ -134,3 +134,15 @@ def test_the_shared_receipt_defaults_to_a_boxed_graphic(tmp_path: Path) -> None:
         AdvancedRenderAuthorization.model_validate(
             {**receipt.model_dump(mode="json"), "treatment_kind": "full_frame_visual_language"}
         )
+
+
+def test_scene_generator_emits_matching_artifacts() -> None:
+    from clipforge.paths import find_repo_root
+    from scripts.generate_visual_language_scene import DATA, OUTPUT, check
+
+    root = find_repo_root()
+    assert check(root) == []
+    artifact = json.loads((root / DATA).read_text(encoding="utf-8"))
+    module = (root / OUTPUT).read_text(encoding="utf-8")
+    assert artifact["scene_sha256"] in module
+    assert len(artifact["scene"]["nodes"]) + len(artifact["scene"]["statements"]) == 8

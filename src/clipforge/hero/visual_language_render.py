@@ -26,15 +26,29 @@ from clipforge.schemas.visual_language import VisualLanguageFilmInput
 from clipforge.transcription.io import publish_json
 
 
-def _scene_beat_count(content_set: dict) -> int:
-    nodes = content_set.get("nodes") or []
-    statements = list(content_set.get("statements_ar") or []) + list(content_set.get("statements_en") or [])
-    return len(nodes) + len(statements)
+def _scene_beat_count(scene: dict) -> int:
+    return len(scene.get("nodes") or []) + len(scene.get("statements") or [])
 
 
-def required_film_frames(content_set: dict, beat_frames: int) -> int:
+def required_film_frames(scene: dict, beat_frames: int) -> int:
     """Frames the composition needs: one beat per node and statement, plus the tail."""
-    return max(150, beat_frames * max(1, _scene_beat_count(content_set)) + 30)
+    return max(150, beat_frames * max(1, _scene_beat_count(scene)) + 30)
+
+
+def load_scene_artifact(path: Path) -> dict:
+    """Read the generated scene artifact and verify it against its own digest."""
+    import hashlib
+
+    artifact = json.loads(path.read_text(encoding="utf-8"))
+    scene = artifact.get("scene")
+    if not isinstance(scene, dict):
+        raise MediaError("visual language scene artifact has no scene")
+    digest = hashlib.sha256(
+        json.dumps(scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if digest != artifact.get("scene_sha256"):
+        raise MediaError("visual language scene artifact digest does not match its scene")
+    return artifact
 
 
 def authorize_visual_language_film(
@@ -43,7 +57,7 @@ def authorize_visual_language_film(
     run_dir: Path,
     film_input: VisualLanguageFilmInput,
     direction_path: Path,
-    content_set_path: Path,
+    scene_path: Path,
     output: Path,
     dependency_sha256: str,
     actor: str,
@@ -87,17 +101,15 @@ def authorize_visual_language_film(
         raise MediaError("the knowledge release does not admit this visual language recipe")
     if direction.source_sha256 != film_input.source_sha256:
         raise MediaError("visual language film source does not match its direction")
-    if sha256_file(content_set_path) != film_input.content_set_sha256:
-        raise MediaError("visual language content set bytes changed")
-    content_set = json.loads(content_set_path.read_text(encoding="utf-8"))
-    if content_set.get("scene_id") != film_input.content_set_id:
-        raise MediaError("visual language content set id does not match the film input")
-    needed = required_film_frames(content_set, film_input.beat_frames)
+    artifact = load_scene_artifact(scene_path)
+    if artifact.get("scene_sha256") != film_input.scene_sha256 or artifact.get("scene_id") != film_input.scene_id:
+        raise MediaError("visual language scene does not match the film input")
+    needed = required_film_frames(artifact["scene"], film_input.beat_frames)
     if film_input.frame_count < needed:
         raise MediaError(
             "visual language film is too short for its composition: "
             f"{film_input.frame_count} frames available, {needed} needed for "
-            f"{_scene_beat_count(content_set)} beats at {film_input.beat_frames} frames per beat plus the 30-frame tail"
+            f"{_scene_beat_count(artifact['scene'])} beats at {film_input.beat_frames} frames per beat plus the 30-frame tail"
         )
     dependencies = renderer_dependency_files()
     if advanced_fingerprint(dependencies) != dependency_sha256 or dependency_sha256 != film_input.renderer_dependency_sha256:
@@ -120,7 +132,7 @@ def authorize_visual_language_film(
     temporary.write_text(json.dumps(batch, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(batch_path)
     staged = {
-        "content-set.json": sha256_file(content_set_path),
+        "scene.json": sha256_file(scene_path),
         "direction.json": sha256_file(direction_path),
     }
     now = datetime.now(UTC)
