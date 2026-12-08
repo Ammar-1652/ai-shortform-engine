@@ -502,9 +502,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 12,
+        allowed: set[str] | None = None,
     ) -> list[EditorialGuidanceCard]:
         matches: list[tuple[int, EditorialGuidanceCard]] = []
         for card in self.document.guidance_cards:
+            if allowed is not None and card.card_id not in allowed:
+                continue
             if card.state != "active" or not _scope_matches(
                 card.scope,
                 language=language,
@@ -530,9 +533,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 6,
+        allowed: set[str] | None = None,
     ) -> list[NarrativePattern]:
         matches: list[tuple[int, NarrativePattern]] = []
         for pattern in self.document.narrative_patterns:
+            if allowed is not None and pattern.pattern_id not in allowed:
+                continue
             if pattern.state != "active" or not _scope_matches(
                 pattern.scope,
                 language=language,
@@ -563,9 +569,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 4,
+        allowed: set[str] | None = None,
     ) -> list[EditorialStyleCard]:
         matches: list[tuple[int, EditorialStyleCard]] = []
         for style in self.document.style_cards:
+            if allowed is not None and style.style_card_id not in allowed:
+                continue
             if style.state != "active" or not _scope_matches(
                 style.scope,
                 language=language,
@@ -616,6 +625,7 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.guidance_card_ids),
         )
         patterns = self.matching_patterns(
             language=language,
@@ -623,6 +633,7 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.narrative_pattern_ids),
         )
         styles = self.matching_styles(
             language=language,
@@ -630,11 +641,12 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.style_card_ids),
         )
         from clipforge.editorial.motion_catalog import MotionCatalog
 
         motion_catalog = MotionCatalog.load()
-        motion_ids = [
+        selected = [
             recipe.recipe_id
             for recipe in motion_catalog.select_for_tags(
                 tags,
@@ -642,6 +654,16 @@ class KnowledgeLibrary:
                 profile_id=profile_id,
             )
         ]
+        # Motion recipes are gated only when the release declares a membership. The checked-in active
+        # release declares none, so today this is an unscoped dimension: a recipe can reach a direction
+        # without being admitted to a release. That is recorded as an open gap in the Round 39 ledger
+        # rather than papered over by inventing membership here.
+        admitted_motion = set(release.motion_recipe_ids)
+        motion_ids = (
+            [recipe_id for recipe_id in selected if recipe_id in admitted_motion]
+            if admitted_motion
+            else selected
+        )
         payload: dict[str, Any] = {
             "context_id": f"ctx-{candidate_id}-{release.release_id}",
             "schema_version": "1.0.0",

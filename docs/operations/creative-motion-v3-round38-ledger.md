@@ -1607,3 +1607,35 @@ lock matches the committed one style for style, every style still carries eleven
 `inventory_captured` true and `source_files_inspected: 0`, and no style carries `reference_studied` any more.
 Section 7 is complete at that level of honesty: the inventory is intact, the maturity dimensions exist and are unset
 where nothing was done, and the per-style investigation remains open work rather than a claim.
+
+### 8 Release membership was decorative: retrieval ignored it (partly fixed, scope stated)
+
+Reading `KnowledgeLibrary.build_context` against the release it loads showed the release was fetched, checked for
+`active`, and then used only for its id and its conflict list. `matching_guidance`, `matching_patterns` and
+`matching_styles` each walked the whole library document. A card admitted to the library but never named by a release
+therefore reached a context bundle as though it had been admitted to that release, which is exactly what section 8 asks
+to be impossible.
+
+What changed: each matcher takes an `allowed` membership set, `build_context` passes `release.guidance_card_ids`,
+`release.narrative_pattern_ids` and `release.style_card_ids`, and a record outside the set is skipped before any
+scoring. The gate is per record type, so a narrowed style membership does not silence guidance.
+
+Proof, run at 08:49:50 EET: `pytest tests/test_editorial_knowledge.py -q` gave 17 passed, including the new
+`test_release_membership_gates_retrieval_not_just_the_manifest`, which does three things in one test: it confirms the
+shipped release retrieves `style-tarteel-challenge-readable-v1` (positive control), then empties that release's
+`style_card_ids` in memory while leaving the style card itself active in the document, and asserts the same call now
+returns no style cards while returning the same guidance ids and a different context digest. A gate that cannot be
+shown to close is not a gate, and this one is shown closing.
+
+Also run at 08:49:56 EET: `pytest tests/test_editorial_arc.py tests/test_direction.py
+tests/test_tarteel_overlay_direction.py -q` gave 61 passed, so the gate does not disturb the direction pipeline on the
+shipped library.
+
+What section 8 still needs, stated rather than approximated:
+- Motion recipes are gated only when a release declares a membership, and the checked-in active release declares none,
+  so executable motion binding is not yet release-scoped. Making empty mean "none" today would silently strip motion
+  from every direction; the honest fix is to admit the approved catalog into the release with its digest regenerated,
+  which is a data change, not a code change, and is not done.
+- Knowledge-release scaling (adding records without mutating an existing release, and refusing to serve a retired one)
+  exists only at the admission-helper level; there is no release-to-release promotion path.
+- Treatment-policy selection route and the structured executable visual-language binding are not implemented.

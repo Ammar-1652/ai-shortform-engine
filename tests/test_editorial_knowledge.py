@@ -421,3 +421,55 @@ def test_reference_evidence_writes_scene_midpoints_and_contact_sheet(
     assert len(frames) == 3
     assert all(path.is_file() and path.stat().st_size > 0 for path in frames)
     assert contact.is_file() and contact.stat().st_size > 0
+
+
+def test_release_membership_gates_retrieval_not_just_the_manifest() -> None:
+    """A card the release does not name cannot reach a context bundle, even if the library holds it."""
+
+    library = KnowledgeLibrary.load()
+    kwargs = dict(
+        project_id="project-1",
+        source_asset_id="source-1",
+        candidate_id="candidate-1",
+        source_sha256="a" * 64,
+        language="ar",
+        platform="tiktok",
+        facts=[
+            ContextFact(
+                fact_id="fact-1",
+                kind="source",
+                text="The source contains a challenge and a visible reaction.",
+                evidence_ids=["evidence-1"],
+                verified=True,
+            )
+        ],
+        tags={"challenge", "caption", "motion", "reaction"},
+        provenance=provenance(["source-1"]),
+    )
+
+    # Positive control: the shipped release names the style card, and it is retrieved.
+    admitted = library.build_context(**kwargs)
+    assert "style-tarteel-challenge-readable-v1" in admitted.style_card_ids
+    assert admitted.guidance_card_ids
+
+    # Same library, same tags, same style card on disk, but the release no longer names it.
+    document = library.document.model_copy(deep=True)
+    active = next(item for item in document.releases if item.state == "active")
+    gated_document = document.model_copy(
+        update={
+            "releases": [
+                item.model_copy(update={"style_card_ids": []})
+                if item.release_id == active.release_id
+                else item
+                for item in document.releases
+            ]
+        }
+    )
+    gated = KnowledgeLibrary(document=gated_document, path=library.path)
+    assert gated.find("style-tarteel-challenge-readable-v1").state == "active"
+
+    bundle = gated.build_context(**kwargs)
+    assert bundle.style_card_ids == []
+    # The gate is per record type: guidance the release still names keeps flowing.
+    assert bundle.guidance_card_ids == admitted.guidance_card_ids
+    assert bundle.context_sha256 != admitted.context_sha256
