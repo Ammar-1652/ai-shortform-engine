@@ -138,6 +138,9 @@ for (const [propsPath, outPath] of pairs) {
         const third = Math.floor(image.height * 2 / 3);
         const band = window.__captionBand ?? null;
         let lowest = -1;
+        let inkLeft = Number.POSITIVE_INFINITY;
+        let inkRight = -1;
+        let inkTop = Number.POSITIVE_INFINITY;
         let thirdInk = 0;
         let thirdAll = 0;
         let bandInk = 0;
@@ -148,6 +151,9 @@ for (const [propsPath, outPath] of pairs) {
             const delta = Math.abs(data[index] - ground[0]) + Math.abs(data[index + 1] - ground[1]) + Math.abs(data[index + 2] - ground[2]);
             if (delta <= 24) continue;
             if (y > lowest) lowest = y;
+            if (y < inkTop) inkTop = y;
+            if (x < inkLeft) inkLeft = x;
+            if (x > inkRight) inkRight = x;
             if (y >= third) thirdInk += 1;
             if (band && y >= band.top && y < band.top + band.height) bandInk += 1;
           }
@@ -159,6 +165,16 @@ for (const [propsPath, outPath] of pairs) {
           width: image.width,
           height: image.height,
           lowest_ink_row: lowest,
+          ink_box: { left: Number.isFinite(inkLeft) ? inkLeft : -1, top: Number.isFinite(inkTop) ? inkTop : -1, right: inkRight, bottom: lowest },
+          // Diagnostic only for now: the distance from the frame's edge to the outermost ink on each
+          // side. The 72 px frame margin is structural, but the judgement is not wired until these
+          // readings have been seen on all six films: a texture or a shadow reads as ink at the edge.
+          edge_margins: {
+            left: Number.isFinite(inkLeft) ? inkLeft : null,
+            top: Number.isFinite(inkTop) ? inkTop : null,
+            right: inkRight >= 0 ? image.width - 1 - inkRight : null,
+            bottom: lowest >= 0 ? image.height - 1 - lowest : null,
+          },
           bottom_third_top: third,
           bottom_third_share: thirdAll > 0 ? Math.round((thirdInk / thirdAll) * 1000) / 1000 : 0,
           caption_band: band,

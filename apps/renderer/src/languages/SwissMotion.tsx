@@ -160,7 +160,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               // not a margin at 1080. 44 px plus a three-line spacing caption was 11 px taller than
               // the row the layout declares for it, so the margin comes down to 32 and the caption
               // fits its own row instead of overflowing it.
-              paddingTop: 32,
+              paddingTop: 8,
             }}
           >
             {/* The rule is its own element: marked as an obstacle it can be measured, while the row
