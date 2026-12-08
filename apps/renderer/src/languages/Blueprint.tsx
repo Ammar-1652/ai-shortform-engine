@@ -20,7 +20,11 @@ export type BlueprintProps = {
 
 // The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
 // row derivation and the dimension callout both need it, and a second copy would drift.
-const PLATE_LABEL_INK = 87;
+// The label band is an output of the text, not a constant: the source's own wording wraps to three
+// lines at the three-column width, and a two-line reserve let the third line run into the callout
+// and the relation runs (2286 label collisions, heat-pump blueprint, rep247). Three lines of 34 plus
+// the 12 px gap under the plate.
+const PLATE_LABEL_INK = 124;
 /** The row reserves the dimension callout as well as the label: svg 14 + 24 clearance + the text.
  *  The text is an output of the column width, not a constant: at the three-column width the longest
  *  callout in the heat-pump and GPS scenes wraps to three lines of 34, and the measured callout in
