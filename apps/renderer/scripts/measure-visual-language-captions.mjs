@@ -43,14 +43,31 @@ const serveUrl = await bundle({
 for (const [propsPath, outPath] of pairs) {
   const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
-  const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+  // One long-lived page is cheapest, but a heavy composition can kill it mid-film, and then the
+  // whole measurement dies with no numbers at all. CLIPFORGE_MEASURE_CHUNK reopens the page every N
+  // frames, and a frame whose page died is retried once on a fresh page, so a crash costs one frame
+  // instead of the film.
+  const chunkSize = Number(process.env.CLIPFORGE_MEASURE_CHUNK ?? 0);
+  let page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
   // Every frame, not a sample. Two frames (the middle and the last) passed a caption that left its
   // region on every frame in between, and an empty violations array then read as clean evidence.
   const frames = Array.from({ length: composition.durationInFrames }, (_, index) => index);
   const measured = [];
   try {
     for (const frame of frames) {
-      const state = await page.seek(frame);
+      if (chunkSize > 0 && frame > 0 && frame % chunkSize === 0) {
+        await page.close?.();
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+      }
+      let state;
+      try {
+        state = await page.seek(frame);
+      } catch (error) {
+        console.warn(`frame ${frame}: ${error.message}; reopening the page once`);
+        await page.close?.();
+        page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
+        state = await page.seek(frame);
+      }
       measured.push({
         frame,
         captions: state.caption_fit ?? [],
