@@ -122,6 +122,24 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 3, exit: 1 },
   },
+  rate: {
+    id: "rate",
+    semantic_role: "a quantity accumulating at a constant rate",
+    states: ["rest", "active", "measured"],
+    // A straight line at constant slope over a time axis, with an arrowhead where it leaves the
+    // frame. A falling curve said the offset decays to zero; a constant offset does not decay, and a
+    // glyph that says otherwise asserts something false about the number it encodes.
+    base: [
+      { shape: "line", x1: 14, y1: 86, x2: 90, y2: 86 },
+      { shape: "line", x1: 14, y1: 86, x2: 14, y2: 16 },
+      { shape: "line", x1: 30, y1: 86, x2: 30, y2: 82 },
+      { shape: "line", x1: 52, y1: 86, x2: 52, y2: 82 },
+      { shape: "line", x1: 74, y1: 86, x2: 74, y2: 82 },
+      { shape: "path", d: "M 16 82 L 86 26" },
+      { shape: "path", d: "M 78 27 L 86 26 L 84 34" },
+    ],
+    envelope: { entrance: 2, hold: 4, exit: 1 },
+  },
   curve: {
     id: "curve",
     semantic_role: "a measured change over a span",
@@ -337,7 +355,7 @@ function scaleCurve(base: Primitive[], fraction: number): Primitive[] {
 }
 
 /** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */
-function scaleShare(base: Primitive[], fraction: number): Primitive[] {
+export function scaleShare(base: Primitive[], fraction: number): Primitive[] {
   const filled = Math.max(0, Math.min(1, fraction));
   return base.map((primitive) =>
     primitive.shape === "rect" && primitive.fill ? { ...primitive, w: primitive.w * filled } : primitive,
