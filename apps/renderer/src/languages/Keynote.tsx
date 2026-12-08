@@ -33,15 +33,15 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
     { x: 430, y: 430 },
     { x: 180, y: 700 },
     { x: 540, y: 620 },
-    { x: 120, y: 1005 },
-    { x: 480, y: 940 },
+    { x: 120, y: 974 },
+    { x: 480, y: 930 },
   ];
   // Centred grid: a last row that is short sits in the middle rather than leaving a hole on the right.
   const CARD_W = 296;
   // 478 with 115 between rows: two rows reach y 1501, the ink top of a three-line spacing caption,
   // and the gap stays under the void floor. At 420 with a 232 gap the grid filled the band by
   // leaving a hole in it, which is the trade the row gap is not allowed to make.
-  const CARD_H = 478;
+  const CARD_H = 447;
   const PER_ROW = 3;
   const GUTTER = 8;
   const tidy = cards.map((_, index) => {
@@ -53,7 +53,9 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
       // The grid fills the band the caption leaves: two rows of 420 with 232 between them reach
       // y 1502, the ink top of a three-line spacing caption. At the old 30 px gap the settled grid
       // was 870 px tall in a 1150 px band, which is 75.7% of it.
-      y: 430 + row * (CARD_H + 115),
+      // 97 rather than 115: the reveal lifts each card 18 px into place, and the settled bottom plus
+      // that lift has to stay above the caption zone at 1440.
+      y: 430 + row * (CARD_H + 97),
     };
   });
 

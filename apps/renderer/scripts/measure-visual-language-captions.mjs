@@ -112,9 +112,15 @@ for (const [propsPath, outPath] of pairs) {
     }
     return top;
   }, Number.POSITIVE_INFINITY);
-  const fallbackBandBottom = Number.isFinite(drawnCaptionTop)
-    ? Math.round(drawnCaptionTop)
-    : (inputProps.captionRegions ?? []).reduce((top, region) => Math.min(top, region.top), composition.height);
+  // The band ends at the top of the caption zone, not at the ink top of whichever sentence is being
+  // painted. The zone is declared per language and its height is fixed, so a three-line caption and
+  // a one-line caption leave the artwork the same band and the same card geometry can serve both
+  // stems. Empty zone space above a short caption is breathing room inside the caption, not a void
+  // in the composition, and the void measure works inside the band so it never counts it.
+  const declaredZoneTop = (inputProps.captionRegions ?? []).reduce((top, region) => Math.min(top, region.top), composition.height);
+  const fallbackBandBottom = Number.isFinite(declaredZoneTop) && declaredZoneTop < composition.height
+    ? Math.round(declaredZoneTop)
+    : (Number.isFinite(drawnCaptionTop) ? Math.round(drawnCaptionTop) : composition.height);
   // The band is defined by what is drawn around it, read per frame: its top is the headline's ink
   // bottom and its bottom is the caption's ink top. A headline that wraps to two lines therefore
   // lowers the band on exactly the frames where it is taller, and the artwork is judged against the
@@ -133,7 +139,7 @@ for (const [propsPath, outPath] of pairs) {
     const sceneTop = entry.union ? entry.union.top : Number.POSITIVE_INFINITY;
     const isMasthead = Number.isFinite(headlineBottom) && headlineTop < sceneTop;
     const top = isMasthead ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
-    const bottom = Number.isFinite(captionTop) ? Math.round(captionTop) : fallbackBandBottom;
+    const bottom = fallbackBandBottom;
     return { frame: entry.frame, top, bottom, height: Math.max(1, bottom - top) };
   });
   const bandFor = (frame) => frameBands.find((band) => band.frame === frame) ?? { top: Math.round(composition.height * 0.1), bottom: fallbackBandBottom, height: Math.max(1, fallbackBandBottom - Math.round(composition.height * 0.1)) };
