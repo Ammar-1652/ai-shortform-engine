@@ -2446,3 +2446,42 @@ measurement clean. The spacing film re-rendered to the identical sha `84e96cd2e3
 evidence that its markers were already in order and that the change touched nothing else; its
 receipt `9f188996` stands. The GPS row in the section 10 receipt table is updated to the new
 authorization and hashes.
+
+# Round 40
+
+## 11.1 The authorization now precedes the render, and the receipt binds the bytes
+
+The Round 39 path rendered first and authorized afterwards: `render-visual-language-video.mjs` took
+props and wrote an MP4, then `issue_visual_language_receipt.py` copied that MP4 and issued an
+authorization for it. Its `receipt_equals_film` check compared frame count, width and height, so any
+film of the same shape would have passed. That is a playability check, not lineage.
+
+The production path is now four artifacts in the run directory:
+
+1. `render-plan.json` (`plan_render`) validates every binding the film names and hashes the exact props
+   the renderer will receive, including that the props carry the authorized scene.
+2. `render-authorization.json` (`authorize_render`) is issued before any frame exists and carries a
+   `render_token` and the plan digest.
+3. `<language>.execution.json` is written by the renderer itself: it refuses props whose hash is not
+   the one the authorization names, refuses a composition whose frame count differs from the
+   authorization, and records the token plus the sha256 of the bytes it wrote.
+4. `output-receipt.json` (`verify_output`) binds that hash to the authorization and the plan, and
+   refuses: a plan that changed after planning, an execution under another authorization or token,
+   an execution that started before the authorization existed, a frame-count mismatch, a file on disk
+   that is not the file the renderer wrote, and missing, wrong-language or violating caption evidence.
+
+Evidence, run in this session:
+- `tests/test_visual_language_production_lineage.py`, eight tests, all passing at 16:03 EET in 1.2 s,
+  including the brief's required case: a different valid-looking MP4 with identical dimensions and
+  frame count is refused.
+- A real authorized render of the GPS swiss film at 16:04:34-16:05:07 EET through
+  `scripts/production_render_visual_language.py`: authorization `bc22f772`, plan digest `67088fea`,
+  output sha256 `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339`, 182 frames,
+  1080x1920. The hash is identical to the Round 39 swiss film, which is determinism evidence for the
+  renderer and confirms the new path renders the same film rather than a different one.
+- Substitution check on that run: copying the whiteboard MP4 over the swiss output and re-verifying
+  was refused with "the file on disk is not the file the renderer wrote: execution recorded
+  9c00236720a1, disk holds 8a8f8dc5b209".
+
+The standalone renderer without an authorization file is retained as the diagnostic path and proves
+no lineage. No Round 39 receipt has been relabelled as a production receipt.

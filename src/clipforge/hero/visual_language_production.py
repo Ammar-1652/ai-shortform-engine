@@ -1,0 +1,256 @@
+"""Production path for a visual-language film: plan, authorize, render, verify.
+
+Round 39 authorized a film after it had already been rendered, and its
+``receipt_equals_film`` flag compared a frame count and a resolution. That proves the file is
+playable, not that the authorization caused it. This module splits the path the way the brief asks:
+
+    validated direction + scene + treatment -> plan
+    plan -> authorization issued before any frame exists, carrying a render token
+    renderer -> execution record quoting the token and the hash of the bytes it wrote
+    execution + authorization + caption evidence -> output receipt
+
+A substituted MP4 with the same dimensions and frame count fails, because the execution record
+names the hash the renderer wrote and the token the authorization issued. An authorization issued
+after the fact fails too, because its creation time must precede the execution's start.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+from clipforge.editorial.knowledge import KnowledgeLibrary
+from clipforge.editorial.motion_catalog import MotionCatalog
+from clipforge.errors import MediaError
+from clipforge.hero.render_checkpoint import renderer_dependency_files
+from clipforge.hero.visual_language_render import load_scene_artifact, required_film_frames, _scene_beat_count
+from clipforge.media.hashing import sha256_file
+from clipforge.schemas.advanced import advanced_fingerprint
+from clipforge.schemas.direction import DirectionDocument
+from clipforge.schemas.visual_language import (
+    VisualLanguageFilmInput,
+    VisualLanguageOutputReceipt,
+    VisualLanguageRenderAuthorization,
+    VisualLanguageRenderExecution,
+    VisualLanguageRenderPlan,
+)
+from clipforge.transcription.io import publish_json
+
+
+def _canonical_scene_digest(scene: dict) -> str:
+    return hashlib.sha256(
+        json.dumps(scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _write(root: Path, destination: Path, document) -> None:
+    publish_json(destination, document, root, root / f".{destination.name}.{uuid.uuid4().hex}.partial")
+
+
+def plan_render(
+    *,
+    root: Path,
+    run_dir: Path,
+    film_input: VisualLanguageFilmInput,
+    direction_path: Path,
+    scene_path: Path,
+    props_path: Path,
+    actor: str,
+    caption_evidence_required: bool = True,
+) -> VisualLanguageRenderPlan:
+    """Validate every binding the film names and hash the exact props the renderer will receive."""
+    root = root.resolve()
+    run_dir = run_dir.resolve()
+    if not run_dir.is_dir():
+        raise MediaError("visual language run directory is missing")
+
+    direction = DirectionDocument.model_validate_json(Path(direction_path).read_text(encoding="utf-8"))
+    from clipforge.editorial.knowledge import canonical_digest
+
+    if direction.direction_id != film_input.direction_id or canonical_digest(direction) != film_input.direction_sha256:
+        raise MediaError("visual language direction digest does not match the film input")
+
+    catalog = MotionCatalog.load()
+    if catalog.fingerprint() != film_input.catalog_fingerprint:
+        raise MediaError("visual language film is bound to a stale motion catalog")
+    recipe = catalog.find(film_input.recipe_id)
+    if (
+        recipe.recipe_sha256 != film_input.recipe_sha256
+        or recipe.component_id != film_input.component_id
+        or recipe.recipe_version != film_input.recipe_version
+    ):
+        raise MediaError("visual language recipe binding is stale")
+
+    release = KnowledgeLibrary.load().active_release()
+    if (
+        release.release_id != film_input.knowledge_release_id
+        or release.manifest_sha256 != film_input.knowledge_release_manifest_sha256
+    ):
+        raise MediaError("visual language film is bound to a stale knowledge release")
+    if film_input.recipe_id not in release.motion_recipe_ids:
+        raise MediaError("the knowledge release does not admit this visual language recipe")
+
+    if direction.source_sha256 != film_input.source_sha256:
+        raise MediaError("visual language film source does not match its direction")
+
+    artifact = load_scene_artifact(Path(scene_path))
+    if artifact.get("scene_sha256") != film_input.scene_sha256 or artifact.get("scene_id") != film_input.scene_id:
+        raise MediaError("visual language scene does not match the film input")
+
+    props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+    if props.get("language") != film_input.language:
+        raise MediaError("visual language props are for a different language")
+    props_scene = props.get("scene")
+    if not isinstance(props_scene, dict):
+        raise MediaError("visual language props carry no scene")
+    if _canonical_scene_digest(props_scene) != film_input.scene_sha256:
+        raise MediaError("visual language props scene is not the authorized scene")
+
+    needed = required_film_frames(artifact["scene"], film_input.beat_frames)
+    if film_input.frame_count < needed:
+        raise MediaError(
+            "visual language film is too short for its composition: "
+            f"{film_input.frame_count} frames available, {needed} needed for "
+            f"{_scene_beat_count(artifact['scene'])} beats at {film_input.beat_frames} frames per beat plus the 30-frame tail"
+        )
+
+    dependencies = renderer_dependency_files()
+    dependency_sha256 = advanced_fingerprint(dependencies)
+    if dependency_sha256 != film_input.renderer_dependency_sha256:
+        raise MediaError("renderer dependencies changed since the film input was written")
+
+    plan = VisualLanguageRenderPlan(
+        plan_id=f"plan-{film_input.film_id}",
+        film_input=film_input,
+        props_sha256=sha256_file(Path(props_path)),
+        scene_path=str(Path(scene_path).resolve()),
+        direction_path=str(Path(direction_path).resolve()),
+        output_relative_path=film_input.output_relative_path,
+        expected_frames=film_input.frame_count,
+        expected_width=film_input.width,
+        expected_height=film_input.height,
+        expected_fps=film_input.fps,
+        caption_evidence_required=caption_evidence_required,
+        plan_digest="0" * 64,
+    )
+    digest = advanced_fingerprint(
+        plan.model_dump(mode="json", exclude={"plan_digest", "film_input"})
+        | {"film_input_sha256": advanced_fingerprint(film_input.model_dump(mode="json"))}
+    )
+    plan = plan.model_copy(update={"plan_digest": digest})
+    _write(run_dir, run_dir / "render-plan.json", plan)
+    return plan
+
+
+def authorize_render(
+    *, root: Path, run_dir: Path, plan: VisualLanguageRenderPlan, actor: str
+) -> VisualLanguageRenderAuthorization:
+    """Issue the authorization for a plan. Nothing has been rendered at this point."""
+    root = root.resolve()
+    run_dir = run_dir.resolve()
+    stored = run_dir / "render-plan.json"
+    if not stored.is_file():
+        raise MediaError("no render plan on disk to authorize")
+    on_disk = VisualLanguageRenderPlan.model_validate_json(stored.read_text(encoding="utf-8"))
+    if on_disk.plan_digest != plan.plan_digest:
+        raise MediaError("render plan changed after it was planned")
+    authorization = VisualLanguageRenderAuthorization(
+        authorization_id=str(uuid.uuid4()),
+        plan_id=plan.plan_id,
+        plan_digest=plan.plan_digest,
+        render_token=uuid.uuid4().hex,
+        props_sha256=plan.props_sha256,
+        scene_sha256=plan.film_input.scene_sha256,
+        direction_sha256=plan.film_input.direction_sha256,
+        renderer_dependency_sha256=plan.film_input.renderer_dependency_sha256,
+        expected_frames=plan.expected_frames,
+        output_relative_path=plan.output_relative_path,
+        authorized_by=actor,
+        created_at=datetime.now(UTC),
+    )
+    _write(run_dir, run_dir / "render-authorization.json", authorization)
+    return authorization
+
+
+def verify_output(
+    *,
+    root: Path,
+    run_dir: Path,
+    authorization: VisualLanguageRenderAuthorization,
+    execution: VisualLanguageRenderExecution,
+    output: Path,
+    caption_report: dict | None,
+    caption_report_path: Path | None,
+) -> VisualLanguageOutputReceipt:
+    """Bind the encoded artifact to the authorization that preceded it."""
+    root = root.resolve()
+    run_dir = run_dir.resolve()
+    output = Path(output).resolve()
+    if run_dir not in output.parents and output.parent != run_dir:
+        raise MediaError("visual language output must live inside its run directory")
+    if not output.is_file():
+        raise MediaError("visual language output is missing")
+
+    if execution.authorization_id != authorization.authorization_id:
+        raise MediaError("render execution was not produced under this authorization")
+    if execution.render_token != authorization.render_token:
+        raise MediaError("render execution quotes a different render token")
+    if execution.props_sha256 != authorization.props_sha256:
+        raise MediaError("render execution rendered different props than the authorization names")
+    if execution.started_at < authorization.created_at:
+        raise MediaError("render started before the authorization existed: this is a retrospective receipt")
+    if execution.finished_at < execution.started_at:
+        raise MediaError("render execution finished before it started")
+    if execution.frames != authorization.expected_frames:
+        raise MediaError(
+            f"render execution produced {execution.frames} frames, the authorization expected {authorization.expected_frames}"
+        )
+
+    actual = sha256_file(output)
+    if actual != execution.output_sha256:
+        raise MediaError(
+            "the file on disk is not the file the renderer wrote: "
+            f"execution recorded {execution.output_sha256[:12]}, disk holds {actual[:12]}"
+        )
+
+    plan_file = run_dir / "render-plan.json"
+    if not plan_file.is_file():
+        raise MediaError("no render plan on disk to verify against")
+    plan = VisualLanguageRenderPlan.model_validate_json(plan_file.read_text(encoding="utf-8"))
+    if plan.plan_digest != authorization.plan_digest:
+        raise MediaError("the authorization was issued for a different plan")
+
+    if caption_report is None or caption_report_path is None:
+        raise MediaError("visual language output has no caption evidence")
+    if caption_report.get("language") != plan.film_input.language:
+        raise MediaError("caption evidence is for a different language")
+    if (caption_report.get("violations") or []):
+        raise MediaError("caption evidence reports a violation")
+    if caption_report.get("scene_sha256") not in (None, authorization.scene_sha256):
+        raise MediaError("caption evidence was measured on a different scene")
+    if caption_report.get("props_sha256") not in (None, authorization.props_sha256):
+        raise MediaError("caption evidence was measured on different props")
+
+    receipt = VisualLanguageOutputReceipt(
+        receipt_id=str(uuid.uuid4()),
+        authorization_id=authorization.authorization_id,
+        plan_digest=authorization.plan_digest,
+        render_token=authorization.render_token,
+        output_path=str(output),
+        output_sha256=actual,
+        frames=execution.frames,
+        width=execution.width,
+        height=execution.height,
+        fps=execution.fps,
+        caption_report_sha256=sha256_file(Path(caption_report_path)),
+        caption_report_scene_sha256=caption_report.get("scene_sha256") or authorization.scene_sha256,
+        caption_report_props_sha256=caption_report.get("props_sha256") or authorization.props_sha256,
+        authorized_at=authorization.created_at,
+        rendered_at=execution.finished_at,
+        verified_at=datetime.now(UTC),
+    )
+    _write(run_dir, run_dir / "output-receipt.json", receipt)
+    return receipt
