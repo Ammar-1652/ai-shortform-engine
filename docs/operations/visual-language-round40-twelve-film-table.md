@@ -1,37 +1,74 @@
 # The twelve films on the final rule, Round 40
 
-Twelve films: six languages, two stems. Every row was measured on 8 December 2026 with the same
-command, under the frozen frame structure and the settled-frame rule, after the last layout change
-of the evening:
+Twelve films: six languages, two stems, all built under the reading schedule that section 11
+introduces, so each film's length follows from its own text instead of a fixed 182 frames. Every row
+was measured on 8 December 2026 with the same command, under the frozen frame structure and the
+settled-frame rule:
 
     CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged \
       node apps/renderer/scripts/measure-visual-language-captions.mjs PROPS OUT /opt/google/chrome/google-chrome
 
 Whiteboard ran with `CLIPFORGE_MEASURE_CHUNK=20` because its composition kills the measurement page
-on a long-lived run; the other ten ran unchunked. Fill and void are read on the settled frame (the
-last frame in which no scene element's geometry changes against the frame before), containment on
-every frame. Each row names its report file and the minute it finished.
+on a long-lived run; the others ran unchunked. Fill and void are read on the settled frame (the last
+frame in which no scene element's geometry changes against the frame before), containment on every
+frame. Each row names its report file and the minute it finished.
 
-| language | stem | violations | fill | settled void | frames | report | time |
-|---|---|---|---|---|---|---|---|
-| dark-keynote | GPS | 0 | 97.2% | 97 px | 182 | rep183 | 21:46 |
-| dark-keynote | spacing | 0 | 97.2% | 97 px | 182 | rep184 | 21:47 |
-| blueprint | GPS | 0 | 100% | 0 px | 182 | rep182 | 21:44 |
-| blueprint | spacing | 0 | 97.3% | 125 px | 182 | rep181 | 21:44 |
-| iso-infographic | GPS | 0 | 91.8% | 46 px | 182 | rep185 | 21:47 |
-| iso-infographic | spacing | 0 | 91.8% | 46 px | 182 | rep186 | 21:48 |
-| pictogram-motion | GPS | 0 | 97.7% | 91 px | 182 | rep187 | 21:48 |
-| pictogram-motion | spacing | 0 | 97.7% | 91 px | 182 | rep188 | 21:48 |
-| whiteboard | GPS | 0 | 93.1% | 35 px | 182 | rep191 | 21:51 |
-| whiteboard | spacing | 0 | 93.1% | 35 px | 182 | rep192 | 21:53 |
-| swiss-motion | GPS | 1 (union_fill) | 83.4% (diagnostic) | not judged | 182 | rep189 | 21:49 |
-| swiss-motion | spacing | 0 | 90.1% (diagnostic) | not judged | 182 | rep190 | 21:49 |
+| language | stem | frames | duration | violations | fill | settled void | report | time |
+|---|---|---|---|---|---|---|---|---|
+| dark-keynote | GPS | 564 | 18.8 s | 0 | 97.2% | 97 px | rep210 | 22:13 |
+| dark-keynote | spacing | 998 | 33.3 s | 0 | 97.2% | 97 px | rep210 | 22:15 |
+| blueprint | GPS | 577 | 19.2 s | 0 | 100% | 0 px | rep210 | 22:14 |
+| blueprint | spacing | 1011 | 33.7 s | 0 | 97.3% | 125 px | rep211 | 22:35 |
+| iso-infographic | GPS | 545 | 18.2 s | 0 | 91.8% | 46 px | rep210 | 22:16 |
+| iso-infographic | spacing | 979 | 32.6 s | 0 | 91.8% | 46 px | rep210 | 22:17 |
+| pictogram-motion | GPS | 529 | 17.6 s | 0 | 97.7% | 91 px | rep210 | 22:17 |
+| pictogram-motion | spacing | 963 | 32.1 s | 0 | 97.7% | 91 px | rep211 | 22:35 |
+| whiteboard | GPS | 577 | 19.2 s | 0 | 93.1% | 35 px | rep211 | 22:33 |
+| whiteboard | spacing | 1011 | 33.7 s | 0 | 93.1% | 35 px | rep211 | 22:36 |
+| swiss-motion | GPS | 564 | 18.8 s | 0 | 83.4% (diagnostic) | not a swiss rule | rep211 | 22:33 |
+| swiss-motion | spacing | 998 | 33.3 s | 0 | 90.1% (diagnostic) | not a swiss rule | rep210 | 22:19 |
 
-Eleven of the twelve are clean. The one failure is swiss GPS's fill, which is diagnostic and not a
-pass/fail measure for that language: an ink-to-band ratio measures type size in a typographic
-language, not composition, and a floor on it would push the type up until it met the rules. Swiss is
-judged by its four checks, all of which are planted and confirmed to bite, and its statement rows
-now spread over their band.
+All twelve are clean. Swiss's ratio is recorded as `swiss_fill_diagnostic` and does not decide its
+verdict: an ink-to-band ratio measures type size in a typographic language, not composition, and a
+floor on it would push the type up until it met the rules. Swiss is judged by its four checks, all of
+which are planted and confirmed to bite, and it passes both stems. Until 22:32 the code disagreed
+with that rule and reported swiss GPS as a failure on the generic 85% floor; the number is unchanged
+and the verdict now follows the four checks.
+
+The films are twice as long as they were because the captions demand it. Under the reading schedule
+the settled composition is unchanged, which is why every fill and void figure above is the figure it
+was at 182 frames: the schedule moves the caption's window and the film's length, not the picture.
+
+## Reading time
+
+Each film carries all three of its statements, each for at least the time its own text needs
+(`continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5`). Extracts are in
+`docs/operations/reading-time-reports/round40-<stem>-<language>.json`, generated by
+`scripts/reading_time_report.py PROPS MEASURE OUT`.
+
+| language | stem | statements on screen | under | tightest margin |
+|---|---|---|---|---|
+| dark-keynote | GPS | 3 | 0 | 0.57 s |
+| dark-keynote | spacing | 3 | 0 | 0.56 s |
+| blueprint | GPS | 3 | 0 | 0.70 s |
+| blueprint | spacing | 3 | 0 | 0.70 s |
+| iso-infographic | GPS | 3 | 0 | 0.63 s |
+| iso-infographic | spacing | 3 | 0 | 0.63 s |
+| pictogram-motion | GPS | 3 | 0 | 0.43 s |
+| pictogram-motion | spacing | 3 | 0 | 0.43 s |
+| whiteboard | GPS | 3 | 0 | 0.60 s |
+| whiteboard | spacing | 3 | 0 | 0.60 s |
+| swiss-motion | GPS | 3 | 0 | 14.1 s |
+| swiss-motion | spacing | 3 | 0 | 22.0 s |
+
+## Two harness facts behind these numbers
+
+`rep210` and `rep211` differ only in the measurement harness, not the films. Until 22:32 the harness
+created a browser for every page reopen and never closed one, so a run wrote its report and then sat
+on live Chrome children until it was killed; six runs in a row left orphans behind and later films
+stopped finishing. `fddbb93` gives the run one browser, passes it to every page, and closes it before
+exiting. The numbers did not move: gps swiss is 83.4% and whiteboard 93.1% on both harnesses, and
+spacing isometric 91.8%. Rows measured after the fix are marked `rep211`.
 
 Every other number above moved for a reason recorded in `visual-language-layout-list.md`: whiteboard's
 headline zone ends at 309 so the hand-drawn card strokes clear the band; pictogram's rows spread over
