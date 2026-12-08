@@ -22,7 +22,11 @@ FRAME_W, FRAME_H, SAFE = 1080, 1920, 72
 SWISS_ROWS = {"margin": 72, "gutter": 20, "rows": 12}
 
 
-SWISS_ZONE = {"top": 600, "height": 330}
+# The masthead's declared zone. It was 330 until the separation floor needed room: 24 px of the
+# zone's slack went to the statement band (930 -> 906) and 12 more gave the tightest row 2 px of
+# daylight (906 -> 894). The component in SwissMotion.tsx declares the same 294, and the two must
+# move together or the gate measures a band the film does not draw.
+SWISS_ZONE = {"top": 600, "height": 294}
 
 
 def _swiss_row(index: int) -> dict:
