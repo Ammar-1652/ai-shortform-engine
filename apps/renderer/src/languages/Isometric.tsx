@@ -46,14 +46,14 @@ const ROLE_HUE: Record<string, string> = {
 
 type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string };
 
-export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps) {
+export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps) {
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
   const blocks: Block[] = scene.nodes.map((node, index) => ({
-    x: (index % 3) * 2.2,
-    y: Math.floor(index / 3) * 2.2,
-    size: 1.5,
+    x: (index % 3) * 2.6,
+    y: Math.floor(index / 3) * 3.6,
+    size: 1.6,
     height: 0.5 + Math.min(3, Math.max(0, node.value ?? index + 1)) * 0.55,
     hue: ROLE_HUE[node.role] ?? ROLE_HUE.object ?? "#8A6BA8",
     label: node.label,
@@ -63,7 +63,7 @@ export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps
   // Painter sort: depth is x + y + z, far blocks first.
   const sorted = [...blocks].sort((a, b) => a.x + a.y + a.height - (b.x + b.y + b.height));
 
-  const centre = { x: 540, y: 1180 };
+  const centre = { x: 500, y: 900 };
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
 
   return (
@@ -114,6 +114,13 @@ export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps
           const leftColour = mix(block.hue, "#231A2C", 0.1);
           const rightColour = mix(block.hue, "#231A2C", 0.24);
           const anchor = p(block.x + block.size / 2, block.y + block.size / 2, h);
+          const foot = p(block.x + block.size / 2, block.y + block.size / 2, 0);
+          // A block in the front row labels below its foot, otherwise the label lands on the face of
+          // the block behind it. Back-row blocks label above the top face.
+          const labelBelow = true;
+          const leaderFrom = foot.y + 6;
+          const leaderTo = foot.y + 44;
+          const labelY = foot.y + 76;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
           return (
             <g key={`block-${index}`}>
@@ -123,15 +130,15 @@ export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps
               {/* Leader and label sit above the block, in ink. */}
               <line
                 x1={anchor.x}
-                y1={anchor.y}
+                y1={leaderFrom}
                 x2={anchor.x}
-                y2={anchor.y - 46}
+                y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
               />
               <text
                 x={anchor.x}
-                y={anchor.y - 58}
+                y={labelY}
                 textAnchor="middle"
                 fontFamily={fontFor("iso-infographic", block.label)}
                 fontSize={34}
@@ -162,6 +169,33 @@ export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps
               fontFamily: fontFor("iso-infographic", line),
               fontSize: 54,
               lineHeight: 1.16,
+              color: t.ink,
+              direction: rtl ? "rtl" : "ltr",
+              textAlign: rtl ? "right" : "left",
+            }}
+          >
+            {line}
+          </div>
+        );
+      })()}
+      {/* Closing statement at the foot, ink on ground. */}
+      {(() => {
+        const reveal = progress(frame, 30 + blocks.length * 8, 20);
+        if (reveal <= 0) return null;
+        const line = scene.statements[1] ?? scene.subtitle ?? "";
+        if (!line) return null;
+        const rtl = /[\u0600-\u06FF]/.test(line);
+        return (
+          <div
+            style={{
+              position: "absolute",
+              left: 84,
+              right: 84,
+              bottom: 170,
+              opacity: reveal,
+              fontFamily: fontFor("iso-infographic", line),
+              fontSize: 44,
+              lineHeight: 1.2,
               color: t.ink,
               direction: rtl ? "rtl" : "ltr",
               textAlign: rtl ? "right" : "left",

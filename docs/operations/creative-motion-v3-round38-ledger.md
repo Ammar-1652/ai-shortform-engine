@@ -1771,3 +1771,23 @@ Whiteboard geometry, corrected as geometry rather than tolerance (re-rendered 09
   borders on the text span, so each hugs the words it marks instead of floating at a fixed offset.
 - The lower third is used: boxes are 360 px tall with a 150 px row gap, so the closing statement sits at y 1494 instead
   of leaving a third of the frame empty.
+
+### 9.3 iso-infographic renders: 30 degree projection, three tones per face
+
+`Isometric.tsx` implements the upstream projection exactly as STYLE.md states it (`sx = (x−y)·cos30°·k`,
+`sy = ((x+y)·½ − z)·k`), three tones per face derived from one base hue per role (top mixed 20% toward warm white, right
+face 24% toward `#231A2C`, left face 10%), painter sorting by x+y+z, a dot lattice ground, ink leaders and a closing
+statement.
+
+Four defects were found by inspecting the pixels across four render passes and fixed as geometry: the first pass had
+blocks at scale 62 in a frame-sized void, then at 104 with the right-hand block clipped past the frame edge, then labels
+placed above blocks that landed on the face of the block behind, and rows too close for a label to sit between them. The
+settled version uses scale 88, a 3.6-unit row pitch, and every label below its own block's foot with a 38 px leader.
+
+Rendered: `node scripts/render-visual-language.mjs /tmp/vl/iso-props.json /tmp/vl/iso4
+/opt/google/chrome/google-chrome 150`, 16.1 s, 1080x1920, inspected at frame 150 (settled: the last block finishes at
+frame 56, the statement at 90).
+
+Not done in this language: depth-sorted composite objects (a crane over a ship, a terraced hill), strata on the front
+faces, and people billboards. The camera travel is a 60 px lift, not the grammar's pan vocabulary. No recipe, release
+membership or production route yet.
