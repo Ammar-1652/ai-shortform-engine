@@ -525,6 +525,30 @@ for (const [propsPath, outPath] of pairs) {
       }
     }
   }
+  // The frame margin: 72 px from the frame edge, every language, structural. Read from the text
+  // boxes (captions and labels) with declared margin furniture excluded, per frame, worst value per
+  // edge. The pixel probe cannot do this: it reads ground and panels as ink.
+  const worstEdge = new Map();
+  for (const entry of measured) {
+    const edges = entry.text_edge_margins;
+    if (!edges) continue;
+    for (const edge of ["left", "top", "right", "bottom"]) {
+      const value = edges[edge];
+      if (typeof value !== "number") continue;
+      const held = worstEdge.get(edge);
+      if (!held || value < held.value) worstEdge.set(edge, { value, frame: entry.frame });
+    }
+  }
+  for (const [edge, held] of worstEdge) {
+    if (held.value < CLEARANCE_FLOOR_PX) {
+      violations.push({
+        frame: held.frame,
+        id: `text-${edge}`,
+        kind: "frame_margin",
+        detail: `a text box sits ${held.value} px from the ${edge} frame edge, inside the ${CLEARANCE_FLOOR_PX} px frame margin`,
+      });
+    }
+  }
   // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
   // frame edge and is not a separation standard: applying a page margin to the gap between two
   // elements inside the page was a category error, and it made a 306 px row impossible to compose.
