@@ -1,4 +1,5 @@
 import { AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame, Video } from "remotion";
+import { useLayoutEffect } from "react";
 import type { CSSProperties } from "react";
 
 import { CaptionPlate } from "../captions/CaptionPlate.js";
@@ -12,6 +13,12 @@ import { cueWindow, frameAtOrAfter } from "./program-frames.js";
 import { requireEmojiGlyph, resolveEmojiGlyph } from "./emoji-glyphs.js";
 import { containRect } from "./portrait-transform.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
+import {
+  CAPTION_GAP_PX,
+  CaptionCollisionError,
+  verticalClearance,
+  type FrameBox,
+} from "./creative-layout.js";
 
 type Interval = { output_start_us?: number; output_end_us?: number };
 
@@ -738,6 +745,40 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
       throw new Error("diagram geometry is outside the production safe area");
     }
   }
+  // Paint-time refusal. The plate publishes the box it actually drew, because a
+  // body caption is bottom-pinned and its font is shrunk to fit; that drawn box
+  // is the authority, so a plan that slipped past the Python policy still cannot
+  // deliver a frame with the graphic inside the gap.
+  const diagramRect: FrameBox | null =
+    diagram === undefined
+      ? null
+      : {
+          left: diagram.x ?? 120,
+          top: diagram.y ?? 280,
+          width: diagram.width ?? 840,
+          height: diagram.height ?? 360,
+        };
+  useLayoutEffect(() => {
+    if (diagramRect === null) return;
+    const published = Array.from(document.querySelectorAll("[data-caption-box]")).flatMap(
+      (element): FrameBox[] => {
+        try {
+          const parsed = JSON.parse(element.getAttribute("data-caption-box") ?? "null") as FrameBox | null;
+          return parsed && Number.isFinite(parsed.top) ? [parsed] : [];
+        } catch {
+          return [];
+        }
+      },
+    );
+    for (const caption of published) {
+      const clearance = verticalClearance(caption, diagramRect);
+      if (clearance !== null && clearance < CAPTION_GAP_PX) {
+        throw new CaptionCollisionError(
+          `diagram ${diagram?.event_id ?? "unknown"} at ${diagramRect.left},${diagramRect.top} ${diagramRect.width}x${diagramRect.height} has ${clearance} px clearance from the drawn caption at ${caption.left},${caption.top} ${caption.width}x${caption.height}, under the ${CAPTION_GAP_PX} px gap`,
+        );
+      }
+    }
+  });
   const emphasis = (input.emphasis ?? []).filter(
     (item) => frame >= frameAtOrAfter(item.output_start_us) && frame < frameAtOrAfter(item.output_end_us),
   );

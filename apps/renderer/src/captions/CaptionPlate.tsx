@@ -105,18 +105,32 @@ export function CaptionPlate({ text, language, emoji, variant = "body", emphasis
   useLayoutEffect(() => {
     const element = pillRef.current;
     if (!element) return;
-    const rect = element.getBoundingClientRect();
-    // An unlaid-out plate (jsdom, a detached tree) has no drawn box to publish.
-    if (rect.width < 1 || rect.height < 1) return;
-    element.setAttribute(
-      "data-caption-box",
-      JSON.stringify({
-        left: Math.round(rect.left),
-        top: Math.round(rect.top),
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-      }),
-    );
+    let cancelled = false;
+    const publish = () => {
+      if (cancelled) return;
+      const rect = element.getBoundingClientRect();
+      // An unlaid-out plate (jsdom, a detached tree) has no drawn box to publish.
+      if (rect.width < 1 || rect.height < 1) return;
+      element.setAttribute(
+        "data-caption-box",
+        JSON.stringify({
+          left: Math.round(rect.left),
+          top: Math.round(rect.top),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        }),
+      );
+    };
+    // The first layout pass can run against a fallback face; the drawn box is the
+    // one the final font produces, so publish again once the fonts have landed.
+    publish();
+    const fonts = element.ownerDocument?.fonts;
+    if (fonts !== undefined) {
+      fonts.ready.then(publish).catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+    };
   });
 
   let highlightedTokenUsed = false;

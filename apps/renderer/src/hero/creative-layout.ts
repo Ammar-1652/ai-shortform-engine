@@ -268,3 +268,115 @@ export function resolveTextStackLayout(input: {
     occupiedBottom: height,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Caption and creative-graphics collision policy.
+//
+// Mirrors `resolve_meaningful_box` in `src/clipforge/hero/creative_layout.py`.
+// The renderer refuses to paint a meaningful graphic inside the caption lane,
+// so an overlap cannot reach a delivered frame even if a plan slipped through.
+// ---------------------------------------------------------------------------
+
+export const FRAME_WIDTH_PX = 1080;
+export const FRAME_HEIGHT_PX = 1920;
+export const CAPTION_PLATE_LINE_HEIGHT = 1.25;
+export const CAPTION_PLATE_PADDING_PX = 56;
+export const CONTEXT_LINE_HEIGHT = 2.4;
+export const CAPTION_GAP_PX = 24;
+export const SAFE_TOP_PX = 240;
+export const SAFE_BOTTOM_MARGIN_PX = 120;
+export const MIN_GRAPHIC_SCALE = 0.6;
+
+export type FrameBox = { left: number; top: number; width: number; height: number };
+
+export class CaptionCollisionError extends Error {}
+
+/** Height of the plate the caption component draws for one caption line. */
+export function captionPlateHeight(fontSize: number, lines = 1): number {
+  return Math.ceil(lines * fontSize * CAPTION_PLATE_LINE_HEIGHT + CAPTION_PLATE_PADDING_PX);
+}
+
+function right(box: FrameBox): number {
+  return box.left + box.width;
+}
+
+function bottom(box: FrameBox): number {
+  return box.top + box.height;
+}
+
+function overlaps(first: FrameBox, second: FrameBox): boolean {
+  return first.left < right(second) && second.left < right(first) && first.top < bottom(second) && second.top < bottom(first);
+}
+
+/** The union of the authoritative caption boxes, or null when there are none. */
+export function captionLane(boxes: FrameBox[]): FrameBox | null {
+  if (boxes.length === 0) return null;
+  const left = Math.min(...boxes.map((box) => box.left));
+  const top = Math.min(...boxes.map((box) => box.top));
+  const laneRight = Math.max(...boxes.map(right));
+  const laneBottom = Math.max(...boxes.map(bottom));
+  return { left, top, width: laneRight - left, height: laneBottom - top };
+}
+
+/**
+ * Vertical gap between a caption and a graphic, or null when they are
+ * horizontally apart. Negative means they overlap.
+ */
+export function verticalClearance(first: FrameBox, second: FrameBox): number | null {
+  if (right(first) <= second.left || right(second) <= first.left) return null;
+  if (bottom(first) <= second.top) return second.top - bottom(first);
+  if (bottom(second) <= first.top) return first.top - bottom(second);
+  return -Math.min(bottom(first), bottom(second)) + Math.max(first.top, second.top);
+}
+
+/**
+ * Place a meaningful graphic clear of the caption lane.
+ *
+ * Clear stays clear; otherwise move above, move below, scale into the largest
+ * safe band, and finally refuse. The renderer never trades a caption for a
+ * decorative or optional graphic.
+ */
+export function resolveMeaningfulBox(
+  box: FrameBox,
+  lane: FrameBox | null,
+  options: {
+    frameHeight?: number;
+    safeTop?: number;
+    safeBottomMargin?: number;
+    gap?: number;
+    minScale?: number;
+  } = {},
+): { box: FrameBox; reason: string } {
+  const frameHeight = options.frameHeight ?? FRAME_HEIGHT_PX;
+  const safeTop = options.safeTop ?? SAFE_TOP_PX;
+  const safeBottomMargin = options.safeBottomMargin ?? SAFE_BOTTOM_MARGIN_PX;
+  const gap = options.gap ?? CAPTION_GAP_PX;
+  const minScale = options.minScale ?? MIN_GRAPHIC_SCALE;
+  if (lane === null || !overlaps(box, lane)) {
+    return { box, reason: "clear of the caption lane" };
+  }
+  const above = { ...box, top: lane.top - gap - box.height };
+  if (above.top >= safeTop) return { box: above, reason: "moved above the caption lane" };
+  const below = { ...box, top: bottom(lane) + gap };
+  if (bottom(below) <= frameHeight - safeBottomMargin) {
+    return { box: below, reason: "moved below the caption lane" };
+  }
+  const bands: Array<[string, number, number]> = [
+    ["above the caption lane", safeTop, lane.top - gap],
+    ["below the caption lane", bottom(lane) + gap, frameHeight - safeBottomMargin],
+  ];
+  for (const [label, bandTop, bandBottom] of bands) {
+    const bandHeight = bandBottom - bandTop;
+    if (bandHeight <= 0) continue;
+    const scale = Math.min(1, bandHeight / box.height);
+    if (scale < minScale) continue;
+    const width = Math.max(1, Math.trunc(box.width * scale));
+    const height = Math.max(1, Math.trunc(box.height * scale));
+    const left = box.left + Math.trunc((box.width - width) / 2);
+    return {
+      box: { left, top: bandBottom - height, width, height },
+      reason: `scaled to ${scale.toFixed(2)} ${label}`,
+    };
+  }
+  throw new CaptionCollisionError("no position clears the caption lane inside the safe area");
+}

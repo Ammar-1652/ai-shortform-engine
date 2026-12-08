@@ -246,6 +246,7 @@ async function stateRun(label, order, browserInstance) {
     browserInstance,
   });
   const frames = {};
+  const captionBoxes = {};
   try {
     for (const frame of order) {
       const state = await page.seek(frame);
@@ -253,9 +254,12 @@ async function stateRun(label, order, browserInstance) {
         throw new Error(`determinism: frame ${frame} painted no diagnostic root`);
       }
       frames[String(frame)] = state.signature;
+      if (Array.isArray(state.caption_boxes) && state.caption_boxes.length > 0) {
+        captionBoxes[String(frame)] = state.caption_boxes;
+      }
     }
     const executed = await page.executedOrder();
-    return { label, kind: "state", order, executed, frames };
+    return { label, kind: "state", order, executed, frames, captionBoxes };
   } finally {
     await page.close();
   }
@@ -420,6 +424,9 @@ const report = {
     ),
   })),
   state_comparisons: stateComparisons,
+  // The drawn caption box per frame, when the composition rendered a plate. The
+  // collision policy is checked against these boxes, never against a formula.
+  caption_boxes: Object.assign({}, ...stateRuns.map((run) => run.captionBoxes ?? {})),
   state_probe: {
     conclusive: stateConclusive,
     distinct_frame_signatures: stateDistinct,

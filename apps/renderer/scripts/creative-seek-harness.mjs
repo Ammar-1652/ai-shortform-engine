@@ -152,10 +152,24 @@ export async function openSeekPage({
           style.transform === "none" ? "" : style.transform,
         ].join("|");
       };
+      // The plate publishes the box it actually drew, because a body caption is
+      // bottom-pinned and its font is shrunk to fit: the declared caption y and
+      // any formula over fontSize are estimates, the drawn rect is not.
+      const captionBoxes = Array.from(document.querySelectorAll("[data-caption-box]")).flatMap(
+        (element) => {
+          try {
+            const parsed = JSON.parse(element.getAttribute("data-caption-box") ?? "null");
+            return parsed && Number.isFinite(parsed.top) ? [parsed] : [];
+          } catch {
+            return [];
+          }
+        },
+      );
       return {
         present: true,
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
+        caption_boxes: captionBoxes,
       };
     });
   };

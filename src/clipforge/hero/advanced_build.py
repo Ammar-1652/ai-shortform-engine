@@ -6,6 +6,7 @@ import hashlib
 import re
 import uuid
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,6 +18,7 @@ from clipforge.campaign.quran import canonicalize_quran_alignment
 from clipforge.emoji.registry import require_supported_emoji
 from clipforge.errors import MediaError, StorageError
 from clipforge.hero.advanced_assets import binding_for, require_asset
+from clipforge.hero.caption_geometry import load_recorded_boxes
 from clipforge.hero.captions import hero_caption_pieces, validate_caption_word_coverage
 from clipforge.hero.creative_layout import (
     CONTEXT_LINE_HEIGHT,
@@ -197,7 +199,12 @@ def build_advanced_plan(
         motion_recipe_ids = list(selected_direction.motion_recipe_ids)
         motion_catalog_sha256 = direction.motion_catalog_sha256 or ""
         diagrams = _diagrams(selected_direction)
-        diagrams = _resolve_diagram_collisions(diagrams, typography, captions)
+        diagrams = _resolve_diagram_collisions(
+            diagrams,
+            typography,
+            captions,
+            load_recorded_boxes(work_root / "caption-geometry.json"),
+        )
     # A directed clean-production recut gets a soft bridge by default. An
     # editorial arc that explicitly says `none` still retains that reviewed
     # hard-cut decision; legacy/no-direction plans remain unchanged.
@@ -669,20 +676,28 @@ def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
     return events
 
 
-def _caption_boxes(typography: list[TypographyEvent], captions: list[TypographyEvent]) -> list[Box]:
+def _caption_boxes(
+    typography: list[TypographyEvent],
+    captions: list[TypographyEvent],
+    recorded: Mapping[str, Box] | None = None,
+) -> list[Box]:
     """The authoritative text boxes a meaningful graphic must not cover.
 
     Captions and the context line are both authoritative; the upper safe lane is the
     context line's own contract, so its height budget is the two lines it is allowed.
     """
     boxes: list[Box] = []
+    drawn = recorded or {}
     for event in captions:
-        width = FRAME_WIDTH_PX - 2 * event.x
+        # A recorded box is what the renderer actually drew for this caption; the
+        # plate model is only the first-pass estimate before any frame exists.
         boxes.append(
-            Box(
+            drawn[event.event_id]
+            if event.event_id in drawn
+            else Box(
                 left=event.x,
                 top=event.y,
-                width=max(width, 0),
+                width=max(FRAME_WIDTH_PX - 2 * event.x, 0),
                 height=caption_plate_height(event.font_size),
             )
         )
@@ -705,6 +720,7 @@ def _resolve_diagram_collisions(
     diagrams: list[DiagramEvent],
     typography: list[TypographyEvent],
     captions: list[TypographyEvent],
+    recorded: Mapping[str, Box] | None = None,
 ) -> list[DiagramEvent]:
     """Move a meaningful diagram clear of the caption lane, or refuse it.
 
@@ -712,7 +728,7 @@ def _resolve_diagram_collisions(
     top of an authoritative caption. Moving it is preferred to dropping it, and dropping
     is preferred to covering the caption, which never happens here.
     """
-    lane = caption_lane(_caption_boxes(typography, captions))
+    lane = caption_lane(_caption_boxes(typography, captions, recorded))
     if lane is None or not diagrams:
         return diagrams
     resolved: list[DiagramEvent] = []
