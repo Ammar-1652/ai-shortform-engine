@@ -2884,3 +2884,23 @@ each; whiteboard GPS (17:35 and again 17:43 after the bar scaling) 182/182, 76, 
 Pending, next run: whiteboard spacing, dark-keynote GPS and spacing, swiss-motion GPS and spacing,
 blueprint GPS and spacing were re-rendered after their last measurement, so each needs a fresh
 every-frame measurement before any of them is called clean.
+
+## 11.15 - open work handed to the next run (nothing changed by this entry)
+
+Three items from the parent at 17:46, none started:
+
+1. A share and a count must not draw the same glyph. In the spacing stem `hour` (0.5), `month` (0.2)
+   and `meta` ("839 قياسا", 47.3 percent recall) all draw the `bar` archetype. A share needs a bar
+   against a visible baseline with its scale so 0.5 and 0.2 are different heights, legible at 1080;
+   a count needs a different presentation from a share because it is a different metric. Whiteboard
+   and iso-infographic must follow blueprint's mechanism, not a new one. The iso top-face marks are
+   also too small to carry meaning and need to grow.
+
+2. After that, the full measurement: six languages on both stems, every frame, reported as a table.
+
+3. Make the render refuse props whose scene digest does not match the authorized scene. The renderer
+   already refuses props whose hash differs from an authorization's `props_sha256` and a frame count
+   that differs from `expected_frames`, but only when an authorization file is passed; the four stale
+   props files in 11.14 were rendered without one. The guard belongs on the scene digest the props
+   carry against the digest of the generated scene the props were built from, checked on every
+   render, not on a rebuild being remembered.
