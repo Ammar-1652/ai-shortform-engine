@@ -1674,3 +1674,27 @@ text_stack_3d --language ar --root /tmp/cf-sec9a` (candidate cbaf38b5-b523-5abb-
 Identical selection, same style (`kinetic-caption-v1`), same selected option (`option-b`). The admitted set equals the
 catalog's approved set, so making membership real narrowed nothing: section 8's motion dimension is closed with a
 measurement, not an inference.
+
+### 9 Starting point: what each of the six styles is, and where a new visual language plugs in
+
+All six upstream styles exist in the pinned lemo checkout with `STYLE.md` (108-138 lines of grammar), `style.json`
+(metadata), `poster.jpg` and a runnable `demo/` of 432-1,624 lines of JS. The grammar is therefore readable from source
+rather than inferred from a name. First lines of each, for the build order:
+
+| style | category | subject | core mechanism |
+| --- | --- | --- | --- |
+| swiss-motion | Graphic & Type | five Swiss poster rules | modular grid, flush-left type, flat bars, one signal colour, snaps on the beat |
+| whiteboard | Sketch & Board | how GPS works | hand-drawn strokes revealed along their path, board marks |
+| iso-infographic | Line Diagrams | bean to cup | isometric projection, one continuous world, camera travel |
+| dark-keynote | Screens & Interfaces | product launch | dark stage, window grid, cursor choreography |
+| blueprint | Line Diagrams | patent drawing | ruled line drawing, exploded assembly, revision cloud |
+| pictogram-motion | Graphic & Type | an umbrella left behind | geometric pictograms, beat-locked object states |
+
+Where a new visual language plugs in, established by reading the wiring rather than guessing: a recipe in
+`configs/editorial/motion-recipes.json` routes through `motionRecipeRoutes.generated.ts` to a component id in
+`apps/renderer/src/hero/`; the component is referenced by the `motion-ref-native` digest entry in
+`REFERENCE_SOURCE_PATHS`, so adding one invalidates the motion digest and requires `scripts/regen_digest.py` before the
+commit; and the recipe is admitted by cutting a new knowledge release, per the `membership_rule` recorded on the
+current one. Shared foundations go in one module used by all six rather than copied six times: semantic nodes and
+edges, deterministic layout, path drawing with progress, typographic scale, isometric projection, and visual-language
+tokens (palette, type, stroke weights).
