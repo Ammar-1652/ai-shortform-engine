@@ -7,6 +7,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -668,6 +669,9 @@ def _direction(inputs: TechnicalInputs) -> QACheck:
                 False,
                 f"candidate={plan.candidate_id} blocker=sfx_relevance_missing",
             )
+        claim_blocker = _diagram_claim_blocker(plan, selected)
+        if claim_blocker is not None:
+            return _check("direction", False, f"candidate={plan.candidate_id} blocker={claim_blocker}")
         lines.append(
             f"candidate={plan.candidate_id} direction_sha256={plan.direction_sha256} "
             f"style={plan.style_id} style_fingerprint={plan.style_fingerprint} "
@@ -1036,6 +1040,24 @@ def _assets(inputs: TechnicalInputs) -> QACheck:
     if problems:
         return _check("asset-rights", False, "; ".join(problems))
     return _check("asset-rights", True, "referenced assets match their rights records and hashes")
+
+
+def _diagram_claim_blocker(plan: Any, selected: Any) -> str | None:
+    """Why a diagram's printed numbers no longer trace to verified evidence, or None.
+
+    The build already refuses an ungrounded diagram under the grounded diagram version. QA checks
+    the plan that was actually authorized: a plan whose diagram claims are unverified, or bound to
+    evidence the direction no longer carries, is stale even if it was accepted earlier.
+    """
+
+    carried = {item.evidence_id for item in getattr(selected, "evidence", [])}
+    for event in getattr(plan, "diagrams", []):
+        for claim in getattr(event.payload, "claims", []):
+            if claim.verification != "operator_verified":
+                return "diagram_claim_unverified"
+            if claim.evidence_id not in carried:
+                return "diagram_claim_evidence_stale"
+    return None
 
 
 def _check(name: str, ok: bool, evidence: str) -> QACheck:

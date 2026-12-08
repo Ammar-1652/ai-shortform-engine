@@ -227,3 +227,64 @@ def test_a_claim_bound_to_evidence_no_beat_uses_is_stale() -> None:
     stale_option = stale_option.model_copy(update={"diagram_instructions": [patched_instruction]})
     with pytest.raises(MediaError, match="stale"):
         _diagrams(stale_option, require_grounded=True)
+
+
+def _plan_with_claims(claims: list[DirectionDiagramClaim]) -> object:
+    from types import SimpleNamespace
+
+    from clipforge.schemas.advanced import DiagramEvent, DiagramPayload
+
+    payload = DiagramPayload(
+        kind="number_comparison",
+        left_label="before",
+        right_label="after",
+        left_value=1_200_000,
+        right_value=900_000,
+        left_display="$1.2M",
+        right_display="$900K",
+        claims=claims,
+    )
+    event = DiagramEvent(
+        event_id="diagram-1",
+        interval=OutputInterval(output_start_us=0, output_end_us=1_000_000),
+        purpose=MotionPurpose.COMPARISON,
+        component_id="number-comparison-v1",
+        payload=payload,
+        x=120,
+        y=280,
+        width=840,
+        height=360,
+    )
+    return SimpleNamespace(diagrams=[event])
+
+
+def test_qa_reports_an_unverified_claim() -> None:
+    from clipforge.qa.technical import _diagram_claim_blocker
+
+    plan = _plan_with_claims([_claim(verification="unverified")])
+    selected = _option(_instruction())
+    assert _diagram_claim_blocker(plan, selected) == "diagram_claim_unverified"
+
+
+def test_qa_reports_a_claim_bound_to_evidence_the_direction_lost() -> None:
+    from clipforge.qa.technical import _diagram_claim_blocker
+
+    plan = _plan_with_claims([_claim()])
+    selected = _option(_instruction()).model_copy(update={"evidence": []})
+    assert _diagram_claim_blocker(plan, selected) == "diagram_claim_evidence_stale"
+
+
+def test_qa_accepts_a_verified_claim_on_evidence_the_direction_carries() -> None:
+    from clipforge.qa.technical import _diagram_claim_blocker
+
+    plan = _plan_with_claims([_claim()])
+    selected = _option(_instruction())
+    assert _diagram_claim_blocker(plan, selected) is None
+
+
+def test_qa_ignores_a_legacy_diagram_without_claims() -> None:
+    from clipforge.qa.technical import _diagram_claim_blocker
+
+    plan = _plan_with_claims([])
+    selected = _option(_instruction())
+    assert _diagram_claim_blocker(plan, selected) is None

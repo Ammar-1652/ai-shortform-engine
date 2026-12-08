@@ -1193,3 +1193,35 @@ on those inputs, including how they refuse. They are not proof that two independ
 drift. The residual risk is an input outside the generated space, or an edit made to one side only; the mitigations
 are the single authoritative resolver, the mirrored copy, the boundary sweep, the refusal-reason assertions and the
 stale check, not a proof of equivalence.
+
+## Round 39 section 4
+
+### 4.1 Source-grounded semantic claims
+
+The gap was real: `_diagrams()` checked that a cited evidence id existed in the direction, which proves a record
+exists and nothing about the number. A diagram could print any magnitude as long as it named one carried id.
+
+What now exists
+- `DirectionDiagramClaim` (`schemas/direction.py`): side, evidence id, metric, value, unit, denominator, scope,
+  as-of date, display, derivation, verification status. The display must state the claim's own magnitude.
+- `schemas/claims.py` reads a number out of a display string, applies one explicit scale suffix (`K`, `M`, `B`,
+  or the words), and refuses a string with no number, two numbers, or an unexpected unit. `$1.2M` against
+  1,200,000 passes; `$1.3M` against 1,200,000 does not.
+- `DirectionDiagramInstruction.claims` and `DiagramPayload.claims` carry the chain from the direction into the
+  plan event, so authorization, render input and QA all see the same binding. Both validate that a claim's value
+  and display match the instruction or payload it belongs to, that a claim may only cite evidence the
+  instruction cites, and that one side cannot be claimed twice.
+- `_diagrams(..., require_grounded=...)` takes the profile's `diagram_version`. Under
+  `advanced-diagram-grounded-v1` (the default) every diagram must carry a verified claim for each side; a claim
+  bound to evidence no beat still uses is refused as stale; `advanced-diagram-v1` remains an explicit route for
+  historical directions.
+- QA (`qa/technical.py::_diagram_claim_blocker`) re-checks the authorized plan: `diagram_claim_unverified` and
+  `diagram_claim_evidence_stale` block, so a plan that drifted after it was accepted is caught at QA.
+
+Tests: `tests/test_diagram_claims.py`, 21 tests, including inconsistent display, claim value disagreeing with the
+instruction, a claim citing evidence the instruction does not cite, a claim citing evidence the direction does
+not carry, a claim bound to evidence no beat uses, two claims on one side, the grounded gate, the legacy route,
+and the two QA blockers.
+
+What this does not do: it does not decide whether the reading itself is true. A person verifies the claim; the
+system only refuses to print a number that has no verified chain, and refuses a display that contradicts it.
