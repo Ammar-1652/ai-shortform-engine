@@ -9,7 +9,7 @@ import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
-import { present } from "../vocabulary/objects.js";
+import { present, shareFraction } from "../vocabulary/objects.js";
 
 export type BlueprintProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -167,10 +167,6 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
 /** A share's fraction, read from the unit the source states: a percent is a hundredth, and a
  *  quantity the source already states as a fraction of the whole is used as it stands. Dividing 0.5
  *  by a hundred drew half of a whole as nothing. */
-function shareFraction(quantity: { value: number; unit: string }): number {
-  return /percent|٪|%/.test(quantity.unit) ? quantity.value / 100 : quantity.value;
-}
-
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
 function drawingFor(object: string | undefined, fraction?: number, count?: number, fraction2?: number) {

@@ -371,6 +371,12 @@ function scaleCurve(base: Primitive[], fraction: number): Primitive[] {
   });
 }
 
+/** A share's own fraction of its whole: a percent is hundredths, a stated fraction is used as it
+ * stands. One home for the rule, so every language fills a share by the same reading of its unit. */
+export function shareFraction(quantity: { value: number; unit: string }): number {
+  return /percent|٪|%/.test(quantity.unit) ? quantity.value / 100 : quantity.value;
+}
+
 /** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */
 /** Fill both bars of a comparison to their own fractions, leaving both frames whole. */
 export function scaleComparison(base: Primitive[], first: number, second: number): Primitive[] {

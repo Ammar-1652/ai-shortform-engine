@@ -8,7 +8,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneNode } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
-import { present } from "../vocabulary/objects.js";
+import { present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type IsometricProps = {
@@ -54,7 +54,7 @@ type Block = {
   label: string;
   note?: string;
   object?: string;
-  quantity?: { metric: string; value: number };
+  quantity?: { metric: string; value: number; unit?: string; value_second?: number };
 };
 
 /** The largest value among the nodes that share a metric, so a share is drawn against its own scale. */
@@ -66,10 +66,65 @@ function metricMaxShared(metric: string, scene: Scene): number {
   return max;
 }
 
+/** The centre of a projected face, taken from its own corners: a face's midpoint in world coordinates
+ * is not the midpoint of the parallelogram it projects to, and setting text at the world midpoint put
+ * the station numbers over the top edge, where half of each digit lost its background. */
+function faceCentre(points: { x: number; y: number }[]) {
+  return {
+    x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+    y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+  };
+}
+
+/** True when a point sits inside a convex face polygon, at least `margin` px from every edge. */
+function insideFace(point: { x: number; y: number }, polygon: { x: number; y: number }[], margin: number): boolean {
+  const centre = faceCentre(polygon);
+  for (let index = 0; index < polygon.length; index += 1) {
+    const a = polygon[index]!;
+    const b = polygon[(index + 1) % polygon.length]!;
+    const ex = b.x - a.x;
+    const ey = b.y - a.y;
+    const length = Math.hypot(ex, ey) || 1;
+    const nx = ey / length;
+    const ny = -ex / length;
+    const inward = (centre.x - a.x) * nx + (centre.y - a.y) * ny >= 0 ? 1 : -1;
+    const distance = ((point.x - a.x) * nx + (point.y - a.y) * ny) * inward;
+    if (distance < margin) return false;
+  }
+  return true;
+}
+
+/** The station number, sized to the face it is set in: the largest size at which both digits stay
+ * inside the parallelogram with a margin. It refuses with the face's own measurements rather than
+ * drawing something smaller than a legible floor, because a silently shrunken index is the defect
+ * this exists to avoid. */
+function indexFit(polygon: { x: number; y: number }[], digits: number, max = 26, margin = 5, floor = 14) {
+  const centre = faceCentre(polygon);
+  for (let size = max; size >= floor; size -= 1) {
+    const halfWidth = (digits * 0.58 * size) / 2;
+    const halfHeight = 0.36 * size;
+    const corners = [
+      { x: centre.x - halfWidth, y: centre.y - halfHeight },
+      { x: centre.x + halfWidth, y: centre.y - halfHeight },
+      { x: centre.x + halfWidth, y: centre.y + halfHeight },
+      { x: centre.x - halfWidth, y: centre.y + halfHeight },
+    ];
+    if (corners.every((corner) => insideFace(corner, polygon, margin))) return { size, centre };
+  }
+  const xs = polygon.map((point) => point.x);
+  const ys = polygon.map((point) => point.y);
+  const width = Math.max(...xs) - Math.min(...xs);
+  const height = Math.max(...ys) - Math.min(...ys);
+  throw new Error(
+    `iso: the station number of ${digits} digits does not fit its left face at ${floor} px or more ` +
+      `(face ${width.toFixed(1)} x ${height.toFixed(1)} px) - the block size or the node count has to change`,
+  );
+}
+
 /** The line drawing of a node's own object; the block carries it on its top face. */
-function drawingFor(object: string | undefined, fraction?: number) {
+function drawingFor(object: string | undefined, fraction?: number, count?: number, fraction2?: number) {
   try {
-    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
+    return present(object ?? "plate", "line", "rest", { fraction, count, fraction2 }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -108,7 +163,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
     label: node.label,
     note: node.note,
     object: node.object,
-    quantity: node.quantity ? { metric: node.quantity.metric, value: node.quantity.value } : undefined,
+    quantity: node.quantity
+      ? {
+          metric: node.quantity.metric,
+          value: node.quantity.value,
+          unit: node.quantity.unit,
+          value_second: node.quantity.value_second,
+        }
+      : undefined,
   }));
 
   // Painter sort: depth is x + y + z, far blocks first.
@@ -213,6 +275,47 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // A taller label ladder above the tallest block: 96 px put the lowest labels on the block
   // faces, and 54 px between levels was tighter than the label's own line box.
   const labelBand = topOfRow - 190;
+  // A fact that cannot be read on a block face is drawn on a plate of its own instead. The measured
+  // reason: the two values on a comparison differ by 0.106 of its span, which displaces the dividers
+  // 19.6 px on a 185 px frame and 10.6 px on a 100 px block face, so the comparison is not readable
+  // at the size a face can offer here. The plate is 185 px, the frame the other languages use.
+  const FACT_PLATE = 185;
+  const plates: {
+    label: string;
+    left: number;
+    top: number;
+    size: number;
+    ink: string;
+    primitives: ReturnType<typeof drawingFor>;
+    opacity: number;
+  }[] = [];
+  // A fact draws to its own value by the shared grammar, so 0.5 and 0.2 are different lengths on the
+  // face: a share or a comparison fills its whole by its own number (a percent is hundredths), a
+  // comparison draws its second value in the same frame, a count is counted, and a curve or a bar
+  // rises against the largest value that shares its metric. Before this, a comparison in this
+  // language filled its first bar to the whole and its second to nothing, because only `fraction`
+  // was passed and the second value never reached the vocabulary.
+  const factFor = (block: Block) => {
+    const quantity = block.quantity;
+    const share = quantity ? Math.min(1, Math.max(0, shareFraction({ value: quantity.value, unit: quantity.unit ?? "" }))) : 1;
+    const againstMetric = (value: number, metric: string) =>
+      Math.max(0.18, value / Math.max(1e-6, metricMaxShared(metric, scene)));
+    return {
+      fraction:
+        block.object === "share" || block.object === "comparison"
+          ? share
+          : block.object === "curve" && quantity
+            ? Math.max(0.15, againstMetric(quantity.value, quantity.metric))
+            : block.object === "bar" && quantity
+              ? againstMetric(quantity.value, quantity.metric)
+              : 1,
+      count: block.object === "tally" && quantity ? quantity.value : undefined,
+      fraction2:
+        block.object === "comparison" && quantity?.value_second !== undefined && quantity?.value_second !== null
+          ? Math.min(1, Math.max(0, shareFraction({ value: quantity.value_second, unit: quantity.unit ?? "" })))
+          : undefined,
+    };
+  };
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -311,6 +414,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
           const leaderTo = labelY - 6;
           const leaderX = rightFace.x;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
+          // A comparison is not readable on a face this size, so it gets a plate of its own at the
+          // 185 px the other languages draw it at: in the free space under its own block, with a
+          // short leader from the block's foot, so no line crosses another block.
+          const plateLeft = Math.max(
+            FRAME_MARGIN,
+            Math.min(foot.x - FACT_PLATE - 48, FRAME_WIDTH - FRAME_MARGIN - FACT_PLATE),
+          );
+          const plateTop = Math.min(foot.y + 40, BAND_BOTTOM - FACT_PLATE - 16);
           return (
             <g key={`block-${index}`}>
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
@@ -326,21 +437,28 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
               />
-              {/* The station number sits on the block's own left face, in the spine's order, clear of
-                  the leader: a readable index rather than a smudge at the leader's head. */}
-              <text
-                data-obstacle={`index-${block.label}`}
-                x={p(block.x, block.y + block.size / 2, h / 2).x}
-                y={p(block.x, block.y + block.size / 2, h / 2).y + 9}
-                textAnchor="middle"
-                fontFamily={t.fontLatin}
-                fontSize={26}
-                fontWeight={700}
-                fill="#FFFFFF"
-                opacity={0.92 * draw}
-              >
-                {String(blocks.indexOf(block) + 1).padStart(2, "0")}
-              </text>
+              {/* The station number sits on the block's own visible left face, at that face's own
+                  centre and at a size the face can hold: a readable index rather than a smudge at the
+                  leader's head, and never a digit cut by the face's edge. */}
+              {(() => {
+                const digits = String(blocks.indexOf(block) + 1).padStart(2, "0");
+                const fitted = indexFit(left, digits.length);
+                return (
+                  <text
+                    data-obstacle={`index-${block.label}`}
+                    x={fitted.centre.x}
+                    y={fitted.centre.y + 0.36 * fitted.size}
+                    textAnchor="middle"
+                    fontFamily={t.fontLatin}
+                    fontSize={fitted.size}
+                    fontWeight={700}
+                    fill="#FFFFFF"
+                    opacity={0.92 * draw}
+                  >
+                    {digits}
+                  </text>
+                );
+              })()}
               <text
                 data-obstacle={`label-${block.label}`}
                 data-label={`label-${block.label}`}
@@ -352,16 +470,73 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                 fill={t.ink}
                 direction={rtl ? "rtl" : "ltr"}
               >
-                {wrapLabel(block.label, rtl ? labelX - FRAME_MARGIN : FRAME_WIDTH - FRAME_MARGIN - labelX).map((line, lineIndex) => (
-                  <tspan key={`line-${lineIndex}`} x={labelX} dy={lineIndex === 0 ? 0 : 40}>
-                    {line}
-                  </tspan>
-                ))}
+                {(() => {
+                  const lines = wrapLabel(block.label, rtl ? labelX - FRAME_MARGIN : FRAME_WIDTH - FRAME_MARGIN - labelX);
+                  return lines.map((line, lineIndex) => (
+                    <tspan key={`line-${lineIndex}`} x={labelX} dy={lineIndex === 0 ? 0 : 40}>
+                      {line}
+                    </tspan>
+                  ));
+                })()}
               </text>
+              {block.object === "comparison" ? (
+                <g>
+                  <line
+                    data-obstacle={`plate-leader-${block.label}`}
+                    x1={foot.x}
+                    y1={foot.y}
+                    x2={plateLeft + FACT_PLATE}
+                    y2={plateTop + 24}
+                    stroke={t.ink}
+                    strokeWidth={t.stroke.rule}
+                    opacity={draw}
+                  />
+                  {plates.push({
+                    label: block.label,
+                    left: plateLeft,
+                    top: plateTop,
+                    size: FACT_PLATE,
+                    ink: mix(block.hue, "#231A2C", 0.78),
+                    primitives: drawingFor(block.object, factFor(block).fraction, factFor(block).count, factFor(block).fraction2),
+                    opacity: draw,
+                  })}
+                </g>
+              ) : null}
             </g>
           );
         })}
       </svg>
+
+      {/* A fact too fine for a block face is drawn on its own plate, at the width the other
+          languages draw that fact at, so it is read at a size the eye can follow. */}
+      {plates.map((plate) => (
+        <div
+          key={`plate-${plate.label}`}
+          data-obstacle={`plate-${plate.label}`}
+          style={{ position: "absolute", left: plate.left, top: plate.top, width: plate.size, height: plate.size, opacity: plate.opacity }}
+        >
+          <svg width={plate.size} height={plate.size} style={{ position: "absolute", left: 0, top: 0 }}>
+            <rect
+              x={0.5}
+              y={0.5}
+              width={plate.size - 1}
+              height={plate.size - 1}
+              rx={10}
+              fill="#FFFFFF"
+              stroke={t.ink}
+              strokeWidth={t.stroke.hair}
+            />
+          </svg>
+          <Primitives
+            primitives={plate.primitives}
+            left={0}
+            top={0}
+            size={plate.size}
+            ink={plate.ink}
+            strokeWidth={4}
+          />
+        </div>
+      ))}
 
       {/* Each block carries the object it stands for, lying on its top face in the same 30 degree
           plane, so the block itself says what it is and the number is only a caption. */}
@@ -372,11 +547,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
         const cx = centre.x + fitShift + point.x;
         const cy = centre.y + fitShiftY + point.y + camera;
         const side = block.size * fittedScale * 0.92;
-        // A share draws to its own value, so 0.5 and 0.2 are different lengths on the face.
-        const valueScale =
-          block.object === "bar" && block.quantity
-            ? Math.max(0.18, block.quantity.value / Math.max(1e-6, metricMaxShared(block.quantity.metric, scene)))
-            : 1;
+        // A comparison is not readable at the size a block face offers here, so it is drawn on its
+        // own plate under the label instead of on the face.
+        if (block.object === "comparison") return null;
+        const fact = factFor(block);
         return (
           <div
             key={`glyph-${index}`}
@@ -392,7 +566,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
             }}
           >
             <Primitives
-              primitives={drawingFor(block.object, valueScale)}
+              primitives={drawingFor(block.object, fact.fraction, fact.count, fact.fraction2)}
               left={0}
               top={0}
               size={side}
