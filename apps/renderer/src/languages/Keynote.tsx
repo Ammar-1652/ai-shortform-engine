@@ -212,7 +212,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                     color: isSubject ? accent : t.ink,
                   }}
                 >
-                  {typeof node.value === "number" ? String(node.value).padStart(2, "0") : ""}
+                  {String(index + 1).padStart(2, "0")}
                 </div>
                 <div
                   style={{

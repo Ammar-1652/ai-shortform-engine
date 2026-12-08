@@ -2432,3 +2432,17 @@ Both films re-rendered and re-issued: GPS keynote `f69e6ce6` (sha `008378073ad0`
 `9f188996` (sha `84e96cd2e346`), 182 frames each, caption measurement clean on both content sets.
 The receipt tables in the section 10 consolidated document were then rebuilt from the live receipts
 and the files on disk, so every id and hash in 10.3 and 10.4 is the current one.
+
+## 10.26 Dark keynote: the order marker was the node's data, not its position
+
+The marker in the card footer printed the node's own `value`, which in the GPS set is 4, 2, 1, 3, 5,
+so the cards read out of sequence on screen (04, 02, 01 / 03, 05) while the spacing set, whose values
+happen to ascend, read 01 to 05. The marker now derives from the laid-out position, so both content
+sets read 01, 02, 03 / 04, 05 left to right, and the marker stays a position marker rather than a
+copy of a data field.
+
+GPS keynote re-rendered and re-issued: `268e77fc` (sha `c36a8c6312c2`), 182 frames, caption
+measurement clean. The spacing film re-rendered to the identical sha `84e96cd2e346`, which is the
+evidence that its markers were already in order and that the change touched nothing else; its
+receipt `9f188996` stands. The GPS row in the section 10 receipt table is updated to the new
+authorization and hashes.
