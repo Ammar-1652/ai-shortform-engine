@@ -1598,3 +1598,12 @@ generator now tokenises module names, matches whole words, and the `font_asset` 
 
 Section 6 is complete as a map plus a recorded judgement pass. What it is not: any candidate has been rendered, and no
 determinism measurement exists for any of them. Every adaptation cost recorded is a reading, not a measurement.
+
+Reproduced in this session, not repeated from the entries above: at 08:48:41 EET,
+`.venv/bin/python scripts/build_lemo_opuscar_inventory.py --output /tmp/lemo-lock-check.json /tmp/lemo-opuscar`
+printed `styles 99`, `tree_sha256 fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586`,
+`identity_verified True`, and the 15-category check passed (the script exits if either count is wrong). The regenerated
+lock matches the committed one style for style, every style still carries eleven maturity dimensions with only
+`inventory_captured` true and `source_files_inspected: 0`, and no style carries `reference_studied` any more.
+Section 7 is complete at that level of honesty: the inventory is intact, the maturity dimensions exist and are unset
+where nothing was done, and the per-style investigation remains open work rather than a claim.
