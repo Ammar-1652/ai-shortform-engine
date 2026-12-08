@@ -49,6 +49,8 @@ from clipforge.storage import Database
 
 PHRASE = _PHRASE  # the same line the Chrome test drives
 
+NO_BROLL_CASES = {"kinetic_typography", "kinetic_typography_expressive", "text_stack_3d"}
+
 
 def _state(root: Path) -> dict[str, str]:
     path = root / "state.json"
@@ -123,7 +125,7 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
         source_asset_id=SOURCE_ID,
         candidate_id=candidate_id,
         work_root=fixture.work,
-        broll_asset_ids=[] if case in {"kinetic_typography", "text_stack_3d"} else ["broll-1"],
+        broll_asset_ids=[] if case in NO_BROLL_CASES else ["broll-1"],
         sfx_asset_ids=["sfx-1"],
         profile=default_advanced_profile(),
     )

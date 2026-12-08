@@ -1115,6 +1115,7 @@ Cases run through the phase runner so far, each phase its own command:
 | arabic-kinetic (ar, RTL) | 3.0 s | 66.1 s, set `960ec1c1` | 12 frames | honoured |
 | mask_reveal_ellipse | 3.0 s | 70.3 s, set `0ec8c84a` | 12 frames | honoured |
 | mask_reveal_rounded | 3.0 s | 73.9 s, set `02fff252` | 12 frames | honoured |
+| kinetic_typography_expressive | 3.0 s | 70.9 s, set `c3ab6c13` | 12 frames | honoured |
 
 Still to run through the runner: `legacy`, `clean-direction`, `kinetic-expressive`, `image-product`,
 `image-video`. The legacy case has no clean direction and no motion graphic, so the runner needs a
