@@ -1,0 +1,79 @@
+{
+  "scene_id": "visual-language-demo-gps-v1",
+  "note": "One factual content set used unchanged across all six languages so the comparison is controlled. Facts: GPS needs at least four satellites for a position fix; each satellite carries an atomic clock; the clocks run about 38 microseconds per day fast relative to clocks on the ground (about 7 slower from orbital speed, about 45 faster from weaker gravity), and that offset is corrected in the system.",
+  "title_ar": "كيف يعرف هاتفك مكانك",
+  "title_en": "How your phone knows where you are",
+  "nodes": [
+    {
+      "id": "satellites",
+      "label_ar": "أربعة أقمار",
+      "label_en": "Four satellites",
+      "role": "object",
+      "value": 4
+    },
+    {
+      "id": "clocks",
+      "label_ar": "ساعات ذرية",
+      "label_en": "Atomic clocks",
+      "role": "object",
+      "value": 2
+    },
+    {
+      "id": "relativity",
+      "label_ar": "النسبية",
+      "label_en": "Relativity",
+      "role": "concept",
+      "value": 1
+    },
+    {
+      "id": "offset",
+      "label_ar": "38 ميكروثانية يوميا",
+      "label_en": "38 microseconds a day",
+      "role": "quantity",
+      "value": 3
+    },
+    {
+      "id": "fix",
+      "label_ar": "موقعك على الخريطة",
+      "label_en": "Your position",
+      "role": "step",
+      "value": 5
+    }
+  ],
+  "edges": [
+    {
+      "from": "satellites",
+      "to": "clocks",
+      "kind": "flow"
+    },
+    {
+      "from": "clocks",
+      "to": "relativity",
+      "kind": "flow"
+    },
+    {
+      "from": "relativity",
+      "to": "offset",
+      "kind": "flow"
+    },
+    {
+      "from": "offset",
+      "to": "fix",
+      "kind": "flow"
+    }
+  ],
+  "statements_ar": [
+    "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+    "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+    "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين."
+  ],
+  "statements_en": [
+    "Four satellites, each carrying an atomic clock.",
+    "Those clocks run about 38 microseconds a day fast.",
+    "The system corrects for it, and your position lands within a metre or two."
+  ],
+  "sources": [
+    "NIST, atomic clocks and the GPS time offset (public explanation)",
+    "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
+  ]
+}
