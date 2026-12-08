@@ -51,11 +51,30 @@ gradient scale. It is a data-grid visual that happens to live in the `map` categ
 positive at the motion level. Recording it as geospatial capability would be exactly the mistake the amendment warns
 about, importing an implementation because it has the right name.
 
-### Opus Motion Library `src/core/r2-pr2-kit` — the real geo capability, not yet read
+### Opus Motion Library `src/core/r2-pr2-kit` — the real geo capability
 
-`globe-3d` imports `llToVec`, `earthMask`, `EARTH_W`, `EARTH_H` and `arcPoint` from it, which is where latitude and
-longitude become geometry and where the coastline mask lives. That is the mechanism, not the `map` category. Not read
-in full, so its fields stay unset; it is recorded as the candidate to read next.
+403 lines, and the whole module imports only `react` (`useEffect`, `useState`). No three.js, no map library, no
+geodata package.
+
+- License: MIT, no third-party header.
+- Dependency closure: `react` only. `globe-3d` supplies the three.js side and this kit supplies the geography.
+- Actual parameterization: functions rather than props — `llToVec(lat, lon)` returns a unit-sphere vector;
+  `arcPoint(a, b, t, rise, radius)` interpolates a great circle with a lift; `earthMask()` returns a 1024x512 RGBA
+  raster where R is land coverage, G is coast and terrain noise, B is city-light intensity and A is elevation noise,
+  built from polygon fill; `EARTH_W`/`EARTH_H` are its dimensions and `CITY_LIGHTS` is a baked point list.
+- Semantic input compatibility: latitude and longitude in degrees. That is a small, explicit input type, and it is
+  the only geo vocabulary in the kit.
+- Timing semantics: none. The geography is time-independent; the mask is built once per module load from pure maths
+  and cached in a module-level variable.
+- Portrait behaviour: not applicable to the maths. The raster is equirectangular and aspect-independent; framing is
+  the consumer's problem.
+- Language behaviour: none, there is no text in the module.
+- Determinism: pure arithmetic plus seeded `hash01`/`vnoise`/`fbmN`; the cached mask makes repeat calls identical.
+- Resource requirements: a 1024x512 `Uint8Array` (about 0.5 MB) built once, CPU only, no GPU.
+- Existing ClipForge overlap: none.
+- Adaptation cost: moderate and bounded. It is self-contained arithmetic with one dependency, so it could be vendored
+  with attribution if a later tranche needs geography; the tranche does not.
+- Reason: recorded as the real geospatial candidate. Not adopted, because nothing in the V3 scope renders geography.
 
 ### ClipForge — none
 
@@ -86,10 +105,19 @@ covers the whiteboard end of `canvas_drawing` rather than brush, ink or paint wo
 - Adaptation cost: low for Latin handwriting, higher for Arabic.
 - Reason: kept as a candidate for the handwriting case; it does not cover painting.
 
-### Opus Motion Library `src/core/image-kit.tsx` and the `r2-*-kit` family — canvas texture generation
+### Opus Motion Library as a whole — the drawing is SVG, not canvas
 
-Several core kits create canvases (`createElement('canvas')`) to generate procedural textures. Not read in full; they
-are the likeliest source of genuine canvas painting, and are the next thing to read.
+Counted over the tree at the pinned revision: 232 of 617 motion files draw with `<svg>`, 5 use a 2D canvas context,
+and 3 use `THREE.CanvasTexture`. Reading the five: `woodcut-carve`, `chart-to-installation` and `last-object-drop`
+build canvas textures for image and 3D effects, while `iso-ground-title` and `handwrite-on` use canvas only to measure
+text. In the core kits, `image-kit` (899 lines, `buildPlate(W, H, opts)` returning a procedural `PlateScene`) and
+`r2-x14-kit` reach for a canvas at the same two purposes: measuring text and reading pixels with
+`{willReadFrequently: true}`.
+
+So the library has no canvas paint pipeline. Its drawing language is SVG, with three.js for the 3D work and canvas as
+an auxiliary for measurement and texture generation. That means `canvas_drawing` as Lemo means it — paint, brush, ink
+— has no candidate in the Opus library either, and the honest conclusion for the mechanism is that it is absent from
+both sources rather than hidden under a different name.
 
 ## What this pass did not settle
 

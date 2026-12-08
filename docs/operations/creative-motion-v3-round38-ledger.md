@@ -1566,3 +1566,15 @@ now marks exactly those three as reviewed and points at the page.
   source of real canvas work.
 
 Nothing on this list has been rendered or measured for determinism, and no production binding changed.
+
+Follow-up reads on the shortlist: `core/r2-pr2-kit` (403 lines, imports only `react`) is the real geospatial
+mechanism — `llToVec` maps latitude and longitude to a unit-sphere vector, `arcPoint` interpolates great circles, and
+`earthMask()` builds a 1024x512 RGBA raster (land, coast noise, city lights, elevation) from polygon fill once per
+module load, from pure maths. Deterministic, CPU-only, about 0.5 MB, no GPU, no geodata dependency; not adopted
+because nothing in the V3 scope renders geography.
+
+And a correction to the canvas picture: the Opus library draws with SVG. 232 of 617 motion files use `<svg>`, only 5
+use a 2D canvas context and 3 use `THREE.CanvasTexture`; reading them, canvas is used for text measurement and pixel
+reads (`willReadFrequently`), and for procedural image and 3D textures. So `canvas_drawing` in the Lemo sense — paint,
+brush, ink — has no candidate in the Opus library either. The mechanism is absent from both sources, not hidden under
+another name.
