@@ -146,7 +146,12 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
           >
             <div
               style={{
-                transform: `translateY(${(1 - reveal) * 60}%)`,
+                // The entrance used to translate the caption down by 60% of its own height. A
+                // three-line statement then painted up to 33 px below the region this layout
+                // declares for it, which the every-frame measurement caught on 43 frames while the
+                // old two-frame sample saw nothing. The reveal now clips the text upward in place,
+                // so a caption never paints outside its region.
+                clipPath: `inset(${(1 - reveal) * 100}% 0 0 0)`,
                 opacity: reveal,
                 fontFamily: fontFor("swiss-motion", statement),
                 fontSize: t.type.body,

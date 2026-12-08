@@ -2672,3 +2672,27 @@ six styles; no style is a copy of another; unknown archetype and unknown state r
 both content sets drawable in every style; primitives carry data only, no function-like strings).
 `tests/test_visual_language_scene_contract.py` -> 9 passed, including a test that the TypeScript
 registry and the Python mirror hold the same nine ids. `npx tsc --noEmit -p apps/renderer` clean.
+
+## 11.7 The spacing swiss caption: what the 72 violations actually were, and the fix
+
+The every-frame measurement flagged statement-0, statement-1 and statement-2 on frames 0 to 42, up to
+33.3 px below their declared regions. Reading the measurement rather than the count shows the cause:
+the caption's entrance translated the text down by 60% of its own height, so a three-line statement
+sat below its region while it faded in (text rect top 1,097.87 against a region starting at 970, text
+height 184.78, region bottom 1,249.33).
+
+Pixel check on the delivered film, frames 4, 8 and 12, the 24 px strip just below the region boundary
+(1,238 to 1,262): no pixel darker than 160 in any of the three frames (minimum 192, 228, 228). At
+frame 20 the same strip carries 2,808 dark pixels, which is the next statement's hairline rule at
+1,269.33, not caption text. So the delivered film does not show legible clipped text: it paints a
+translucent caption outside the region it declares while that caption enters, and the measurement was
+right to flag it even though the earlier two-frame sample did not.
+
+The fix: `SwissMotion.tsx` reveals the caption with `clipPath: inset((1 - reveal) * 100% 0 0 0)`
+instead of translating it, so the text never moves and never paints outside its region. Measured after
+the fix, 16:32 EET: `/tmp/params/sp2-swiss.json` rendered to `/tmp/film-sp-fix` (182 frames, 32.3 s)
+and measured on every frame -> 182/182 frames, 546 caption measurements, 0 violations.
+
+The same translate-and-fade entrance is used by the other five languages. Each one is measured on
+every frame as part of its section 5 repair, and any that paints outside its region gets the same
+in-place reveal.
