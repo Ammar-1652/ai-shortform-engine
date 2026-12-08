@@ -107,5 +107,21 @@ Read on the blueprint still of the heat-pump set (22:56), in the parent's order:
    carry a range rather than only a point, and a check that compares the number the label shows with
    the number the annotation shows, refusing the frame when they differ.
 
-None of the three is fixed yet. They come before composition B, because composition B would otherwise
-inherit all three.
+### 3, fixed and proven
+
+The quantity now carries an optional `unit_ar` and an optional `value_max`, so a source that states a
+range travels as a range and the callout speaks the film's language. `Blueprint.tsx` prints
+`unit_ar` and the range, isolates only the number (the way every Arabic statement in this project
+isolates its numerals), and takes its RTL test from the localized unit instead of the English scope.
+A new check in the measure reads both renderings of a fact on the same frame - the card's label and
+its dimension callout - and refuses the frame when their numerals differ.
+
+Planted, then confirmed on the real content (8 December 2026):
+
+- plant, with `value_max` removed from the efficiency quantity (`rep215-plant-bp`, 23:02):
+  762 `numeral_disagreement` violations, first one reading "the label for efficiency shows 3|5 and
+  its dimension callout shows 3: one fact, two renderings, disagreeing";
+- real content (`rep216-hp-blueprint`, 23:03): zero `numeral_disagreement`. The remaining 3999
+  violations in that report are defect 1, the masthead inside the fourth card, which is not fixed yet.
+
+Defects 1 and 2 are still open and come before composition B.

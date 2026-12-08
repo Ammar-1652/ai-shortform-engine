@@ -304,10 +304,17 @@ export async function openSeekPage({
           return box;
         }
       };
+      // A frame that shows one fact twice must derive both renderings from one value, so the harness
+      // reads both texts and the measure compares their numerals instead of trusting either alone.
+      const dimensions = Array.from(document.querySelectorAll("[data-dimension]")).filter(isDrawn).map((element) => ({
+        id: element.getAttribute("data-dimension") || "",
+        text: (element.textContent || "").trim(),
+      }));
       const labels = Array.from(document.querySelectorAll("[data-label]")).filter(isDrawn).map((element) => {
         const rect = inkRect(element);
         return {
           id: element.getAttribute("data-label") || "",
+          text: (element.textContent || "").trim(),
           // A label that belongs inside a drawn frame names it, so the frame it lives in is not a
           // collision. The rule is general: the owner is declared, not inferred from geometry.
           owners: (element.getAttribute("data-label-owner") || "").split(",").map((entry) => entry.trim()).filter(Boolean),
@@ -553,7 +560,8 @@ export async function openSeekPage({
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
         // Rects, not only ids: a collision report names two boxes and leaves the question of where
         // the third thing is. These are the drawn footprints the checks actually used.
-        label_boxes: labels.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners })),
+        label_boxes: labels.map((entry) => ({ id: entry.id, text: entry.text, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners })),
+        dimensions,
         obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
         void_band: voidBand,

@@ -96,12 +96,39 @@ for (const [propsPath, outPath] of pairs) {
         union_bottom_id: state.union_bottom_id ?? null,
         void_band: state.void_band ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
+        dimensions: state.dimensions ?? [],
       });
     }
+
   } finally {
     await page.close?.();
   }
   const violations = [];
+
+  // A frame that shows one fact twice must derive both renderings from one value. The label and the
+  // dimension callout for the same node are compared on their numerals, not their prose: the
+  // heat-pump efficiency card said "3-5" in its label and "3 times a gas boiler" underneath it,
+  // because the annotation read a single value while the label was authored as a range.
+  const numeralsOf = (text) =>
+    (String(text ?? "").match(/[0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?/g) ?? [])
+      .map((run) => run.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(",", "."));
+  for (const entry of measured) {
+    for (const dimension of entry.dimensions ?? []) {
+      const label = (entry.label_boxes ?? []).find((box) => box.id === `label-${dimension.id}`);
+      if (!label) continue;
+      const fromLabel = numeralsOf(label.text).sort().join("|");
+      const fromCallout = numeralsOf(dimension.text).sort().join("|");
+      if (fromLabel !== fromCallout) {
+        violations.push({
+          frame: entry.frame,
+          id: dimension.id,
+          kind: "numeral_disagreement",
+          detail: `the label for ${dimension.id} shows ${fromLabel || "no numerals"} and its dimension callout shows ${fromCallout || "no numerals"}: one fact, two renderings, disagreeing`,
+        });
+        break;
+      }
+    }
+  }
   // A leader check that measures nothing must fail, not pass: the empty-measurement defect again.
   // Containment is not fill: a drawing can sit at 60% of its band with zero violations, which the
   // gate could not tell from a frame that uses the space. The floor is 85% of the band between the

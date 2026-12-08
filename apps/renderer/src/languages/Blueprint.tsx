@@ -313,7 +313,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           : `${item.quantity.value}`;
         const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
-          <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
+          <div key={`dim-${item.id}`} data-dimension={item.id} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
               {/* Witness lines drop from the plate edge; the dimension line runs between them with
                   arrowheads at both ends. */}
