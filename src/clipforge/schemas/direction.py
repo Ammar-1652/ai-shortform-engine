@@ -334,7 +334,7 @@ class DirectionMotionGraphic(Versioned):
     display_text: str = Field(min_length=1, max_length=100)
     x: int = Field(ge=48, le=812)
     y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=840)
+    width: int = Field(ge=220, le=984)
     height: int = Field(ge=180, le=560)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
@@ -360,6 +360,8 @@ class DirectionMotionGraphic(Versioned):
     def stays_out_of_caption_lane(self) -> Self:
         if self.x + self.width > 1032:
             raise ValueError("motion graphic extends past the portrait safe area width")
+        if self.template != "text_stack_3d" and self.width > 840:
+            raise ValueError(f"{self.template} width {self.width} exceeds the admitted 840 px")
         # Captions occupy the lower portrait lane. Native illustrations must
         # leave it free rather than relying on opacity or layer order.
         if self.y + self.height > 1480:

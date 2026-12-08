@@ -221,7 +221,7 @@ class MotionGraphicEvent(Versioned):
     display_text: str = Field(min_length=1, max_length=100)
     x: int = Field(ge=_SAFE_X, le=812)
     y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=840)
+    width: int = Field(ge=220, le=984)
     height: int = Field(ge=180, le=560)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
@@ -373,6 +373,8 @@ class MotionGraphicEvent(Versioned):
                 )
             except CreativeLayoutError as exc:
                 raise ValueError(str(exc)) from exc
+        if self.template != "text_stack_3d" and self.width > 840:
+            raise ValueError(f"{self.template} width {self.width} exceeds the admitted 840 px")
         if self.template in {"text_stack_3d", "sticky_grid"} and self.parameters is not None:
             left, top, right, bottom = motion_graphic_occupied_bounds(
                 template=self.template,
@@ -383,7 +385,28 @@ class MotionGraphicEvent(Versioned):
                 parameters=self.parameters,
                 safe_region_id="platform-resilient-portrait-v1",
             )
-            if left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
+            if self.template == "text_stack_3d":
+                # The stack owns the full caption-safe width: its declared box may
+                # span 48-1032, because a four-word Arabic line at body scale does
+                # not fit 420 px. The depth and rotation envelope still may not
+                # cross the protected bottom at 1320 or leave the frame vertically.
+                if self.x < _SAFE_X or self.x + self.width > _FRAME_W - _SAFE_X:
+                    raise ValueError(
+                        "text_stack_3d declared box leaves the caption-safe width "
+                        f"({self.x}-{self.x + self.width}, permitted {_SAFE_X}-{_FRAME_W - _SAFE_X})"
+                    )
+                if top < 270 or bottom > 1320:
+                    raise ValueError(
+                        f"text_stack_3d trajectory crosses the protected graphic region "
+                        f"(occupied {top}-{bottom}, permitted 270-1320)"
+                    )
+                declared_size = min(112, max(38, round(self.height * 0.25)))
+                if declared_size < 48:
+                    raise ValueError(
+                        "text_stack_3d declared type size is below the 48 px body scale: "
+                        f"height {self.height} declares {declared_size} px"
+                    )
+            elif left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
                 raise ValueError(f"{self.template} trajectory crosses the protected graphic region")
         if self.recipe_id is not None and self.geometry_dependency_sha256 is not None:
             expected_geometry = motion_graphic_geometry_digest(

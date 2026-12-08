@@ -126,9 +126,9 @@ export const STACK_ENTRY_TRANSLATE_PX = 28;
 
 /** Smallest font the dimensional stack may shrink to before it is refused. */
 export const STACK_MIN_FONT_PX = 24;
-// A stack may not be shrunk below this share of its declared size; below it the
-// type stops being the size the direction asked for and the render refuses.
-export const STACK_MIN_SCALE_OF_DECLARED = 0.6;
+// Body scale. A creative graphic may not be drawn smaller than this, whatever
+// its declared box says: below it the type stops being readable body text.
+export const STACK_MIN_BODY_FONT_PX = 48;
 
 export type TextStackLayout = {
   /** Furthest a depth layer travels on any axis, before projection. */
