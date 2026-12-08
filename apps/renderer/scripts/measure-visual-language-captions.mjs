@@ -112,18 +112,33 @@ for (const [propsPath, outPath] of pairs) {
   const numeralsOf = (text) =>
     (String(text ?? "").match(/[0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?/g) ?? [])
       .map((run) => run.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660)).replace(",", "."));
+  // Narrow on purpose: when a node's label states the quantity's own number, the dimension callout
+  // must state the same numbers. A label that talks about something else - 839 assessments beside a
+  // 47.3% recall figure - is not a second rendering of the same fact and is not compared.
+  const quantityOf = new Map(
+    (inputProps.scene?.nodes ?? []).filter((node) => node.quantity).map((node) => [node.id, node.quantity]),
+  );
   for (const entry of measured) {
     for (const dimension of entry.dimensions ?? []) {
+      const quantity = quantityOf.get(dimension.id);
       const label = (entry.label_boxes ?? []).find((box) => box.id === `label-${dimension.id}`);
-      if (!label) continue;
-      const fromLabel = numeralsOf(label.text).sort().join("|");
-      const fromCallout = numeralsOf(dimension.text).sort().join("|");
-      if (fromLabel !== fromCallout) {
+      if (!quantity || !label) continue;
+      const own = [quantity.value, quantity.value_max]
+        .filter((value) => value !== undefined && value !== null)
+        .map((value) => String(value));
+      const labelNums = numeralsOf(label.text);
+      const mentioned = labelNums.filter((run) => own.includes(run));
+      if (mentioned.length === 0) continue;
+      const callout = numeralsOf(dimension.text);
+      // Equality, not containment: the label is what a viewer reads as the fact, and a callout that
+      // shows part of it (3 under a label that says 3-5) contradicts the label rather than repeating
+      // it. The plant for this rule is the efficiency card with its range flattened.
+      if (labelNums.slice().sort().join("|") !== callout.slice().sort().join("|")) {
         violations.push({
           frame: entry.frame,
           id: dimension.id,
           kind: "numeral_disagreement",
-          detail: `the label for ${dimension.id} shows ${fromLabel || "no numerals"} and its dimension callout shows ${fromCallout || "no numerals"}: one fact, two renderings, disagreeing`,
+          detail: `the label for ${dimension.id} shows ${labelNums.join(" and ")} and its dimension callout shows ${callout.join(" and ") || "no numerals"}: one fact, two renderings, disagreeing`,
         });
         break;
       }

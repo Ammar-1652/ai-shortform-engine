@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_SCENE_SHA256 = "7971b6125959e76c660aafba3a9c32ec596392f7e919e24c7569cfcf9cfc21c7";
+export const DEMO_SCENE_SHA256 = "42f49249686ea5d5571b5f86f0f6b12cc5c94f943cca67a6e75880069e158c33";
 
 export const DEMO_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -32,7 +32,9 @@ export const DEMO_SCENE: Scene = {
         "unit": "satellites",
         "value": 4.0,
         "scope": "minimum for a three-dimensional fix, per the interface specification",
-        "comparison": "minimum"
+        "comparison": "minimum",
+        "unit_ar": "أقمار",
+        "value_max": null
       }
     },
     {
@@ -54,7 +56,9 @@ export const DEMO_SCENE: Scene = {
         "unit": "clocks",
         "value": 1.0,
         "scope": "one per satellite in this explanation",
-        "comparison": "exact"
+        "comparison": "exact",
+        "unit_ar": "ساعة ذرية",
+        "value_max": null
       }
     },
     {
@@ -88,7 +92,9 @@ export const DEMO_SCENE: Scene = {
         "unit": "microseconds per day",
         "value": 38.0,
         "scope": "on-orbit clock relative to a ground clock",
-        "comparison": "approximate"
+        "comparison": "approximate",
+        "unit_ar": "ميكروثانية يوميا",
+        "value_max": null
       }
     },
     {

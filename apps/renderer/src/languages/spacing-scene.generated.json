@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "e1da3535734c3f941711c5f1379a6291637db4d7f373a4deb5a8abd0fdc33786",
+  "scene_sha256": "7e2e879564518b3f06e8669f9cccbde30589ee00fa798efc0ec91f767427916f",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -42,7 +42,9 @@
           "unit": "share of original",
           "value": 0.5,
           "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
-          "comparison": "approximate"
+          "comparison": "approximate",
+          "unit_ar": "من الأصل",
+          "value_max": null
         }
       },
       {
@@ -63,7 +65,9 @@
           "unit": "share of original",
           "value": 0.2,
           "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
-          "comparison": "approximate"
+          "comparison": "approximate",
+          "unit_ar": "من الأصل",
+          "value_max": null
         }
       },
       {
@@ -84,7 +88,9 @@
           "unit": "percent recall",
           "value": 47.3,
           "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
-          "comparison": "spaced versus massed"
+          "comparison": "spaced versus massed",
+          "unit_ar": "بالمئة تذكر",
+          "value_max": null
         }
       },
       {
@@ -105,7 +111,9 @@
           "unit": "percent of the test delay",
           "value": 20.0,
           "scope": "1,354 participants; about 20-40% of a one-week delay, 5-10% of a one-year delay",
-          "comparison": "range 20-40%"
+          "comparison": "range 20-40%",
+          "unit_ar": "بالمئة من مدة التأجيل",
+          "value_max": 40.0
         }
       }
     ],

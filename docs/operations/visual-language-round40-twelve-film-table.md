@@ -17,8 +17,8 @@ frame. Each row names its report file and the minute it finished.
 |---|---|---|---|---|---|---|---|---|
 | dark-keynote | GPS | 564 | 18.8 s | 0 | 97.2% | 97 px | rep210 | 22:13 |
 | dark-keynote | spacing | 998 | 33.3 s | 0 | 97.2% | 97 px | rep210 | 22:15 |
-| blueprint | GPS | 577 | 19.2 s | 0 | 100% | 0 px | rep210 | 22:14 |
-| blueprint | spacing | 1011 | 33.7 s | 0 | 97.3% | 125 px | rep211 | 22:35 |
+| blueprint | GPS | 577 | 19.2 s | 0 | 100% | 0 px | rep221 | 23:11 |
+| blueprint | spacing | 1011 | 33.7 s | 0 | 97.3% | 125 px | rep221 | 23:10 |
 | iso-infographic | GPS | 545 | 18.2 s | 0 | 91.8% | 46 px | rep210 | 22:16 |
 | iso-infographic | spacing | 979 | 32.6 s | 0 | 91.8% | 46 px | rep210 | 22:17 |
 | pictogram-motion | GPS | 529 | 17.6 s | 0 | 97.7% | 91 px | rep210 | 22:17 |
@@ -60,6 +60,17 @@ Each film carries all three of its statements, each for at least the time its ow
 | whiteboard | spacing | 3 | 0 | 0.60 s |
 | swiss-motion | GPS | 3 | 0 | 14.1 s |
 | swiss-motion | spacing | 3 | 0 | 22.0 s |
+
+## A defect these rows were hiding until 23:09
+
+The numeral-agreement check (a frame that states one fact twice must derive both renderings from one
+value) was added at 23:05 and planted before it was trusted. Run against the films already in this
+table, it found one: blueprint spacing showed the gap label as "فجوة 20-40%" and its dimension
+callout as "20 percent of the test delay", 916 violations, because the quantity carried only the
+lower bound of a range the source states as a range (rep220, 23:09). Every earlier blueprint row in
+this table was measured before that check existed, so a clean row here did not mean the frame agreed
+with itself. The content sets now carry `value_max` and a localized `unit_ar`; both blueprint rows
+were re-measured at 23:10 and 23:11 (rep221) and are clean on the new check as well.
 
 ## Two harness facts behind these numbers
 
