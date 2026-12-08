@@ -51,8 +51,11 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                   top: grid.top,
                   width: t.stroke.hair,
                   height: grid.height,
-                  backgroundColor: t.quiet,
-                  opacity: 0.28,
+                  // Paper ruling, not a competing line: #E6E5E1 is 1.16:1 on white, so it reads as
+                  // paper texture. The upstream grammar allows grid lines "on paper" (STYLE.md line 19)
+                  // but they must not compete with the type.
+                  backgroundColor: "#E6E5E1",
+                  opacity: 1,
                 }}
               />
             );
@@ -139,7 +142,9 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 fontSize: t.type.body,
                 lineHeight: 1.16,
                 fontWeight: index === activeIndex ? 600 : 400,
-                color: index === activeIndex ? t.ink : t.quiet,
+                // A revealed statement has been stated. Quiet grey was the "not yet" state used for
+                // the wrong rows; at 2.88:1 on white it was also a legibility defect.
+                color: t.ink,
                 direction: rtl ? "rtl" : "ltr",
                 textAlign: rtl ? "right" : "left",
               }}

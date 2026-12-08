@@ -1725,3 +1725,17 @@ tests passed at 09:03:36 EET, and the stills at frames 5, 30 and 110 inspected d
 What this is not: swiss-motion is rendered standalone through its own composition. It has no recipe, no release
 membership and no production route yet, so nothing here claims the production hero path can select it. The other five
 languages are not implemented, and the dispatcher refuses them by name.
+
+Three questions on the swiss still, answered with measurement (09:04:13 EET re-render):
+
+1. Grid. Upstream `swiss-motion/STYLE.md` line 19 does allow grid lines, in "two or three light greys (on page,
+   while building, on paper)", so a printed ruling on the paper is inside the grammar. What was wrong was the tone: the
+   hairlines were `#9A9893` at 0.28 opacity, a visible construction grid across settled type. They are now `#E6E5E1`,
+   which measures 1.16:1 on white and reads as paper ruling rather than a competing line.
+2. Contrast of the grey rows. `#9A9893` on `#FFFFFF` measures 2.88:1, below the 4.5:1 a body row needs, and it was not
+   mid-entrance: those rows had finished revealing and were still grey, because the colour keyed off "is this the
+   active row" rather than "has this been stated". Every revealed row is now ink, `#111111` on white at 18.88:1, with
+   the active row heavier at weight 600.
+3. Settled frame. Frame 110 is settled: the last statement starts at frame 96 and finishes revealing 12 frames later,
+   at 108. Frame 130 was rendered as well to remove any doubt and inspected: five statements, all ink, counter column
+   full, no transition in flight.
