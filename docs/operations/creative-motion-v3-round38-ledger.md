@@ -2083,3 +2083,38 @@ The receipt names the film as its item, binds `batch-input.json` by hash and sta
 Evidence at 09:51 EET: `pytest tests/test_visual_language_render.py tests/test_direction.py tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py -q`
 → 61 passed, including a receipt that binds every hash, a refusal when the film is too short, and a check that the shared
 record still defaults to a boxed graphic and refuses a full-frame kind with boxed coverage.
+
+### 10.8 Six film receipts, one per language, on a synthetic candidate
+
+A 10 s source was built on the fixture path and labelled synthetic: it is a generated fixture clip, not production footage
+and not Ammar's footage. `/tmp/film-stack`, candidate `39b67ea4-ede6-5464-bd54-7aba7e15f5f2`, one time-map segment,
+duration 10.000 s, 48 aligned words, preview and Hero both approved. The mining profile was widened to admit a 10 s
+candidate because the fixture's short profile caps candidates at 2 s. The production aligner is not installed in this
+sandbox (whisperx missing, `model_missing`), so this used the same fake aligner the test fixtures use; that is a property
+of this sandbox, not of the pipeline.
+
+Six directions and six receipts were then issued through the shared record, each language against the same candidate, the
+same shared content set and its own direction:
+
+| language | authorization_id | direction_id | direction sha | batch sha | coverage |
+| --- | --- | --- | --- | --- | --- |
+| swiss-motion | 16684940-2870-48af-ba9b-c799a0d28ac9 | direction-film-swiss-final | 4e929c022e07 | 4cd76c9cb179 | full_frame |
+| whiteboard | 20c1a5ff-6bd5-46cc-845c-25916c18ab93 | direction-film-whiteboard-final | 2afbcf63076a | 48e68e6317c7 | full_frame |
+| iso-infographic | 43ca739f-682c-4582-9862-86d19132baff | direction-film-iso-final | 5e2c0db9e7f8 | 8a1f45c63afc | full_frame |
+| dark-keynote | be0375f8-4995-4189-bf0c-b61c2815e741 | direction-film-keynote-final | 91f6721176da | 54485b62637d | full_frame |
+| blueprint | 6a340574-b127-4f57-afb2-acbe45cb4f6c | direction-film-blueprint-final | 5b1c47aae374 | d85f13b2137f | full_frame |
+| pictogram-motion | 733b0ebf-b7d6-47f2-a7a7-434ec38b8759 | direction-film-pictogram-final | a5116eef5bd7 | 773d3f4f0ee0 | full_frame |
+
+All six bind the same source sha256 `7f28ba79acf8…`, the same catalog fingerprint `eb682f81fd8f…`, the same release
+`knowledge-release-creative-motion-v4`, the same renderer dependency hash `8716c5c94af4…` over 94 files, and each its own
+direction digest and `batch-input.json`. The receipts live at `/tmp/film-run-<language>/authorization.json` with a stable
+copy of the direction each one staged.
+
+Two facts the chain produced:
+
+- The recipe's own duration ceiling is 8 s (`duration_max_us`), and the composition needs
+  `max(150, beat_frames x 11 + 30)` frames for the eleven-beat content set. At 8 s that caps the film at 19 frames per
+  beat (239 frames needed, 240 authorized). A longer film needs a longer recipe bound, not a longer clip.
+- These receipts authorize a film; they do not prove one was rendered. No MP4 exists for these six yet, so the next step
+  is to render each film through the film path and verify the output against its receipt (frame count, hash, and the
+  treatment kind it declares), rather than treating the receipt as a delivery.
