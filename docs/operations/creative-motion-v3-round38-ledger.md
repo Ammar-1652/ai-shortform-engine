@@ -998,3 +998,26 @@ Measured history on the Arabic stack case, all on real renders:
 The two refusals are the policy working: the recorded box was one generation stale and the renderer would not
 paint the overlap. `pytest` caption_geometry + caption_graphics_collision + creative_motion_engine +
 advanced_hero -> 88 passed; `vitest` creative-layout + captions -> 32 passed; `ruff` clean. Commit `68caea3`.
+
+### 3.3 Diagram visibility proof: absent outside its half-open interval
+
+Fixture: the authorized Arabic stack candidate `e9e4014f` with the diagram interval moved to 300,000-900,000 us
+inside the same 1.2 s clip (36 frames at 30 fps), saved as direction `direction-ar-exit-proof` and re-authorized
+through the normal plan path. The clip starts at 0 and ends at 1.2 s, so the diagram both starts after the clip
+starts and ends before it ends; the earlier interval ended exactly at the clip end and could not prove exit.
+
+Run `d9073e06-0818-4c93-a0c5-baec5ad26fa2`, decoded from `advanced.mp4` (ffprobe: 36 frames, 1.2 s, 30/1).
+Gold border pixels of the diagram card in the lower frame:
+
+| point | frame | time | gold px | y range |
+| --- | --- | --- | --- | --- |
+| before entrance | 8 | 0.267 s | 0 | - |
+| at entrance | 9 | 0.300 s | 711 | 1544-1799 |
+| during the visible interval | 20 | 0.667 s | 781 | 1544-1799 |
+| last included frame | 26 | 0.867 s | 790 | 1539-1799 |
+| first excluded frame | 27 | 0.900 s | 0 | - |
+| after exit | 33 | 1.100 s | 0 | - |
+
+The interval is half-open `[0.300, 0.900)`: frames 9-26 carry the diagram, frame 27 (0.900 s) carries none, and
+the frames on either side are empty. Absence is measured the same way as presence, on decoded pixels, not read
+from the plan.
