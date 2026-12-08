@@ -172,12 +172,24 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             // edge facing its target, turns in the gutter, and enters the target's facing edge, so
             // it never crosses a plate, a label or a dimension line.
             const midA = fromPlate.y + fromPlate.h / 2;
-            const midB = toPlate.y + toPlate.h / 2;
+            // A relation that changes row enters the target at its top edge rather than at its
+            // middle: the middle of a plate in the row below is reached by a run down the gutter
+            // that passes through the label band under the plate above, which is where the line was
+            // landing on النسبة.
+            const sameRow = Math.abs(fromPlate.y - toPlate.y) < 2;
+            const midB = sameRow ? toPlate.y + toPlate.h / 2 : toPlate.y + 14;
             const aRight = fromPlate.x + fromPlate.w;
             const bRight = toPlate.x + toPlate.w;
-            const goesRight = toPlate.x > fromPlate.x;
-            const gutterA = goesRight ? aRight + 15 : fromPlate.x - 15;
-            const gutterB = goesRight ? toPlate.x - 15 : bRight + 15;
+            // Two plates in one column are joined by a run down the side of the column, not between
+            // them: the label band under the upper plate spans its full width, so any gutter inside
+            // that width puts the vertical run through the words.
+            const sameColumn = Math.abs(fromPlate.x - toPlate.x) < 2;
+            const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
+            // The gutter clears the plates' label boxes, which are wider than the plates' edges:
+            // 15 px put the vertical run inside the label band and the line ended on the words.
+            const GUTTER = 44;
+            const gutterA = goesRight ? aRight + GUTTER : fromPlate.x - GUTTER;
+            const gutterB = goesRight ? toPlate.x - GUTTER : bRight + GUTTER;
             const pts: Array<[number, number]> =
               Math.abs(midA - midB) < 2
                 ? [

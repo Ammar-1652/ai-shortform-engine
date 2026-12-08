@@ -263,7 +263,13 @@ export async function openSeekPage({
           if (label.owner && label.owner === obstacle.id) continue;
           if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element))) continue;
           if (intersects(label, obstacle)) {
-            labelCollisions.push({ label: label.id, against: obstacle.id, kind: "obstacle" });
+            labelCollisions.push({
+              label: label.id,
+              against: obstacle.id,
+              kind: "obstacle",
+              label_rect: { left: Math.round(label.left), top: Math.round(label.top), right: Math.round(label.right), bottom: Math.round(label.bottom) },
+              obstacle_rect: { left: Math.round(obstacle.left), top: Math.round(obstacle.top), right: Math.round(obstacle.right), bottom: Math.round(obstacle.bottom) },
+            });
           }
         }
         for (const other of labels) {
@@ -316,12 +322,28 @@ export async function openSeekPage({
         }),
         { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
       );
+      // A box that wraps the content and has content at its edges always looks full, so the fill
+      // ratio cannot see a hole in the middle of the picture. The void is the largest empty
+      // horizontal band between consecutive content rows inside the union.
+      const rows = [...sceneObstacles, ...labels]
+        .filter((entry) => entry.bottom > entry.top)
+        .sort((a, b) => a.top - b.top);
+      let covered = rows.length > 0 ? rows[0].bottom : 0;
+      let voidBand = { gap: 0, top: 0, bottom: 0 };
+      for (const entry of rows.slice(1)) {
+        const gap = entry.top - covered;
+        if (gap > voidBand.gap) {
+          voidBand = { gap: Math.round(gap), top: Math.round(covered), bottom: Math.round(entry.top) };
+        }
+        covered = Math.max(covered, entry.bottom);
+      }
       const measuredScene = {
         caption_fit: captionFit,
         label_collisions: labelCollisions,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
+        void_band: voidBand,
         union_bottom_id: [...sceneObstacles, ...labels].reduce(
           (lowest, entry) => (entry.bottom > lowest.bottom ? { bottom: entry.bottom, id: entry.id } : lowest),
           { bottom: Number.NEGATIVE_INFINITY, id: "" },

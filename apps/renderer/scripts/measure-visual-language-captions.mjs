@@ -75,6 +75,7 @@ for (const [propsPath, outPath] of pairs) {
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
         union_bottom_id: state.union_bottom_id ?? null,
+        void_band: state.void_band ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
       });
     }
@@ -139,6 +140,16 @@ for (const [propsPath, outPath] of pairs) {
   if (sceneIsArtwork && unionOverflow.over > 0) {
     violations.push({ frame: unionOverflow.frame, id: "union", kind: "union_overflow", detail: `the drawn scene runs ${unionOverflow.over} px outside the band (top ${unionOverflow.top}, bottom ${unionOverflow.bottom}, band ${bandTop}-${bandBottom})` });
   }
+  // A hole in the picture is a defect a fill ratio cannot see. The floor is a share of the band: an
+  // empty horizontal strip taller than this is the composition giving up its middle.
+  const VOID_FLOOR = 0.1;
+  const worstVoid = measured.reduce((worst, entry) => {
+    if (!entry.void_band) return worst;
+    return entry.void_band.gap > worst.gap ? { ...entry.void_band, frame: entry.frame } : worst;
+  }, { gap: 0, top: 0, bottom: 0, frame: -1 });
+  if (sceneIsArtwork && worstVoid.gap > Math.round(bandHeight * VOID_FLOOR)) {
+    violations.push({ frame: worstVoid.frame, id: "void", kind: "void_band", detail: `an empty band ${worstVoid.gap} px tall between y ${worstVoid.top} and ${worstVoid.bottom}, over the ${Math.round(bandHeight * VOID_FLOOR)} px floor` });
+  }
   const leaderSpread = measured.reduce((widest, entry) => {
     const lengths = entry.leaders ?? [];
     if (lengths.length === 0) return widest;
@@ -155,7 +166,7 @@ for (const [propsPath, outPath] of pairs) {
   }
   for (const entry of measured) {
     for (const collision of entry.labels ?? []) {
-      violations.push({ frame: entry.frame, id: collision.label, kind: "label_collision", against: collision.against, against_kind: collision.kind });
+      violations.push({ frame: entry.frame, id: collision.label, kind: "label_collision", against: collision.against, against_kind: collision.kind, label_rect: collision.label_rect, obstacle_rect: collision.obstacle_rect });
     }
     for (const caption of entry.captions) {
       const overflow = caption.overflow ?? {};
@@ -206,6 +217,7 @@ for (const [propsPath, outPath] of pairs) {
     leader_length_spread: leaderSpread,
     union_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
     union_overflow: unionOverflow,
+    void_band: worstVoid,
     obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,
