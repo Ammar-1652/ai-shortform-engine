@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "generated_by": "scripts/build_capability_overlap.py",
   "sources": {
-    "clipforge_revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+    "clipforge_revision": "282cb1556c9a8f51148818dfed7bee9607702587",
     "lemo_opuscar": {
       "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "styles": 99,
@@ -133,7 +133,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -183,7 +183,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -233,7 +233,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "apps/renderer/src/hero/emoji-glyphs.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -269,56 +269,6 @@
             "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
           },
           "existing_clipforge_overlap": "apps/renderer/src/hero/emoji-glyphs.ts",
-          "adaptation_cost": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
-        },
-        {
-          "source": "ClipForge",
-          "match_evidence": {
-            "file_name": [
-              "type"
-            ],
-            "strength": "file name"
-          },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
-          "source_path": "apps/renderer/src/hero/types.ts",
-          "license": "proprietary (this repository)",
-          "dependency_closure": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "actual_parameterization": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "semantic_input_compatibility": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "timing_semantics": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "portrait_behavior": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "language_behavior": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "determinism": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "resource_requirements": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "existing_clipforge_overlap": "apps/renderer/src/hero/types.ts",
           "adaptation_cost": {
             "value": null,
             "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
@@ -390,11 +340,11 @@
               "jelly-type-drop",
               "particle-shape-morph",
               "3d-text-extrude-spin",
-              "chip-stack-bars"
+              "energy-jar-fill"
             ]
           },
           "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
-          "source_path": "src/motions/<category>/ (motions matching the mechanism; 120 of 617 catalog entries)",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 112 of 617 catalog entries)",
           "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
           "dependency_closure": {
             "value": null,
@@ -436,25 +386,18 @@
             "value": null,
             "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
           },
-          "reason": "examples: book-open-3d, jelly-type-drop, particle-shape-morph, 3d-text-extrude-spin, chip-stack-bars"
+          "reason": "examples: book-open-3d, jelly-type-drop, particle-shape-morph, 3d-text-extrude-spin, energy-jar-fill"
         },
         {
-          "source": "established library (declared dependency of apps/renderer)",
+          "source": "MotionForge",
           "match_evidence": {
-            "dependency_name": [
-              "@types/node",
-              "@types/react",
-              "@types/react-dom",
-              "typescript",
-              "typescript-eslint"
+            "selected_path": [
+              "packages/motionforge/src/components/animations/KineticTypography.tsx"
             ]
           },
-          "revision": "pinned in apps/renderer/pnpm-lock.yaml",
-          "source_path": "@types/node, @types/react, @types/react-dom, typescript, typescript-eslint",
-          "license": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
+          "revision": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+          "source_path": "packages/motionforge/src/components/animations/KineticTypography.tsx",
+          "license": "MIT",
           "dependency_closure": {
             "value": null,
             "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
@@ -495,39 +438,32 @@
             "value": null,
             "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
           },
-          "reason": "declared dependency whose name matches the mechanism"
+          "reason": "keyword match on the selected path list in motionforge.lock.json"
         }
       ],
-      "candidate_count": 7,
+      "candidate_count": 6,
       "body_only_mentions": [
         {
           "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
           "keywords": [
             "font",
-            "type",
             "glyph",
-            "text"
-          ]
-        },
-        {
-          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
-          "keywords": [
-            "type"
+            "text",
+            "typography"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
           "keywords": [
             "font",
-            "type",
-            "text"
+            "text",
+            "typography"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
           "keywords": [
             "font",
-            "type",
             "text"
           ]
         },
@@ -535,64 +471,70 @@
           "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
           "keywords": [
             "font",
-            "type",
-            "text"
+            "text",
+            "typography"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/Root.tsx",
           "keywords": [
-            "type",
-            "text"
+            "text",
+            "typography"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/creative-layout.ts",
           "keywords": [
             "font",
-            "type",
             "glyph",
-            "text"
-          ]
-        },
-        {
-          "source_path": "apps/renderer/src/hero/crop.ts",
-          "keywords": [
-            "type"
+            "text",
+            "typography"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
           "keywords": [
             "font",
-            "type",
             "text"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/motion.ts",
           "keywords": [
-            "type",
             "text"
-          ]
-        },
-        {
-          "source_path": "apps/renderer/src/hero/motionRecipeRegistry.ts",
-          "keywords": [
-            "type"
           ]
         },
         {
           "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
           "keywords": [
-            "type",
+            "text",
+            "typography"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "keywords": [
+            "font",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/validation.ts",
+          "keywords": [
+            "font",
+            "text"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "keywords": [
             "text"
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#font_asset",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "three_spatial",
@@ -995,7 +937,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "src/clipforge/hero/advanced_assets.py",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1045,7 +987,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "src/clipforge/hero/treatment_assets.py",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1334,9 +1276,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#image_asset",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "audio_asset",
@@ -1436,7 +1378,7 @@
             ],
             "strength": "file name"
           },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
+          "revision": "282cb1556c9a8f51148818dfed7bee9607702587",
           "source_path": "apps/renderer/src/hero/gain.ts",
           "license": "proprietary (this repository)",
           "dependency_closure": {
@@ -1676,9 +1618,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#audio_asset",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "voice_asset",
@@ -1926,9 +1868,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#voice_asset",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "geospatial_data",
@@ -2563,56 +2505,6 @@
       ],
       "candidates": [
         {
-          "source": "ClipForge",
-          "match_evidence": {
-            "file_name": [
-              "graph"
-            ],
-            "strength": "file name"
-          },
-          "revision": "f8733c59f5224ad36916ece08b98872b427a0253",
-          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
-          "license": "proprietary (this repository)",
-          "dependency_closure": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "actual_parameterization": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "semantic_input_compatibility": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "timing_semantics": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "portrait_behavior": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "language_behavior": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "determinism": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "resource_requirements": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "existing_clipforge_overlap": "apps/renderer/src/hero/MotionGraphic.tsx",
-          "adaptation_cost": {
-            "value": null,
-            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
-          },
-          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
-        },
-        {
           "source": "Lemo-Opuscar",
           "match_evidence": {
             "inventory_field": "required_capabilities"
@@ -2778,7 +2670,7 @@
           "reason": "keyword match on the selected path list in motionforge.lock.json"
         }
       ],
-      "candidate_count": 4,
+      "candidate_count": 3,
       "body_only_mentions": [
         {
           "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
@@ -2796,6 +2688,13 @@
         },
         {
           "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "graph",
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
           "keywords": [
             "graph",
             "number"
@@ -2853,17 +2752,11 @@
             "data",
             "graph"
           ]
-        },
-        {
-          "source_path": "apps/renderer/src/hero/portrait-transform.ts",
-          "keywords": [
-            "number"
-          ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#source_data",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "source_media",
@@ -3113,9 +3006,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#source_media",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "gpu_or_shader",
@@ -3339,9 +3232,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#gpu_or_shader",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "procedural_particles",
@@ -3554,9 +3447,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#procedural_particles",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     },
     {
       "mechanism": "svg_vector",
@@ -3772,9 +3665,9 @@
           ]
         }
       ],
-      "reviewed": false,
-      "review_ref": null,
-      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+      "reviewed": true,
+      "review_ref": "docs/third_party/capability-overlap-shortlist.md#svg_vector",
+      "review_note": "a first read of named candidates is recorded at review_ref; nothing has been rendered and no candidate has been measured for determinism"
     }
   ],
   "unmapped_capabilities": [],

@@ -39,7 +39,9 @@ RENDERER_PACKAGE = ROOT / "apps/renderer/package.json"
 # The mechanism axis: the capability buckets the pinned Lemo inventory records, with the keyword rule
 # used to search each source. A bucket with no rule would be a mechanism nobody can look for.
 MECHANISMS: dict[str, tuple[str, ...]] = {
-    "font_asset": ("font", "type", "glyph", "text"),
+    # "type" is left out on purpose: in code it names type declarations far more often than typography, and
+    # with plural tolerance it matched `types.ts`.
+    "font_asset": ("font", "glyph", "text", "typography"),
     "three_spatial": ("3d", "three", "camera", "spatial", "depth", "perspective", "isometric"),
     "image_asset": ("image", "img", "photo", "picture", "asset"),
     "audio_asset": ("audio", "sound", "sfx", "music", "mix", "gain", "loudness"),
@@ -63,6 +65,15 @@ REVIEWS = {
     "three_spatial": "docs/third_party/capability-overlap-shortlist.md#three_spatial",
     "geospatial_data": "docs/third_party/capability-overlap-shortlist.md#geospatial_data",
     "canvas_drawing": "docs/third_party/capability-overlap-shortlist.md#canvas_drawing",
+    "voice_asset": "docs/third_party/capability-overlap-shortlist.md#voice_asset",
+    "source_media": "docs/third_party/capability-overlap-shortlist.md#source_media",
+    "gpu_or_shader": "docs/third_party/capability-overlap-shortlist.md#gpu_or_shader",
+    "procedural_particles": "docs/third_party/capability-overlap-shortlist.md#procedural_particles",
+    "svg_vector": "docs/third_party/capability-overlap-shortlist.md#svg_vector",
+    "font_asset": "docs/third_party/capability-overlap-shortlist.md#font_asset",
+    "image_asset": "docs/third_party/capability-overlap-shortlist.md#image_asset",
+    "audio_asset": "docs/third_party/capability-overlap-shortlist.md#audio_asset",
+    "source_data": "docs/third_party/capability-overlap-shortlist.md#source_data",
 }
 
 
@@ -73,6 +84,22 @@ def unset() -> dict[str, object]:
 def matched_keywords(text: str, keywords: tuple[str, ...]) -> list[str]:
     lowered = text.lower()
     return [keyword for keyword in keywords if keyword in lowered]
+
+
+def name_tokens(name: str) -> list[str]:
+    """Split a module name into words, so a keyword cannot match inside a longer word.
+
+    Without this, "type" matches `types.ts` and "graph" matches `MotionGraphic.tsx`, which would put a
+    type-declaration file and the motion-graphic type module forward as font and data-viz candidates.
+    """
+    stem = re.sub(r"\.[A-Za-z]+$", "", name)
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", stem)
+    return [token for token in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if token]
+
+
+def name_matches(name: str, keywords: tuple[str, ...]) -> list[str]:
+    tokens = set(name_tokens(name))
+    return [keyword for keyword in keywords if keyword in tokens or f"{keyword}s" in tokens]
 
 
 def matches(text: str, keywords: tuple[str, ...]) -> bool:
@@ -96,7 +123,7 @@ def clipforge_candidates(keywords: tuple[str, ...]) -> tuple[list[dict[str, obje
             if path.name.endswith((".test.ts", ".test.tsx")):
                 continue
             body = path.read_text(encoding="utf-8", errors="ignore")
-            name_hits = matched_keywords(path.name, keywords)
+            name_hits = name_matches(path.name, keywords)
             body_hits = matched_keywords(body[:8000], keywords)
             if body_hits and not name_hits:
                 weak_mentions.append({"source_path": str(path.relative_to(ROOT)), "keywords": body_hits})

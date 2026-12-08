@@ -1578,3 +1578,23 @@ use a 2D canvas context and 3 use `THREE.CanvasTexture`; reading them, canvas is
 reads (`willReadFrequently`), and for procedural image and 3D textures. So `canvas_drawing` in the Lemo sense — paint,
 brush, ink — has no candidate in the Opus library either. The mechanism is absent from both sources, not hidden under
 another name.
+
+All twelve mechanisms now carry a reviewed candidate set in `capability-overlap-shortlist.md`, and the generated map
+marks each one reviewed with a pointer. The last five reads settled three questions the names could not:
+
+- `source_media` is thin in the library: 3 of 617 files use `<Video>`/`<OffthreadVideo>`, while ClipForge already
+  renders source video with frame-exact decode and measured that path in 4.3. Nothing to take.
+- `gpu_or_shader` exists but not where the keyword pointed: `rack-focus` blurs with a CSS `filter`, while the real
+  shader work is 11 files under `src/motions/3d`. Rejected on section 11's GPU prohibition, same as `three_spatial`.
+- `voice_asset` is real and small: four files mount `<Audio>` and four use `useAudioReactive`; `podcast-audiogram` is
+  the candidate, seeded and frame-driven. ClipForge has gain and loudness only, so this is a genuine gap outside the
+  tranche's scope.
+- `svg_vector` is where the library's drawing lives (232 of 617 files), and its stage contract answers the portrait
+  question library-wide: `useStage()` returns `portrait = h > w`, and 508 motion files reference it.
+
+Two false positives from the first generated pass were caught and removed rather than shipped: `types.ts` as a font
+candidate ("type" inside "types") and `MotionGraphic.tsx` as a data candidate ("graph" inside "MotionGraphic"). The
+generator now tokenises module names, matches whole words, and the `font_asset` rule no longer accepts "type".
+
+Section 6 is complete as a map plus a recorded judgement pass. What it is not: any candidate has been rendered, and no
+determinism measurement exists for any of them. Every adaptation cost recorded is a reading, not a measurement.
