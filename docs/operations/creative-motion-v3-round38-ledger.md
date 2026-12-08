@@ -1827,3 +1827,23 @@ at y ~1260.
 
 Not done in this language: the 2.5D camera (`s = 1/(1/zoom − z)`), strip-rendered rotation, light-as-reveal masking,
 notification cards, and the problem colour. The lower third is stage rather than content.
+
+### 9.5 dark-keynote label inset measured; blueprint renders
+
+Dark-keynote title-bar inset, measured on the rendered still rather than judged by eye: the first window's first content
+pixel sat at inset 2 px from its left edge while the other five sat at 17 px. The cause was not the text or the padding,
+which were identical for all six (1 px border plus 16 px padding): the subject window carried a 0.20-alpha border whose
+rounded-corner antialiasing measured (65,67,71) against (36,38,43) on the others, so the brighter edge read as the label
+touching it. The accent is already carried by the lime dot and the statement, so the border emphasis is removed; all six
+windows now measure a 17 px content inset and a (36,38,43) border.
+
+Blueprint (`Blueprint.tsx`): dark sheet with a drafting grid, a machine section drawn stroke by stroke, a dimension line
+with arrowheads and a "640 mm" label, centre lines, a title block (title, sheet, scale, rev) and a revision cloud drawn
+last. Two defects found by inspecting the pixels and fixed: the revision cloud circled empty sheet instead of the revised
+part, and the two leg rectangles floated unattached, so a base plate now joins them and the cloud marks that assembly.
+
+Rendered: `node scripts/render-visual-language.mjs /tmp/vl/blueprint-props.json /tmp/vl/bp4
+/opt/google/chrome/google-chrome 140`, 16.2 s, inspected at frame 140.
+
+Not done in blueprint: exploded-assembly motion (parts separating and re-joining), hatching, multi-view projection and
+callout balloons. The drawing is a single section view.

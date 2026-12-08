@@ -115,7 +115,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               height: 250,
               borderRadius: t.radius,
               backgroundColor: surface,
-              border: `1px solid rgba(255,255,255,${isSubject && settle > 0.5 ? 0.34 : 0.08})`,
+              border: `1px solid rgba(255,255,255,${0.08})`,
               boxShadow: "0 24px 48px rgba(0,0,0,0.45)",
               opacity: reveal,
               transform: `translateY(${(1 - reveal) * 18}px)`,
@@ -128,7 +128,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
-                paddingLeft: 12,
+                paddingLeft: 16,
                 borderBottom: "1px solid rgba(255,255,255,0.06)",
               }}
             >
