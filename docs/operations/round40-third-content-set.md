@@ -73,3 +73,39 @@ production proof will use. Composition B is not built yet; the films above are a
    not a recolour of the same layout.
 2. The four composition-A defects above repaired against the heat-pump content.
 3. Encoding: nothing is encoded yet, so section 14 has no artifact to inspect.
+
+## Defects the parent found in the heat-pump frame, recorded before fixing
+
+Read on the blueprint still of the heat-pump set (22:56), in the parent's order:
+
+1. **The masthead is painted inside the fourth card.** 3999 headline collisions, every frame after
+   the plate grows. Blueprint draws a drafting title block as its masthead; with four nodes the plate
+   reaches the block's band and the block lands on the card and its label. Fix in the blueprint
+   layout, not by shrinking the type: the plate's derivation has to leave the masthead band clear, the
+   same way it already derives its plate height from band, rows and gap.
+
+2. **The objects are archetype slots, not subjects.** The card labelled مضخّة حرارية draws the plain
+   wireframe cube that means "four satellites" in the GPS set, and the efficiency card draws the clock
+   dial that means "atomic clocks" there. The vocabulary at `apps/renderer/src/vocabulary/objects.ts`
+   maps a subject onto a small set of archetypes (`unit`, `instrument`, `plate`, `receiver`, `bar`,
+   `curve`, `interval`, `tally`), and a language draws the archetype. A viewer who saw both films
+   would see one cube mean two unrelated things, which is the fixed-artwork defect one level up. The
+   fix is a subject vocabulary a language can draw: a heat pump is a fan, a coil and a refrigerant
+   loop, and `unit` must stop being the only way to say "device".
+
+3. **The dimension annotations are English in an Arabic film, and one contradicts its own card.**
+   `Blueprint.tsx:324` renders `item.quantity.unit`, which is the English string from the content set
+   ("times a gas boiler", "percent", "percent of buildings"), and the RTL test at line 305 reads the
+   English scope, so the annotations stay left-to-right. Worse, the efficiency card's label reads
+   "كفاءة 3-5 أضعاف" while its annotation reads "3 times a gas boiler": `SceneQuantity` carries a
+   single `value`, so the range the source gives was flattened to its lower bound for the annotation
+   and kept as a range in the label. Two renderings of one fact, disagreeing in the same frame.
+
+   The rule this needs, and the gate that enforces it: if a frame carries the same fact twice, both
+   renderings come from one value, and neither may be a hand-typed string. That means a localized
+   unit on the quantity (not an English `unit` field used as display text), a way for the quantity to
+   carry a range rather than only a point, and a check that compares the number the label shows with
+   the number the annotation shows, refusing the frame when they differ.
+
+None of the three is fixed yet. They come before composition B, because composition B would otherwise
+inherit all three.
