@@ -1225,3 +1225,28 @@ and the two QA blockers.
 
 What this does not do: it does not decide whether the reading itself is true. A person verifies the claim; the
 system only refuses to print a number that has no verified chain, and refuses a display that contradicts it.
+
+### 4.3 Card-local playback
+
+Each grid card now owns its own clock. `cardPlaybackWindow` in `creative-layout.ts` derives the card's
+window, `StickyGrid` passes that card-local window to `GraphicAsset` instead of the graphic interval, and an
+unresolved card asset throws rather than painting a placeholder. The Python planner refuses a card window
+outside its graphic and more cards than the grid has cells; `_enriched_cards()` refuses an unresolved asset,
+a video with no probed duration, and a source in-point past the asset duration.
+
+Pixel evidence, from the two-card fixture (`scripts/browser_phases.py --case sticky_grid_two_cards`), each
+card playing a generated video whose frames carry their own six-bit index, decoded with
+`scripts/decode_card_playback.py`:
+
+| render | set | card 0 | card 1 |
+| --- | --- | --- | --- |
+| 06:58:00 | 83572f78 | in 500 ms, loop: frames 18-19 show source 21, 22 | in 250 ms: frames 20-23 show source 12-15 |
+| 07:00:22 | a0768e67 | in 1800 ms, loop: frames 18-19 show source 54, 55 | unchanged |
+| 07:02:53 | 55502bf6 | in 1800 ms, loop: source 54, 55 (wrapped over the tail) | in 1800 ms, no loop: source 58, 59, then nothing in 22-27 |
+
+The numbers match the renderer's own arithmetic in `CreativeMotion.tsx`: `startFrom` is the source in-point,
+`availableFrames` is the asset duration minus that in-point, a looping card repeats inside
+`<Loop durationInFrames={availableFrames}>`, and a non-looping card is wrapped in a `Sequence` of that length,
+so the end of the asset is an absence rather than a held last frame. No card paints outside its window.
+
+Not covered here: end-to-end proof that a card-only asset cannot enter the B-roll path.
