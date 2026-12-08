@@ -1419,3 +1419,20 @@ screenshot method of its own, which is why the first attempt failed with `ERR_IN
 
 Still owed on 4.5: per-instance isolation between two mounted instances inside the diagnostic, and recording
 explicit render readiness in the report rather than only awaiting it in the harness.
+
+### 4.6 Canonical frame conversion
+
+`motion_graphic_interval_frames()` floored the duration and multiplied by 30. The renderer derives the same span
+from frame boundaries, `frameAtOrAfter(end) - frameAtOrAfter(start)`, so the two disagreed as soon as a boundary
+was not frame-aligned: 0 to 1_000_001 microseconds is 31 canonical frames and was authorized as 30.
+
+The helper now calls the repository's own `frame_at_or_after` (the Python twin of the renderer helper) and
+returns the boundary difference. Frame-aligned intervals are unchanged (400_000 to 1_200_000 is still 24, a 900
+frame checkpoint is still 900), non-aligned boundaries now match the renderer, and an empty or inverted interval
+still returns 1 rather than 0.
+
+`tests/test_motion_interval_frames.py` (11 tests) pins the agreement against a port of the renderer formula for
+aligned, non-aligned, one-microsecond, same-frame, checkpoint and degenerate intervals, asserts that the old
+floor value would have been 30 where the canonical span is 31, and checks repeated calls are stable.
+
+Still owed on 4.6: the same audit for the newer card and event interval calculations.

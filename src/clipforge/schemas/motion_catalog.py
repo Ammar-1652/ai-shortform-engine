@@ -7,6 +7,7 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
+from clipforge.preview.timing import frame_at_or_after
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose
 
@@ -211,8 +212,19 @@ def motion_graphic_word_count(text: str) -> int:
 
 
 def motion_graphic_interval_frames(start_us: int, end_us: int) -> int:
-    """Frame count for the canonical half-open 30/1 production grid."""
-    return max(1, (end_us - start_us) * 30 // 1_000_000)
+    """Frame count for the canonical half-open 30/1 production grid.
+
+    This is the difference between the canonical frame boundaries, not the floor of the duration
+    times 30: those two disagree whenever a boundary is not frame-aligned, and the renderer reads
+    the boundaries (`frameAtOrAfter(end) - frameAtOrAfter(start)`). Both sides now use the same
+    repository timing helper, so an event cannot be authorized for a span the renderer will not
+    paint.
+    """
+    if end_us <= start_us:
+        return 1
+    cap = 10**9
+    span = frame_at_or_after(end_us, cap) - frame_at_or_after(start_us, cap)
+    return max(1, span)
 
 
 class MotionRecipe(Versioned):
