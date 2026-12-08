@@ -16,7 +16,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
 from clipforge.schemas.campaign import CampaignOverlaySpec
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
-from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
+from clipforge.schemas.direction import DirectionDiagramClaim, MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
     MotionGraphicAssetCard,
@@ -168,6 +168,24 @@ class DiagramPayload(Versioned):
     # comparison is explicitly supplied.
     left_display: str | None = Field(default=None, min_length=1, max_length=40)
     right_display: str | None = Field(default=None, min_length=1, max_length=40)
+    # The evidence chain travels with the payload, so authorization, render input and QA
+    # can all see which record each printed number came from.
+    claims: list[DirectionDiagramClaim] = Field(default_factory=list, max_length=2)
+
+    @model_validator(mode="after")
+    def claims_agree_with_the_payload(self) -> Self:
+        sides = [claim.side for claim in self.claims]
+        if len(sides) != len(set(sides)):
+            raise ValueError("diagram payload carries two claims for one side")
+        values = {"left": self.left_value, "right": self.right_value}
+        displays = {"left": self.left_display, "right": self.right_display}
+        for claim in self.claims:
+            if claim.value != values[claim.side]:
+                raise ValueError(f"diagram claim value {claim.value} disagrees with the {claim.side} value")
+            declared = displays[claim.side]
+            if declared is not None and declared != claim.display:
+                raise ValueError("diagram claim display disagrees with the payload display")
+        return self
 
 
 class DiagramEvent(Versioned):

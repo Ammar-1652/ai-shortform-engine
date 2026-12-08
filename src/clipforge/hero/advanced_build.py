@@ -652,6 +652,11 @@ def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
             raise MediaError(
                 "diagram instruction cites evidence the direction does not carry: " + ", ".join(unknown)
             )
+        for claim in getattr(instruction, "claims", []) or []:
+            if claim.evidence_id not in evidence_ids:
+                raise MediaError(
+                    "diagram claim cites evidence the direction does not carry: " + claim.evidence_id
+                )
         events.append(
             DiagramEvent(
                 event_id=instruction.instruction_id,
@@ -666,6 +671,7 @@ def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
                     right_value=instruction.right_value,
                     left_display=instruction.left_display,
                     right_display=instruction.right_display,
+                    claims=list(getattr(instruction, "claims", []) or []),
                 ),
                 x=instruction.x,
                 y=instruction.y,

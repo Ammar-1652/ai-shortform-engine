@@ -7,11 +7,13 @@ from, and the renderer only accepts the allowlisted style identifiers below.
 
 from __future__ import annotations
 
+from datetime import date
 from itertools import pairwise
 from typing import Literal, Self
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from clipforge.schemas.claims import claim_display_agrees
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
@@ -570,6 +572,38 @@ class SourceNativeText(Versioned):
         return self
 
 
+class DirectionDiagramClaim(Versioned):
+    """One diagram side's evidence chain, carried through the whole pipeline.
+
+    A cited evidence id alone proves only that some record exists. This claim records what the
+    number is: which record it came from, the metric, the value in its own unit, the
+    denominator and scope it is relative to, the date it was true, how it was derived, the
+    display the picture will print, and whether a person verified the reading. The display must
+    state the same magnitude as the value, so a picture cannot print a number the plan never
+    authorised.
+    """
+
+    side: Literal["left", "right"]
+    evidence_id: EntityId
+    metric: str = Field(min_length=1, max_length=60)
+    value: int = Field(ge=0, le=1_000_000_000)
+    unit: str = Field(min_length=1, max_length=20)
+    denominator: str | None = Field(default=None, max_length=40)
+    scope: str | None = Field(default=None, max_length=80)
+    as_of: date | None = None
+    display: str = Field(min_length=1, max_length=40)
+    derivation: str | None = Field(default=None, max_length=120)
+    verification: Literal["operator_verified", "unverified"] = "unverified"
+
+    @model_validator(mode="after")
+    def display_states_the_same_magnitude(self) -> Self:
+        if not claim_display_agrees(self.display, self.value, self.unit):
+            raise ValueError(
+                f"diagram claim display {self.display!r} does not state its value {self.value} {self.unit}"
+            )
+        return self
+
+
 class DirectionDiagramInstruction(Versioned):
     """A source-grounded instruction to draw one local diagram.
 
@@ -593,6 +627,34 @@ class DirectionDiagramInstruction(Versioned):
     y: int = Field(default=280, ge=0, le=1920)
     width: int = Field(default=840, ge=80, le=900)
     height: int = Field(default=360, ge=80, le=600)
+    # The evidence chain for each printed number. A claim may not cite evidence the
+    # instruction itself does not cite, and may not state a different magnitude.
+    claims: list[DirectionDiagramClaim] = Field(default_factory=list, max_length=2)
+
+    @model_validator(mode="after")
+    def claims_agree_with_the_instruction(self) -> Self:
+        sides = [claim.side for claim in self.claims]
+        if len(sides) != len(set(sides)):
+            raise ValueError("diagram instruction carries two claims for one side")
+        values = {"left": self.left_value, "right": self.right_value}
+        displays = {"left": self.left_display, "right": self.right_display}
+        for claim in self.claims:
+            if claim.evidence_id not in self.source_evidence_ids:
+                raise ValueError(
+                    f"diagram claim cites evidence the instruction does not cite: {claim.evidence_id}"
+                )
+            if claim.value != values[claim.side]:
+                raise ValueError(
+                    f"diagram claim value {claim.value} disagrees with the {claim.side} value "
+                    f"{values[claim.side]}"
+                )
+            declared = displays[claim.side]
+            if declared is not None and declared != claim.display:
+                raise ValueError(
+                    f"diagram claim display {claim.display!r} disagrees with the declared "
+                    f"{claim.side} display {declared!r}"
+                )
+        return self
 
 
 class DirectionOption(Versioned):
