@@ -44,22 +44,22 @@ another language or shows a caption outside its declared region.
 | language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | swiss-motion | `142e6335-9a94-46a4-b5b9-ccfc49463738` | `direction-film-swiss-final9` | 182 / 182 | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | yes | clean, required | `5adabbcc2b992b2fc83e131c632ac9f2...` | all three statements (a caption row each) |
-| whiteboard | `205f45aa-1942-44a2-b955-3c51ce399f0e` | `direction-film-whiteboard-final9` | 182 / 182 | `676b111ea07efcac0a868d7feda402fac6c4a2a818b4f43586f993451b6bd63b` | yes | clean, required | `46d07c8466c79c12a6e3f62eb4fa5172...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `97fb6658-7580-40cf-989b-7f9d072bec99` | `direction-film-iso-final9` | 182 / 182 | `1a27df423998c98cf29e619e26127b0cf134262d64a00cef1a334140de7ef5a3` | yes | clean, required | `01b589488e468e3f7ee7fd68d851b4aa...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `0c6e7870-61a0-435a-bc74-b58d56c2d345` | `direction-film-keynote-final9` | 182 / 182 | `751a39d1c21b38843203a87a3e48896fcf44c135db89ee1282579afceebc4f43` | yes | clean, required | `89785e04e38f4a71b02965383114b40b...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `a7a86b39-8f8b-470b-9b96-b4afc51ce366` | `direction-film-blueprint-final9` | 182 / 182 | `830d783da7ede8baaeaffc3d11e76072f76d013863bc6c61f4443a216a1931c1` | yes | clean, required | `eeaeaffcc871d8564b2d3b91f4e60353...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `055f6ca5-9d0e-4724-9321-36c122bef9cc` | `direction-film-pictogram-final9` | 182 / 182 | `fe1b4fd40ba09ce1359c91ecacfb3a7e23b718f63c0f45c189b456e4394225c7` | yes | clean, required | `b63e18b31ff516d11d2f66c5863cd6bc...` | statement 1 of 3 (`statements[0]`) |
+| whiteboard | `7c4b6472-e384-473b-a687-98b8db1d052b` | `direction-film-whiteboard-final11` | 182 / 182 | `8a8f8dc5b209ceb6eb2ebc68f78c2200ecb1aa9085a1fb02f717c88d98294c21` | yes | clean, required | `69c071692c4b2a82028c7fd2c9d6d79e...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `02a95241-43be-4c6e-b1c6-b7e47b244f17` | `direction-film-iso-final17` | 182 / 182 | `1aa23277ae5e3c4b78938c9b4375fc99a108a42bf730814e7b3e3f93f4e83b84` | yes | clean, required | `12b151a79dfaae2bcb43063057bbaa22...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `81b26a53-df3d-4008-81fd-95d75a60fac9` | `direction-film-keynote-final18` | 182 / 182 | `ff80643e9bef0a0280bb4497b62af69aa4a3a4ba189bfb59397c0861897362b4` | yes | clean, required | `09199f9a01db1716e82a550ba54b83be...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `510c8859-8135-457f-8ee7-cd026eb80c29` | `direction-film-blueprint-final19` | 182 / 182 | `140fa9e6121907ce612d87368d76b0606273689b4627ab5f82ab04bb22d05217` | yes | clean, required | `b9dc65f18b47688822e5a18b23cddd65...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `0a7099ce-fe49-4f2f-a341-f4b40a9dd70d` | `direction-film-pictogram-final10` | 182 / 182 | `73cf0685c17be3afbeeb0c2549b2b04838f8aa893f8de7a8d1e5e8ac063456fc` | yes | clean, required | `da29534467186c1945df72319861610f...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.4 Spacing set: receipts
 
 | language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | swiss-motion | `72a66856-3c26-40e8-b57e-2f98c26d12f9` | `direction-film-swiss-spacing-6` | 182 / 182 | `3e04f613cc4467e41631a5af6cb9c6961f84ebfd7634faab83e405184aa1f498` | yes | clean, required | `520d3b60c6d39bce0843a127f1729f6a...` | all three statements (a caption row each) |
-| whiteboard | `4817b866-4374-4f22-9c94-eaf99d5e5f6b` | `direction-film-whiteboard-spacing-6` | 182 / 182 | `3063727f516059db3711e370ffcc74651abb2b974ef6eb6ef69f916f1396b08c` | yes | clean, required | `3498a9d6a954231fc142080b4b251169...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `087123c5-5e25-4182-8f13-444b655d88cf` | `direction-film-iso-spacing-6` | 182 / 182 | `ef779c08f6382e67c830c073dfac983777125e257b397a00cb5959af46c09076` | yes | clean, required | `f13247ae38192e8ff47bbf367e8fe3c5...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `810afe3b-eb6f-4ecd-9eda-10bfcb37806a` | `direction-film-keynote-spacing-6` | 182 / 182 | `5b2158894f6f8e16f1ec63a842207eeb41410743a71e99f1be1172d673ca6f39` | yes | clean, required | `1c3a69c85d0796dab47c1abe45171e79...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `42474c27-4d6a-4760-a1c7-fd24e21727f1` | `direction-film-blueprint-spacing-6` | 182 / 182 | `421ce43cc03933934371fe48e5cce40042d428e8d3f01ef6d2cd3fa41337123a` | yes | clean, required | `41bfdc1512b81e92dd98a97a2c48c2bc...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `c03c9ff1-d306-48d8-a8ef-49f4c7d17167` | `direction-film-pictogram-spacing-6` | 182 / 182 | `9de65ae411746d993c6007dbd9884c11c4f113855b6b783fc3f6a0e6bb53670a` | yes | clean, required | `a479a3fb8eead66791cabe96d0ab6282...` | statement 1 of 3 (`statements[0]`) |
+| whiteboard | `7fec4910-ed93-43ec-a97a-ba4cde6da73e` | `direction-film-whiteboard-spacing-9` | 182 / 182 | `53492cc47915d4cc4ccd418aef2a55db814fff1928a5e72006024d5676344975` | yes | clean, required | `c0adb9ecf7751a6d4d579cb139521797...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `7f228166-bc4b-41e2-83a4-da9e0af78d55` | `direction-film-iso-spacing-15` | 182 / 182 | `8b481ccecb78ec49b3e781df3814f58c4fde403f43a5d9c489213f2ef43b3eb5` | yes | clean, required | `90cd3464482c989674980c9e07f287d5...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `8e3f85a2-f60f-4875-88cd-f70bbf5d53de` | `direction-film-keynote-spacing-16` | 182 / 182 | `25865e3657ea06b72e690534f8afd37c984780f10eb47d8fbe15bdcc79aa8a5f` | yes | clean, required | `cae2c5d371562d04145aa0451c412e00...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `0cab6314-1f7f-4b5e-8397-fae58e537faa` | `direction-film-blueprint-spacing-17` | 182 / 182 | `c3b8f3bcc53c88cd22dbb295f948a411b2d055bacbbf9b6cf0964371cdfa654e` | yes | clean, required | `de21d8dec0b12efdde47559d3884bb6a...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `c3b3c95c-a6fd-4582-9737-a616ae210056` | `direction-film-pictogram-spacing-8` | 182 / 182 | `0a7b7e6aa28f146c2eeebbd1e89462326ba2f6043bb3ee93f8f37b1a6a3800b2` | yes | clean, required | `5f796465d9a5d7d6ea33a8a3c78110ce...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.5 Coverage is not uniform, and that is the point of this table
 
@@ -89,6 +89,12 @@ captions outside their bands in iso and pictogram. The fix is one rule rather th
   receipt records the caption evidence rather than merely permitting it;
 - `tests/test_visual_language_caption_fit.py` measures all six languages against the longest content
   set and asserts containment.
+
+The receipt tables in 10.3 and 10.4 were rebuilt after the layout repairs recorded as ledger entries
+10.19 to 10.24 (pictogram rule, whiteboard odd node, iso labels and band, keynote card bodies, blueprint
+dimensions), and after the iso props were rebuilt because their two output names had been transposed and
+each film was briefly receipted against the other content set. Every id, hash and sheet hash above was read
+from the receipt and the file on disk at that point, not copied from an earlier table.
 
 Measured at frame 181 of the spacing set, violations before the fixes and after: swiss 6 -> 0,
 whiteboard 1 -> 0, iso 2 -> 0, pictogram 2 -> 0, keynote 0 -> 0, blueprint 0 -> 0. No type size was
