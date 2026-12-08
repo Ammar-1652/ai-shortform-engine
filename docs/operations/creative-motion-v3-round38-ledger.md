@@ -1964,3 +1964,22 @@ Two facts about the authorization path that the five-step list in 10.1 did not y
 - `DirectionMotionGraphic.template` in `src/clipforge/schemas/direction.py` is a closed `Literal`. It has no
   `visual_language` value, so a direction cannot name a visual-language treatment at all. Step 3 is therefore a schema
   change plus its geometry rules, not a wiring task, and step 5 stays unreachable until step 3 exists.
+
+### 10.3 The font block was a supply path, not a missing font
+
+The pinned DejaVu build is on this box. `/home/sandbox/fonts/clipforge-dejavu-bold.ttf` and
+`/tmp/archfonts/staged/clipforge-dejavu-bold.ttf` are both sha256 `b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f`,
+the exact value in the reviewed recipe. The renderer only looked there when `CLIPFORGE_CAPTION_FONT_DIR` was set, and this
+checkout's renders were not setting it, so the lookup fell through to the system DejaVu at `d1c3ff99…` and the guard
+refused. No new font recipe is needed and none was cut.
+
+Re-run of one Chrome case with `CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts` at 09:40 EET
+(`test_chrome_advanced_render_shows_reviewed_broll_and_caption[clean-direction]`): the renderer log for run
+`7f212bb8-2b13-4132-98ce-e2ec1130829f` records imports, bundle, select and render each started and finished, render stage
+47.1 s, zero `caption font` errors, and the run directory holds `authorization.json` plus the candidate's
+`caption-alignment.json` and `caption-time-map.json`. The pytest process itself was cut by my 90 s per-command cap during
+its pixel assertions, so the case has not yet been observed green end to end; the guard and the render both passed.
+
+Every render and every Chrome case in this checkout needs `CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts` (and
+`CLIPFORGE_QURAN_FONT_DIR` where the Quran pack is expected) until the pinned files are copied into
+`apps/renderer/assets/fonts`.
