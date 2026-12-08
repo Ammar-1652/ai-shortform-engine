@@ -1113,6 +1113,12 @@ Cases run through the phase runner so far, each phase its own command:
 | sticky_grid | 3.0 s | 73.1 s, set `4e6a3bfa` | 12 frames | honoured |
 | image_reveal | 3.0 s | 69.9 s, set `b49f729c` | 12 frames | honoured |
 | arabic-kinetic (ar, RTL) | 3.0 s | 66.1 s, set `960ec1c1` | 12 frames | honoured |
+| mask_reveal_ellipse | 3.0 s | 70.3 s, set `0ec8c84a` | 12 frames | honoured |
+| mask_reveal_rounded | 3.0 s | 73.9 s, set `02fff252` | 12 frames | honoured |
+
+Still to run through the runner: `legacy`, `clean-direction`, `kinetic-expressive`, `image-product`,
+`image-video`. The legacy case has no clean direction and no motion graphic, so the runner needs a
+no-direction mode before it can express it.
 
 "Honoured" means ink inside the declared graphic box on the sampled frames inside the half-open interval and none
 outside it. The runner uses the Chrome test's own phrases (`_PHRASE`, `_ARABIC_PHRASE`) and the same fixtures, so a case here is the
