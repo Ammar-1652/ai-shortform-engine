@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const HEATPUMP_SCENE_ID = "visual-language-heatpump-v1";
 
-export const HEATPUMP_SCENE_SHA256 = "533ebefdd63cf97d61d00da029034fb7b1f3d3627c1761682248d7b4db7c5436";
+export const HEATPUMP_SCENE_SHA256 = "b9d39170360f1e050c9b6b7f2f966805dfdbbae27005060287ae1c1c4c05cfe5";
 
 export const HEATPUMP_SCENE: Scene = {
   "scene_id": "visual-language-heatpump-v1",
@@ -46,7 +46,9 @@ export const HEATPUMP_SCENE: Scene = {
         "unit": "times a gas boiler",
         "value": 3.0,
         "scope": "IEA 2022: three-to-five times more energy efficient than natural gas boilers",
-        "comparison": "range 3-5 times"
+        "comparison": "range 3-5 times",
+        "unit_ar": "أضعاف كفاءة غلاية الغاز",
+        "value_max": 5.0
       }
     },
     {
@@ -67,7 +69,9 @@ export const HEATPUMP_SCENE: Scene = {
         "unit": "percent",
         "value": 10.0,
         "scope": "IEA 2022: around 10% of space heating needs globally met by heat pumps in 2021",
-        "comparison": "approximate"
+        "comparison": "approximate",
+        "unit_ar": "بالمئة من التدفئة العالمية",
+        "value_max": null
       }
     },
     {
@@ -88,7 +92,9 @@ export const HEATPUMP_SCENE: Scene = {
         "unit": "percent of buildings",
         "value": 60.0,
         "scope": "IEA 2022: Norway, 60% of buildings equipped with heat pumps",
-        "comparison": "reported share"
+        "comparison": "reported share",
+        "unit_ar": "بالمئة من المباني",
+        "value_max": null
       }
     }
   ],

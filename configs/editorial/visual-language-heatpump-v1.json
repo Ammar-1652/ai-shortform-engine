@@ -29,7 +29,9 @@
     "unit": "times a gas boiler",
     "value": 3.0,
     "scope": "IEA 2022: three-to-five times more energy efficient than natural gas boilers",
-    "comparison": "range 3-5 times"
+    "comparison": "range 3-5 times",
+    "unit_ar": "أضعاف كفاءة غلاية الغاز",
+    "value_max": 5.0
    },
    "evidence": [
     0
@@ -48,7 +50,8 @@
     "unit": "percent",
     "value": 10.0,
     "scope": "IEA 2022: around 10% of space heating needs globally met by heat pumps in 2021",
-    "comparison": "approximate"
+    "comparison": "approximate",
+    "unit_ar": "بالمئة من التدفئة العالمية"
    },
    "evidence": [
     1
@@ -67,7 +70,8 @@
     "unit": "percent of buildings",
     "value": 60.0,
     "scope": "IEA 2022: Norway, 60% of buildings equipped with heat pumps",
-    "comparison": "reported share"
+    "comparison": "reported share",
+    "unit_ar": "بالمئة من المباني"
    },
    "evidence": [
     2

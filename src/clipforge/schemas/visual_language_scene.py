@@ -61,6 +61,18 @@ class SceneQuantity(Versioned):
     value: float
     scope: str = Field(min_length=1, max_length=400)
     comparison: str = Field(min_length=1, max_length=200)
+    # A film in Arabic must not print an English unit beside an Arabic label: that is the same fact
+    # rendered twice in two languages, and the rule is that both renderings come from one value.
+    unit_ar: str | None = Field(default=None, max_length=60)
+    # A source that states a range ("three-to-five times") is flattened if the quantity carries only
+    # its lower bound, and then the label and the annotation disagree inside one frame.
+    value_max: float | None = None
+
+    @model_validator(mode="after")
+    def a_range_has_two_ends(self) -> Self:
+        if self.value_max is not None and self.value_max < self.value:
+            raise ValueError(f"quantity {self.metric!r}: value_max {self.value_max} is below value {self.value}")
+        return self
 
 
 class SceneNode(Versioned):

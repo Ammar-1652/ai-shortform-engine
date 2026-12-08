@@ -302,7 +302,16 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
         if (p <= 0) return null;
         const max = metrics.get(item.quantity.metric) ?? item.quantity.value;
         const width = 60 + (item.quantity.value / Math.max(1, max)) * (item.w - 120);
-        const rtl = /[\u0600-\u06FF]/.test(item.quantity.scope);
+        // The annotation speaks the film's language and prints the range the label prints: both come
+        // from this one quantity, so the two cannot disagree on the frame that shows them together.
+        // In an RTL annotation only the number is isolated, the way every Arabic statement in this
+        // project isolates its numerals: the words keep their right-to-left order and the number is
+        // an LTR island at the start of the line. Isolating the whole string put the number last.
+        const unitText = item.quantity.unit_ar ?? item.quantity.unit;
+        const numberText = item.quantity.value_max !== undefined && item.quantity.value_max !== null
+          ? `${item.quantity.value}-${item.quantity.value_max}`
+          : `${item.quantity.value}`;
+        const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
           <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
@@ -321,7 +330,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             <div
               style={{
                 marginTop: 6,
-                fontFamily: fontFor("blueprint", item.quantity.unit),
+                fontFamily: fontFor("blueprint", unitText),
                 fontSize: 20,
                 lineHeight: 1.25,
                 color: t.signal,
@@ -330,9 +339,9 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                 textAlign: rtl ? "right" : "left",
               }}
             >
-              {`\u2066${item.quantity.value} ${
-                item.quantity.value === 1 ? item.quantity.unit.replace(/s$/, "") : item.quantity.unit
-              }\u2069`}
+              {rtl
+                ? `\u2066${numberText}\u2069 ${unitText}`
+                : `\u2066${numberText} ${unitText}\u2069`}
             </div>
           </div>
         );

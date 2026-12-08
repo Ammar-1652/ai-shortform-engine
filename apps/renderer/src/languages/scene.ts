@@ -23,7 +23,11 @@ export type ConceptKind =
 export type SceneQuantity = {
   metric: string;
   unit: string;
+  /** The unit in the film's own language; the annotation prints this, never the English `unit`. */
+  unit_ar?: string;
   value: number;
+  /** The upper bound when the source states a range. Absent for a point value. */
+  value_max?: number;
   scope: string;
   comparison: string;
 };
