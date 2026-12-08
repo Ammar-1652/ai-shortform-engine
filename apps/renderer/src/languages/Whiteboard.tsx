@@ -83,17 +83,6 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
       })()}
 
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {/* One scuff line, drawn as a board mark and attached to the diagram's baseline. */}
-        <g opacity={0.1} stroke={t.quiet} fill="none" strokeWidth={5} strokeLinecap="round">
-          <path
-            d={strokeLine(
-              { x: grid.left, y: grid.top + 300 + 2 * (boxHeight + 150) + 40 },
-              { x: grid.left + grid.width * 0.55, y: grid.top + 300 + 2 * (boxHeight + 150) + 34 },
-              71,
-              4,
-            )}
-          />
-        </g>
 
         <g style={{ mixBlendMode: "multiply" }} strokeLinecap="round" fill="none">
 
@@ -135,7 +124,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             return (
               <g key={node.id}>
                 <path
-                  d={strokeRect(box.x, box.y, box.width, box.height * 0.8, 900 + index * 31, 3)}
+                  d={strokeRect(box.x, box.y, box.width, box.height, 900 + index * 31, 3)}
                   stroke={index === 0 ? signal : ink}
                   strokeWidth={t.stroke.rule + 1}
                   {...drawOn(2600, draw)}
@@ -184,7 +173,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
               left: box.x,
               top: box.y,
               width: box.width,
-              height: box.height * 0.8,
+              height: box.height,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -216,7 +205,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             style={{
               position: "absolute",
               left: grid.left,
-              top: grid.top + 300 + 2 * (boxHeight + 150) + 90,
+              top: grid.top + 300 + 2 * (boxHeight + 150) + 46,
               width: grid.width,
               opacity: reveal,
               fontFamily: fontFor("whiteboard", line),

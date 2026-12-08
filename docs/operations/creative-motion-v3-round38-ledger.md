@@ -1791,3 +1791,18 @@ frame 56, the statement at 90).
 Not done in this language: depth-sorted composite objects (a crane over a ship, a terraced hill), strata on the front
 faces, and people billboards. The camera travel is a 60 px lift, not the grammar's pan vocabulary. No recipe, release
 membership or production route yet.
+
+Second geometry pass on whiteboard and iso, both re-rendered and inspected at 09:14 EET:
+
+Whiteboard: the connector's source end was in mid-air because the box outline was drawn at 0.8x the box
+height while the connectors used the full height, so every vertical leg started 20% of a box below its edge; the
+outline and the label box now use the full height and both connector ends attach. The horizontal scuff is removed
+entirely (it read as a smudge). The closing statement is raised to 46 px below the last row instead of 90, closing the
+void.
+
+Iso-infographic, answering the four points: the headline is now `scene.title` and the closing line is a different
+sentence, so the frame no longer repeats itself; the stations are numbered 01-05 on their top faces and joined by a
+dashed ground route with an arrowhead at each station, drawn in front of the block bases so it is visible instead of
+hidden behind them; the single hue per role is replaced by a deliberate five-step ramp (green, teal, blue, violet,
+amber) so no two adjacent stations share a tone; and the composition is scaled to 76 px per unit with 34 px labels,
+which puts the rightmost block corner at x 1056.5 inside a 1080 frame instead of clipping past it.
