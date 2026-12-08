@@ -1057,3 +1057,28 @@ The phase split this section asks for is the next step: preparation, rendering, 
 already separate code paths (`render_checkpointed_candidate`, the determinism diagnostics, the pixel comparison),
 but the browser test drives them in one process. Splitting the test at those boundaries, with the intermediate
 artifacts resumed from disk, is what makes it runnable inside a capped command without changing what it asserts.
+
+### The text stack: full width, body scale, and what the original line needs
+
+The rule, now enforced at plan time and at paint time: a creative graphic's declared type size may not be below the
+48 px body scale, and if its text cannot be honoured at that size inside the permitted region the plan refuses and
+the fixture changes - the floor never moves.
+
+Getting there needed two changes rather than a smaller font:
+
+- `text_stack_3d` may declare its box across the full caption-safe width (48-1032). Every other template keeps its
+  840 px cap. The depth and rotation envelope still may not cross the protected bottom at 1320 or leave the frame.
+- The renderer floor is the 48 px body scale itself, not a share of the declared size.
+
+Measured on the Arabic stack case, same caption line, four attempts:
+
+| declared box | outcome |
+| --- | --- |
+| 200,900 420x260 | front face drawn at 255x47 px, about 23 px per line - the silent shrink |
+| 48,860 984x260 | layout refused: depth and rotation need 155x279 px inside a 984x260 box |
+| 48,800 984x320 | render refused: the line only fits at 31 px, floor 48 |
+| 48,600 984x420 | rendered, front face 650x81 px, legible, run 14d9703f |
+
+The finding to keep: this four-word line needs roughly 984x420 px of caption-safe area to hold body scale, because
+the depth and rotation envelope consumes 279 px of the declared height before any text is measured. A template that
+wants body-scale 3D stacks in a 260 px lane will need a shallower depth budget or fewer layers.
