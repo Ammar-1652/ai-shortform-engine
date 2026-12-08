@@ -396,6 +396,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
 
       {/* Title block: sheet number, scale, revision. */}
       <div
+        data-headline="headline"
         style={{
           position: "absolute",
           // The title block sits inside the last column's cell, so it never lands on a plate or a

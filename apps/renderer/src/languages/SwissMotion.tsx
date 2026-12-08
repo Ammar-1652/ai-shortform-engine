@@ -104,6 +104,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
             }}
           >
             <div
+              data-headline="headline"
               style={{
                 transform: `translateY(${(1 - reveal) * 100}%)`,
                 fontFamily: fontFor("swiss-motion", scene.title),

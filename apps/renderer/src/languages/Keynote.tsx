@@ -252,6 +252,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
 
       {/* Headline and the one accent number. */}
       <div
+        data-headline="headline"
         style={{
           position: "absolute",
           left: 96,
