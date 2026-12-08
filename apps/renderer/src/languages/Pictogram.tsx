@@ -142,17 +142,25 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
         );
       })()}
 
-      {/* One gold rule, on the grid line, under the text column. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 96,
-          top: 1360 + grid,
-          width: 300 * stepped(frame, beatFrames * 3, beatFrames),
-          height: 12,
-          backgroundColor: GOLD,
-        }}
-      />
+      {/* The gold rule is the closing mark of the text column: it sits directly under the last line
+          and its width is the column's, not a floating bar in an empty band. */}
+      {(() => {
+        const reveal = stepped(frame, beatFrames * 3, beatFrames);
+        if (reveal <= 0) return null;
+        return (
+          <div
+            style={{
+              position: "absolute",
+              left: 96,
+              right: 96,
+              top: 1360 + 150,
+              opacity: reveal,
+            }}
+          >
+            <div style={{ width: `${reveal * 42}%`, height: 14, backgroundColor: GOLD }} />
+          </div>
+        );
+      })()}
     </AbsoluteFill>
   );
 }
