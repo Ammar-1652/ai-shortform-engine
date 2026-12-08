@@ -1285,3 +1285,21 @@ Not yet evidenced, and not claimed:
 - the pre-authorization versus browser-measured relationship is only half stated: the renderer refuses below the
   body-scale floor instead of shrinking silently, but the planner-side envelope has not yet been written down as
   a conservative bound.
+
+### 4.4 Pre-authorization versus the browser measurement
+
+The planner never predicts the fitted type size. Before any browser exists it authorizes a box, not a layout:
+the declared rectangle must leave the caption-safe width, its trajectory must stay inside the protected graphic
+region, the declared type size must be at or above the 48 px body scale, the interval must fit the entrance and
+exit frames, and the whole event must sit inside the approved TimeMap and the platform safe lane. Those are the
+envelope's numbers and they are all declared-value checks.
+
+The renderer then measures the real block: it fits the actual text in the actual face, waits for
+`document.fonts.ready`, and hands the measured width and height to the geometry resolver, which reports the
+occupied extent of the transformed stack. So the renderer can override the planner's fitted-size assumption with
+a real measurement, but only downward within the box it was given; it cannot widen the box or move the event.
+
+When the two disagree, the renderer wins by refusing. If the text only fits below the body-scale floor it throws
+("text stack cannot honour its declared box: the line only fits at N px, 48 px is the floor ...") rather than
+drawing smaller than declared. A plan that passed pre-authorization can therefore fail at render, and that
+failure is the correct outcome: pre-authorization was never a layout validation.
