@@ -45,17 +45,26 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
   // 138 px below them: one cause, and the fill (82.2%) and the void (313 px) were the same defect
   // seen twice. Spreading the rows fixes both at once, and the glyphs are not scaled to do it.
   const BAND_TOP = 192;
-  const BAND_BOTTOM = 1320;
+  // The band's foot is the caption zone's top, 1320. The rows are no longer fitted to it (see the
+  // pitch below): they are placed from the clearance under the lowest label, which leaves a strip
+  // at that foot.
   const ROW_INSET = 6;
-  // Glyph top to the bottom of its label's ink: 250 + 8 + 63 = 321, measured on the settled frame
-  // (rep167: glyph 255-505, label ink 499-562). The label's ink overhangs its box on both sides, so
-  // the row block is read from the ink rather than from the boxes it is laid out with.
-  const ROW_CONTENT = GLYPH + 8 + 63;
   // Up to three rows: with five pictograms a 3x2 grid cannot fill this band without opening a gap
   // wider than the band's own void floor, which is the arithmetic that produced the 313 px strip.
   const rows = Math.max(1, Math.min(3, Math.ceil(scene.nodes.length / 2)));
   const columns = Math.max(1, Math.ceil(scene.nodes.length / rows));
-  const rowPitch = rows > 1 ? (BAND_BOTTOM - BAND_TOP - 2 * ROW_INSET - ROW_CONTENT) / (rows - 1) : 0;
+  // The rows are placed from the clearance under them, not from the band's foot. The lowest row's
+  // label has to clear the caption column by the gate's 72 px floor, and on the settled frame that
+  // label's ink ends 199 px below its glyph's centre while the caption's ink starts at 1360
+  // (rep301: last centre 1118, label ink 1317, statement ink 1360, clearance 43). Placing the last
+  // centre at 1360 - 72 - 199 = 1089 closes the pitch by 14.5 px per row and leaves a 32 px strip
+  // at the band's foot: the rows are no longer spread to fill the band, which is what the clearance
+  // costs. Fitting the band was what put the lowest label inside the floor.
+  const LABEL_INK_BELOW_CENTRE = 199;
+  const CAPTION_INK_TOP = 1360;
+  const CLEARANCE_FLOOR = 72;
+  const lastRowCy = CAPTION_INK_TOP - CLEARANCE_FLOOR - LABEL_INK_BELOW_CENTRE;
+  const rowPitch = rows > 1 ? (lastRowCy - (BAND_TOP + ROW_INSET + GLYPH / 2)) / (rows - 1) : 0;
 
   const slots = new Map<string, { cx: number; cy: number }>();
   scene.nodes.forEach((node, index) => {
