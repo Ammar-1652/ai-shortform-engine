@@ -1436,3 +1436,54 @@ aligned, non-aligned, one-microsecond, same-frame, checkpoint and degenerate int
 floor value would have been 30 where the canonical span is 31, and checks repeated calls are stable.
 
 Still owed on 4.6: the same audit for the newer card and event interval calculations.
+
+### 4.5 instance isolation: a control that proved nothing, and the fix
+
+The instance-isolation pass reported `second_instance_ink: 0` on every attempt, and the earlier ledger note
+blamed the composition schema for dropping an unknown prop. That explanation was wrong and is corrected here.
+
+The real mechanism: in Remotion 4.0.532 `renderStill` sends both the call's `inputProps` and the *resolved* props
+carried on the composition object, and the resolved props win (`@remotion/renderer/dist/render-still.js`,
+`serializedInputPropsWithCustomSchema` versus `serializedResolvedPropsWithCustomSchema`). The pass selected one
+composition with the single-instance input and reused that object for the paired still, so "paired" was a
+byte-identical second copy of "alone": md5 `27ad643ceeaab0538df1cf9a8b9bc975` for both frame-14 files and
+`5b2c483d867b203085ba1aecc6da5c76` for both frame-20 files. The comparison could never fail, which is worse than
+a failing check.
+
+Two further defects in the fixture: the twin's box was 300 px tall for a longer line, which the component
+correctly refuses ("text stack cannot honour its declared box: the line only fits at 46 px, 48 px is the floor
+for a 105 px declared size"), and appending Latin to the Arabic line pushed the stack under that floor. The twin
+now keeps the first box's height, sits 560 px below it, and carries a fixed Latin control line.
+
+Each isolation variant now selects its own composition with its own props, so the paired pass renders the props
+it was asked for. The diagnostic script is itself a pinned renderer dependency in the receipt
+(`authorization.json` -> `renderer_dependency_files`), so every edit to it invalidates the batch and needs a fresh
+receipt; a completed render also deletes its staging directory, and the receipt hashes `staging/analysis.mp4`,
+`staging/asr.flac` and `staging/sfx-1.wav`, so the diagnostic needs a run whose staging still exists.
+
+### 4.5 split-phase run, 2026-12-08 08:40 EET
+
+The full pass no longer fits one bounded command, so it is split into phases that write parts and a merge that
+assembles the report: `CLIPFORGE_DETERMINISM_PHASE=pixels|state|merge`, parts under `parts/`, and
+`CLIPFORGE_DETERMINISM_REQUIRED_ORDERS` naming the orders that must be covered. The merge throws when a part is
+missing, when a required order has no run, or when a part came from a different candidate or plan, and the report
+carries `coverage.covered` listing which orders each layer actually covered. A still cache keyed by props and
+frame is deliberately not used: that is the property under test, so reusing a still under that key would make the
+comparison true by construction.
+
+Run: candidate `cf79d222-fab9-55c1-baf6-c1206be377fd`, plan `c02ff617...`, direction `82b510f5...`.
+
+- pixels phase, orders `[[0,6,12,24]]` then `[[24,12,6,0]]`: 90.2 s and 89.9 s, one part each.
+- state phase, orders `[[0,6,12,24],[24,12,6,0]]` then `[[6,12,24,0],[0,6,12,24]]`: 56.4 s and 55.9 s, one part each.
+- merge: `equivalent: true`, `failures: []`, four parts, all four required orders covered (10 state runs).
+- instance isolation: frame 14 `equal: true`, second-instance ink 0.040963; frame 20 `equal: true`, ink 0.087418;
+  `maxDelta 0` in the first instance's own region on both. The control paints now, so the comparison can fail.
+- readiness: all 10 state runs report `fonts_ready: true` and `document_complete: true` for every measured frame.
+- repeat checks: 10 of 10 equal, signature equal.
+- cross-part still comparison by sha256: 7 comparisons across the two pixel parts (caller, three event orders,
+  independent process), all equal, so the same frame is byte-identical across orders and across processes.
+
+Caveat recorded rather than smoothed over: the four parts were written before the `plan_identity` field existed,
+so `script_sha256` is null in them and the identity was filled from the batch that produced them
+(`cd64f11e-.../batch.json`). The merge ran under a re-minted receipt for the same candidate and plan, which is
+why the parts are pinned to candidate and plan rather than to a run id.

@@ -170,6 +170,12 @@ export async function openSeekPage({
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
         caption_boxes: captionBoxes,
+        // Readiness is recorded, not only awaited: a frame measured before the document and its
+        // faces settled is not evidence about the frame the renderer paints.
+        readiness: {
+          fonts: typeof document.fonts === "undefined" ? "unsupported" : document.fonts.status,
+          document: document.readyState,
+        },
       };
     });
   };

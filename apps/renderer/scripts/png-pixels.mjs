@@ -104,6 +104,22 @@ export function decodePng(buffer) {
  * `swangle` software GL can differ by a least-significant bit on anti-aliased
  * edges. A channel delta above 2, or a mean above 0.5, is a real difference.
  */
+/** Crop a decoded image to a rectangle, for comparing one region of two renders. */
+export function cropPixels(image, { x, y, width, height }) {
+  if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || width < 1 || height < 1) {
+    throw new Error("crop rectangle must be whole pixels inside the image");
+  }
+  if (x < 0 || y < 0 || x + width > image.width || y + height > image.height) {
+    throw new Error("crop rectangle leaves the image");
+  }
+  const pixels = new Uint8Array(width * height * 4);
+  for (let row = 0; row < height; row += 1) {
+    const sourceStart = ((y + row) * image.width + x) * 4;
+    pixels.set(image.pixels.subarray(sourceStart, sourceStart + width * 4), row * width * 4);
+  }
+  return { width, height, pixels };
+}
+
 export function comparePixels(left, right, options = {}) {
   const maxChannelDelta = options.maxChannelDelta ?? 2;
   const meanChannelDelta = options.meanChannelDelta ?? 0.5;
