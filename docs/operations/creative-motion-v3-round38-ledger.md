@@ -2340,3 +2340,19 @@ row empty; the composition read as unfinished. The odd node out is now centred i
 diagram reads 2-2-1 and the closing caption keeps the band below the grid that 10.15 gave it. Both
 films re-rendered, caption fit re-measured clean, receipts re-issued: GPS whiteboard `7c4b6472`
 (sha `8a8f8dc5b209`), spacing whiteboard `7fec4910` (sha `53492cc47915`).
+
+## 10.21 Isometric: label collisions, and a caption band that was declared 70 px short of the frame
+
+Three labels collided at one baseline, the closing caption sat at a fixed 470 px from the bottom,
+and the declared caption region ran to y 2148, past the safe bottom at 1848, because its height was
+still computed from a constant (1240) rather than from the region's own top.
+
+The label ladder is now three baselines 70 px apart starting 190 px above the tallest block, so no
+two labels share a line and none sits on a block face. The caption is anchored at 160 px from the
+frame bottom, and the region is declared as 1440..1848 with its height derived from its own top.
+Both films re-rendered from the final props and re-issued: GPS iso `46c1b8e5` (sha `1aa23277ae5e`),
+spacing iso `ac68fb92` (sha `8b481ccecb78`), 182 frames each. The caption measurement is clean on
+both content sets, and `tests/test_visual_language_caption_fit.py` passes on the stress set.
+
+The region change does not move a pixel: the layouts do not read `captionRegions`, only the
+measurement harness does, and both films hash identically before and after it.

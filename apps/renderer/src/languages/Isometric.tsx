@@ -84,7 +84,9 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
     const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
     return Math.min(lowest, centre.y + point.y);
   }, Number.POSITIVE_INFINITY);
-  const labelBand = topOfRow - 96;
+  // A taller label ladder above the tallest block: 96 px put the lowest labels on the block
+  // faces, and 54 px between levels was tighter than the label's own line box.
+  const labelBand = topOfRow - 190;
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -171,7 +173,9 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           // A block in the front row labels below its foot, otherwise the label lands on the face of
           // the block behind it. Back-row blocks label above the top face.
           const labelBelow = false;
-          const labelY = labelBand - (index % 2 === 0 ? 0 : 54);
+          // Three baselines, not two: with five stations the alternating pair put neighbours'
+          // labels on the same line and they collided. Three levels separate every neighbour.
+          const labelY = labelBand - (index % 3) * 70;
           const leaderFrom = anchor.y;
           const leaderTo = labelY + 16;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
@@ -263,7 +267,9 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
               position: "absolute",
               left: 84,
               right: 84,
-              bottom: 470,
+              // Below the plot: at 470 the closing caption drew over the block faces in the
+              // later frames. 160 puts it under the diagram's measured bottom with clearance.
+              bottom: 160,
               opacity: reveal,
               fontFamily: fontFor("iso-infographic", line),
               fontSize: 44,
