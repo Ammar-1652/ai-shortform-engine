@@ -2227,3 +2227,21 @@ frames, MP4 sha256 `1a27df423998...`.
 The swiss red accent bars sit 24 px inside the frame edge (x 1032-1055) in both content sets and
 have no ink within 12 px: they are a drawn element of the layout, not a clipped one, and are left
 as designed.
+
+## 10.14 The swiss statement rows sliced their last line
+
+The spacing set's statements are longer than the GPS captions: three lines instead of one or two.
+In the swiss layout each statement occupied a single grid row of about 130 px inside a container
+with `overflow: hidden`, so the last line's descenders were cut by the rule below. The contact
+sheet showed it plainly at frame 175, where "الخمس." and "مع الحشو." lost their lower strokes.
+
+Fix: each statement takes two grid rows, so the container has the height the text needs. The type
+size was not reduced; a silent shrink to fit a fixed row is the defect this ledger keeps recording,
+not the fix for it. After the change, frame 175 of the spacing film shows all three statements with
+their final words complete, and the third statement's ink ends at y 1738 against a paper bottom at
+y 1848. The GPS film was re-rendered and re-checked the same way, since its statements moved down
+with the wider rows.
+
+Receipts re-issued for both: GPS swiss `76a06f0e` at 182 frames, MP4 sha256 `5ee59337c298...`;
+spacing swiss `e82abf71` at 182 frames, MP4 sha256 `9f9cc2da1f26...`. Contact sheets for both are
+under `docs/operations/assets/round39/`, regenerated from the new renders.

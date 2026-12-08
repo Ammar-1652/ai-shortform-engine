@@ -123,7 +123,11 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
 
       {/* Statements as caption rows: a hairline above, small note type, each word revealed on its beat. */}
       {scene.statements.map((statement, index) => {
-        const row = cell(grid, 0, 6 + index, 6, 1);
+        // Two grid rows per statement. One row held the GPS captions, which are one or two lines,
+        // but the spacing captions run to three and the container's overflow:hidden sliced their
+        // last line against the rule below. The rows are given the height the text needs instead of
+        // shrinking the type to fit a fixed one.
+        const row = cell(grid, 0, 6 + index * 2, 6, 2);
         const start = index * beatFrames;
         const reveal = snap(progress(frame, start, 12));
         if (reveal <= 0) return null;
