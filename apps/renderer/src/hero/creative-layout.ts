@@ -429,3 +429,75 @@ export function resolveMeaningfulBox(
   }
   throw new CaptionCollisionError("no position clears the caption lane inside the safe area");
 }
+
+/**
+ * Version of the text-stack treatment whose geometry a measurement belongs to.
+ * Bump it whenever the layout maths or the DOM structure that a measured block
+ * depends on changes, so a measurement from the older build cannot be reused.
+ */
+export const TEXT_STACK_COMPONENT_VERSION = "text-stack-3d-v2";
+
+export type TextStackMeasurementInputs = {
+  text: string;
+  fontFamily: string;
+  fontsReady: boolean;
+  language: string;
+  direction: "ltr" | "rtl";
+  contentWidth: number;
+  contentHeight: number;
+  depthPx: number;
+  layerCount: number;
+  perspectivePermille: number;
+  rotationXDeg: number;
+  rotationYDeg: number;
+  maxFontPx: number;
+};
+
+/**
+ * Identity of everything a browser measurement of the stack depends on.
+ *
+ * A measured block is only meaningful for the exact text, face, readiness,
+ * direction, box, depth, perspective, rotation and size it was taken with. Two
+ * mounted stacks with different identities must never share a measurement, and a
+ * measurement taken before the face loaded must not be reused after it did.
+ */
+export function textStackMeasurementIdentity(input: TextStackMeasurementInputs): string {
+  const text = input.text.replace(/\s+/g, " ").trim();
+  const fontFamily = input.fontFamily.trim().toLowerCase();
+  if (text.length === 0) throw new CreativeLayoutError("text stack measurement needs actual text");
+  if (fontFamily.length === 0) throw new CreativeLayoutError("text stack measurement needs a font identity");
+  if (input.direction !== "ltr" && input.direction !== "rtl") {
+    throw new CreativeLayoutError(`text stack direction must be ltr or rtl, got ${input.direction}`);
+  }
+  const fields = [
+    TEXT_STACK_COMPONENT_VERSION,
+    text,
+    fontFamily,
+    input.fontsReady ? "ready" : "pending",
+    input.language.trim().toLowerCase(),
+    input.direction,
+    input.contentWidth,
+    input.contentHeight,
+    input.depthPx,
+    input.layerCount,
+    input.perspectivePermille,
+    input.rotationXDeg,
+    input.rotationYDeg,
+    input.maxFontPx,
+  ];
+  const payload = fields.join("\u0001");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < payload.length; index += 1) {
+    hash ^= payload.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `${TEXT_STACK_COMPONENT_VERSION}-${hash.toString(16).padStart(8, "0")}`;
+}
+
+/** True when a recorded measurement was taken for the identity the component now has. */
+export function textStackMeasurementIsCurrent(
+  recorded: { identity: string } | undefined,
+  current: string,
+): boolean {
+  return recorded !== undefined && recorded.identity === current;
+}
