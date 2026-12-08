@@ -1,0 +1,170 @@
+/**
+ * Swiss Motion Graphics: modular grid, flush-left type, flat bars, one signal colour,
+ * entrances by clip-reveal that land on the beat, nothing bounces.
+ */
+
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+
+import { cell, makeGrid, progress, snap, type Scene } from "./scene.js";
+import { fontFor, tokens } from "./tokens.js";
+
+export type SwissMotionProps = {
+  scene: Scene;
+  /** Frames between statement landings, in the film's own tempo. */
+  beatFrames?: number;
+  /** Show the construction grid, as the upstream grammar does while building. */
+  showGrid?: boolean;
+};
+
+export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMotionProps) {
+  const frame = useCurrentFrame();
+  const t = tokens("swiss-motion");
+  const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 6, rows: 12, margin: 72, gutter: 20 });
+
+  // The signal colour is allowed on exactly one element: the rule counter bar.
+  const activeIndex = Math.min(scene.statements.length - 1, Math.floor(frame / beatFrames));
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
+      {/* Paper: the artifact page, inset by one margin from the frame edge. */}
+      <div
+        style={{
+          position: "absolute",
+          left: grid.left,
+          top: grid.top,
+          width: grid.width,
+          height: grid.height,
+          backgroundColor: t.surfaces[1],
+        }}
+      />
+
+      {showGrid
+        ? Array.from({ length: grid.columns + 1 }, (_, index) => {
+            const columnWidth = (grid.width - grid.gutter * (grid.columns - 1)) / grid.columns;
+            const x = grid.left + index * (columnWidth + grid.gutter) - (index === grid.columns ? grid.gutter : 0);
+            return (
+              <div
+                key={`column-${index}`}
+                style={{
+                  position: "absolute",
+                  left: x,
+                  top: grid.top,
+                  width: t.stroke.hair,
+                  height: grid.height,
+                  backgroundColor: t.quiet,
+                  opacity: 0.28,
+                }}
+              />
+            );
+          })
+        : null}
+
+      {/* Giant numeral: the rule number, optically flush left in the first cell block. */}
+      <div
+        style={{
+          position: "absolute",
+          left: grid.left,
+          top: grid.top + 24,
+          fontFamily: fontFor("swiss-motion", "01"),
+          fontSize: t.type.display,
+          lineHeight: 0.84,
+          fontWeight: 700,
+          letterSpacing: "-0.04em",
+          color: t.ink,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {String(activeIndex + 1).padStart(2, "0")}
+      </div>
+
+      {/* Headline: flush left, ragged right, clip-revealed from below the baseline. */}
+      {(() => {
+        const reveal = snap(progress(frame, 0, 18));
+        const headline = cell(grid, 0, 4, 6, 2);
+        return (
+          <div
+            style={{
+              position: "absolute",
+              left: headline.x,
+              top: headline.y,
+              width: headline.width,
+              height: headline.height,
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                transform: `translateY(${(1 - reveal) * 100}%)`,
+                fontFamily: fontFor("swiss-motion", scene.title),
+                fontSize: t.type.headline,
+                lineHeight: 1.02,
+                fontWeight: 700,
+                letterSpacing: "-0.02em",
+                color: t.ink,
+                textAlign: /[\u0600-\u06FF]/.test(scene.title) ? "right" : "left",
+                direction: /[\u0600-\u06FF]/.test(scene.title) ? "rtl" : "ltr",
+              }}
+            >
+              {scene.title}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Statements as caption rows: a hairline above, small note type, each word revealed on its beat. */}
+      {scene.statements.map((statement, index) => {
+        const row = cell(grid, 0, 6 + index, 6, 1);
+        const start = index * beatFrames;
+        const reveal = snap(progress(frame, start, 12));
+        if (reveal <= 0) return null;
+        const rtl = /[\u0600-\u06FF]/.test(statement);
+        return (
+          <div
+            key={`statement-${index}`}
+            style={{
+              position: "absolute",
+              left: row.x,
+              top: row.y,
+              width: row.width,
+              borderTop: `${t.stroke.rule}px solid ${index === activeIndex ? t.ink : t.quiet}`,
+              paddingTop: 14,
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                transform: `translateY(${(1 - reveal) * 60}%)`,
+                opacity: reveal,
+                fontFamily: fontFor("swiss-motion", statement),
+                fontSize: t.type.body,
+                lineHeight: 1.16,
+                fontWeight: index === activeIndex ? 600 : 400,
+                color: index === activeIndex ? t.ink : t.quiet,
+                direction: rtl ? "rtl" : "ltr",
+                textAlign: rtl ? "right" : "left",
+              }}
+            >
+              {statement}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* The one signal-colour element: a counter column in the right margin, clear of every text box. */}
+      {scene.statements.map((_, index) => (
+        <div
+          key={`signal-${index}`}
+          style={{
+            position: "absolute",
+            right: 24,
+            top: grid.top + 8 + index * 34,
+            width: 56,
+            height: 22,
+            backgroundColor: index <= activeIndex ? t.signal : t.quiet,
+            opacity: index <= activeIndex ? 1 : 0.35,
+          }}
+        />
+      ))}
+    </AbsoluteFill>
+  );
+}

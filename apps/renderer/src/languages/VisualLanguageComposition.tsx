@@ -1,0 +1,44 @@
+/** Dispatcher: one composition id, one language per render, no cross-language fallback. */
+
+import { AbsoluteFill } from "remotion";
+
+import { SwissMotion, type SwissMotionProps } from "./SwissMotion.js";
+import type { LanguageId } from "./tokens.js";
+import type { Scene } from "./scene.js";
+
+export type VisualLanguageProps = {
+  language: LanguageId;
+  scene: Scene;
+  beatFrames?: number;
+  showGrid?: boolean;
+};
+
+const IMPLEMENTED: LanguageId[] = ["swiss-motion"];
+
+export function VisualLanguage({ language, scene, beatFrames, showGrid }: VisualLanguageProps) {
+  if (!IMPLEMENTED.includes(language)) {
+    // Loud rather than a silent fallback: a language that is not built must not render
+    // as some other language's layout.
+    throw new Error(`visual language not implemented: ${language}`);
+  }
+  const props: SwissMotionProps = { scene, beatFrames, showGrid };
+  return (
+    <AbsoluteFill>
+      <SwissMotion {...props} />
+    </AbsoluteFill>
+  );
+}
+
+export const DEFAULT_SCENE: Scene = {
+  title: "Five rules for a poster",
+  subtitle: "Swiss motion",
+  nodes: [],
+  edges: [],
+  statements: [
+    "One grid. Every element sits on it.",
+    "One typeface. Flush left, ragged right.",
+    "One signal colour, on one element only.",
+    "Movement lands on the beat, never between.",
+    "خمس قواعد، وواحدة فقط تُكسر",
+  ],
+};

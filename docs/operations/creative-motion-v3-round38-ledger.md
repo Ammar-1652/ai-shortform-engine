@@ -1698,3 +1698,30 @@ commit; and the recipe is admitted by cutting a new knowledge release, per the `
 current one. Shared foundations go in one module used by all six rather than copied six times: semantic nodes and
 edges, deterministic layout, path drawing with progress, typographic scale, isometric projection, and visual-language
 tokens (palette, type, stroke weights).
+
+### 9.1 swiss-motion renders natively: shared foundations plus the first language
+
+Built `apps/renderer/src/languages/`: `tokens.ts` (palette, type scale and stroke weights per language, taken from the
+upstream STYLE.md files), `scene.ts` (semantic nodes and edges, a deterministic grid with `cell()`, isometric
+projection, `progress()`, the Swiss `snap()` ease as cubic-bezier(.7,0,.2,1), and segment drawing helpers),
+`SwissMotion.tsx`, `VisualLanguageComposition.tsx` (a dispatcher that throws for a language it does not implement rather
+than silently rendering another language's layout), and `scripts/render-visual-language.mjs`, which bundles the renderer
+once and renders stills through the `VisualLanguage` composition.
+
+Rendered, 08:59:xx-09:03 EET: `node scripts/render-visual-language.mjs /tmp/vl/swiss-props.json /tmp/vl/out2
+/opt/google/chrome/google-chrome 5 30 110` produced three 1080x1920 stills in 20.0 s. The scene is mixed-language on
+purpose: an Arabic headline ("خمس قواعد لملصق"), four English rules, and an Arabic fifth rule, so the Arabic stack and
+the mixed-direction layout are exercised in the same frame.
+
+Two defects were found by looking at the pixels, not by reading the code, and fixed before this entry:
+- the signal-colour counter bar was drawn from the paper's bottom edge and landed on top of a statement row, obscuring
+  text; it is now a five-bar counter column in the right margin, clear of every text box;
+- the paper stopped at 72% of the grid height, so the last two statements sat on the grey page instead of the paper, and
+  the Arabic headline was flush left inside its box. Paper now covers the full grid and RTL headlines align right.
+
+Verified after the fix: `npx tsc --noEmit` clean at 09:03:31 EET, `npx vitest run` in `apps/renderer` 21 files and 115
+tests passed at 09:03:36 EET, and the stills at frames 5, 30 and 110 inspected directly.
+
+What this is not: swiss-motion is rendered standalone through its own composition. It has no recipe, no release
+membership and no production route yet, so nothing here claims the production hero path can select it. The other five
+languages are not implemented, and the dispatcher refuses them by name.
