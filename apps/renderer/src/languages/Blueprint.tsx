@@ -220,6 +220,13 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             // Two plates in one column are joined by a run down the side of the column, not between
             // them: the label band under the upper plate spans its full width, so any gutter inside
             // that width puts the vertical run through the words.
+            // A last-row plate has no row gap under it: dropping the cross-run below its callout
+            // left the band (1460 in a band that ends at 1440, heat-pump blueprint, frame 58,
+            // rep241). The run takes its y from the row the plate is in, so a middle-row plate
+            // drops below its callout and a last-row plate goes up through the gap above its row.
+            const bandBottom = sheet.top + 72 + sheet.height - 82;
+            const idealCross = fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20;
+            const crossY = idealCross > bandBottom - 40 ? fromPlate.y - 60 : idealCross;
             const sameColumn = Math.abs(fromPlate.x - toPlate.x) < 2;
             const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
             // The gutter clears the plates' label boxes, which are wider than the plates' edges:
@@ -243,8 +250,8 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                     // ink at x 525. Dropping at the edge itself clears both plates and both label
                     // bands, and the cross-run stays below them.
                     [goesRight ? aRight : fromPlate.x, midA],
-                    [goesRight ? aRight + 20 : fromPlate.x, fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20],
-                    [goesRight ? toPlate.x : bRight + 20, fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20],
+                    [goesRight ? aRight + 20 : fromPlate.x, crossY],
+                    [goesRight ? toPlate.x : bRight + 20, crossY],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
