@@ -2728,3 +2728,18 @@ Evidence, 16:40 to 16:41 EET:
 
 Still open in this section: pictogram-motion (hardcoded umbrella, bus and rain) and the other four
 languages. The pictogram repair is next.
+
+## 11.9 The vocabulary's drawing surface
+
+`apps/renderer/src/vocabulary/Primitives.tsx` maps a vocabulary presentation (primitives in a 0..100
+box) onto the frame: circles, rects, lines, paths and label slots become one SVG, with ink, accent,
+stroke width and opacity passed in. A language draws an archetype by asking the vocabulary for its
+presentation and handing the primitives here, so the same object in a pictogram, a schematic or a line
+drawing comes from one definition.
+
+Tests, 16:43 EET: `npx vitest run src/vocabulary/Primitives.test.ts` -> 2 passed (every archetype in
+every style renders SVG shapes without throwing; a label slot appears only when a label is supplied).
+The test is `.ts` with `createElement` because this renderer's vitest include pattern is
+`src/**/*.test.ts` only.
+
+This is the surface the pictogram repair draws on; the pictogram itself is next.
