@@ -196,6 +196,9 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const [fitFontPx, setFitFontPx] = useState(maxFontPx);
   const [measuredBlock, setMeasuredBlock] = useState<{ width: number; height: number } | undefined>(undefined);
   const measureRef = useRef<HTMLDivElement | null>(null);
+  // The measurement box belongs to this instance. A document-wide selector would let two
+  // mounted stacks read one another's dimensions.
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const [measureHandle] = useState(() => delayRender("measuring the dimensional text stack"));
   // The block is measured in the browser and the font shrinks until the real
   // block fits the content box, then the resolver is given that measurement.
@@ -204,7 +207,7 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   // lines does not scale linearly with the font size.
   useLayoutEffect(() => {
     const element = measureRef.current;
-    const box = document.querySelector("[data-text-stack-box]");
+    const box = boxRef.current;
     if (element && box) {
       const availWidth = Number(box.getAttribute("data-avail-w") ?? 0);
       const availHeight = Number(box.getAttribute("data-avail-h") ?? 0);
@@ -294,7 +297,7 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
         whiteSpace: "pre-wrap",
       }}
     >{value}</div>
-    <div data-text-stack-box="" data-avail-w={stackLayout.contentWidth} data-avail-h={stackLayout.contentHeight} style={{ position: "absolute", left: stackLayout.contentLeft, top: stackLayout.contentTop, width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+    <div ref={boxRef} data-text-stack-box="" data-avail-w={stackLayout.contentWidth} data-avail-h={stackLayout.contentHeight} style={{ position: "absolute", left: stackLayout.contentLeft, top: stackLayout.contentTop, width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
       {Array.from({ length: layers }, (_, index) => {
         const layer = layers - index;
         return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;

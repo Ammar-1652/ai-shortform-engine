@@ -19,6 +19,12 @@ const motionGraphic = readFileSync(resolve(dirname(fileURLToPath(import.meta.url
 const creativeMotion = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "CreativeMotion.tsx"), "utf8");
 
 describe("advanced hero composition", () => {
+  it("measures the dimensional stack through its own element", () => {
+    expect(creativeMotion).not.toContain('document.querySelector("[data-text-stack-box]")');
+    expect(creativeMotion).toContain("const box = boxRef.current;");
+    expect(creativeMotion).toContain("ref={boxRef} data-text-stack-box=");
+  });
+
   it("draws every active diagram instead of taking the first", () => {
     expect(source).toContain("const diagrams = (input.diagrams ?? []).filter((item) => active(frame, item.interval));");
     expect(source).not.toContain("(input.diagrams ?? []).find(");
