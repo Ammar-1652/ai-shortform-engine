@@ -2938,3 +2938,19 @@ Measured this run, every frame, all six languages on both stems (reports at /tmp
 - whiteboard: GPS 182/182, 76, 0 (18:03) | spacing 182/182, 76, 0 (18:04)
 Those twelve films were rendered from the props built at 17:48 (gps14-*/sp14-*), which predate the
 digest field; the scenes are identical to the ones the guard now checks.
+
+## 11.17 - section 6 rights check on the pinned upstream
+
+Lemo-Opuscar at 439b98af08b04400f8fd8a8dd19cd773c0c96532, pulled as a codeload tarball (120 MB) so
+the revision is fixed by the archive path. LICENSE plus REUSE.toml read; nothing adopted or copied.
+
+Code is MIT. Across the 49 rules: MIT, ISC, CC-BY-4.0/3.0/2.0, CC0-1.0, OFL-1.1 (fonts), and two
+bespoke refs (LicenseRef-PublicDomain, LicenseRef-ThirdPartyMarks). Two areas are not simply reusable:
+- CC-BY-NC-4.0 on documentation and demo prompts ("**.md", "styles/*/demo/prompts/**"), including
+  styles/memphis-diorama/**.md (2026 EianLu) and styles/crayon-world/**.md (2026 2nd1st). Not copied.
+- ODbL-1.0 on styles/map-explainer/demo/index.html ("MIT AND ODbL-1.0", OpenStreetMap contributors).
+  Share-alike attaches to the database; not copied.
+
+Still open: whether their drawing engines and geometric utilities beat ours, with file-level
+provenance for anything adopted, and the licence of Opus Motion Library at
+7bde15aa904671fb0a1a06c2d88e7012dbab2069.
