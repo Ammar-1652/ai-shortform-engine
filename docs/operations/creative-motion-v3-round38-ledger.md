@@ -1326,3 +1326,26 @@ The refusal path also has direct evidence from this fixture. The first attempt u
 failed with "text stack cannot honour its declared box: the line only fits at 46 px, 48 px is the floor for a
 105 px declared size; widen the box or shorten the text" (render log under run f01ad600). The plan had passed
 pre-authorization; the browser measurement refused it rather than drawing 46 px.
+
+### 4.4 Arabic and the maximum admitted configuration
+
+Arabic stack, render 53e08705 (67.1 s, decoded 07:20:23), language `ar`, declared box 48,600 at 984x420:
+painted ink bbox (158,724)-(960,884), frames 15-34, nothing at 10-14 or 35+, inside the declared rectangle on
+all four sides.
+
+The maximum admitted configuration is a finding, not a pass. The schema admits depth up to 80 px, 8 layers,
+perspective 1400 permille and rotation ±20 degrees, but the box the platform lane allows cannot hold them:
+
+| configuration | side that refuses | measurement |
+| --- | --- | --- |
+| depth 80, layers 8, perspective 1400, rotation ±20, 984x420 | planner | occupied -159-1779, lane 270-1320 |
+| depth 40, same rest | planner | occupied 161-1459, lane 270-1320 |
+| depth 20, same rest | renderer | needs 405x615 px of room inside a 984x420 px box |
+| depth 20, rotation ±10 | renderer | needs 375x449 px of room inside a 984x420 px box |
+| depth 20, rotation ±10, box 984x480 at y 560 | renderer | 36 characters need 1 line at 24 px, taller than the 23 px the box leaves |
+
+So the largest configuration both sides accept is the reviewed one (depth 18, 4 layers, rotation 8 at 984x420),
+which has painted-bounds evidence above. Anything above it is refused with numbers by one side or the other.
+This is where the brief and the implementation disagree: 4.4 asks to verify the maximum admitted configuration,
+and the schema's maximum is not placeable inside the caption-safe lane at any box height I could find, so it
+cannot be rendered and verified as painted output. That is stated rather than worked around.

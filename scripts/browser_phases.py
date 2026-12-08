@@ -56,6 +56,7 @@ NO_BROLL_CASES = {
     "text_stack_3d",
     "text_stack_two",
     "text_stack_pair",
+    "text_stack_max",
 }
 
 
@@ -155,10 +156,11 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
         "broll-1",
         "sfx-1",
         "text_stack_3d"
-        if case in {"text_stack_two", "text_stack_pair"}
+        if case in {"text_stack_two", "text_stack_pair", "text_stack_max"}
         else ("sticky_grid" if card_assets else case),
         card_assets=card_assets,
         second_stack=case in {"text_stack_two", "text_stack_pair"},
+        max_stack=case == "text_stack_max",
     )
     _persist_generic_speech_review(fixture, candidate_id)
     plan = plan_advanced_candidate(
