@@ -1110,7 +1110,10 @@ Cases run through the phase runner so far, each phase its own command:
 | text_stack_3d | 6.0 s | 86.0 s, set `002ec707` | 11 frames | honoured |
 | kinetic_typography | 3.0 s | 66.7 s, set `2afec7a3` | 12 frames | honoured |
 | mask_reveal | 3.0 s | 70.6 s, set `c69a13b9` | 12 frames | honoured |
+| sticky_grid | 3.0 s | 73.1 s, set `4e6a3bfa` | 12 frames | honoured |
+| image_reveal | 3.0 s | 69.9 s, set `b49f729c` | 12 frames | honoured |
+| arabic-kinetic (ar, RTL) | 3.0 s | 66.1 s, set `960ec1c1` | 12 frames | honoured |
 
 "Honoured" means ink inside the declared graphic box on the sampled frames inside the half-open interval and none
-outside it. The runner uses the Chrome test's own phrase (`_PHRASE`) and the same fixtures, so a case here is the
+outside it. The runner uses the Chrome test's own phrases (`_PHRASE`, `_ARABIC_PHRASE`) and the same fixtures, so a case here is the
 same authorization the test drives.

@@ -59,7 +59,7 @@ def _write_state(root: Path, state: dict[str, str]) -> None:
     (root / "state.json").write_text(json.dumps(state, indent=2))
 
 
-def prepare(root: Path, case: str) -> int:
+def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -> int:
     """Preparation phase: the authorized stack, plan and evidence, no rendering."""
     root.mkdir(parents=True, exist_ok=True)
     media = root / "media"
@@ -73,14 +73,14 @@ def prepare(root: Path, case: str) -> int:
         _marker_video(broll)
         _audio(speech, "flac", duration=1.2)
         _audio(effect, "wav")
-    spoken = segment(0, 0, 1_200_000, PHRASE)
+    spoken = segment(0, 0, 1_200_000, phrase)
     fixture = ready_stack(
         root / "stack",
         segments=[spoken],
         duration_us=3_000_000,
         proxy_bytes=source.read_bytes(),
         asr_bytes=speech.read_bytes(),
-        language="en",
+        language=language,
     )
     mine(fixture, profile=short_profile())
     render(fixture, FakeRoughRenderBackend())
@@ -102,8 +102,8 @@ def prepare(root: Path, case: str) -> int:
         notes="",
     )
     aligner = CountingAligner()
-    aligner.language_code = "en"
-    aligner.locale = "en-US"
+    aligner.language_code = language
+    aligner.locale = language if language == "ar" else "en-US"
     _hero(fixture, FakeHeroRenderBackend(), aligner)
     hero = review_board(fixture.database, SOURCE_ID, fixture.work)["hero"]
     record_hero_decision(
@@ -129,6 +129,7 @@ def prepare(root: Path, case: str) -> int:
     )
     state = {
         "case": case,
+        "language": language,
         "database": str(fixture.database.path),
         "work": str(fixture.work),
         "candidate_id": candidate_id,
@@ -247,9 +248,11 @@ def main() -> int:
     parser.add_argument("phase", choices=["prepare", "render", "diagnose", "compare"])
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--case", default="text_stack_3d")
+    parser.add_argument("--language", default="en")
+    parser.add_argument("--phrase", default=PHRASE)
     args = parser.parse_args()
     if args.phase == "prepare":
-        return prepare(args.root, args.case)
+        return prepare(args.root, args.case, args.language, args.phrase)
     if args.phase == "render":
         return render_phase(args.root)
     if args.phase == "diagnose":
