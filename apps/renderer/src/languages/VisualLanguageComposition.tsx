@@ -7,6 +7,7 @@ import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
 import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
+import { Pictogram, type PictogramProps } from "./Pictogram.js";
 import type { LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
@@ -23,6 +24,7 @@ const IMPLEMENTED: LanguageId[] = [
   "iso-infographic",
   "dark-keynote",
   "blueprint",
+  "pictogram-motion",
 ];
 
 export function VisualLanguage({ language, scene, beatFrames, showGrid }: VisualLanguageProps) {
@@ -30,6 +32,14 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid }: Visual
     // Loud rather than a silent fallback: a language that is not built must not render
     // as some other language's layout.
     throw new Error(`visual language not implemented: ${language}`);
+  }
+  if (language === "pictogram-motion") {
+    const pictogramProps: PictogramProps = { scene, beatFrames };
+    return (
+      <AbsoluteFill>
+        <Pictogram {...pictogramProps} />
+      </AbsoluteFill>
+    );
   }
   if (language === "blueprint") {
     const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames };

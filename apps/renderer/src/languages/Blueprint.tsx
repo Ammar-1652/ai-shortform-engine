@@ -19,11 +19,11 @@ type Shape =
 
 /** The drawing: a machine section, in drafting coordinates on a 1080x1920 sheet. */
 const SHAPES: Shape[] = [
-  { kind: "rect", x: 220, y: 560, w: 640, h: 300, r: 8 },
+  { kind: "rect", x: 220, y: 560, w: 640, h: 300 },
   { kind: "rect", x: 300, y: 640, w: 220, h: 140, r: 6 },
   { kind: "circle", cx: 700, cy: 710, r: 90 },
   { kind: "circle", cx: 700, cy: 710, r: 34 },
-  { kind: "rect", x: 320, y: 880, w: 440, h: 44 },
+  { kind: "rect", x: 320, y: 880, w: 440, h: 44, r: 4 },
   { kind: "rect", x: 380, y: 924, w: 120, h: 150 },
   { kind: "rect", x: 580, y: 924, w: 120, h: 150 },
 ];
@@ -88,6 +88,8 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             <g stroke={t.signal} fill={t.signal} strokeWidth={t.stroke.hair}>
               <line x1={x1} y1={y} x2={ex} y2={y} />
               <line x1={x1} y1={y - 14} x2={x1} y2={y + 14} />
+              <line x1={x1} y1={y + 14} x2={x1} y2={556} opacity={0.8} />
+              <line x1={x2} y1={y + 14} x2={x2} y2={556} opacity={0.8} />
               {p >= 1 ? (
                 <>
                   <polygon points={`${x2},${y} ${x2 - 16},${y - 7} ${x2 - 16},${y + 7}`} />

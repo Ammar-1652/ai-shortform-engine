@@ -1847,3 +1847,24 @@ Rendered: `node scripts/render-visual-language.mjs /tmp/vl/blueprint-props.json 
 
 Not done in blueprint: exploded-assembly motion (parts separating and re-joining), hatching, multi-view projection and
 callout balloons. The drawing is a single section view.
+
+Blueprint, second pass: the outer profile is square (fillets only on the base plate, where the part has them) and the
+640 mm dimension now has witness lines from the dimension line down to the top face at both ends, so it says what it
+measures. Re-rendered and inspected at frame 140.
+
+### 9.6 pictogram-motion renders: the sixth language
+
+`Pictogram.tsx`: cream ground, one square cell grid at 1/6 frame height, flat pictograms with at most two tones each (a
+dark ink bus, a sky-blue rain cloud, a gold sign), a hero umbrella on a sun disc that opens on its beat, and entrances
+that step in on a quantised snap rather than a spring. Text column in ink with the Arabic stack resolved per line, one
+gold rule on the grid line beneath it.
+
+Rendered: `node scripts/render-visual-language.mjs /tmp/vl/pictogram-props.json /tmp/vl/pg1
+/opt/google/chrome/google-chrome 120`, 15.7 s, inspected at frame 120.
+
+Not done in pictogram-motion: the pattern model (cell discs, motifs, fish-scale waves), the figure model, motion blur,
+and the environment masks. The gold rule sits further below the text than intended.
+
+All six languages now render through the `VisualLanguage` composition: swiss-motion, whiteboard, iso-infographic,
+dark-keynote, blueprint, pictogram-motion. None of them has a recipe, release membership or production route yet, which
+is section 10's work.
