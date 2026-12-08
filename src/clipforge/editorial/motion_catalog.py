@@ -34,6 +34,11 @@ RENDERER_COMPONENT_IDS = frozenset(
         "motion-image-expansion-reveal-v1",
         "motion-geometric-mask-reveal-v1",
         "motion-text-stack-3d-v1",
+        "motion-visual-language-pictogram-v1",
+        "motion-visual-language-blueprint-v1",
+        "motion-visual-language-keynote-v1",
+        "motion-visual-language-iso-v1",
+        "motion-visual-language-whiteboard-v1",
         "motion-sticky-grid-v1",
         # Round 39 visual languages. Each is a separate component id so a release can admit them
         # one at a time, the same way motion recipes are admitted.

@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "a8f44293323ebcda07f070d2abf77d224f1f259a150bc8a377438b800c0877fd",
+      "content_sha256": "d11b3a500262b5fb72915ebd2b678035ca74bbc278d896864e9ff21f2a89a4fd",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -1582,6 +1582,306 @@
         "Frame-driven Remotion implementation with bounded parameters."
       ],
       "recipe_sha256": "976ccc88e427127b2008652312b153e6324937c7af01d08815e7fc77e262d060"
+    },
+    {
+      "recipe_id": "motion-visual-language-whiteboard-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-whiteboard-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "whiteboard"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "5055f15987b146898ab5afa2a81a3629914d42be507a6b039ccf8cad14fbe465"
+    },
+    {
+      "recipe_id": "motion-visual-language-iso-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-iso-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "iso-infographic"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "055d4448242693e16ac9187dcf82b22923422ad0b09f7e2aea50875cb802e17a"
+    },
+    {
+      "recipe_id": "motion-visual-language-keynote-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-keynote-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "dark-keynote"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "24d0c1aee8f08f5ca73795ecd33ea32f3d8a8e70a0fb2dd7331643be3495a123"
+    },
+    {
+      "recipe_id": "motion-visual-language-blueprint-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-blueprint-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "blueprint"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "4d3b6e807bd1d4cf1d718032b515e60031d8223e0136321c3f4710889c7736ee"
+    },
+    {
+      "recipe_id": "motion-visual-language-pictogram-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-pictogram-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "pictogram-motion"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "974f79317c981da64430fc82c78a3497695c77bd2cb883c48999080961c57db6"
     }
   ]
 }

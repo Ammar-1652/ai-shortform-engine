@@ -74,7 +74,7 @@ def _event(**overrides: object) -> MotionGraphicEvent:
 
 def test_motionforge_recipes_are_admitted_and_bound_to_local_components() -> None:
     catalog = MotionCatalog.load()
-    assert len(catalog.document.recipes) == 27
+    assert len(catalog.document.recipes) == 32
     assert catalog.find("motion-kinetic-typography-v1").component_id == "motion-kinetic-typography-v1"
     assert catalog.find("motion-image-expansion-reveal-v1").fallback_component_id == (
         "motion-geometric-mask-reveal-v1"
@@ -84,6 +84,16 @@ def test_motionforge_recipes_are_admitted_and_bound_to_local_components() -> Non
     visual_language = catalog.find("motion-visual-language-swiss-v1")
     assert visual_language.component_id == "motion-visual-language-swiss-v1"
     assert visual_language.purposes == ["concept"]
+    for short, language in (
+        ("whiteboard", "whiteboard"),
+        ("iso", "iso-infographic"),
+        ("keynote", "dark-keynote"),
+        ("blueprint", "blueprint"),
+        ("pictogram", "pictogram-motion"),
+    ):
+        recipe = catalog.find(f"motion-visual-language-{short}-v1")
+        assert recipe.component_id == f"motion-visual-language-{short}-v1"
+        assert [p.default_value for p in recipe.parameters if p.name == "visual_language"] == [language]
     assert catalog.find("motion-sticky-grid-v1").required_inputs == [
         "source_evidence_ids",
         "output_interval",
