@@ -1812,3 +1812,18 @@ Iso, final pass: the frame now reads as one page instead of three islands. Label
 Scale is 88 px per unit with the origin at x 220, which puts the far corner of the last block at x 1073.6 inside the 1080
 frame; the earlier 320 origin clipped it at 1112.6. Vertical rhythm: title at 150, label band at ~460, blocks 500-980,
 closing statement at ~1090.
+
+### 9.4 dark-keynote renders: stage, window grid, cursor that tidies
+
+`Keynote.tsx` builds the upstream grammar's stage (near-black base with a radial lift, one cool glow, a 48 px hairline
+grid at 3%/6%), original rounded windows with a title bar, a mono filename and skeleton rows, one luminous accent
+(`#B7F34A`) on the subject window and the closing statement, and a cursor that travels in and clicks at frame 60, after
+which every window snaps from a scattered arrangement into a 3x2 grid using the shared `snap()` ease.
+
+Three defects found by inspecting the pixels and fixed: the widened windows overlapped their neighbours (296 px wide at
+a 304 px pitch), the cursor sat on the seam between two windows instead of inside the subject window, and the closing
+statement was 660 px below the grid. Re-rendered at frame 120 and inspected: no overlap, cursor inside Tidy, statement
+at y ~1260.
+
+Not done in this language: the 2.5D camera (`s = 1/(1/zoom − z)`), strip-rendered rotation, light-as-reveal masking,
+notification cards, and the problem colour. The lower third is stage rather than content.

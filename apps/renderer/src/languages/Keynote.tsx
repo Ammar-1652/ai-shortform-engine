@@ -43,7 +43,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
   ];
 
   const cursorFrom = { x: 820, y: 1420 };
-  const cursorTo = { x: 400, y: 636 };
+  const cursorTo = { x: 330, y: 640 };
 
   return (
     <AbsoluteFill style={{ backgroundColor: stage }}>
@@ -111,7 +111,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: x,
               top: y,
-              width: 340,
+              width: 296,
               height: 250,
               borderRadius: t.radius,
               backgroundColor: surface,
@@ -207,7 +207,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: 96,
               right: 96,
-              bottom: 300,
+              bottom: 640,
               opacity: reveal,
               fontFamily: fontFor("dark-keynote", line),
               fontSize: 40,
