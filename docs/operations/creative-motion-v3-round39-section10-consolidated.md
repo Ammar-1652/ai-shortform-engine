@@ -39,27 +39,32 @@ frames, scene, declared caption regions) -> Remotion render -> caption fit measu
 browser -> render authorization. The authorization refuses a film whose caption report is for
 another language or shows a caption outside its declared region.
 
+What the Round 39 caption check actually establishes: the browser measurement sampled two frames per
+film, the middle frame and the last one. An empty violations array therefore means those two frames
+were clean, not that the film was. Round 40 section 9 replaced the sample with full-frame coverage
+and made coverage part of the evidence; the re-measurement in 10.11 is what that found.
+
 ## 10.3 GPS set: receipts
 
 | language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| swiss-motion | `142e6335-9a94-46a4-b5b9-ccfc49463738` | `direction-film-swiss-final9` | 182 / 182 | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | yes | clean, required | `5adabbcc2b992b2fc83e131c632ac9f2...` | all three statements (a caption row each) |
-| whiteboard | `7c4b6472-e384-473b-a687-98b8db1d052b` | `direction-film-whiteboard-final11` | 182 / 182 | `8a8f8dc5b209ceb6eb2ebc68f78c2200ecb1aa9085a1fb02f717c88d98294c21` | yes | clean, required | `69c071692c4b2a82028c7fd2c9d6d79e...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `02a95241-43be-4c6e-b1c6-b7e47b244f17` | `direction-film-iso-final17` | 182 / 182 | `1aa23277ae5e3c4b78938c9b4375fc99a108a42bf730814e7b3e3f93f4e83b84` | yes | clean, required | `12b151a79dfaae2bcb43063057bbaa22...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `268e77fc-6785-45e5-8624-27b45a07b34d` | `direction-film-keynote-final21` | 182 / 182 | `c36a8c6312c2679ee0eff0fa013a5b9aef16590679aea37e6748f17afdc87954` | yes | clean, required | `85233f63707023899a356ac06ad3b2c5...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `510c8859-8135-457f-8ee7-cd026eb80c29` | `direction-film-blueprint-final19` | 182 / 182 | `140fa9e6121907ce612d87368d76b0606273689b4627ab5f82ab04bb22d05217` | yes | clean, required | `b9dc65f18b47688822e5a18b23cddd65...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `0a7099ce-fe49-4f2f-a341-f4b40a9dd70d` | `direction-film-pictogram-final10` | 182 / 182 | `73cf0685c17be3afbeeb0c2549b2b04838f8aa893f8de7a8d1e5e8ac063456fc` | yes | clean, required | `da29534467186c1945df72319861610f...` | statement 1 of 3 (`statements[0]`) |
+| swiss-motion | `142e6335-9a94-46a4-b5b9-ccfc49463738` | `direction-film-swiss-final9` | 182 / 182 | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `5adabbcc2b992b2fc83e131c632ac9f2...` | all three statements (a caption row each) |
+| whiteboard | `7c4b6472-e384-473b-a687-98b8db1d052b` | `direction-film-whiteboard-final11` | 182 / 182 | `8a8f8dc5b209ceb6eb2ebc68f78c2200ecb1aa9085a1fb02f717c88d98294c21` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `69c071692c4b2a82028c7fd2c9d6d79e...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `02a95241-43be-4c6e-b1c6-b7e47b244f17` | `direction-film-iso-final17` | 182 / 182 | `1aa23277ae5e3c4b78938c9b4375fc99a108a42bf730814e7b3e3f93f4e83b84` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `12b151a79dfaae2bcb43063057bbaa22...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `268e77fc-6785-45e5-8624-27b45a07b34d` | `direction-film-keynote-final21` | 182 / 182 | `c36a8c6312c2679ee0eff0fa013a5b9aef16590679aea37e6748f17afdc87954` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `85233f63707023899a356ac06ad3b2c5...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `510c8859-8135-457f-8ee7-cd026eb80c29` | `direction-film-blueprint-final19` | 182 / 182 | `140fa9e6121907ce612d87368d76b0606273689b4627ab5f82ab04bb22d05217` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `b9dc65f18b47688822e5a18b23cddd65...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `0a7099ce-fe49-4f2f-a341-f4b40a9dd70d` | `direction-film-pictogram-final10` | 182 / 182 | `73cf0685c17be3afbeeb0c2549b2b04838f8aa893f8de7a8d1e5e8ac063456fc` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `da29534467186c1945df72319861610f...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.4 Spacing set: receipts
 
 | language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| swiss-motion | `72a66856-3c26-40e8-b57e-2f98c26d12f9` | `direction-film-swiss-spacing-6` | 182 / 182 | `3e04f613cc4467e41631a5af6cb9c6961f84ebfd7634faab83e405184aa1f498` | yes | clean, required | `520d3b60c6d39bce0843a127f1729f6a...` | all three statements (a caption row each) |
-| whiteboard | `7fec4910-ed93-43ec-a97a-ba4cde6da73e` | `direction-film-whiteboard-spacing-9` | 182 / 182 | `53492cc47915d4cc4ccd418aef2a55db814fff1928a5e72006024d5676344975` | yes | clean, required | `c0adb9ecf7751a6d4d579cb139521797...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `7f228166-bc4b-41e2-83a4-da9e0af78d55` | `direction-film-iso-spacing-15` | 182 / 182 | `8b481ccecb78ec49b3e781df3814f58c4fde403f43a5d9c489213f2ef43b3eb5` | yes | clean, required | `90cd3464482c989674980c9e07f287d5...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `9f188996-66de-442b-a772-0807ee5e8b7b` | `direction-film-keynote-spacing-18` | 182 / 182 | `84e96cd2e34637184640615508a2eac66d3699195244c3401bd4a9583ed3ccf2` | yes | clean, required | `dc19eb6ff3af663eab4d8e4e3b20ddb5...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `0cab6314-1f7f-4b5e-8397-fae58e537faa` | `direction-film-blueprint-spacing-17` | 182 / 182 | `c3b8f3bcc53c88cd22dbb295f948a411b2d055bacbbf9b6cf0964371cdfa654e` | yes | clean, required | `de21d8dec0b12efdde47559d3884bb6a...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `c3b3c95c-a6fd-4582-9737-a616ae210056` | `direction-film-pictogram-spacing-8` | 182 / 182 | `0a7b7e6aa28f146c2eeebbd1e89462326ba2f6043bb3ee93f8f37b1a6a3800b2` | yes | clean, required | `5f796465d9a5d7d6ea33a8a3c78110ce...` | statement 1 of 3 (`statements[0]`) |
+| swiss-motion | `72a66856-3c26-40e8-b57e-2f98c26d12f9` | `direction-film-swiss-spacing-6` | 182 / 182 | `3e04f613cc4467e41631a5af6cb9c6961f84ebfd7634faab83e405184aa1f498` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `520d3b60c6d39bce0843a127f1729f6a...` | all three statements (a caption row each) |
+| whiteboard | `7fec4910-ed93-43ec-a97a-ba4cde6da73e` | `direction-film-whiteboard-spacing-9` | 182 / 182 | `53492cc47915d4cc4ccd418aef2a55db814fff1928a5e72006024d5676344975` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `c0adb9ecf7751a6d4d579cb139521797...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `7f228166-bc4b-41e2-83a4-da9e0af78d55` | `direction-film-iso-spacing-15` | 182 / 182 | `8b481ccecb78ec49b3e781df3814f58c4fde403f43a5d9c489213f2ef43b3eb5` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `90cd3464482c989674980c9e07f287d5...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `9f188996-66de-442b-a772-0807ee5e8b7b` | `direction-film-keynote-spacing-18` | 182 / 182 | `84e96cd2e34637184640615508a2eac66d3699195244c3401bd4a9583ed3ccf2` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `dc19eb6ff3af663eab4d8e4e3b20ddb5...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `0cab6314-1f7f-4b5e-8397-fae58e537faa` | `direction-film-blueprint-spacing-17` | 182 / 182 | `c3b8f3bcc53c88cd22dbb295f948a411b2d055bacbbf9b6cf0964371cdfa654e` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `de21d8dec0b12efdde47559d3884bb6a...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `c3b3c95c-a6fd-4582-9737-a616ae210056` | `direction-film-pictogram-spacing-8` | 182 / 182 | `0a7b7e6aa28f146c2eeebbd1e89462326ba2f6043bb3ee93f8f37b1a6a3800b2` | yes | two-frame sample (frames 91 and 181), not a caption-clean claim | `5f796465d9a5d7d6ea33a8a3c78110ce...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.5 Coverage is not uniform, and that is the point of this table
 
@@ -163,3 +168,35 @@ The manifest is deliberately careful about what a Round 39 receipt proves. Its a
 records the frame count, width and height that the receipt bound, and says so. It does not claim that
 the authorization caused those bytes. That gap is the first finding in Round 40 section 7 and is being
 closed there, not papered over here.
+
+## 10.11 Full-frame caption re-measurement of the twelve delivered films
+
+Round 40 section 9 changed the measurement from two sampled frames to every frame of the composition
+and made coverage part of the report. Re-measured at 16:19, 16:21 and 16:24 EET with
+`node apps/renderer/scripts/measure-visual-language-captions.mjs PROPS OUT ... [CHROME]`, every film
+182 of 182 frames:
+
+| content set | language | frames | caption measurements | violations |
+| --- | --- | --- | --- | --- |
+| GPS | swiss-motion | 182/182 | 546 | 0 |
+| GPS | whiteboard | 182/182 | 76 | 0 |
+| GPS | iso-infographic | 182/182 | 111 | 0 |
+| GPS | dark-keynote | 182/182 | 103 | 0 |
+| GPS | blueprint | 182/182 | 85 | 0 |
+| GPS | pictogram-motion | 182/182 | 119 | 0 |
+| spacing | swiss-motion | 182/182 | 546 | 72 |
+| spacing | whiteboard | 182/182 | 76 | 0 |
+| spacing | iso-infographic | 182/182 | 111 | 0 |
+| spacing | dark-keynote | 182/182 | 103 | 0 |
+| spacing | blueprint | 182/182 | 85 | 0 |
+| spacing | pictogram-motion | 182/182 | 119 | 0 |
+
+The defect: on the spacing set, swiss-motion draws statement-0, statement-1 and statement-2 outside
+the bottom of their declared caption region on 43 of the film's 182 frames (frames 0 to 42), by up to
+33.3 px, with the text box scrolling 14 px vertically. The two-frame sample looked at frames 91 and
+181 and saw nothing, so the film carries clipped statement captions and its receipt records a clean
+caption report. Eleven of the twelve films are clean on every frame; one is not. Reports:
+`/tmp/params/rep2-{gps,sp}-<language>.json`.
+
+Repairing the swiss statement layout is Round 40 section 5 work. The archive is reissued after that
+repair, not before.

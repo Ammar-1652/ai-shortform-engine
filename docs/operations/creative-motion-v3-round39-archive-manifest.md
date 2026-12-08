@@ -3,6 +3,15 @@
 Twelve films as delivered, each hashed from the file on disk on 2026-12-08 and paired with the
 authorization it carries. Machine-readable twin: `creative-motion-v3-round39-archive-manifest.json`.
 
+What each authorization establishes, stated plainly: it is a dimension-and-frame-count receipt for a
+film that already existed. It was issued after the render in Round 39 and binds the staged direction
+and scene files by hash, the frame count and the encoded artifact. It is not proof that the
+authorization caused these bytes, and it is not a caption-clean claim: the caption check sampled two
+frames of 182 (frames 91 and 181). Re-measured on every frame on 2026-12-08, eleven of the twelve
+films are clean and `spacing-01-swiss-motion.mp4` is not: its three statement captions leave the
+bottom of their declared region on frames 0 to 42, by up to 33.3 px. Section 10.11 of
+`creative-motion-v3-round39-section10-consolidated.md` has the full table and the commands.
+
 | archive file | sha256 | frames | size | fps | audio | authorization | direction |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `gps-01-swiss-motion.mp4` | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | 182 | 1080x1920 | 30/1 | 0 | `142e6335-9a94-46a4-b5b9-ccfc49463738` | `direction-film-swiss-final9` |

@@ -2,7 +2,7 @@
   "id": "creative-motion-v3-round39-archive-manifest",
   "recorded_at": "2026-12-08",
   "what_this_is": "The twelve Round 39 films as delivered, hashed from the files on disk, with the receipt each one carries.",
-  "what_this_is_not": "It is not proof that an authorization caused these bytes. The Round 39 authorization was issued after the render and checked dimensions and frame count only; Round 40 section 7 rebuilds that.",
+  "what_this_is_not": "It is not proof that an authorization caused these bytes. The Round 39 authorization was issued after the render and checked dimensions and frame count only; Round 40 section 7 rebuilds that. It is not proof that these films' captions sit inside their regions: the caption claim rests on a two-frame sample (frames 91 and 181 of 182), and the full-frame re-measurement in section 10.11 of the consolidated document found the spacing swiss-motion film drawing its statements up to 33.3 px outside their declared region on 43 frames.",
   "files": [
     {
       "archive_filename": "gps-01-swiss-motion.mp4",
