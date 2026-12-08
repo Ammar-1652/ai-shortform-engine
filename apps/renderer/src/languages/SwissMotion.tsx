@@ -83,7 +83,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
 
       {/* The masthead's zone: two lines at 96 px from y 600, the tallest title this language
           paints. The band starts below it. */}
-      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 600, width: grid.width, height: 330 }} />
+      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 600, width: grid.width, height: 306 }} />
       {/* Headline: flush left, ragged right, clip-revealed from below the baseline. */}
       {(() => {
         const reveal = snap(progress(frame, 0, 18));
@@ -140,7 +140,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
         // The rows divide the band, matching the regions the props declare: headline zone bottom to
         // the frame's bottom margin, in three equal rows. On the 12-row grid they sat in its bottom
         // half and left the top of their own band empty.
-        const bandTop = 600 + 330;
+        const bandTop = 600 + 306;
         const bandBottom = 1920 - 72;
         const rowH = (bandBottom - bandTop) / 3;
         const row = { x: grid.left, y: bandTop + index * rowH, width: grid.width, height: rowH };
@@ -156,11 +156,12 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               left: row.x,
               top: row.y,
               width: row.width,
-              // The caption clears the rule above it by a real margin rather than 14 px, which is
-              // not a margin at 1080. 44 px plus a three-line spacing caption was 11 px taller than
-              // the row the layout declares for it, so the margin comes down to 32 and the caption
-              // fits its own row instead of overflowing it.
-              paddingTop: 8,
+              // The caption's ink clears the rule above it by the gate's separation floor, which is
+              // this language's cap height: 32 px for the caption type. 32 px of padding measured 29
+              // because the line box sits 3 px above its ink, so the padding is the floor plus those
+              // 3 px. The row is sized to hold that padding, the text box and the same clearance
+              // under it: (1848 - 906) / 3 = 314, which leaves 32.6 px below the last line.
+              paddingTop: 35,
             }}
           >
             {/* The rule is its own element: marked as an obstacle it can be measured, while the row
