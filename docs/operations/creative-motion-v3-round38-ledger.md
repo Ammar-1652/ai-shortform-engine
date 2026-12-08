@@ -1639,3 +1639,9 @@ What section 8 still needs, stated rather than approximated:
 - Knowledge-release scaling (adding records without mutating an existing release, and refusing to serve a retired one)
   exists only at the admission-helper level; there is no release-to-release promotion path.
 - Treatment-policy selection route and the structured executable visual-language binding are not implemented.
+
+Where the treatment policy stands today, so the next step does not re-derive it: every preset in
+`configs/editorial/presets.json` carries a `treatment_policy`, `qa/technical.py` and `hero/advanced_build.py` evaluate it
+against the selected treatments, and `hero/direction_service.py` calls `require_treatment_policy` on a revision. So a
+policy is enforced, but it is inherited from the chosen preset rather than selected by the knowledge engine. A genuine
+selection route means the engine chooses among policies on evidence, which is design work before it is code.
