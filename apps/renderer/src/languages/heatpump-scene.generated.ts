@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const HEATPUMP_SCENE_ID = "visual-language-heatpump-v1";
 
-export const HEATPUMP_SCENE_SHA256 = "ce242f734c5f0e3213079aaaa403c27388fa737649fdbf16c011870dedbc4b08";
+export const HEATPUMP_SCENE_SHA256 = "d11d2685ba53c3b8786b5658b3505fedae69b105bdb0de84afa4e7b70e34dba6";
 
 export const HEATPUMP_SCENE: Scene = {
   "scene_id": "visual-language-heatpump-v1",
@@ -30,7 +30,7 @@ export const HEATPUMP_SCENE: Scene = {
     },
     {
       "id": "efficiency",
-      "label": "كفاءة ⁦3-5⁩ أضعاف",
+      "label": "كفاءة ⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
       "style": "number",
@@ -53,7 +53,7 @@ export const HEATPUMP_SCENE: Scene = {
     },
     {
       "id": "share",
-      "label": "نحو ⁦10⁩% من التدفئة",
+      "label": "نحو ⁦10⁩% من التدفئة العالمية",
       "kind": "quantity",
       "semantic_role": "share of global space heating met by heat pumps in 2021",
       "style": "number",

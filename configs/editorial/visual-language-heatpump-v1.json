@@ -18,7 +18,7 @@
     },
     {
       "id": "efficiency",
-      "label_ar": "كفاءة ⁦3-5⁩ أضعاف",
+      "label_ar": "كفاءة ⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
       "label_en": "3-5x a gas boiler",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
@@ -39,7 +39,7 @@
     },
     {
       "id": "share",
-      "label_ar": "نحو ⁦10⁩% من التدفئة",
+      "label_ar": "نحو ⁦10⁩% من التدفئة العالمية",
       "label_en": "about 10% of space heating",
       "kind": "quantity",
       "semantic_role": "share of global space heating met by heat pumps in 2021",
