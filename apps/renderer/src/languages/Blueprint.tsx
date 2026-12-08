@@ -51,7 +51,11 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const ends = scene.nodes.filter((node) => (degree.get(node.id) ?? 0) <= 1).map((node) => node.id);
   for (const id of [...ends, ...scene.nodes.map((node) => node.id)]) walk(id);
 
-  const columns = order.length > 4 ? 3 : 2;
+  // Three columns from four nodes up, not from five: the title block is a cell on the sheet too, and
+  // at two columns a four-node scene fills the bottom-right cell it needs, which is how the block
+  // came to be painted inside the fourth card (3998 collisions, heat-pump set, 8 December). At three
+  // columns the last row holds the fourth plate and leaves the block's corner free.
+  const columns = order.length >= 4 ? 3 : 2;
   const rows = Math.ceil(order.length / columns);
   const cellW = (sheet.width - 100) / columns;
   // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
@@ -74,7 +78,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
   // row block was derived as plate plus label and nothing else. The row now reserves the callout too,
   // so the plate is what remains after the label and the callout.
-  const CALLOUT_BLOCK = 64;
+  const CALLOUT_BLOCK = 76;  // svg 14 + 24 clearance + a two-line text, measured at 69
   const PLATE_H = ROW_BLOCK - LABEL_INK - CALLOUT_BLOCK;
   const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
   return order.map((id, index) => {
@@ -233,8 +237,8 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                     // ink at x 525. Dropping at the edge itself clears both plates and both label
                     // bands, and the cross-run stays below them.
                     [goesRight ? aRight : fromPlate.x, midA],
-                    [goesRight ? aRight : fromPlate.x, fromPlate.y + fromPlate.h + 104],
-                    [goesRight ? toPlate.x : bRight, fromPlate.y + fromPlate.h + 104],
+                    [goesRight ? aRight + 20 : fromPlate.x, fromPlate.y + fromPlate.h + 104],
+                    [goesRight ? toPlate.x : bRight + 20, fromPlate.y + fromPlate.h + 104],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
@@ -322,7 +326,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           : `${item.quantity.value}`;
         const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
-          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 10, width: item.w - 110, opacity: p }}>
+          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 2, width: item.w - 150, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
               {/* Witness lines drop from the plate edge; the dimension line runs between them with
                   arrowheads at both ends. */}
