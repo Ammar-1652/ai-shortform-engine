@@ -2485,3 +2485,34 @@ Evidence, run in this session:
 
 The standalone renderer without an authorization file is retained as the diagnostic path and proves
 no lineage. No Round 39 receipt has been relabelled as a production receipt.
+
+## 11.2 Advanced Hero visual-language dispatch takes its scene from the graphic
+
+Round 39's renderer dispatch (`apps/renderer/src/hero/MotionGraphic.tsx`) selected the language from
+the graphic's parameters but rendered `DEMO_SCENE` unconditionally: a direction could pick
+`blueprint` and still show the GPS demo content. The branch also rendered outside any `Sequence`, so
+the language composition saw film frames rather than its own event clock.
+
+Changed:
+- new `apps/renderer/src/hero/visualLanguageDispatch.ts` resolves language, scene and beat frames
+  from the graphic and reports `scene_source` as `graphic` or `diagnostic-demo`, so the demo default
+  is nameable instead of silent;
+- `MotionGraphic.tsx` renders the visual-language card inside `<Sequence from={start}
+  durationInFrames={duration}>` and passes `graphic.scene` when present;
+- `apps/renderer/src/hero/visual-language-dispatch.test.ts` (2 tests) proves the graphic's own scene
+  reaches the composition and that the demo path is labelled diagnostic.
+
+Evidence, 16:06 EET: `npx vitest run src/hero/visual-language-dispatch.test.ts` in
+`apps/renderer` -> 2 passed, 144 ms. Diagnostic render
+`node scripts/render-visual-language-video.mjs /tmp/params/gps-swiss.json /tmp/film-dispatch-check`
+completed at 16:06 EET, 182 frames, sha256 `9c00236720a1` - byte-identical to the section 7
+authorized output, which is the expected result: the film route renders `VisualLanguage` directly and
+does not pass through `MotionGraphic`.
+
+Not covered by 11.2, and why: the producer half. `DirectionMotionGraphic`
+(`src/clipforge/schemas/direction.py:311`, mirrored in `src/clipforge/schemas/advanced.py`) has no
+scene field, so no direction can currently hand a scene to the renderer, and the demo fallback is
+still the only reachable path for an Advanced Hero graphic. Adding the field changes the canonical
+digest of every direction that serializes it (the schemas do not dump with `exclude_none`), which
+touches the direction digests Round 39 receipts bind. That consequence is surfaced to the parent
+before the field lands rather than absorbed quietly.

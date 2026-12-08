@@ -1,11 +1,14 @@
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { frameAtOrAfter } from "./program-frames.js";
 import { VisualLanguage } from "../languages/VisualLanguageComposition.js";
-import { DEMO_SCENE } from "../languages/demo-scene.generated.js";
+import { resolveVisualLanguageGraphic } from "./visualLanguageDispatch.js";
+import type { Scene } from "../languages/scene.js";
 import type { LanguageId } from "../languages/tokens.js";
 
 export type MotionGraphic = {
   event_id?: string;
+  /** Validated semantic content for a visual-language card. Absent only on the diagnostic path. */
+  scene?: Scene;
   template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid" | "visual_language";
   recipe_id?: string;
   recipe_version?: string;
@@ -133,11 +136,18 @@ export function MotionGraphicCard({ graphic, accent, fontFamily, showLabel = tru
     pointerEvents: "none" as const,
   };
   if (graphic.template === "visual_language") {
-    const language = graphic.parameters?.visual_language ?? "swiss-motion";
-    const beatFrames = graphic.parameters?.beat_frames ?? 24;
+    // The scene comes from the graphic, and the language renders on its own event clock: inside the
+    // Sequence its frame 0 is this card's first frame, not the film's.
+    const resolved = resolveVisualLanguageGraphic(graphic);
     return (
       <AbsoluteFill>
-        <VisualLanguage language={language} scene={DEMO_SCENE} beatFrames={beatFrames} />
+        <Sequence from={start} durationInFrames={duration}>
+          <VisualLanguage
+            language={resolved.language}
+            scene={resolved.scene}
+            beatFrames={resolved.beatFrames}
+          />
+        </Sequence>
       </AbsoluteFill>
     );
   }
