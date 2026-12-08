@@ -193,8 +193,27 @@ export async function openSeekPage({
           (box, rect) => ({ left: Math.min(box.left, rect.left), top: Math.min(box.top, rect.top), right: Math.max(box.right, rect.right), bottom: Math.max(box.bottom, rect.bottom) }),
           { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
         );
+        // Cap height, measured from the type this element actually draws: the ascent of a capital
+        // (or of alif in Arabic, which has no capitals) at the computed font. The separation floor
+        // between two elements is the cap height of the smaller of the two, so it is read per
+        // language from the type rather than inherited from the frame margin.
+        const capHeight = (() => {
+          try {
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            if (!context) return null;
+            context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const latin = context.measureText("H").actualBoundingBoxAscent || 0;
+            const arabic = context.measureText("\u0627").actualBoundingBoxAscent || 0;
+            const tallest = Math.max(latin, arabic);
+            return tallest > 0 ? Math.round(tallest * 10) / 10 : null;
+          } catch {
+            return null;
+          }
+        })();
         return {
           id,
+          cap_height: capHeight,
           // Which sentence is painted, not only where the box is. A reading-time check needs the
           // text itself, and four of the six languages paint all their sentences through one
           // caption element, so the box alone cannot say which sentence a frame is showing.
@@ -461,6 +480,33 @@ export async function openSeekPage({
           }
         }
         caption.obstacle_nearest = nearest;
+        // The smaller of the two types sets the floor. An obstacle that draws no type (a hairline,
+        // a glyph box) has no cap height of its own, so the caption's own type is what the pair is
+        // held to: there is nothing smaller to read.
+        const nearestObstacle = obstacles.find((obstacle) => obstacle.id === nearest) ?? null;
+        const obstacleCap = (() => {
+          const element = nearestObstacle?.element;
+          if (!element) return null;
+          // A hairline or a glyph box draws no type: an inherited font-size on a div with no text is
+          // not a cap height, and reading it as one put a 12 px floor on a 32 px caption.
+          if (!(element.textContent ?? "").trim()) return null;
+          const style = getComputedStyle(element);
+          const size = Number.parseFloat(style.fontSize) || 0;
+          if (!size) return null;
+          try {
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            if (!context) return null;
+            context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const latin = context.measureText("H").actualBoundingBoxAscent || 0;
+            const arabic = context.measureText("\u0627").actualBoundingBoxAscent || 0;
+            const tallest = Math.max(latin, arabic);
+            return tallest > 0 ? Math.round(tallest * 10) / 10 : null;
+          } catch {
+            return null;
+          }
+        })();
+        caption.obstacle_cap_height = obstacleCap;
         caption.obstacle_hit = hit;
         caption.obstacle_clearance = Number.isFinite(clearance) ? Math.round(clearance * 10) / 10 : null;
         caption.obstacles_measured = obstacles.length;

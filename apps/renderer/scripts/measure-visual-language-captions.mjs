@@ -498,17 +498,34 @@ for (const [propsPath, outPath] of pairs) {
       const id = caption.id ?? "caption";
       const held = worstClearance.get(id);
       if (!held || clearance < held.clearance) {
-        worstClearance.set(id, { clearance, frame: entry.frame, against: caption.obstacle_nearest ?? "" });
+        worstClearance.set(id, {
+          clearance,
+          frame: entry.frame,
+          against: caption.obstacle_nearest ?? "",
+          caption_cap: caption.cap_height ?? null,
+          obstacle_cap: caption.obstacle_cap_height ?? null,
+        });
       }
     }
   }
+  // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
+  // frame edge and is not a separation standard: applying a page margin to the gap between two
+  // elements inside the page was a category error, and it made a 306 px row impossible to compose.
+  // The separation floor between two distinct elements is the cap height of the smaller of the two,
+  // read from the type the language actually draws, with a hard minimum so a language with tiny
+  // type cannot argue its way to zero. Below a cap height apart, two objects read as one.
+  const SEPARATION_FLOOR_MIN_PX = 20;
+  const separationFloors = [];
   for (const [id, held] of worstClearance) {
-    if (held.clearance < CLEARANCE_FLOOR_PX) {
+    const caps = [held.caption_cap, held.obstacle_cap].filter((value) => typeof value === "number" && value > 0);
+    const floor = caps.length > 0 ? Math.max(SEPARATION_FLOOR_MIN_PX, Math.min(...caps)) : SEPARATION_FLOOR_MIN_PX;
+    separationFloors.push({ id, floor: Math.round(floor * 10) / 10, caption_cap: held.caption_cap, obstacle_cap: held.obstacle_cap, clearance: held.clearance, against: held.against });
+    if (held.clearance < floor) {
       violations.push({
         frame: held.frame,
         id,
         kind: "obstacle_clearance",
-        detail: `${id} clears ${held.against || "an obstacle"} by ${held.clearance} px, under the ${CLEARANCE_FLOOR_PX} px floor`,
+        detail: `${id} clears ${held.against || "an obstacle"} by ${held.clearance} px, under its ${Math.round(floor * 10) / 10} px separation floor (cap height of the smaller type: caption ${held.caption_cap ?? "unmeasured"}, obstacle ${held.obstacle_cap ?? "no type"})`,
       });
     }
   }
@@ -566,6 +583,7 @@ for (const [propsPath, outPath] of pairs) {
     // Named for what it measures: the artwork's box against the band it was fitted to. It cannot
     // fail while the layout is derived from that band, so it is not the coverage claim; frame_ink is.
     band_box_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
+    separation_floors: separationFloors,
     frame_ink: frameInk,
     union_overflow: unionOverflow,
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
