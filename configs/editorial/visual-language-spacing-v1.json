@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "note": "The second content set: the spacing effect, Arabic primary with Latin names and numerals mixed in. Facts as the sources state them. Ebbinghaus (1885/1913, ch. 7): one hour after learning, half the original work had to be expended again; after a month about one fifth of the first work persisted. Cepeda et al. (2006, Psychological Bulletin 132(3)): 839 assessments in 317 experiments from 184 articles; massed versus spaced final recall 36.7% versus 47.3%, t(540)=6.6, p<.001, over 271 comparisons in 254 studies with 14,811 participants; only 23 effect sizes were available for that comparison, so the paper reports accuracy, not a pooled d. Cepeda et al. (2008, Psychological Science): 1,354 participants, 26 gap-by-delay conditions, optimal gap about 20 to 40% of a 1-week test delay falling to about 5 to 10% of a 1-year delay.",
+  "note": "The second content set: the spacing effect, Arabic primary with Latin names and numerals mixed in. Facts as the sources state them. Ebbinghaus (1885/1913, ch. 7): one hour after learning, half the original work had to be expended again; after a month about one fifth of the first work persisted. Cepeda et al. (2006, Psychological Bulletin 132(3)): 839 assessments in 317 experiments from 184 articles; massed versus spaced final recall 36.7% versus 47.3%, t(540)=6.6, p<.001, over 271 comparisons in 254 studies with 14,811 participants; only 23 effect sizes were available for that comparison, so the paper reports accuracy, not a pooled d. Cepeda et al. (2008, Psychological Science): 1,354 participants, 26 gap-by-delay conditions, optimal gap about 20 to 40% of a 1-week test delay falling to about 5 to 10% of a 1-year delay. The pooled sample (839 assessments in 317 experiments) is evidence context, stated here and drawn nowhere: Cepeda et al. 2006, Psychological Bulletin 132(3).",
   "title_ar": "لماذا يتفوق التكرار المتباعد على الحشو",
   "title_en": "Why spaced repetition beats cramming",
   "nodes": [
@@ -58,10 +58,10 @@
     },
     {
       "id": "meta",
-      "label_ar": "839 قياسا",
-      "label_en": "839 assessments",
+      "label_ar": "التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو",
+      "label_en": "47.3% recall after spaced study against 36.7% after massed study",
       "kind": "measurement",
-      "semantic_role": "pooled evidence for spacing",
+      "semantic_role": "recall after spaced versus massed study",
       "style": "number",
       "quantity": {
         "metric": "recall after spaced versus massed study",

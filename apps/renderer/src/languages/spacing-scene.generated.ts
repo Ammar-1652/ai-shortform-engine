@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "4185ee946fe879c13db5b9d88d8dc2996ad7724ee87d98c486f5e1b9ff0f8918";
+export const SPACING_SCENE_SHA256 = "3bef63b2df94da61297c5e9a1b3630edf97658a5f655caa1130b6d7ed808d041";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -76,16 +76,16 @@ export const SPACING_SCENE: Scene = {
     },
     {
       "id": "meta",
-      "label": "839 قياسا",
+      "label": "التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو",
       "kind": "measurement",
-      "semantic_role": "pooled evidence for spacing",
+      "semantic_role": "recall after spaced versus massed study",
       "style": "number",
       "object": "share",
       "role": "quantity",
       "evidence": [
         1
       ],
-      "note": "839 assessments",
+      "note": "47.3% recall after spaced study against 36.7% after massed study",
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "recall after spaced versus massed study",
