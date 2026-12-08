@@ -137,7 +137,13 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
         // but the spacing captions run to three and the container's overflow:hidden sliced their
         // last line against the rule below. The rows are given the height the text needs instead of
         // shrinking the type to fit a fixed one.
-        const row = cell(grid, 0, 6 + index * 2, 6, 2);
+        // The rows divide the band, matching the regions the props declare: headline zone bottom to
+        // the frame's bottom margin, in three equal rows. On the 12-row grid they sat in its bottom
+        // half and left the top of their own band empty.
+        const bandTop = 600 + 330;
+        const bandBottom = 1920 - 72;
+        const rowH = (bandBottom - bandTop) / 3;
+        const row = { x: grid.left, y: bandTop + index * rowH, width: grid.width, height: rowH };
         const start = index * beatFrames;
         const reveal = snap(progress(frame, start, 12));
         if (reveal <= 0) return null;

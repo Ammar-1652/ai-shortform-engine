@@ -34,12 +34,12 @@ that is judged, `void_band` is the worst strip in the whole film and is a diagno
 | blueprint | spacing | 1 (void_band) | 90.8% | 253 px | 253 px | rep173 | 21:35 |
 | iso-infographic | GPS | 0 | 91.8% | 46 px | 112 px | rep145 | 21:06 |
 | iso-infographic | spacing | 0 | 91.8% | 46 px | 112 px | rep163 | 21:29 |
-| pictogram-motion | GPS | 2 (union_fill, void_band) | 82.2% | 313 px | 313 px | rep167 | 21:31 |
-| pictogram-motion | spacing | 2 (union_fill, void_band) | 82.2% | 313 px | 313 px | rep166 | 21:29 |
+| pictogram-motion | GPS | 0 | 97.7% | 91 px | 91 px | rep175 | 21:38 |
+| pictogram-motion | spacing | 0 | 97.7% | 91 px | 91 px | rep176 | 21:38 |
 | whiteboard | GPS | 0 | 93.1% | 35 px | 35 px | rep161 | 21:26 |
 | whiteboard | spacing | 0 | 93.1% | 35 px | 35 px | rep162 | 21:28 |
-| swiss-motion | GPS | 1 (union_fill) | 81.9% | not judged | not judged | rep168 | 21:33 |
-| swiss-motion | spacing | 0 | 88.7% | not judged | not judged | rep169 | 21:33 |
+| swiss-motion | GPS | 1 (union_fill) | 83.4% | not judged | not judged | rep177 | 21:39 |
+| swiss-motion | spacing | 0 | 90.1% | not judged | not judged | rep178 | 21:39 |
 
 Fill is the settled frame's drawn union against the band, with the headline and caption excluded.
 For swiss the union is the statement block's ink (see below), not the drawn rules.
@@ -77,23 +77,36 @@ Two of the four checks have been planted with a real failure and confirmed to bi
 23 percent of its 936 px column` on a truncated statement (rep170). Checks 2 and 3 are implemented
 and have not yet been planted; until they are, they are untested.
 
-Result under the new gate: **swiss GPS fails** at 81.9 percent (752 of 918 px) against the 85 percent
-floor, and **swiss spacing passes** at 88.7 percent (814 of 918 px). Swiss's void is not judged: the
-strip between the numeral block and the first rule, and the 114 px gap between the second and third
-statement rows, are real measurements of this layout but no swiss rule judges them yet.
+**Swiss has no void rule, deliberately.** Its form is rows separated by rules, so separation is the
+language: a gap between two statement rows is the composition, not a hole in it, which is exactly
+what a gap between glyph rows in pictogram is not. The 114 px gap between swiss's second and third
+statement rows is therefore a measurement of the layout, not a defect, and no swiss void rule should
+be added later on the assumption that one was forgotten. Swiss's band stays as its declared rows
+define it, and fill is the number that judges it.
+
+Result under the new gate, after spreading the rows over the band (three equal rows from the
+headline zone's bottom at 930 to the frame's bottom margin at 1848, instead of the bottom six rows of
+the 12-row grid, which started at 970): **swiss spacing passes** at 90.1 percent (827 of 918 px), and
+**swiss GPS still fails** at 83.4 percent (766 of 918 px), up from 81.9. The remaining 1.6 points are
+not a hole and not a type-size problem: three statements of three and four lines paint 766 px of ink
+inside 918 px of band, and the 152 px left over is the empty bottom of each 306 px row. Closing it
+needs rows sized to their own content with the leftover space between them, which makes the declared
+regions content-derived; that is a change to how the props are built, not a pitch adjustment, and it
+is not done.
 
 ## The open layout defects
 
-### 1. pictogram: a 313 px hole through the middle of the drawing, on both stems
+### 1. pictogram: fixed, both violations gone together
 
-Present at the settled frame, so it is a layout defect, not an entrance. The drawn union is
-940 x 927 px inside a band 1128 px tall: the composition stops 200 px short of the band's bottom and
-leaves a strip between the glyph rows. The same geometry is why the fill is 82.2 percent against the
-85 percent floor. One cause, two violations.
+The 313 px strip and the 82.2 percent fill were one cause: five pictograms on a 3 x 2 grid at a fixed
+620 px pitch, inside a band of 192-1320, put two rows at y 255 and y 875 and left 313 px empty
+between them and 138 px below them.
 
-The glyph rows sit on a 320 px grid (`grid = 320` in `Pictogram.tsx`). Filling the band means
-spreading the rows over the band's height, not scaling the glyphs up and not shrinking the band.
-**Not yet fixed.**
+The rows are now spread across the band (three rows of two, first glyph at y 198, pitch 397.5 px,
+computed from the band and the row block rather than from a fixed pitch), and the glyphs are not
+scaled. Both numbers moved together, as they had to: **0 violations, fill 97.7 percent, void 91 px**
+on GPS (rep175, 21:38) and the same on spacing (rep176, 21:38). The row block is 321 px, read from
+ink (glyph 250, gap 8, label ink 63, measured in rep167).
 
 ### 2. blueprint spacing: a 253 px strip at y 697-950, settled
 
@@ -108,5 +121,9 @@ so the earlier 287 px is not mistaken for a fix.
 
 ## What this list does not cover
 
-- The pictogram row spread, the blueprint spacing gap and swiss's two unplanted checks are open.
+- The blueprint spacing gap and swiss GPS's last 1.6 points are open. All four swiss checks are now
+  planted: the column check and the text-block fill on a shifted and a truncated statement (rep171,
+  rep170), the row-crossing check on a statement lifted above its rule ("statement-0 ink 926-1203
+  crosses its rule (bottom 973)") and the numeral check on a numeral block dropped onto the headline
+  zone ("the numeral block ends at 1241, 311 px into the headline zone"), both in rep174.
 - The six-language sheet and the twelve-film table on the final rule are not in this document.

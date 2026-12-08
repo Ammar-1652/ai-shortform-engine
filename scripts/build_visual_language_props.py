@@ -22,11 +22,20 @@ FRAME_W, FRAME_H, SAFE = 1080, 1920, 72
 SWISS_ROWS = {"margin": 72, "gutter": 20, "rows": 12}
 
 
+SWISS_ZONE = {"top": 600, "height": 330}
+
+
 def _swiss_row(index: int) -> dict:
-    row_h = (FRAME_H - 2 * SWISS_ROWS["margin"] - (SWISS_ROWS["rows"] - 1) * SWISS_ROWS["gutter"]) / SWISS_ROWS["rows"]
-    top = SWISS_ROWS["margin"] + (6 + index * 2) * (row_h + SWISS_ROWS["gutter"])
-    return {"left": SWISS_ROWS["margin"], "top": round(top, 2),
-            "width": FRAME_W - 2 * SWISS_ROWS["margin"], "height": round(2 * row_h + SWISS_ROWS["gutter"], 2)}
+    # The statement rows are spread over the band rather than dropped onto the bottom six rows of the
+    # 12-row grid. On the grid they started at 970 and their ink ran 1002-1785 inside a band of
+    # 930-1848, so the block filled 81.9% of the band it defines (rep168). The band is the region the
+    # rows occupy, so the rows divide it: three equal rows from the headline zone's bottom to the
+    # frame's bottom margin.
+    band_top = SWISS_ZONE["top"] + SWISS_ZONE["height"]
+    band_bottom = FRAME_H - SWISS_ROWS["margin"]
+    row_h = (band_bottom - band_top) / 3
+    return {"left": SWISS_ROWS["margin"], "top": round(band_top + index * row_h, 2),
+            "width": FRAME_W - 2 * SWISS_ROWS["margin"], "height": round(row_h, 2)}
 
 
 CAPTION_REGIONS = {

@@ -36,16 +36,30 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
   // The glyph is sized for legibility at 1080 wide, and the rows spread over the drawing band so the
   // sheet is used rather than leaving two thirds of it blank above and below the pictograms.
   const GLYPH = 250;
-  const rows = Math.ceil(scene.nodes.length / Math.min(3, Math.max(2, Math.ceil(Math.sqrt(scene.nodes.length)))));
-  const rowPitch = rows > 1 ? Math.min(620, 770 / (rows - 1)) : 0;
+  // The band the rows live in, as the gate reads it: the frame's top margin to the caption zone's
+  // top. The rows spread across it instead of sitting on a fixed pitch. A fixed 620 px pitch put two
+  // rows at y 255 and y 875 inside a band of 192-1320, which left 313 px empty between them and
+  // 138 px below them: one cause, and the fill (82.2%) and the void (313 px) were the same defect
+  // seen twice. Spreading the rows fixes both at once, and the glyphs are not scaled to do it.
+  const BAND_TOP = 192;
+  const BAND_BOTTOM = 1320;
+  const ROW_INSET = 6;
+  // Glyph top to the bottom of its label's ink: 250 + 8 + 63 = 321, measured on the settled frame
+  // (rep167: glyph 255-505, label ink 499-562). The label's ink overhangs its box on both sides, so
+  // the row block is read from the ink rather than from the boxes it is laid out with.
+  const ROW_CONTENT = GLYPH + 8 + 63;
+  // Up to three rows: with five pictograms a 3x2 grid cannot fill this band without opening a gap
+  // wider than the band's own void floor, which is the arithmetic that produced the 313 px strip.
+  const rows = Math.max(1, Math.min(3, Math.ceil(scene.nodes.length / 2)));
+  const columns = Math.max(1, Math.ceil(scene.nodes.length / rows));
+  const rowPitch = rows > 1 ? (BAND_BOTTOM - BAND_TOP - 2 * ROW_INSET - ROW_CONTENT) / (rows - 1) : 0;
 
-  const columns = Math.min(3, Math.max(2, Math.ceil(Math.sqrt(scene.nodes.length))));
   const slots = new Map<string, { cx: number; cy: number }>();
   scene.nodes.forEach((node, index) => {
     const column = index % columns;
     const row = Math.floor(index / columns);
     const cellW = 960 / columns;
-    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: 380 + row * rowPitch });
+    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: BAND_TOP + ROW_INSET + GLYPH / 2 + row * rowPitch });
   });
   const slot = (id: string) => slots.get(id);
   // A bar drawn at a fixed height for every value would assert that 0.5 and 0.2 are the same size.
