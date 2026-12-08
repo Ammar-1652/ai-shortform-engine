@@ -109,6 +109,52 @@ export function resolveStickyGridLayout(input: {
   };
 }
 
+// --- Sticky-grid card playback ----------------------------------------------
+
+export type CardPlaybackWindow = {
+  /** Frame at which this card's asset starts playing, on the program grid. */
+  startFrame: number;
+  /** How many frames the card's asset plays for. */
+  durationFrames: number;
+};
+
+/**
+ * Card-local playback window for one sticky-grid card.
+ *
+ * A card that appears late must start its media at its own entrance, not at the enclosing
+ * graphic's start: `cardFrame = graphicLocalFrame - cardLocalStartFrame`. The window is
+ * clamped to the graphic and refused when it is empty or outside it, so a card can never
+ * play before it is visible or after the graphic has gone.
+ */
+export function cardPlaybackWindow(input: {
+  graphicStartFrame: number;
+  graphicEndFrame: number;
+  localStartFrame: number;
+  localEndFrameExclusive: number | null;
+}): CardPlaybackWindow {
+  const { graphicStartFrame, graphicEndFrame, localStartFrame, localEndFrameExclusive } = input;
+  if (!Number.isSafeInteger(localStartFrame) || localStartFrame < 0) {
+    throw new CreativeLayoutError(`card local start frame must be a non-negative integer, got ${localStartFrame}`);
+  }
+  const graphicDuration = graphicEndFrame - graphicStartFrame;
+  if (localStartFrame >= graphicDuration) {
+    throw new CreativeLayoutError(
+      `card starts at ${localStartFrame} but the graphic only lasts ${graphicDuration} frames`,
+    );
+  }
+  const end =
+    localEndFrameExclusive === null
+      ? graphicEndFrame
+      : graphicStartFrame + Math.min(localEndFrameExclusive, graphicDuration);
+  const durationFrames = end - (graphicStartFrame + localStartFrame);
+  if (durationFrames <= 0) {
+    throw new CreativeLayoutError(
+      `card window ${localStartFrame}-${localEndFrameExclusive ?? graphicDuration} holds no frames`,
+    );
+  }
+  return { startFrame: graphicStartFrame + localStartFrame, durationFrames };
+}
+
 // --- Dimensional typography (text_stack_3d) ---------------------------------
 
 /** Fraction of the perspective distance the deepest layer may occupy. */

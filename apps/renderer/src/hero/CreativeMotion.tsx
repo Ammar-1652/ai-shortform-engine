@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
 import {
+  cardPlaybackWindow,
   resolveStickyGridLayout,
   resolveTextStackLayout,
   STACK_MIN_FONT_PX,
@@ -328,10 +329,23 @@ function StickyGrid({ graphic, assetName, assetNames, accent }: Props) {
       const windowStart = assetCard?.local_start_frame ?? 0;
       const windowEnd = assetCard?.local_end_frame_exclusive ?? null;
       const inWindow = localFrame >= windowStart && (windowEnd === null || localFrame < windowEnd);
+      // Card-local playback: the asset's sequence starts where the card appears, so a card
+      // that enters late starts its media late instead of inheriting the graphic's clock.
+      const cardWindow = cardPlaybackWindow({
+        graphicStartFrame: start,
+        graphicEndFrame: end,
+        localStartFrame: windowStart,
+        localEndFrameExclusive: windowEnd,
+      });
+      if (assetCard !== undefined && cardName === undefined) {
+        // An explicitly bound card asset that did not resolve is an error. Falling back to
+        // the primary asset would show a different picture than the plan authorized.
+        throw new Error(`sticky grid card ${assetCard.card_id} asset ${assetCard.asset_id} was not resolved`);
+      }
       const progress = inWindow ? clamp(p * 1.2 - card.index * 0.12) : 0;
       const travel = (1 - progress) * layout.entryTravelPx;
       return <div key={`grid-${card.index}`} data-creative-card={card.index} style={{ position: "absolute", left: card.left, top: card.top, width: card.width, height: card.height, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
-        <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={assetCard?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={assetCard?.source_in_us ?? graphic.asset_source_in_us} durationUs={assetCard?.duration_us ?? graphic.asset_duration_us} mediaType={assetCard?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={assetCard?.loop ?? graphic.asset_loop} />
+        <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={assetCard?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={assetCard?.source_in_us ?? graphic.asset_source_in_us} durationUs={assetCard?.duration_us ?? graphic.asset_duration_us} mediaType={assetCard?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={cardWindow.startFrame} eventDurationFrames={cardWindow.durationFrames} loop={assetCard?.loop ?? graphic.asset_loop} />
       </div>;
     })}
   </div>;

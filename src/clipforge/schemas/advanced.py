@@ -333,6 +333,25 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError("resolved sticky-grid cards require content and license evidence")
             if self.asset_id is None:
                 self.asset_id = self.asset_cards[0].asset_id
+            # A card plays its own media inside its own window, so the window has to sit
+            # inside the graphic: a card that starts after the graphic ends would play
+            # nothing, and one that runs past the end would be cut mid-frame.
+            if self.parameters is not None:
+                frames = self.parameters.duration_frames
+                for card in self.asset_cards:
+                    if card.local_start_frame >= frames:
+                        raise ValueError(
+                            f"sticky grid card {card.card_id} starts at {card.local_start_frame}, "
+                            f"past the {frames}-frame graphic"
+                        )
+                    end = card.local_end_frame_exclusive
+                    if end is not None and not (card.local_start_frame < end <= frames):
+                        raise ValueError(
+                            f"sticky grid card {card.card_id} window "
+                            f"{card.local_start_frame}-{end} is outside the {frames}-frame graphic"
+                        )
+                if len(self.asset_cards) > self.parameters.grid_count:
+                    raise ValueError("sticky grid binds more card assets than the grid has cards")
         if self.asset_media_type == "video" and self.asset_duration_us is None:
             raise ValueError("video motion graphics require probed media duration")
         if self.template in {"kinetic_typography", "text_stack_3d"} and (
