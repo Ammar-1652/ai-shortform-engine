@@ -74,6 +74,8 @@ for (const [propsPath, outPath] of pairs) {
         labels: state.label_collisions ?? [],
         headlines: state.headline_collisions ?? [],
         numerals: state.numerals ?? [],
+        label_boxes: state.label_boxes ?? [],
+        obstacle_boxes: state.obstacle_boxes ?? [],
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
         union_bottom_id: state.union_bottom_id ?? null,

@@ -216,6 +216,32 @@ export async function openSeekPage({
         }
         return true;
       };
+      // A polyline's bounding box is not the line. An L-shaped run from x 675 down to y 714 and
+      // back left has a box that covers the whole corner it never draws, so a label sitting in that
+      // corner read as a collision on 121 frames while the drawn segments were clear of it. Drawn
+      // SVG geometry is sampled along its own length instead, and the sample points are what the
+      // collision test uses. Coordinates are mapped through the element's screen matrix, so a
+      // scaled or offset viewBox cannot quietly move the samples.
+      const pathSamples = (element) => {
+        try {
+          if (typeof element.getTotalLength !== "function" || typeof element.getPointAtLength !== "function") return null;
+          const total = element.getTotalLength();
+          if (!Number.isFinite(total) || total <= 0) return null;
+          const matrix = element.getScreenCTM();
+          if (!matrix) return null;
+          const step = 2;
+          const points = [];
+          for (let distance = 0; distance <= total; distance += step) {
+            const point = element.getPointAtLength(distance);
+            points.push([point.x * matrix.a + point.y * matrix.c + matrix.e, point.x * matrix.b + point.y * matrix.d + matrix.f]);
+          }
+          const last = element.getPointAtLength(total);
+          points.push([last.x * matrix.a + last.y * matrix.c + matrix.e, last.x * matrix.b + last.y * matrix.d + matrix.f]);
+          return points;
+        } catch {
+          return null;
+        }
+      };
       const obstacles = Array.from(document.querySelectorAll("[data-obstacle]"))
         .filter(isDrawn)
         .map((element) => {
@@ -227,6 +253,7 @@ export async function openSeekPage({
             top: rect.top,
             right: rect.right,
             bottom: rect.bottom,
+            points: pathSamples(element),
           };
         })
         .filter((entry) => entry.right > entry.left && entry.bottom > entry.top);
@@ -284,19 +311,31 @@ export async function openSeekPage({
       const TOUCH = 2;
       const intersects = (a, b) =>
         a.left < b.right - TOUCH && b.left < a.right - TOUCH && a.top < b.bottom - TOUCH && b.top < a.bottom - TOUCH;
+      // The same test against what an element actually draws: any sample of the path inside the box.
+      const pathHits = (obstacle, box) => {
+        if (!obstacle.points) return null;
+        for (const [x, y] of obstacle.points) {
+          if (x > box.left + TOUCH && x < box.right - TOUCH && y > box.top + TOUCH && y < box.bottom - TOUCH) {
+            return { x: Math.round(x), y: Math.round(y) };
+          }
+        }
+        return null;
+      };
       for (const label of labels) {
         for (const obstacle of obstacles) {
           if (obstacle.id === label.id) continue;
           // The same rule the captions get: a label inside a marked box is not colliding with it.
           if (label.owners && label.owners.includes(obstacle.id)) continue;
           if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element))) continue;
-          if (intersects(label, obstacle)) {
+          const drawnHit = pathHits(obstacle, label);
+          if (drawnHit || (obstacle.points ? false : intersects(label, obstacle))) {
             labelCollisions.push({
               label: label.id,
               against: obstacle.id,
               kind: "obstacle",
               label_rect: { left: Math.round(label.left), top: Math.round(label.top), right: Math.round(label.right), bottom: Math.round(label.bottom) },
               obstacle_rect: { left: Math.round(obstacle.left), top: Math.round(obstacle.top), right: Math.round(obstacle.right), bottom: Math.round(obstacle.bottom) },
+              hit: drawnHit,
             });
           }
         }
@@ -455,6 +494,10 @@ export async function openSeekPage({
         numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
+        // Rects, not only ids: a collision report names two boxes and leaves the question of where
+        // the third thing is. These are the drawn footprints the checks actually used.
+        label_boxes: labels.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners })),
+        obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
         void_band: voidBand,
         union_bottom_id: [...sceneObstacles, ...labels].reduce(

@@ -190,9 +190,6 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             // The label's ink, not its box, is what the run has to clear: a short word in a
             // plate-wide box ends well before the box does, and the ink measurement found the line
             // 8 px inside it at 44.
-            const GUTTER = 68;
-            const gutterA = goesRight ? aRight + GUTTER : fromPlate.x - GUTTER;
-            const gutterB = goesRight ? toPlate.x - GUTTER : bRight + GUTTER;
             const pts: Array<[number, number]> =
               Math.abs(midA - midB) < 2
                 ? [
@@ -203,11 +200,14 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
                     // A relation that changes row runs below the source plate's label band before
                     // it turns across: turning at the plate's mid-height put the vertical run
                     // through the label's ink, which the ink-rect measurement showed plainly.
+                    // The run drops at the plate's facing edge rather than at a fixed offset from
+                    // it: with a column gap narrower than the offset, relativity's drop at 68 px
+                    // left of x 675 landed at 607, inside clocks, and the run crossed clocks' label
+                    // ink at x 525. Dropping at the edge itself clears both plates and both label
+                    // bands, and the cross-run stays below them.
                     [goesRight ? aRight : fromPlate.x, midA],
-                    [gutterA, midA],
-                    [gutterA, fromPlate.y + fromPlate.h + 104],
-                    [gutterB, fromPlate.y + fromPlate.h + 104],
-                    [gutterB, midB],
+                    [goesRight ? aRight : fromPlate.x, fromPlate.y + fromPlate.h + 104],
+                    [goesRight ? toPlate.x : bRight, fromPlate.y + fromPlate.h + 104],
                     [goesRight ? toPlate.x : bRight, midB],
                   ];
             const segments = pts.length - 1;
