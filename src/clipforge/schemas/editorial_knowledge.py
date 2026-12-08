@@ -492,6 +492,7 @@ class KnowledgeRelease(Versioned):
     motion_recipe_ids: list[EntityId] = Field(default_factory=list, max_length=128)
     conflict_ids: list[EntityId] = Field(default_factory=list, max_length=64)
     evaluation_ids: list[EntityId] = Field(default_factory=list, max_length=128)
+    membership_rule: str | None = Field(default=None, max_length=400)
     manifest_sha256: str = Field(pattern=_SHA)
     created_at: AwareDatetime
     created_by: Literal["codex_operator", "system_enforcer", "human_reviewer"]

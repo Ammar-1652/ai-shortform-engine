@@ -454,7 +454,6 @@ class KnowledgeLibrary:
                 "guidance_card_ids",
                 "narrative_pattern_ids",
                 "style_card_ids",
-                "motion_recipe_ids",
                 "conflict_ids",
             ):
                 values = getattr(item, field_name, None)
@@ -492,6 +491,19 @@ class KnowledgeLibrary:
         for release in self.document.releases:
             if release.state == "active" and release.conflict_ids:
                 raise KnowledgeError(f"active release contains unresolved conflicts: {release.release_id}")
+            if release.motion_recipe_ids:
+                # Motion recipes live in the motion catalog, not in this document, so membership is
+                # checked against the catalog's approved set instead of against library records.
+                from clipforge.editorial.motion_catalog import MotionCatalog
+
+                approved = {recipe.recipe_id for recipe in MotionCatalog.load().approved()}
+                unknown = sorted(set(release.motion_recipe_ids) - approved)
+                if unknown:
+                    raise KnowledgeError(
+                        f"release {release.release_id} names motion recipes that are not approved: {unknown}"
+                    )
+                if len(set(release.motion_recipe_ids)) != len(release.motion_recipe_ids):
+                    raise KnowledgeError(f"release {release.release_id} repeats a motion recipe")
 
     def matching_guidance(
         self,
@@ -654,16 +666,11 @@ class KnowledgeLibrary:
                 profile_id=profile_id,
             )
         ]
-        # Motion recipes are gated only when the release declares a membership. The checked-in active
-        # release declares none, so today this is an unscoped dimension: a recipe can reach a direction
-        # without being admitted to a release. That is recorded as an open gap in the Round 39 ledger
-        # rather than papered over by inventing membership here.
+        # The release is the admission gate for motion too: the catalog is the pool of what exists,
+        # the release is the list of what may be used. An empty membership admits nothing. The active
+        # release names every approved recipe, so this is the shipped set rather than a narrowing.
         admitted_motion = set(release.motion_recipe_ids)
-        motion_ids = (
-            [recipe_id for recipe_id in selected if recipe_id in admitted_motion]
-            if admitted_motion
-            else selected
-        )
+        motion_ids = [recipe_id for recipe_id in selected if recipe_id in admitted_motion]
         payload: dict[str, Any] = {
             "context_id": f"ctx-{candidate_id}-{release.release_id}",
             "schema_version": "1.0.0",

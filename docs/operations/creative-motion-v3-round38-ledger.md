@@ -1645,3 +1645,17 @@ Where the treatment policy stands today, so the next step does not re-derive it:
 against the selected treatments, and `hero/direction_service.py` calls `require_treatment_policy` on a revision. So a
 policy is enforced, but it is inherited from the chosen preset rather than selected by the knowledge engine. A genuine
 selection route means the engine chooses among policies on evidence, which is design work before it is code.
+
+Motion membership, decided and closed: the active release `knowledge-release-creative-motion-v2` now names all 26
+approved recipes from `configs/editorial/motion-recipes.json`, with a `membership_rule` field on the release recording
+how that set was produced ("every recipe whose state is approved when the release is cut; a later recipe is admitted by
+cutting a new release, never by editing this one"). Empty membership now means none, and `verify()` checks release
+motion ids against the catalog's approved set rather than against library records, because recipes are catalog records
+and were never library records.
+
+Evidence, run at 08:50:49 EET: `pytest tests/test_editorial_knowledge.py -q` 18 passed, including the new
+`test_motion_membership_gates_recipe_selection`, which asserts a non-empty selection first (so the gate cannot pass
+vacuously), takes the first selected recipe, drops exactly that one from the release membership in memory, and shows
+the same call returns every other recipe and not that one. Combined run at 08:50:53 EET:
+`pytest tests/test_editorial_arc.py tests/test_direction.py tests/test_tarteel_overlay_direction.py
+tests/test_editorial_knowledge.py -q` 79 passed.

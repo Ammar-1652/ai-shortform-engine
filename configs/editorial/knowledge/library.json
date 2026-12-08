@@ -735,6 +735,7 @@
   "conflicts": [],
   "releases": [
     {
+      "schema_version": "1.0.0",
       "release_id": "knowledge-release-v1",
       "name": "Clipforge editorial knowledge release 1",
       "state": "retired",
@@ -744,6 +745,7 @@
         "source-iart-motion-skills-lock",
         "source-clipforge-native-motion"
       ],
+      "observation_ids": [],
       "guidance_card_ids": [
         "guidance-complete-arc-hook-v1",
         "guidance-speech-safe-captions-v1",
@@ -756,10 +758,13 @@
       "style_card_ids": [
         "style-tarteel-challenge-readable-v1"
       ],
+      "motion_recipe_ids": [],
       "conflict_ids": [],
+      "evaluation_ids": [],
+      "membership_rule": null,
+      "manifest_sha256": "a1c501e60fb11913750d66e68ee42a6a357b87a21cb0490844bfa138dcf8284c",
       "created_at": "2026-10-24T00:00:00Z",
-      "created_by": "codex_operator",
-      "manifest_sha256": "34258ee52e59fcc8172ec0b56bc66ffcac88d6735999637ec2c40b6b34ff78f7"
+      "created_by": "codex_operator"
     },
     {
       "schema_version": "1.0.0",
@@ -789,6 +794,34 @@
       "style_card_ids": [
         "style-tarteel-challenge-readable-v1"
       ],
+      "motion_recipe_ids": [
+        "motion-caption-emphasis-payoff-v1",
+        "motion-caption-emphasis-process-v1",
+        "motion-caption-emphasis-short-v1",
+        "motion-caption-emphasis-v1",
+        "motion-concat-dissolve-payoff-v1",
+        "motion-concat-dissolve-v1",
+        "motion-concat-push-location-v1",
+        "motion-concat-push-v1",
+        "motion-context-reveal-question-v1",
+        "motion-context-reveal-takeaway-v1",
+        "motion-context-reveal-v1",
+        "motion-geometric-mask-reveal-v1",
+        "motion-graphic-concept-v1",
+        "motion-graphic-data-v1",
+        "motion-hook-card-proof-v1",
+        "motion-hook-card-question-v1",
+        "motion-hook-card-v1",
+        "motion-image-expansion-reveal-v1",
+        "motion-kinetic-typography-v1",
+        "motion-native-graphic-v1",
+        "motion-punch-card-reaction-v1",
+        "motion-punch-card-result-v1",
+        "motion-punch-card-v1",
+        "motion-quran-challenge-v1",
+        "motion-sticky-grid-v1",
+        "motion-text-stack-3d-v1"
+      ],
       "conflict_ids": [],
       "evaluation_ids": [
         "eval-caption-speech-safe",
@@ -800,7 +833,8 @@
         "eval-purposeful-motion",
         "eval-tarteel-challenge-fit"
       ],
-      "manifest_sha256": "088966fde2848b555d044d771f30c0c243b539a08fabb756718acd474e626198",
+      "membership_rule": "Every motion recipe in configs/editorial/motion-recipes.json whose state is approved at the time this release is cut. A recipe added later is admitted by cutting a new release, never by editing this one.",
+      "manifest_sha256": "061d98ec74e1436b8714c1812fe121eff7fb8503c23b67aa594ff9b2cce9625e",
       "created_at": "2026-12-04T21:12:19.414902Z",
       "created_by": "codex_operator"
     }

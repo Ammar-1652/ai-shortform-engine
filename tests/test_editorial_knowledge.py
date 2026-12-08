@@ -473,3 +473,52 @@ def test_release_membership_gates_retrieval_not_just_the_manifest() -> None:
     # The gate is per record type: guidance the release still names keeps flowing.
     assert bundle.guidance_card_ids == admitted.guidance_card_ids
     assert bundle.context_sha256 != admitted.context_sha256
+
+
+def test_motion_membership_gates_recipe_selection() -> None:
+    """Dropping one recipe from the release removes it from selection and leaves the rest usable."""
+
+    library = KnowledgeLibrary.load()
+    kwargs = dict(
+        project_id="project-1",
+        source_asset_id="source-1",
+        candidate_id="candidate-1",
+        source_sha256="a" * 64,
+        language="ar",
+        platform="tiktok",
+        facts=[
+            ContextFact(
+                fact_id="fact-1",
+                kind="source",
+                text="The source contains a challenge and a visible reaction.",
+                evidence_ids=["evidence-1"],
+                verified=True,
+            )
+        ],
+        tags={"challenge", "caption", "motion", "reaction"},
+        provenance=provenance(["source-1"]),
+    )
+
+    # Positive control: the shipped release names the approved catalog, and selection returns recipes.
+    admitted = library.build_context(**kwargs)
+    assert admitted.motion_recipe_ids, "no motion recipe selected, so the gate below would prove nothing"
+    target = admitted.motion_recipe_ids[0]
+
+    document = library.document.model_copy(deep=True)
+    active = next(item for item in document.releases if item.state == "active")
+    assert target in active.motion_recipe_ids
+    narrowed = active.model_copy(
+        update={"motion_recipe_ids": [item for item in active.motion_recipe_ids if item != target]}
+    )
+    gated_document = document.model_copy(
+        update={
+            "releases": [
+                narrowed if item.release_id == active.release_id else item for item in document.releases
+            ]
+        }
+    )
+    gated = KnowledgeLibrary(document=gated_document, path=library.path)
+
+    bundle = gated.build_context(**kwargs)
+    assert target not in bundle.motion_recipe_ids
+    assert bundle.motion_recipe_ids == [item for item in admitted.motion_recipe_ids if item != target]
