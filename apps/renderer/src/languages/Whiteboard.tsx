@@ -90,9 +90,11 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         }}
       />
 
-      {/* The masthead's zone: two lines at 84 px from y 84, which is the tallest title this
-          language paints. The band starts below it whatever the sentence does. */}
-      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 84, width: grid.width, height: 240 }} />
+      {/* The masthead's zone: two lines at 84 px from y 84, whose ink reaches y 301, so the zone
+          ends at 309. The band starts below it whatever the sentence does. It cannot be taller: the
+          hand-drawn card strokes reach 316, fourteen pixels above the cards' own top, and at a zone
+          bottom of 324 the first row's stroke crossed it by 8 px on every frame. */}
+      <div data-headline-zone="headline" style={{ position: "absolute", left: grid.left, top: 84, width: grid.width, height: 225 }} />
       {(() => {
         const rtl = /[\u0600-\u06FF]/.test(scene.title);
         return (
