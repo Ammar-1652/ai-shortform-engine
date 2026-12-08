@@ -46,6 +46,12 @@ Relation = Literal[
 
 QUANTIFIED: frozenset[str] = frozenset({"quantity", "measurement"})
 
+# The drawable archetypes the renderer's vocabulary defines. Kept in step with
+# apps/renderer/src/vocabulary/objects.ts by tests/test_visual_language_scene_contract.py.
+OBJECT_ARCHETYPES: frozenset[str] = frozenset(
+    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "link", "plate"}
+)
+
 
 class SceneQuantity(Versioned):
     """A number with the meaning that makes it comparable."""
@@ -64,8 +70,17 @@ class SceneNode(Versioned):
     kind: ConceptKind
     semantic_role: str = Field(min_length=1, max_length=120)
     style: str = Field(min_length=1, max_length=40)
+    # Which drawable archetype presents this node. A language renders the archetype in its own
+    # presentation style, so the same fact is defined once and drawn six ways.
+    object: str = Field(min_length=1, max_length=40)
     quantity: SceneQuantity | None = None
     evidence: list[int] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def names_a_known_archetype(self) -> Self:
+        if self.object not in OBJECT_ARCHETYPES:
+            raise ValueError(f"node {self.id} names unknown object archetype {self.object}")
+        return self
 
     @model_validator(mode="after")
     def quantities_carry_their_meaning(self) -> Self:

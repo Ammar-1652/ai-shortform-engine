@@ -2638,3 +2638,37 @@ Render check, 16:28 EET: props rebuilt from the typed scene and rendered
 pre-contract swiss render. That is the expected result and a real limitation: swiss-motion draws from
 statements alone, so typed node and edge meaning does not reach its output yet. Sections 5 and 6 make
 the languages consume it.
+
+## 11.6 Section 10: the shared creative object vocabulary
+
+Built before the six languages are repaired, so the repairs consume one inventory instead of six
+copies of it.
+
+`apps/renderer/src/vocabulary/objects.ts` defines nine drawable archetypes - unit, instrument,
+signal, receiver, curve, interval, bar, link, plate - each with a stable identity, a semantic role, the
+states it may be shown in, one base geometry in a 0..100 box, and an animation envelope (entrance,
+hold, exit in beat frames). None of them names a subject: `instrument` draws a satellite's clock, a
+gauge or a thermometer without knowing which it is.
+
+The same archetype is presented in six styles by a transform rather than by six definitions: line
+(strokes only), pictogram (filled silhouettes, strokes become ribbons), isometric (projected outline),
+schematic (drafting dimension line), geometric (flat blocks on a baseline rule), spatial (framed
+viewport with a corner mark). A style that cannot draw an archetype is not an option: `present()`
+throws for an unknown archetype or a state the archetype does not have.
+
+Scene wiring: `SceneNode` gained a required `object` field naming the archetype, validated against a
+Python mirror of the registry; both content sets now map their nodes (GPS: unit, instrument, plate,
+bar, receiver; spacing: curve, bar, bar, bar, interval); the generator emits it; the renderer's
+`SceneNode` type carries it. The spacing scene module also stopped exporting `DEMO_SCENE` under a
+second name, which would have collided with the GPS module in any file importing both.
+
+What the brief asks for and this does not yet do: the upstream implementation and licensed asset
+library evaluation belongs to section 6, which the parent ordered with section 5. The vocabulary is
+original geometry for now, and section 6 will decide which parts of it should be replaced by an
+admitted upstream implementation, with file-level provenance and licence evidence.
+
+Tests, 16:30 EET: `npx vitest run src/vocabulary/objects.test.ts` -> 5 passed (every archetype in all
+six styles; no style is a copy of another; unknown archetype and unknown state refused; every node of
+both content sets drawable in every style; primitives carry data only, no function-like strings).
+`tests/test_visual_language_scene_contract.py` -> 9 passed, including a test that the TypeScript
+registry and the Python mirror hold the same nine ids. `npx tsc --noEmit -p apps/renderer` clean.

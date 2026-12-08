@@ -37,6 +37,8 @@ export type SceneNode = {
   semantic_role?: string;
   /** How the language should draw it. Style never decides what the content is. */
   style?: string;
+  /** The drawable archetype from the shared vocabulary (apps/renderer/src/vocabulary/objects.ts). */
+  object?: string;
   /**
    * A quantity, with its metric, unit, scope and comparison. A layout may scale by
    * `quantity.value` only when the quantity exists; there is no ordinal fallback.

@@ -20,7 +20,8 @@
       },
       "evidence": [
         1
-      ]
+      ],
+      "object": "unit"
     },
     {
       "id": "clocks",
@@ -39,7 +40,8 @@
       "evidence": [
         0,
         1
-      ]
+      ],
+      "object": "instrument"
     },
     {
       "id": "relativity",
@@ -50,7 +52,8 @@
       "style": "label",
       "evidence": [
         0
-      ]
+      ],
+      "object": "plate"
     },
     {
       "id": "offset",
@@ -68,7 +71,8 @@
       },
       "evidence": [
         0
-      ]
+      ],
+      "object": "bar"
     },
     {
       "id": "fix",
@@ -80,7 +84,8 @@
       "evidence": [
         0,
         1
-      ]
+      ],
+      "object": "receiver"
     }
   ],
   "edges": [

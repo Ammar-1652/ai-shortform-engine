@@ -13,7 +13,8 @@
       "style": "chart",
       "evidence": [
         0
-      ]
+      ],
+      "object": "curve"
     },
     {
       "id": "hour",
@@ -31,7 +32,8 @@
       },
       "evidence": [
         0
-      ]
+      ],
+      "object": "bar"
     },
     {
       "id": "month",
@@ -49,7 +51,8 @@
       },
       "evidence": [
         0
-      ]
+      ],
+      "object": "bar"
     },
     {
       "id": "meta",
@@ -67,7 +70,8 @@
       },
       "evidence": [
         1
-      ]
+      ],
+      "object": "bar"
     },
     {
       "id": "gap",
@@ -85,7 +89,8 @@
       },
       "evidence": [
         2
-      ]
+      ],
+      "object": "interval"
     }
   ],
   "edges": [

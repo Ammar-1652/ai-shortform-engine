@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_SCENE_SHA256 = "a1e914347169b9b3b7f02cf78cac83b79c55edc47075d375ec046218a8203645";
+export const DEMO_SCENE_SHA256 = "7971b6125959e76c660aafba3a9c32ec596392f7e919e24c7569cfcf9cfc21c7";
 
 export const DEMO_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -20,6 +20,7 @@ export const DEMO_SCENE: Scene = {
       "kind": "object",
       "semantic_role": "required infrastructure",
       "style": "icon",
+      "object": "unit",
       "role": "object",
       "evidence": [
         1
@@ -40,6 +41,7 @@ export const DEMO_SCENE: Scene = {
       "kind": "object",
       "semantic_role": "instrument carried by each satellite",
       "style": "icon",
+      "object": "instrument",
       "role": "object",
       "evidence": [
         0,
@@ -61,6 +63,7 @@ export const DEMO_SCENE: Scene = {
       "kind": "entity",
       "semantic_role": "physical cause of the clock offset",
       "style": "label",
+      "object": "plate",
       "role": "concept",
       "evidence": [
         0
@@ -73,6 +76,7 @@ export const DEMO_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "measured clock error",
       "style": "number",
+      "object": "bar",
       "role": "quantity",
       "evidence": [
         0
@@ -93,6 +97,7 @@ export const DEMO_SCENE: Scene = {
       "kind": "state",
       "semantic_role": "outcome for the receiver",
       "style": "label",
+      "object": "receiver",
       "role": "label",
       "evidence": [
         0,

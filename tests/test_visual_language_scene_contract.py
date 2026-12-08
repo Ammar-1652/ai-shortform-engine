@@ -53,6 +53,7 @@ def _scene(root: Path, module, source: str) -> VisualLanguageScene:
                 kind=node["kind"],
                 semantic_role=node["semantic_role"],
                 style=node["style"],
+                object=node["object"],
                 quantity=SceneQuantity(**node["quantity"]) if node.get("quantity") else None,
                 evidence=node["evidence"],
             )
@@ -91,22 +92,22 @@ def test_real_content_sets_satisfy_the_contract(source: str) -> None:
 def test_a_quantity_without_its_meaning_is_refused() -> None:
     with pytest.raises(ValidationError, match="must carry its metric, unit, scope and comparison"):
         SceneNode(id="offset", label="38 microseconds", kind="quantity", semantic_role="measured error",
-                  style="number", evidence=[0])
+                  style="number", object="bar", evidence=[0])
 
 
 def test_a_node_without_a_source_is_refused() -> None:
     with pytest.raises(ValidationError):
-        SceneNode(id="fix", label="Your position", kind="state", semantic_role="outcome", style="label", evidence=[])
+        SceneNode(id="fix", label="Your position", kind="state", semantic_role="outcome", style="label", object="receiver", evidence=[])
 
 
 def test_a_metaphor_has_to_say_what_it_stands_for() -> None:
     with pytest.raises(ValidationError, match="what it stands for"):
-        SceneNode(id="clock", label="a clock", kind="metaphor", semantic_role="time passing", style="icon",
+        SceneNode(id="clock", label="a clock", kind="metaphor", semantic_role="time passing", style="icon", object="instrument",
                   evidence=[0])
 
 
 def test_an_edge_cannot_name_a_node_the_scene_lacks() -> None:
-    node = SceneNode(id="a", label="A", kind="entity", semantic_role="thing", style="label", evidence=[0])
+    node = SceneNode(id="a", label="A", kind="entity", semantic_role="thing", style="label", object="unit", evidence=[0])
     with pytest.raises(ValidationError, match="names a node the scene does not have"):
         VisualLanguageScene(
             scene_id="s", title="t", nodes=[node],
@@ -118,8 +119,30 @@ def test_an_edge_cannot_name_a_node_the_scene_lacks() -> None:
 def test_an_object_may_carry_a_measured_count() -> None:
     node = SceneNode(
         id="satellites", label="Four satellites", kind="object", semantic_role="infrastructure",
-        style="icon", evidence=[0],
+        style="icon", object="unit", evidence=[0],
         quantity=SceneQuantity(metric="satellites required", unit="satellites", value=4,
                                scope="minimum for a fix", comparison="minimum"),
     )
     assert node.quantity is not None and node.quantity.value == 4
+
+
+def test_every_node_names_a_drawable_archetype() -> None:
+    """A node says what to draw; the vocabulary says how each style draws it."""
+    root, module = _generator()
+    for source in CONTENT_SETS:
+        payload, _ = module.scene_document(root, Path(source))
+        for node in payload["nodes"]:
+            assert node["object"], f"{node['id']} names no object archetype"
+
+
+def test_python_and_typescript_agree_on_the_archetypes() -> None:
+    """The renderer's registry and the schema's mirror cannot drift apart."""
+    import re
+
+    from clipforge.schemas.visual_language_scene import OBJECT_ARCHETYPES
+
+    root = find_repo_root()
+    source = (root / "apps/renderer/src/vocabulary/objects.ts").read_text(encoding="utf-8")
+    registry = source.split("export const ARCHETYPES", 1)[1].split("\n};", 1)[0]
+    declared = set(re.findall(r"^  ([a-z]+): \{$", registry, flags=re.MULTILINE))
+    assert declared == set(OBJECT_ARCHETYPES), f"drifted: {declared ^ set(OBJECT_ARCHETYPES)}"
