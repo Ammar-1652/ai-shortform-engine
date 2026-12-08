@@ -2372,3 +2372,21 @@ frames each. Caption measurement clean on both content sets, and the stress-set 
 
 The bodies were checked in pixels, not in code: at frame 175 the lower card region carries 408 to
 657 ink pixels per card (luminance above 60), where the previous render left that band empty.
+
+## 10.23 Blueprint: the scribble was not a drawing, the sheet was half empty, the caption touched the title block
+
+A revision cloud of 42 points swept across the section with no meaning, the drawing sat in the upper
+middle of the sheet with the whole lower half and the right margin unused, and the closing caption
+began 20 px under the title block's bottom edge.
+
+The cloud is gone. The sheet now states what it measures: a 720 mm width dimension across the top
+with extension lines to the section's own edge, a 340 mm height dimension down the left edge with
+arrowheads at both ends and rotated text inside the sheet, and a bore callout whose leader starts on
+the bore's own edge and lands on the diameter, `Ø180` (the drawing's 100 px radius read as the
+diameter it declares). The section is enlarged to fill the sheet width, the sheet ends at 1520 so
+the caption has its own band, and the caption starts 44 px below the sheet inside a region declared
+1500..1848 with its height derived from its own top.
+
+Both films re-rendered and re-issued: GPS blueprint `a8db89ae` (sha `d6eb32fa9e29`), spacing
+blueprint `4b439539` (sha `4c273e201eb6`), 182 frames each. Caption measurement clean on both
+content sets, and `tests/test_visual_language_caption_fit.py` passes (run 12:01, 39.9 s).

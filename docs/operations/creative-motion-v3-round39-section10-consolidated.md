@@ -120,3 +120,7 @@ These are synthetic demonstrations. Nothing in this document claims production-w
 and no asset was acquired, no credits were spent and nothing was published. The six languages are
 proved to render, to hold their captions inside their declared regions, and to match their
 receipts; they are not proved to be good editorial choices for any particular subject.
+
+The contact sheets in `docs/operations/assets/round39/` are generated artefacts and are not
+tracked in git: `.gitignore` excludes `*.jpg`, so the sheets exist on disk for review and the
+commit history holds the films, the receipts and the defects they fix, not the sheets.
