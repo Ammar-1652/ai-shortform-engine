@@ -26,6 +26,49 @@ export type BlueprintProps = {
 // the 12 px gap under the plate.
 const PLATE_LABEL_INK = 124;
 
+/** How many lines a label takes in a plate of this width. Arabic sets about 13 px a character at
+ *  26 px type, so the plate's inner width gives the characters a line holds. */
+export function labelLines(label: string, charsPerLine: number): number {
+  return Math.max(1, Math.ceil(label.length / Math.max(1, charsPerLine)));
+}
+
+/** The band a label needs: three lines' worth of type plus the gap under the plate. */
+export function labelBandFor(lines: number): number {
+  return 12 + 34 * Math.max(1, lines);
+}
+
+export type RowLayout =
+  | { ok: true; plateHeight: number; rowGap: number; rowBands: number[] }
+  | { ok: false; reason: string; needed: number; band: number };
+
+/** Total derivation of a stacked layout: band, per-row label bands and the void floor in, a plate
+ *  height and a row gap out, for any input, or a refusal that names the numbers.
+ *
+ *  The gap never exceeds the void floor less a margin, so the empty strip between two rows stays
+ *  inside the floor. The plate is what remains of the band after the row gaps and the label bands.
+ *  When that leaves less than a plate's minimum, this refuses rather than shaving: a silently
+ *  smaller plate is exactly the class of defect the rule is here to stop. */
+export function deriveRows(input: { band: number; rowBands: number[]; voidFloor: number; minPlate?: number }): RowLayout {
+  const rows = input.rowBands.length;
+  const minPlate = input.minPlate ?? 160;
+  const rowGap = Math.min(Math.max(24, input.voidFloor - 8), Math.round(input.band * 0.1));
+  const bands = input.rowBands.reduce((total, band) => total + band, 0);
+  const gaps = rowGap * Math.max(0, rows - 1);
+  const plateHeight = (input.band - bands - gaps) / rows;
+  if (!Number.isFinite(plateHeight) || plateHeight < minPlate) {
+    const needed = rows * (minPlate + 0) + bands + gaps;
+    return {
+      ok: false,
+      reason:
+        `${rows} rows of ${input.rowBands.map((band) => `${band}`).join("+")} px label bands and ${rowGap} px gaps ` +
+        `leave ${Math.round(plateHeight)} px for a plate in a ${input.band} px band; the minimum is ${minPlate}`,
+      needed,
+      band: input.band,
+    };
+  }
+  return { ok: true, plateHeight, rowGap, rowBands: input.rowBands };
+}
+
 type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity; labelBand: number };
 
 /**
@@ -75,26 +118,31 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // Asked why the plates are that size, the answer is the band, the row count and the gap rule; the
   // fill floor is not part of the derivation.
   const BAND = { top: 192, bottom: 1440 };
-  // The label band is an output of the longest label in this scene, not a constant: the recall
-  // card's label wraps to four lines at the three-column width and the three-line reserve let the
-  // union run past the band bottom (spacing set, rep266). Arabic sets about 13 px a character at
-  // 26 px type, so the plate's inner width gives the characters a line holds.
+  // The plate, the label band and the row gap are one derivation, not three constants: a fixed 87 px
+  // band, a fixed callout block and a fixed row gap were the same mistake three times, a constant
+  // standing where an output belonged. Each row's band is its own tallest label, the gap is the void
+  // floor less a margin, and the plate is whatever remains for the given band and row count.
   const plateWidth = cellW - 30;
   const charsPerLine = Math.max(8, Math.floor((plateWidth - 40) / 13));
-  const lines = order.reduce((most, id) => Math.max(most, Math.ceil((byId.get(id)?.label ?? "").length / charsPerLine)), 1);
-  const LABEL_INK = Math.max(PLATE_LABEL_INK, 12 + 34 * lines);
-  // The gap between rows is measured against the void floor, not set to it: the floor is a tenth of
-  // the band (125 px), but the label band reserves three lines and a two-line label leaves slack
-  // under it, so a gap of exactly a tenth left an empty strip of 162 px (spacing set, rep260). Six
-  // hundredths of the band plus the slack stays under the floor.
-  const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.06);
-  const ROW_BLOCK = (BAND.bottom - BAND.top - ROW_GAP * (rows - 1)) / rows;
-  // The dimension callout is part of the row, not an afterthought hung below it: at 74 px under the
-  // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
-  // row block was derived as plate plus label and nothing else. The row now reserves the callout too,
-  // so the plate is what remains after the label and the callout.
-  const PLATE_H = ROW_BLOCK - LABEL_INK;
-  const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
+  const rowBands: number[] = [];
+  order.forEach((id, index) => {
+    const row = Math.floor(index / columns);
+    rowBands[row] = Math.max(rowBands[row] ?? 0, labelBandFor(labelLines(byId.get(id)?.label ?? "", charsPerLine)));
+  });
+  const bandHeight = BAND.bottom - BAND.top;
+  const layout = deriveRows({ band: bandHeight, rowBands, voidFloor: Math.round(bandHeight * 0.1) });
+  if (!layout.ok) {
+    // Refuse with the numbers rather than shaving the plate to fit: a drawing that silently shrinks
+    // below the minimum is the defect this rule exists to prevent.
+    throw new Error(`blueprint layout refused: ${layout.reason}`);
+  }
+  const PLATE_H = layout.plateHeight;
+  const rowTops: number[] = [];
+  let cursor = BAND.top;
+  for (let row = 0; row < rows; row += 1) {
+    rowTops[row] = cursor;
+    cursor += PLATE_H + (layout.rowBands[row] ?? 0) + layout.rowGap;
+  }
   return order.map((id, index) => {
     const node = byId.get(id)!;
     const column = index % columns;
@@ -105,11 +153,11 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       note: node.note,
       object: node.object,
       x: sheet.left + 50 + column * cellW,
-      y: sheet.top + 72 + row * cellH,
+      y: rowTops[row] ?? BAND.top,
       w: cellW - 30,
       h: PLATE_H,
       quantity: node.quantity,
-      labelBand: LABEL_INK,
+      labelBand: layout.rowBands[row] ?? PLATE_LABEL_INK,
     };
   });
 }
