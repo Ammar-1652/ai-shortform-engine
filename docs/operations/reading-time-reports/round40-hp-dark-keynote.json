@@ -1,0 +1,48 @@
+{
+ "language": "dark-keynote",
+ "props": "/tmp/params/hp-dark-keynote.json",
+ "measure_report": "/tmp/params/rep213-hp-dark-keynote.json",
+ "command": "",
+ "frames_total": 801,
+ "duration_s": 26.7,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement",
+   "text": "المضخّة الحرارية لا تولّد الحرارة بالاحتراق، بل تنقلها من الهواء أو الأرض إلى المبنى.",
+   "first_frame": 77,
+   "last_frame": 282,
+   "frames": 206,
+   "available_s": 6.87,
+   "required_s": 6.3,
+   "cjk_chars": 0,
+   "other_chars": 72,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "والمضخّات المتاحة اليوم أكثر كفاءة من غلايات الغاز بثلاث إلى خمس مرات، بحسب تقرير وكالة الطاقة الدولية ⁦2022⁩.",
+   "first_frame": 284,
+   "last_frame": 531,
+   "frames": 248,
+   "available_s": 8.27,
+   "required_s": 7.7,
+   "cjk_chars": 0,
+   "other_chars": 93,
+   "verdict": "pass"
+  },
+  {
+   "id": "statement",
+   "text": "وفي ⁦2021⁩ غطّت نحو ⁦10⁩% من احتياجات التدفئة عالميا، وفي النرويج تجهّز ⁦60⁩% من المباني بمضخّات حرارية.",
+   "first_frame": 533,
+   "last_frame": 770,
+   "frames": 238,
+   "available_s": 7.93,
+   "required_s": 7.37,
+   "cjk_chars": 0,
+   "other_chars": 88,
+   "verdict": "pass"
+  }
+ ],
+ "under": 0
+}
