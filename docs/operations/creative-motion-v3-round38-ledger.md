@@ -2153,3 +2153,24 @@ inspected: the shared Arabic title and all three statements are painted, so the 
 empty stage.
 
 Evidence at 10:28 EET: `pytest tests/test_visual_language_render.py tests/test_direction.py tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py -q` → 62 passed; `npx tsc --noEmit` in `apps/renderer` → clean.
+
+### 10.10 Clipped headline in the swiss film, measured and fixed
+
+Frame 120 of the swiss film showed the Arabic headline running to the edge of its cell and being clipped there. Measured on
+the decoded frame: the paper spans x 73-1007, and the headline's drawn box ended at x 1007, the paper's own right edge,
+with zero margin, inside a cell that carries `overflow: hidden`. The statements in the same six-column cell ended at 1004,
+so the headline was the only block with no inset.
+
+The fix is the layout's own unit rather than a nudge: the headline cell now takes `paddingLeft`/`paddingRight` of the grid
+gutter (20 px) on both sides with `boxSizing: border-box`, and the text wraps (`pre-wrap`, line-height 1.08) instead of
+being clipped. Re-rendered and re-measured: the headline box now ends at x 987, a 20 px margin inside the paper, wrapped
+to two lines whose bottom (y 857) still clears the first statement rule at y 985. Frames 120 and 170 measure identically.
+
+The swiss receipt was re-issued at the measured count after the fix: authorization `d32b14cb-f8fe-4ffc-a6a2-91273dbc4d94`,
+182 frames measured, mp4 sha256 `fb97453ee0174b1d4ede736800f8c86049bb0230dfaf60b57d5bcc27d5fc66b5`, direction
+`direction-film-swiss-final3`. It supersedes `437eb00b`.
+
+The other five films were measured with a coarse edge test, which is only meaningful for light layouts: whiteboard and
+pictogram-motion have no dark pixel within 6 px of any frame edge; iso-infographic has 29 and its dark bbox reaches
+x 1079, which needs a per-layout look rather than a coarse count; dark-keynote and blueprint are dark-background films
+where that test measures the background, so each needs its own text-box-versus-region check.

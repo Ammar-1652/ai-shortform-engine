@@ -92,6 +92,12 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               top: headline.y,
               width: headline.width,
               height: headline.height,
+              // The headline shares the statements' six-column cell, so it takes the same gutter
+              // on both sides. Without it a large Arabic headline ran to the cell edge and its
+              // final glyph was clipped by the cell's overflow rather than wrapping.
+              paddingLeft: grid.gutter,
+              paddingRight: grid.gutter,
+              boxSizing: "border-box",
               overflow: "hidden",
             }}
           >
@@ -100,7 +106,8 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 transform: `translateY(${(1 - reveal) * 100}%)`,
                 fontFamily: fontFor("swiss-motion", scene.title),
                 fontSize: t.type.headline,
-                lineHeight: 1.02,
+                lineHeight: 1.08,
+                whiteSpace: "pre-wrap",
                 fontWeight: 700,
                 letterSpacing: "-0.02em",
                 color: t.ink,
