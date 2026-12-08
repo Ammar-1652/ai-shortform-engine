@@ -283,7 +283,10 @@ export async function openSeekPage({
       }
       // The union of everything drawn, labels included, so the gate can ask how much of the band
       // the composition actually fills instead of only whether it stayed inside it.
-      const unionBox = [...obstacles, ...labels].reduce(
+      // The headline is the frame's own masthead, not part of the drawn scene: it defines the band's
+      // top edge, so counting it in the union would measure the band against itself.
+      const sceneObstacles = obstacles.filter((entry) => entry.id !== "headline");
+      const unionBox = [...sceneObstacles, ...labels].reduce(
         (box, entry) => ({
           left: Math.min(box.left, entry.left),
           top: Math.min(box.top, entry.top),

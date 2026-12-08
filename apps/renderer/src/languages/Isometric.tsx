@@ -157,7 +157,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const LABEL_BAND = 200;
   const fitFor = (k: number) => {
     const blockExtent = extentAt(k);
-    const extent = { ...blockExtent, maxX: blockExtent.maxX + LABEL_ALLOWANCE };
+    // Labels sit above their block's corner, so the fit has to reserve that height too or the
+    // topmost label rides over the headline.
+    const extent = { ...blockExtent, maxX: blockExtent.maxX + LABEL_ALLOWANCE, minY: blockExtent.minY - 70 };
     const width = extent.maxX - extent.minX;
     const height = extent.maxY - extent.minY;
     return { extent, width, height };
@@ -376,6 +378,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div
+            data-obstacle="headline"
             style={{
               position: "absolute",
               left: 84,

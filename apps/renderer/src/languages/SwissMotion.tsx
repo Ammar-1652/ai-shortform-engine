@@ -142,10 +142,25 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               left: row.x,
               top: row.y,
               width: row.width,
-              borderTop: `${t.stroke.rule}px solid ${index === activeIndex ? t.ink : t.quiet}`,
-              paddingTop: 14,
+              // The caption clears the rule above it by a real margin rather than 14 px, which is
+              // not a margin at 1080.
+              paddingTop: 44,
             }}
           >
+            {/* The rule is its own element: marked as an obstacle it can be measured, while the row
+                that holds the caption stays out of the obstacle set so the caption is not measured
+                against the box it lives in. */}
+            <div
+              data-obstacle={`rule-${index}`}
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 0,
+                height: t.stroke.rule,
+                backgroundColor: index === activeIndex ? t.ink : t.quiet,
+              }}
+            />
             <div
               style={{
                 // The entrance used to translate the caption down by 60% of its own height. A

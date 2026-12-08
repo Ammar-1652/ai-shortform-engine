@@ -76,16 +76,35 @@ for (const [propsPath, outPath] of pairs) {
   const bandHeight = Math.max(1, bandBottom - bandTop);
   // Measured on the composed frame, not on the first one: the scene builds in over the film, so the
   // earliest frames legitimately hold a fraction of it and would fail any floor.
+  // The fill and containment gates apply where the scene is drawn artwork. In swiss-motion the
+  // statements are the scene and they live inside the caption region, so measuring its union
+  // against that region would compare the band with itself.
+  const sceneIsArtwork = inputProps.language !== "swiss-motion";
+  // Leaders belong to the annotated diagram languages; a language that draws none is not failing
+  // a leader gate, it simply has none to check, and the table reports the count.
+  const leaderLanguages = new Set(["iso-infographic", "blueprint"]);
   const unionFill = measured.reduce((worst, entry) => {
     if (!entry.union) return worst;
     const height = entry.union.bottom - entry.union.top;
     const ratio = Math.round((height / bandHeight) * 1000) / 1000;
     return { ratio, frame: entry.frame, height: Math.round(height) };
   }, { ratio: Number.POSITIVE_INFINITY, frame: -1, height: 0 });
-  if (!Number.isFinite(unionFill.ratio)) {
+  if (!sceneIsArtwork) {
+    // nothing to check: the statements are the scene here
+  } else if (!Number.isFinite(unionFill.ratio)) {
     violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
   } else if (unionFill.ratio < 0.85) {
     violations.push({ frame: unionFill.frame, id: "union", kind: "union_fill", detail: `the drawn scene fills ${Math.round(unionFill.ratio * 100)}% of the band (${unionFill.height} of ${bandHeight} px)` });
+  }
+  // Fill is not the only thing: a drawing that fills the band by spilling over the headline or into
+  // the caption is not composed, so containment is checked on the same box.
+  const unionOverflow = measured.reduce((worst, entry) => {
+    if (!entry.union) return worst;
+    const over = Math.max(0, Math.round(bandTop - entry.union.top), Math.round(entry.union.bottom - bandBottom));
+    return over > worst.over ? { over, frame: entry.frame, top: Math.round(entry.union.top), bottom: Math.round(entry.union.bottom) } : worst;
+  }, { over: 0, frame: -1, top: 0, bottom: 0 });
+  if (sceneIsArtwork && unionOverflow.over > 0) {
+    violations.push({ frame: unionOverflow.frame, id: "union", kind: "union_overflow", detail: `the drawn scene runs ${unionOverflow.over} px outside the band (top ${unionOverflow.top}, bottom ${unionOverflow.bottom}, band ${bandTop}-${bandBottom})` });
   }
   const leaderSpread = measured.reduce((widest, entry) => {
     const lengths = entry.leaders ?? [];
@@ -95,7 +114,7 @@ for (const [propsPath, outPath] of pairs) {
       ? { spread, frame: entry.frame, lengths: [Math.min(...lengths), Math.max(...lengths)], count: lengths.length }
       : { ...widest, count: Math.max(widest.count, lengths.length) };
   }, { spread: 0, frame: -1, lengths: [], count: 0 });
-  if (leaderSpread.count === 0) {
+  if (leaderSpread.count === 0 && leaderLanguages.has(inputProps.language)) {
     violations.push({ frame: -1, id: "leaders", kind: "no_leaders", detail: "the composition reported no leader elements to measure" });
   }
   if (leaderSpread.spread > 2) {
@@ -153,6 +172,7 @@ for (const [propsPath, outPath] of pairs) {
     }, { clearance: Number.POSITIVE_INFINITY, id: "", frame: -1 }),
     leader_length_spread: leaderSpread,
     union_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
+    union_overflow: unionOverflow,
     obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,
