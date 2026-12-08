@@ -1,7 +1,7 @@
 {
  "language": "swiss-motion",
  "props": "/tmp/params/gpsr-swiss-motion.json",
- "measure_report": "/tmp/params/rep210-gps-swiss-motion.json",
+ "measure_report": "/tmp/params/rep211-gps-swiss-motion.json",
  "command": "",
  "frames_total": 564,
  "duration_s": 18.8,
