@@ -1759,3 +1759,15 @@ Rendered: `node scripts/render-visual-language.mjs /tmp/vl/whiteboard-props.json
 /opt/google/chrome/google-chrome 155`, 16.5 s, 1080x1920, inspected at frame 155 (settled: the last reveal ends at
 frame 127). Not yet done in this language: arrowheads on connectors, and the lower third of the frame is emptier than
 the grammar's "big white space" intends. No recipe, release membership or production route yet.
+
+Whiteboard geometry, corrected as geometry rather than tolerance (re-rendered 09:07:54 EET, frame 155 inspected):
+- Connectors now carry an arrowhead and terminate inside the target box. Horizontal legs stop 6 px inside the target's
+  left edge; the cross-column leg is a three-leg orthogonal path (down, across, down) ending 8 px inside the target's top
+  edge. Verified by computing the three head positions against the box rectangles: (590,534) inside 584..996 x
+  384..744; (290,812) inside 84..496 x 894..1254; (590,954) inside 584..996 x 894..1254.
+- The four stray ghost circles are gone. One scuff line remains, drawn on the diagram's baseline so it belongs to the
+  composition rather than floating.
+- The accent strokes are now attached to their text: the title underline and the closing statement underline are inline
+  borders on the text span, so each hugs the words it marks instead of floating at a fixed offset.
+- The lower third is used: boxes are 360 px tall with a 150 px row gap, so the closing statement sits at y 1494 instead
+  of leaving a third of the frame empty.

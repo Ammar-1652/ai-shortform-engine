@@ -5,7 +5,7 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
-import { drawOn, strokeCircle, strokeLine, strokeRect } from "./handDrawn.js";
+import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
@@ -15,22 +15,15 @@ export type WhiteboardProps = {
   stepFrames?: number;
 };
 
-const GHOSTS = [
-  { x: 120, y: 300, r: 90, seed: 11 },
-  { x: 900, y: 420, r: 60, seed: 23 },
-  { x: 240, y: 1500, r: 120, seed: 37 },
-  { x: 820, y: 1620, r: 70, seed: 41 },
-];
-
 export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   const frame = useCurrentFrame();
   const t = tokens("whiteboard");
   const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 4, rows: 10, margin: 84, gutter: 24 });
   const boxWidth = (grid.width - 88) / 2;
-  const boxHeight = 300;
+  const boxHeight = 360;
   const boxAt = (index: number) => ({
     x: grid.left + (index % 2) * (boxWidth + 88),
-    y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 120),
+    y: grid.top + 300 + Math.floor(index / 2) * (boxHeight + 150),
     width: boxWidth,
     height: boxHeight,
   });
@@ -76,28 +69,33 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
               textAlign: rtl ? "right" : "left",
             }}
           >
-            {scene.title}
+            <span
+              style={{
+                display: "inline-block",
+                borderBottom: `${t.stroke.heavy}px solid ${accent}`,
+                paddingBottom: 10,
+              }}
+            >
+              {scene.title}
+            </span>
           </div>
         );
       })()}
 
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {/* Ghost marks: old words and circles at low opacity, board space only. */}
-        <g opacity={0.09} stroke={t.quiet} fill="none" strokeWidth={5} strokeLinecap="round">
-          {GHOSTS.map((ghost) => (
-            <path key={`ghost-${ghost.seed}`} d={strokeCircle(ghost.x, ghost.y, ghost.r, ghost.seed, 6)} />
-          ))}
-          <path d={strokeLine({ x: 140, y: 1080 }, { x: 640, y: 1040 }, 71, 7)} />
+        {/* One scuff line, drawn as a board mark and attached to the diagram's baseline. */}
+        <g opacity={0.1} stroke={t.quiet} fill="none" strokeWidth={5} strokeLinecap="round">
+          <path
+            d={strokeLine(
+              { x: grid.left, y: grid.top + 300 + 2 * (boxHeight + 150) + 40 },
+              { x: grid.left + grid.width * 0.55, y: grid.top + 300 + 2 * (boxHeight + 150) + 34 },
+              71,
+              4,
+            )}
+          />
         </g>
 
         <g style={{ mixBlendMode: "multiply" }} strokeLinecap="round" fill="none">
-          {/* Title, underlined in the accent, drawn on first. */}
-          <path
-            d={strokeLine({ x: grid.left, y: grid.top + 150 }, { x: grid.left + 520, y: grid.top + 148 }, 5, 3)}
-            stroke={accent}
-            strokeWidth={t.stroke.heavy}
-            {...drawOn(560, progress(frame, 4, stepFrames))}
-          />
 
           {/* One rounded box per node, with its label inside, then a drawn connector to the next. */}
           {scene.nodes.map((node, index) => {
@@ -106,17 +104,34 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             const lineStart = boxStart + Math.round(stepFrames * 0.6);
             const draw = progress(frame, boxStart, stepFrames);
             const next = scene.nodes[index + 1];
-            const connector = next
-              ? index % 2 === 0
+            const nextBox = next ? boxAt(index + 1) : null;
+            const connector =
+              nextBox && index % 2 === 0
                 ? {
-                    from: { x: box.x + box.width, y: box.y + box.height * 0.5 },
-                    to: { x: box.x + box.width + 84, y: box.y + box.height * 0.5 },
+                    legs: [
+                      {
+                        from: { x: box.x + box.width + 6, y: box.y + box.height * 0.5 },
+                        to: { x: nextBox.x + 6, y: nextBox.y + nextBox.height * 0.5 },
+                      },
+                    ],
+                    head: { x: nextBox.x + 6, y: nextBox.y + nextBox.height * 0.5, angle: 0 },
                   }
-                : {
-                    from: { x: box.x + box.width * 0.5, y: box.y + box.height },
-                    to: { x: box.x + box.width * 0.5, y: box.y + box.height + 110 },
-                  }
-              : null;
+                : nextBox
+                  ? (() => {
+                      const startX = box.x + box.width * 0.5;
+                      const startY = box.y + box.height + 6;
+                      const endX = nextBox.x + nextBox.width * 0.5;
+                      const midY = startY + (nextBox.y - startY) * 0.45;
+                      return {
+                        legs: [
+                          { from: { x: startX, y: startY }, to: { x: startX, y: midY } },
+                          { from: { x: startX, y: midY }, to: { x: endX, y: midY } },
+                          { from: { x: endX, y: midY }, to: { x: endX, y: nextBox.y + 8 } },
+                        ],
+                        head: { x: endX, y: nextBox.y + 8, angle: Math.PI / 2 },
+                      };
+                    })()
+                  : null;
             return (
               <g key={node.id}>
                 <path
@@ -126,12 +141,28 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
                   {...drawOn(2600, draw)}
                 />
                 {connector ? (
-                  <path
-                    d={strokeLine(connector.from, connector.to, 1300 + index, 3)}
-                    stroke={t.quiet}
-                    strokeWidth={t.stroke.rule}
-                    {...drawOn(160, progress(frame, lineStart, stepFrames * 0.5))}
-                  />
+                  <g>
+                    {connector.legs.map((leg: { from: { x: number; y: number }; to: { x: number; y: number } }, legIndex: number) => (
+                      <path
+                        key={`leg-${legIndex}`}
+                        d={strokeLine(leg.from, leg.to, 1300 + index * 7 + legIndex, 2)}
+                        stroke={ink}
+                        strokeWidth={t.stroke.rule}
+                        {...drawOn(420, progress(frame, lineStart, stepFrames * 0.5))}
+                      />
+                    ))}
+                    {/* Arrowhead on the target edge, drawn only once the shaft has arrived. */}
+                    {progress(frame, lineStart, stepFrames * 0.5) >= 1 ? (
+                      <polygon
+                        points={[
+                          `${connector.head.x},${connector.head.y}`,
+                          `${connector.head.x - 16 * Math.cos(connector.head.angle) - 9 * Math.sin(connector.head.angle)},${connector.head.y - 16 * Math.sin(connector.head.angle) + 9 * Math.cos(connector.head.angle)}`,
+                          `${connector.head.x - 16 * Math.cos(connector.head.angle) + 9 * Math.sin(connector.head.angle)},${connector.head.y - 16 * Math.sin(connector.head.angle) - 9 * Math.cos(connector.head.angle)}`,
+                        ].join(" ")}
+                        fill={ink}
+                      />
+                    ) : null}
+                  </g>
                 ) : null}
               </g>
             );
@@ -185,7 +216,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             style={{
               position: "absolute",
               left: grid.left,
-              top: grid.top + grid.height - 300,
+              top: grid.top + 300 + 2 * (boxHeight + 150) + 90,
               width: grid.width,
               opacity: reveal,
               fontFamily: fontFor("whiteboard", line),
@@ -196,8 +227,9 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
               textAlign: rtl ? "right" : "left",
             }}
           >
-            {line}
-            <div style={{ height: 10, marginTop: 14, backgroundColor: accent, width: "42%" }} />
+            <span style={{ display: "inline-block", borderBottom: `${t.stroke.heavy}px solid ${accent}`, paddingBottom: 8 }}>
+              {line}
+            </span>
           </div>
         );
       })()}

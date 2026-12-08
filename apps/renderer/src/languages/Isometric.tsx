@@ -1,0 +1,176 @@
+/**
+ * Isometric Infographic: 30 degree axes, three tones per face derived from one base colour,
+ * painter-sorted blocks, ink leaders and labels, a dot lattice ground, and a slow camera travel.
+ */
+
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+
+import { progress, type Scene } from "./scene.js";
+import { fontFor, tokens } from "./tokens.js";
+
+export type IsometricProps = {
+  scene: Scene;
+  /** Screen scale: px per world unit. */
+  scale?: number;
+  /** Frames the camera takes to travel one step. */
+  stepFrames?: number;
+};
+
+const COS30 = Math.cos(Math.PI / 6);
+const SIN30 = Math.sin(Math.PI / 6);
+
+/** Upstream projection: x runs down-right, y down-left, z up. */
+function project(x: number, y: number, z: number, k: number): { x: number; y: number } {
+  return { x: (x - y) * COS30 * k, y: ((x + y) * 0.5 - z) * k };
+}
+
+function mix(hex: string, target: string, amount: number): string {
+  const parse = (value: string) => {
+    const h = value.replace("#", "");
+    return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+  };
+  const [r1, g1, b1] = parse(hex);
+  const [r2, g2, b2] = parse(target);
+  const channel = (a: number, b: number) => Math.round(a + (b - a) * amount).toString(16).padStart(2, "0");
+  return `#${channel(r1 ?? 0, r2 ?? 0)}${channel(g1 ?? 0, g2 ?? 0)}${channel(b1 ?? 0, b2 ?? 0)}`;
+}
+
+/** One hue per role, held for the whole film; the subject keeps its hue. */
+const ROLE_HUE: Record<string, string> = {
+  concept: "#4E8A6B",
+  step: "#C4661F",
+  quantity: "#3E6EA8",
+  object: "#8A6BA8",
+  label: "#7A7466",
+};
+
+type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string };
+
+export function Isometric({ scene, scale = 62, stepFrames = 30 }: IsometricProps) {
+  const frame = useCurrentFrame();
+  const t = tokens("iso-infographic");
+
+  const blocks: Block[] = scene.nodes.map((node, index) => ({
+    x: (index % 3) * 2.2,
+    y: Math.floor(index / 3) * 2.2,
+    size: 1.5,
+    height: 0.5 + Math.min(3, Math.max(0, node.value ?? index + 1)) * 0.55,
+    hue: ROLE_HUE[node.role] ?? ROLE_HUE.object ?? "#8A6BA8",
+    label: node.label,
+    note: node.note,
+  }));
+
+  // Painter sort: depth is x + y + z, far blocks first.
+  const sorted = [...blocks].sort((a, b) => a.x + a.y + a.height - (b.x + b.y + b.height));
+
+  const centre = { x: 540, y: 1180 };
+  const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
+      {/* Dot lattice ground. */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <g fill={t.quiet} opacity={0.35}>
+          {Array.from({ length: 22 }, (_, row) =>
+            Array.from({ length: 14 }, (_, column) => {
+              const point = project(column * 1.1 - 6, row * 1.1 - 4, 0, scale);
+              return (
+                <circle key={`dot-${row}-${column}`} cx={centre.x + point.x} cy={centre.y + point.y} r={1.8} />
+              );
+            }),
+          )}
+        </g>
+
+        {/* Blocks, far to near. */}
+        {sorted.map((block, index) => {
+          const draw = progress(frame, 6 + index * 8, 18);
+          if (draw <= 0) return null;
+          const h = block.height * draw;
+          const p = (x: number, y: number, z: number) => {
+            const point = project(x, y, z, scale);
+            return { x: centre.x + point.x, y: centre.y + point.y + camera };
+          };
+          const top = [
+            p(block.x, block.y, h),
+            p(block.x + block.size, block.y, h),
+            p(block.x + block.size, block.y + block.size, h),
+            p(block.x, block.y + block.size, h),
+          ];
+          const left = [
+            p(block.x, block.y + block.size, h),
+            p(block.x + block.size, block.y + block.size, h),
+            p(block.x + block.size, block.y + block.size, 0),
+            p(block.x, block.y + block.size, 0),
+          ];
+          const right = [
+            p(block.x + block.size, block.y, h),
+            p(block.x + block.size, block.y + block.size, h),
+            p(block.x + block.size, block.y + block.size, 0),
+            p(block.x + block.size, block.y, 0),
+          ];
+          const toPoints = (points: { x: number; y: number }[]) =>
+            points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+          const topColour = mix(block.hue, "#FFF6EC", 0.2);
+          const leftColour = mix(block.hue, "#231A2C", 0.1);
+          const rightColour = mix(block.hue, "#231A2C", 0.24);
+          const anchor = p(block.x + block.size / 2, block.y + block.size / 2, h);
+          const rtl = /[\u0600-\u06FF]/.test(block.label);
+          return (
+            <g key={`block-${index}`}>
+              <polygon points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
+              <polygon points={toPoints(right)} fill={rightColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
+              <polygon points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />
+              {/* Leader and label sit above the block, in ink. */}
+              <line
+                x1={anchor.x}
+                y1={anchor.y}
+                x2={anchor.x}
+                y2={anchor.y - 46}
+                stroke={t.ink}
+                strokeWidth={t.stroke.rule}
+              />
+              <text
+                x={anchor.x}
+                y={anchor.y - 58}
+                textAnchor="middle"
+                fontFamily={fontFor("iso-infographic", block.label)}
+                fontSize={34}
+                fill={t.ink}
+                direction={rtl ? "rtl" : "ltr"}
+              >
+                {block.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Headline: the story line, drawn last. */}
+      {(() => {
+        const reveal = progress(frame, 20 + blocks.length * 8, 20);
+        if (reveal <= 0) return null;
+        const line = scene.statements[0] ?? scene.title;
+        const rtl = /[\u0600-\u06FF]/.test(line);
+        return (
+          <div
+            style={{
+              position: "absolute",
+              left: 84,
+              right: 84,
+              top: 190,
+              opacity: reveal,
+              fontFamily: fontFor("iso-infographic", line),
+              fontSize: 54,
+              lineHeight: 1.16,
+              color: t.ink,
+              direction: rtl ? "rtl" : "ltr",
+              textAlign: rtl ? "right" : "left",
+            }}
+          >
+            {line}
+          </div>
+        );
+      })()}
+    </AbsoluteFill>
+  );
+}

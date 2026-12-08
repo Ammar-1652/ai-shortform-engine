@@ -4,6 +4,7 @@ import { AbsoluteFill } from "remotion";
 
 import { SwissMotion, type SwissMotionProps } from "./SwissMotion.js";
 import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
+import { Isometric, type IsometricProps } from "./Isometric.js";
 import type { LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
@@ -14,13 +15,21 @@ export type VisualLanguageProps = {
   showGrid?: boolean;
 };
 
-const IMPLEMENTED: LanguageId[] = ["swiss-motion", "whiteboard"];
+const IMPLEMENTED: LanguageId[] = ["swiss-motion", "whiteboard", "iso-infographic"];
 
 export function VisualLanguage({ language, scene, beatFrames, showGrid }: VisualLanguageProps) {
   if (!IMPLEMENTED.includes(language)) {
     // Loud rather than a silent fallback: a language that is not built must not render
     // as some other language's layout.
     throw new Error(`visual language not implemented: ${language}`);
+  }
+  if (language === "iso-infographic") {
+    const isoProps: IsometricProps = { scene, stepFrames: beatFrames };
+    return (
+      <AbsoluteFill>
+        <Isometric {...isoProps} />
+      </AbsoluteFill>
+    );
   }
   if (language === "whiteboard") {
     const whiteboardProps: WhiteboardProps = { scene, stepFrames: beatFrames };
