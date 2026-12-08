@@ -75,8 +75,14 @@ def main() -> int:
     }
     args.out.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     beats = len(artifact["scene"]["nodes"]) + len(artifact["scene"]["statements"])
-    print(f"wrote {args.out}: language {args.language}, {beats} beats, {args.beat_frames} frames per beat, "
-          f"{max(150, args.beat_frames * beats + 30)} frames")
+    if args.caption_schedule == "reading":
+        # The film's length is the schedule's, not this script's: the composition computes it from
+        # the statements at render time (Root.tsx), so printing a frame count here would be a guess.
+        print(f"wrote {args.out}: language {args.language}, {beats} beats, {args.beat_frames} frames per beat, "
+              f"duration from the reading schedule (captionSchedule.ts)")
+    else:
+        print(f"wrote {args.out}: language {args.language}, {beats} beats, {args.beat_frames} frames per beat, "
+              f"{max(150, args.beat_frames * beats + 30)} frames")
     return 0
 
 
