@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.build_card_media_fixtures import build as build_card_video
 from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
 from tests.test_advanced_hero import _register_asset
@@ -118,7 +119,22 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
     )
     _register_asset(fixture, "broll-1", "graphic", broll.read_bytes())
     _register_asset(fixture, "sfx-1", "audio", effect.read_bytes())
-    _persist_clean_direction(fixture, candidate_id, "broll-1", "sfx-1", case)
+    card_assets: tuple[str, str] | None = None
+    if case == "sticky_grid_two_cards":
+        media = broll.parent / "cards"
+        card_a = build_card_video(media, "card-a", (170, 20, 20), right=False)
+        card_b = build_card_video(media, "card-b", (20, 40, 170), right=True)
+        _register_asset(fixture, "card-a", "graphic", card_a.read_bytes())
+        _register_asset(fixture, "card-b", "graphic", card_b.read_bytes())
+        card_assets = ("card-a", "card-b")
+    _persist_clean_direction(
+        fixture,
+        candidate_id,
+        "broll-1",
+        "sfx-1",
+        "sticky_grid" if card_assets else case,
+        card_assets=card_assets,
+    )
     _persist_generic_speech_review(fixture, candidate_id)
     plan = plan_advanced_candidate(
         database=fixture.database,

@@ -51,7 +51,7 @@ from clipforge.schemas.direction import (
     DirectionOption,
 )
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
-from clipforge.schemas.motion_catalog import MotionGraphicParameters
+from clipforge.schemas.motion_catalog import MotionGraphicAssetCard, MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
@@ -76,7 +76,12 @@ def _creative_template_key(value: str | None) -> str | None:
 
 
 def _persist_clean_direction(
-    fixture, candidate_id: str, broll_id: str, sfx_id: str, creative_template: str | None = None
+    fixture,
+    candidate_id: str,
+    broll_id: str,
+    sfx_id: str,
+    creative_template: str | None = None,
+    card_assets: tuple[str, str] | None = None,
 ) -> None:
     """Create the same typed brief an operator would hand to the CLI."""
     template_key = _creative_template_key(creative_template)
@@ -264,7 +269,7 @@ def _persist_clean_direction(
                                 MotionGraphicParameters(
                                     parameter_set="sticky_grid",
                                     duration_frames=12,
-                                    grid_count=3,
+                                    grid_count=2 if card_assets else 3,
                                     grid_gap_px=18,
                                     grid_axis="x",
                                 )
@@ -281,6 +286,38 @@ def _persist_clean_direction(
                                     else 220,
                                 )
                             )
+                        ),
+                        asset_cards=(
+                            [
+                                MotionGraphicAssetCard(
+                                    card_id=f"{option_id}-card-0",
+                                    asset_id=card_assets[0],
+                                    source_evidence_ids=[graphic_evidence.evidence_id],
+                                    semantic_role="first card",
+                                    fit="contain",
+                                    source_in_us=500_000,
+                                    duration_us=2_000_000,
+                                    loop=True,
+                                    local_start_frame=0,
+                                    local_end_frame_exclusive=8,
+                                    media_type="video",
+                                ),
+                                MotionGraphicAssetCard(
+                                    card_id=f"{option_id}-card-1",
+                                    asset_id=card_assets[1],
+                                    source_evidence_ids=[graphic_evidence.evidence_id],
+                                    semantic_role="second card",
+                                    fit="contain",
+                                    source_in_us=250_000,
+                                    duration_us=2_000_000,
+                                    loop=False,
+                                    local_start_frame=4,
+                                    local_end_frame_exclusive=12,
+                                    media_type="video",
+                                ),
+                            ]
+                            if card_assets
+                            else []
                         ),
                     )
                 )
