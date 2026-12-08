@@ -1039,3 +1039,21 @@ while the exit starts at frame 30. Measured at frame 30, the nearest settled fra
 23 px per line, well under the 48 px body scale. So the stack is drawing at roughly half the body scale and its
 entrance never finishes inside the interval. That is a defect in the graphic's parameters, not a rendering
 mystery: the interval is 24 frames and the entrance needs 25.
+
+### 3.4 Browser validation: what actually runs here
+
+Measured, not assumed:
+
+| test | command | result |
+| --- | --- | --- |
+| `test_chrome_advanced_review_page` | `pytest tests/test_advanced_hero_chrome.py::test_chrome_advanced_review_page -q` | passed in 7.7 s |
+| `test_chrome_advanced_render_shows_reviewed_broll_and_caption` | same file, that test only, `timeout 118` | killed by the command cap (rc 124) after printing one passing parametrized case; no summary line |
+
+So the browser suite is not "failing": one test completes, the render test needs more than 118 s of wall clock in this
+environment. Nothing was skipped, no timeout was raised, and no test was weakened to produce a summary. The honest
+state is "uncompleted here", with the exact command above.
+
+The phase split this section asks for is the next step: preparation, rendering, diagnostics and comparison are
+already separate code paths (`render_checkpointed_candidate`, the determinism diagnostics, the pixel comparison),
+but the browser test drives them in one process. Splitting the test at those boundaries, with the intermediate
+artifacts resumed from disk, is what makes it runnable inside a capped command without changing what it asserts.
