@@ -1739,3 +1739,23 @@ Three questions on the swiss still, answered with measurement (09:04:13 EET re-r
 3. Settled frame. Frame 110 is settled: the last statement starts at frame 96 and finishes revealing 12 frames later,
    at 108. Frame 130 was rendered as well to remove any doubt and inspected: five statements, all ink, counter column
    full, no transition in flight.
+
+### 9.2 whiteboard renders: hand-drawn strokes on the same foundations
+
+`handDrawn.ts` adds deterministic hand-drawn geometry (xorshift-seeded wobble, stroke overshoot past both ends, four-stroke
+rectangles with corner overshoot, circles that overlap past closure, and a `drawOn` dash helper), so the same seed
+renders the same wobble every run. `Whiteboard.tsx` composes it: warm board with a moving sheen, ghost marks at 9%,
+multiply-blended ink, three marker colours with fixed meanings (ink for structure, blue for the signal element, accent
+for the closing statement's underline), and strokes that draw on in stroke order.
+
+Defects found by inspecting the pixels and fixed before this entry: the first pass laid two boxes per row with a 48 px
+gap, and because every stroke overshoots its ends by up to 14 px the neighbours' edges touched, with long labels
+colliding at the seam (gap now 88 px, labels wrap inside the box); the closing statement was accent orange, which
+measures 2.89:1 on the board and is a legibility defect for a sentence, so it is ink at 14.53:1 with the accent kept as
+a short underline; the composition duration was derived from statement count only and clipped the film at frame 55, so
+it now counts nodes as well.
+
+Rendered: `node scripts/render-visual-language.mjs /tmp/vl/whiteboard-props.json /tmp/vl/wb4
+/opt/google/chrome/google-chrome 155`, 16.5 s, 1080x1920, inspected at frame 155 (settled: the last reveal ends at
+frame 127). Not yet done in this language: arrowheads on connectors, and the lower third of the frame is emptier than
+the grammar's "big white space" intends. No recipe, release membership or production route yet.

@@ -88,7 +88,8 @@ export function HeroRoot() {
       height={1920}
       defaultProps={{ language: "swiss-motion", scene: DEFAULT_SCENE, beatFrames: 24, showGrid: true } as VisualLanguageProps}
       calculateMetadata={({ props }) => ({
-        durationInFrames: (props.beatFrames ?? 24) * Math.max(1, props.scene.statements.length) + 30,
+        durationInFrames:
+          (props.beatFrames ?? 24) * Math.max(1, props.scene.nodes.length + props.scene.statements.length) + 30,
         fps: 30,
         width: 1080,
         height: 1920,
