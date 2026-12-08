@@ -199,14 +199,14 @@ def _persist_clean_direction(
                             else MotionPurpose.VISUAL_REVEAL
                         ),
                         display_text=graphic_evidence.source_text,
-                        x=200
+                        x=48
                         if template_key == "text_stack_3d"
                         else 180
                         if template_key == "sticky_grid"
                         else 120,
-                        y=900,
-                        width=420,
-                        height=260,
+                        y=600 if template_key == "text_stack_3d" else 900,
+                        width=984 if template_key == "text_stack_3d" else 420,
+                        height=420 if template_key == "text_stack_3d" else 260,
                         recipe_id=recipe_id,
                         recipe_version=recipe.recipe_version,
                         recipe_sha256=recipe.recipe_sha256,
@@ -239,7 +239,7 @@ def _persist_clean_direction(
                                 depth_px=18,
                                 layer_count=4,
                                 rotation_y_deg=8,
-                                duration_frames=16,
+                                duration_frames=12,
                             )
                             if template_key == "text_stack_3d"
                             else MotionGraphicParameters(
