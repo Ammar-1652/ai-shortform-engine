@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "d80c345b4a6a52b3013a22b9fe9fedd02863d780eb011956ab72839c71fd397b";
+export const SPACING_SCENE_SHA256 = "80b07e972f30951f9c8e19f8ff46331e361baebd5621a8d35ed99800128bc212";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -147,7 +147,7 @@ export const SPACING_SCENE: Scene = {
     }
   ],
   "statements": [
-    "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، والفجوة المثلى 20-40% من مدة التأجيل.",
+    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40%⁩ من مدة التأجيل.",
     "تحليل تلوي لـ Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، التذكر 47.3% مع التكرار المتباعد مقابل 36.7% مع الحشو.",
     "وفي 2008: 1354 مشاركا، وأفضل فجوة بين جلستين نحو 20-40% من مدة التأجيل لأسبوع، وتنزل إلى 5-10% لسنة."
   ],
