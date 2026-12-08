@@ -64,7 +64,6 @@ def authorize_visual_language_film(
     job_id: str | None = None,
     parent_artifact_id: str | None = None,
     caption_report: dict | None = None,
-    allow_unverified_caption: bool = True,
 ) -> AdvancedRenderAuthorization:
     """Issue the film's authorization after checking every binding it names.
 
@@ -75,8 +74,7 @@ def authorize_visual_language_film(
     """
     root = root.resolve()
     if caption_report is None:
-        if not allow_unverified_caption:
-            raise MediaError("visual language film has no caption fit report")
+        raise MediaError("visual language film has no caption fit report")
     else:
         if caption_report.get("language") != film_input.language:
             raise MediaError("caption fit report is for a different language")

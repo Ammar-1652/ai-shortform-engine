@@ -74,6 +74,7 @@ def test_visual_language_film_receipt_binds_every_hash_and_covers_the_frame(tmp_
         output=run_dir / "film.mp4",
         dependency_sha256=film.renderer_dependency_sha256,
         actor="test",
+        caption_report={"language": film.language, "violations": []},
     )
     assert receipt.treatment_kind == "full_frame_visual_language"
     assert receipt.frame_coverage == "full_frame"
@@ -94,6 +95,7 @@ def test_visual_language_film_is_refused_when_the_clip_cannot_carry_the_composit
             output=run_dir / "film.mp4",
             dependency_sha256=film.renderer_dependency_sha256,
             actor="test",
+            caption_report={"language": film.language, "violations": []},
         )
 
 
@@ -146,3 +148,37 @@ def test_scene_generator_emits_matching_artifacts() -> None:
     module = (root / OUTPUT).read_text(encoding="utf-8")
     assert artifact["scene_sha256"] in module
     assert len(artifact["scene"]["nodes"]) + len(artifact["scene"]["statements"]) == 8
+
+
+def test_visual_language_film_is_refused_when_a_caption_leaves_its_region(tmp_path: Path) -> None:
+    frames = required_film_frames(json.loads(SCENE_ARTIFACT.read_text(encoding="utf-8"))["scene"], 24)
+    film, direction_path, run_dir = _film(tmp_path, frames)
+    with pytest.raises(MediaError, match="caption leaves its declared region"):
+        authorize_visual_language_film(
+            root=tmp_path / "work",
+            run_dir=run_dir,
+            film_input=film,
+            direction_path=direction_path,
+            scene_path=SCENE_ARTIFACT,
+            output=run_dir / "film.mp4",
+            dependency_sha256=film.renderer_dependency_sha256,
+            actor="test",
+            caption_report={"language": film.language,
+                            "violations": [{"id": "statement", "frame": 181, "overflow": {"bottom": 17}}]},
+        )
+
+
+def test_visual_language_film_is_refused_without_a_caption_report(tmp_path: Path) -> None:
+    frames = required_film_frames(json.loads(SCENE_ARTIFACT.read_text(encoding="utf-8"))["scene"], 24)
+    film, direction_path, run_dir = _film(tmp_path, frames)
+    with pytest.raises(MediaError, match="no caption fit report"):
+        authorize_visual_language_film(
+            root=tmp_path / "work",
+            run_dir=run_dir,
+            film_input=film,
+            direction_path=direction_path,
+            scene_path=SCENE_ARTIFACT,
+            output=run_dir / "film.mp4",
+            dependency_sha256=film.renderer_dependency_sha256,
+            actor="test",
+        )
