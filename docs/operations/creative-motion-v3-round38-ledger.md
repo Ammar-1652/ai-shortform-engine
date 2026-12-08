@@ -1102,3 +1102,15 @@ so the comparison requires presence inside the interval and absence outside it r
 Scope of this result: one case through the runner. The remaining parametrized cases in
 `test_advanced_hero_chrome.py` have not been run through it yet, and the test itself is still unverified as a whole
 in this environment.
+
+Cases run through the phase runner so far, each phase its own command:
+
+| case | preparation | rendering | diagnostics | comparison |
+| --- | --- | --- | --- | --- |
+| text_stack_3d | 6.0 s | 86.0 s, set `002ec707` | 11 frames | honoured |
+| kinetic_typography | 3.0 s | 66.7 s, set `2afec7a3` | 12 frames | honoured |
+| mask_reveal | 3.0 s | 70.6 s, set `c69a13b9` | 12 frames | honoured |
+
+"Honoured" means ink inside the declared graphic box on the sampled frames inside the half-open interval and none
+outside it. The runner uses the Chrome test's own phrase (`_PHRASE`) and the same fixtures, so a case here is the
+same authorization the test drives.

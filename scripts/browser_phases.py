@@ -26,6 +26,7 @@ from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
 from tests.test_advanced_hero import _register_asset
 from tests.test_advanced_hero_chrome import (
+    _PHRASE,
     _audio,
     _lavfi,
     _marker_video,
@@ -46,7 +47,7 @@ from clipforge.review.hero_board import decision_context_for
 from clipforge.review.service import DecisionContext, record_decision, record_hero_decision, review_board
 from clipforge.storage import Database
 
-PHRASE = "the quick brown fox jumps over the lazy dog again"
+PHRASE = _PHRASE  # the same line the Chrome test drives
 
 
 def _state(root: Path) -> dict[str, str]:
