@@ -332,7 +332,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           : `${item.quantity.value}`;
         const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
-          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 2, width: item.w - 150, opacity: p }}>
+          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 2, width: item.w - 40, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
               {/* Witness lines drop from the plate edge; the dimension line runs between them with
                   arrowheads at both ends. */}
@@ -359,6 +359,9 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                 direction: rtl ? "rtl" : "ltr",
                 unicodeBidi: "plaintext",
                 textAlign: rtl ? "right" : "left",
+                whiteSpace: "normal",
+                overflowWrap: "break-word",
+                wordBreak: "break-word",
               }}
             >
               {rtl
