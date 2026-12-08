@@ -152,6 +152,18 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
         "work": str(fixture.work),
         "candidate_id": candidate_id,
         "graphics": json.dumps([g.template for g in (plan.motion_graphics or [])]),
+        "broll_assets": json.dumps(
+            sorted({str(getattr(event, "asset_id", "") or "") for event in (plan.broll or [])})
+        ),
+        "card_assets": json.dumps(
+            sorted(
+                {
+                    str(card.asset_id)
+                    for graphic in (plan.motion_graphics or [])
+                    for card in (graphic.asset_cards or [])
+                }
+            )
+        ),
         "graphic_boxes": json.dumps(
             [
                 {"template": g.template, "left": g.x, "top": g.y, "width": g.width, "height": g.height}

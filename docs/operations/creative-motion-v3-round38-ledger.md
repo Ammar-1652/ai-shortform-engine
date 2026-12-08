@@ -1249,4 +1249,10 @@ The numbers match the renderer's own arithmetic in `CreativeMotion.tsx`: `startF
 `<Loop durationInFrames={availableFrames}>`, and a non-looping card is wrapped in a `Sequence` of that length,
 so the end of the asset is an absence rather than a held last frame. No card paints outside its window.
 
-Not covered here: end-to-end proof that a card-only asset cannot enter the B-roll path.
+A card asset does not become a B-roll insert, measured on both sides:
+- plan: the two-card case registers `card-a` and `card-b` and uses them in the graphic's cards; the planned
+  `broll` list is empty (`scripts/browser_phases.py` prepare, 07:05:01), so the cards never reach the insert
+  track.
+- pixels: across all 36 frames of the 07:02:53 render, the largest red-or-blue coverage of the whole frame is
+  0.929% (frames 18-21, inside the card windows); every other frame is 0%. A card asset promoted to a full-frame
+  insert would show as a frame dominated by that colour.
