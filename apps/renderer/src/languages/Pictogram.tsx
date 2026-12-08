@@ -204,7 +204,7 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
             style={{
               position: "absolute",
               left: 96,
-              right: 40,
+              right: 96,
               top: 1360,
               opacity: reveal,
               fontFamily: fontFor("pictogram-motion", line),
