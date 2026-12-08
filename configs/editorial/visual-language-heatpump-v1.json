@@ -11,14 +11,14 @@
       "kind": "entity",
       "semantic_role": "the device that moves heat",
       "style": "icon",
-      "object": "link",
+      "object": "transfer",
       "evidence": [
         0
       ]
     },
     {
       "id": "efficiency",
-      "label_ar": "كفاءة ⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
+      "label_ar": "⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
       "label_en": "3-5x a gas boiler",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
@@ -44,7 +44,7 @@
       "kind": "quantity",
       "semantic_role": "share of global space heating met by heat pumps in 2021",
       "style": "number",
-      "object": "bar",
+      "object": "share",
       "quantity": {
         "metric": "share of global space heating needs",
         "unit": "percent",
@@ -64,7 +64,7 @@
       "kind": "quantity",
       "semantic_role": "heat pump penetration in one cold country",
       "style": "number",
-      "object": "tally",
+      "object": "share",
       "quantity": {
         "metric": "share of buildings equipped with heat pumps",
         "unit": "percent of buildings",

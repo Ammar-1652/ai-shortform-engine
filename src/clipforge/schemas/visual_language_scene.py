@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Literal, Self
 
+import re
+
 from pydantic import Field, model_validator
 
 from clipforge.schemas.common import Versioned
@@ -49,7 +51,7 @@ QUANTIFIED: frozenset[str] = frozenset({"quantity", "measurement"})
 # The drawable archetypes the renderer's vocabulary defines. Kept in step with
 # apps/renderer/src/vocabulary/objects.ts by tests/test_visual_language_scene_contract.py.
 OBJECT_ARCHETYPES: frozenset[str] = frozenset(
-    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "tally", "link", "plate"}
+    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "tally", "link", "plate", "share", "transfer"}
 )
 
 
@@ -92,6 +94,25 @@ class SceneNode(Versioned):
     def names_a_known_archetype(self) -> Self:
         if self.object not in OBJECT_ARCHETYPES:
             raise ValueError(f"node {self.id} names unknown object archetype {self.object}")
+        return self
+
+    @model_validator(mode="after")
+    def the_label_says_it_once(self) -> Self:
+        """One sentence, and no word in it left over from a merge.
+
+        Joining two phrasings of the same fact leaves the word they share twice: the heat-pump
+        efficiency label read "3-5 efficiency times efficiency of the gas boiler" after a merge, and
+        every gate passed it because the number was right and the words were in the film's language.
+        The same number twice is the other shape of that mistake, a label built by concatenation.
+        """
+        words = [w for w in re.split(r"[\s\u2066\u2069\u200f]+", self.label) if len(w) > 2]
+        for word in words:
+            if words.count(word) > 1:
+                raise ValueError(f"node {self.id} repeats {word!r} in its label: {self.label}")
+        numbers = re.findall(r"\d+(?:[.,]\d+)?", self.label)
+        for number in set(numbers):
+            if numbers.count(number) > 1:
+                raise ValueError(f"node {self.id} prints {number} twice in one label: {self.label}")
         return self
 
     @model_validator(mode="after")

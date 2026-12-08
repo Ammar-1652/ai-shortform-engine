@@ -202,6 +202,32 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 2, exit: 1 },
   },
+  share: {
+    id: "share",
+    semantic_role: "a part of a whole, measured against the whole",
+    states: ["rest", "active", "highlighted", "measured"],
+    // A 100% frame with the filled portion inside it. The frame is the whole, so a reader can see
+    // what the number is a fraction of: a bar alone was read as 39% of its card under a label that
+    // said 10%. Both share facts use this one grammar, so 10% and 60% are comparable drawings.
+    base: [
+      { shape: "rect", x: 0, y: 25, w: 100, h: 50 },
+      { shape: "rect", x: 0, y: 25, w: 100, h: 50, fill: true },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
+  transfer: {
+    id: "transfer",
+    semantic_role: "a quantity moved across a boundary",
+    states: ["rest", "active", "highlighted"],
+    // A solid arrow through a wall. It carries no terminals and no junction dot, so it cannot be
+    // read as another relation: the sheet's relations are dashed, join two plates and meet a dot.
+    base: [
+      { shape: "line", x1: 50, y1: 6, x2: 50, y2: 94 },
+      { shape: "path", d: "M 6 50 H 94" },
+      { shape: "path", d: "M 80 40 L 94 50 L 80 60" },
+    ],
+    envelope: { entrance: 12, hold: 40, exit: 0 },
+  },
   plate: {
     id: "plate",
     semantic_role: "a surface that carries a label",
@@ -239,7 +265,11 @@ export function present(
   // A magnitude draws to a fraction of its own scale, about its own baseline, so two values of the
   // same metric are different drawings rather than the same shape with different numbers.
   const base =
-    archetypeId === "bar" && options.fraction !== undefined ? scaleBar(archetype.base, options.fraction) : archetype.base;
+    archetypeId === "bar" && options.fraction !== undefined
+      ? scaleBar(archetype.base, options.fraction)
+      : archetypeId === "share" && options.fraction !== undefined
+        ? scaleShare(archetype.base, options.fraction)
+        : archetype.base;
   return {
     archetype: archetypeId,
     style,
@@ -247,6 +277,14 @@ export function present(
     primitives: transform(base, style, state),
     envelope: archetype.envelope,
   };
+}
+
+/** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */
+function scaleShare(base: Primitive[], fraction: number): Primitive[] {
+  const filled = Math.max(0, Math.min(1, fraction));
+  return base.map((primitive) =>
+    primitive.shape === "rect" && primitive.fill ? { ...primitive, w: primitive.w * filled } : primitive,
+  );
 }
 
 /** Shorten the bar's column to a fraction of its height, keeping its baseline where it is. */

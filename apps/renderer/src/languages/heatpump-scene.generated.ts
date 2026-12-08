@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const HEATPUMP_SCENE_ID = "visual-language-heatpump-v1";
 
-export const HEATPUMP_SCENE_SHA256 = "d11d2685ba53c3b8786b5658b3505fedae69b105bdb0de84afa4e7b70e34dba6";
+export const HEATPUMP_SCENE_SHA256 = "08e44c468c76c9ee949c2efb87ff965487853b11af0027fe471ecaecdcdfe1f2";
 
 export const HEATPUMP_SCENE: Scene = {
   "scene_id": "visual-language-heatpump-v1",
@@ -21,7 +21,7 @@ export const HEATPUMP_SCENE: Scene = {
       "kind": "entity",
       "semantic_role": "the device that moves heat",
       "style": "icon",
-      "object": "link",
+      "object": "transfer",
       "role": "concept",
       "evidence": [
         0
@@ -30,7 +30,7 @@ export const HEATPUMP_SCENE: Scene = {
     },
     {
       "id": "efficiency",
-      "label": "كفاءة ⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
+      "label": "⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
       "style": "number",
@@ -57,7 +57,7 @@ export const HEATPUMP_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "share of global space heating met by heat pumps in 2021",
       "style": "number",
-      "object": "bar",
+      "object": "share",
       "role": "quantity",
       "evidence": [
         1
@@ -80,7 +80,7 @@ export const HEATPUMP_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "heat pump penetration in one cold country",
       "style": "number",
-      "object": "tally",
+      "object": "share",
       "role": "quantity",
       "evidence": [
         2

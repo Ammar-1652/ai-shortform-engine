@@ -25,13 +25,6 @@ export type BlueprintProps = {
 // and the relation runs (2286 label collisions, heat-pump blueprint, rep247). Three lines of 34 plus
 // the 12 px gap under the plate.
 const PLATE_LABEL_INK = 124;
-/** The row reserves the dimension callout as well as the label: svg 14 + 24 clearance + the text.
- *  The text is an output of the column width, not a constant: at the three-column width the longest
- *  callout in the heat-pump and GPS scenes wraps to three lines of 34, and the measured callout in
- *  rep236/rep237 (frame 89) is 119 px tall, which ran 45 px past a block that reserved two lines.
- *  So the block reserves three lines: 14 + 24 + 102 = 140. Module scope because the relation router
- *  has to clear the same block. */
-const CALLOUT_BLOCK = 140;
 
 type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
@@ -89,7 +82,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
   // row block was derived as plate plus label and nothing else. The row now reserves the callout too,
   // so the plate is what remains after the label and the callout.
-  const PLATE_H = ROW_BLOCK - LABEL_INK - CALLOUT_BLOCK;
+  const PLATE_H = ROW_BLOCK - LABEL_INK;
   const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
   return order.map((id, index) => {
     const node = byId.get(id)!;
@@ -229,7 +222,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             // rep241). The run takes its y from the row the plate is in, so a middle-row plate
             // drops below its callout and a last-row plate goes up through the gap above its row.
             const bandBottom = sheet.top + 72 + sheet.height - 82;
-            const idealCross = fromPlate.y + fromPlate.h + PLATE_LABEL_INK + CALLOUT_BLOCK + 20;
+            const idealCross = fromPlate.y + fromPlate.h + PLATE_LABEL_INK + 20;
             const crossY = idealCross > bandBottom - 40 ? fromPlate.y - 60 : idealCross;
             const sameColumn = Math.abs(fromPlate.x - toPlate.x) < 2;
             const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
@@ -310,7 +303,15 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             }}
           >
             <Primitives
-              primitives={drawingFor(item.object, scale)}
+              primitives={drawingFor(
+                item.object,
+                // A share is filled to its own number, not to the entrance's progress: the frame is
+                // the whole and the fill is the part, so 10% and 60% are different drawings. The
+                // fill still grows with the draw so the plate does not appear with a finished bar.
+                item.object === "share" && item.quantity
+                  ? Math.min(1, Math.max(0, item.quantity.value / 100)) * scale
+                  : scale,
+              )}
               left={0}
               top={0}
               size={size}
@@ -322,66 +323,6 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
         );
       })}
 
-      {/* A dimension only where the content has a measurement. The bar is scaled against nodes that
-          share its metric and the callout states the value with its unit; no millimetres are invented
-          for a subject that has no physical size. Numbers are isolated so Arabic text and a Latin
-          range do not reorder each other. */}
-      {placements.map((item, index) => {
-        if (!item.quantity) return null;
-        const p = progress(frame, 70 + index * 6, 20);
-        if (p <= 0) return null;
-        const max = metrics.get(item.quantity.metric) ?? item.quantity.value;
-        const width = 60 + (item.quantity.value / Math.max(1, max)) * (item.w - 120);
-        // The annotation speaks the film's language and prints the range the label prints: both come
-        // from this one quantity, so the two cannot disagree on the frame that shows them together.
-        // In an RTL annotation only the number is isolated, the way every Arabic statement in this
-        // project isolates its numerals: the words keep their right-to-left order and the number is
-        // an LTR island at the start of the line. Isolating the whole string put the number last.
-        const unitText = item.quantity.unit_ar ?? item.quantity.unit;
-        const numberText = item.quantity.value_max !== undefined && item.quantity.value_max !== null
-          ? `${item.quantity.value}-${item.quantity.value_max}`
-          : `${item.quantity.value}`;
-        const rtl = /[\u0600-\u06FF]/.test(unitText);
-        return (
-          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 2, width: item.w - 40, opacity: p }}>
-            <svg width={item.w - 40} height={14} style={{ display: "block" }}>
-              {/* Witness lines drop from the plate edge; the dimension line runs between them with
-                  arrowheads at both ends. */}
-              <line x1={0} y1={0} x2={0} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
-              <line x1={0} y1={7} x2={width * p} y2={7} stroke={t.signal} strokeWidth={t.stroke.hair} />
-              {p >= 1 ? (
-                <>
-                  <polygon points={`0,7 10,3 10,11`} fill={t.signal} />
-                  <polygon points={`${width},7 ${width - 10},3 ${width - 10},11`} fill={t.signal} />
-                  <line x1={width} y1={0} x2={width} y2={10} stroke={t.signal} strokeWidth={t.stroke.hair} opacity={0.7} />
-                </>
-              ) : null}
-            </svg>
-            <div
-              style={{
-                // The callout clears its own dimension line by the same margin every other subject
-                // uses, not by whatever was left under the arrowheads: at 6 px the line and the
-                // arrowheads sat on the words in the bottom row (parent, 8 December).
-                marginTop: 24,
-                fontFamily: fontFor("blueprint", unitText),
-                fontSize: 20,
-                lineHeight: 1.25,
-                color: t.signal,
-                direction: rtl ? "rtl" : "ltr",
-                unicodeBidi: "plaintext",
-                textAlign: rtl ? "right" : "left",
-                whiteSpace: "normal",
-                overflowWrap: "break-word",
-                wordBreak: "break-word",
-              }}
-            >
-              {rtl
-                ? `\u2066${numberText}\u2069 ${unitText}`
-                : `\u2066${numberText} ${unitText}\u2069`}
-            </div>
-          </div>
-        );
-      })}
 
       {/* Leaders: a drafting tick from each plate's lower edge to the label that names it, so the
           label is attached to its element the way a technical drawing attaches a callout. */}
