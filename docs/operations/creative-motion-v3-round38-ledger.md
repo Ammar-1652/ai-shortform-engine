@@ -1929,3 +1929,38 @@ The five binding steps for swiss-motion, as they stand:
    be authorized for it yet.
 
 swiss-motion is admitted but not bound end to end, and the other five languages still have neither a recipe nor a release.
+
+### 10.2 The other five languages, the Chrome failures named, and what blocks a receipt
+
+At 09:34 EET the remaining five languages became recipes the same way swiss did: `motion-visual-language-whiteboard-v1`
+(whiteboard), `-iso-v1` (iso-infographic), `-keynote-v1` (dark-keynote), `-blueprint-v1` (blueprint) and `-pictogram-v1`
+(pictogram-motion). Each names its own component id, carries `visual_language` and `beat_frames`, purposes `["concept"]`,
+`supports_rtl: true`, and falls back to `context-line-v1`. The catalog now verifies with 32 approved recipes and native
+reference digest `d11b3a500262…`. `knowledge-release-creative-motion-v4` was cut at 09:34 EET naming all 32 and is active;
+v3 is retired. `knowledge-release-creative-motion-v4` therefore admits six visual-language recipes, one per language.
+
+Evidence at 09:34 EET: `pytest tests/test_editorial_knowledge.py tests/test_creative_motion_engine.py tests/test_direction.py -q`
+→ 57 passed; `npx tsc --noEmit` in `apps/renderer` → clean. Pushed as 42a2c89.
+
+The four Chrome failures from the combined run were an artifact of the 110 s cap. Run one case at a time, the file has 14
+tests: `test_chrome_advanced_review_page` passes, and twelve of the thirteen
+`test_chrome_advanced_render_shows_reviewed_broll_and_caption[...]` cases fail in about 5 s each
+(legacy, clean-direction, kinetic-typography, kinetic-expressive, image-reveal, image-product, image-video, mask-reveal,
+mask-ellipse, mask-rounded, text-stack-3d, sticky-grid, arabic-kinetic); `[legacy]` exceeded a 25 s single-case cap. They
+fail for one reason, quoted from the renderer log: `caption font hash changed: clipforge-dejavu-bold.ttf; use a new reviewed
+font recipe`. The pinned recipe expects sha256 `b5d64817…`; `apps/renderer/assets/fonts` holds only `concat/`, so the lookup
+falls back to `/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf`, whose sha256 is `d1c3ff99…`. This is an environment
+mismatch in the font supply, not a consequence of the recipe work, and it blocks every advanced-hero render in this
+checkout, which means no render receipt can be produced here until the pinned font is installed or a new reviewed font
+recipe is cut.
+
+Two facts about the authorization path that the five-step list in 10.1 did not yet carry:
+
+- A real stack with an asset, a candidate and a plan survives at `/tmp/cf-ar/stack`: source `source-1`, candidate and plan
+  `2dc59662-d04d-53d3-9c74-ff336a87d282`, direction `direction-chrome` (option-b), run
+  `960ec1c1-3693-4b59-bc00-72f2cd6aeabd` with its `authorization.json`. Its direction carries a `motion_catalog_sha256`
+  from before today's catalog, so it cannot be extended in place; any new direction has to be saved under a new
+  direction_id.
+- `DirectionMotionGraphic.template` in `src/clipforge/schemas/direction.py` is a closed `Literal`. It has no
+  `visual_language` value, so a direction cannot name a visual-language treatment at all. Step 3 is therefore a schema
+  change plus its geometry rules, not a wiring task, and step 5 stays unreachable until step 3 exists.
