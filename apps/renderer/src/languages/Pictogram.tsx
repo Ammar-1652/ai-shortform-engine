@@ -43,6 +43,20 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
     slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: 480 + row * 420 });
   });
   const slot = (id: string) => slots.get(id);
+  // A bar drawn at a fixed height for every value would assert that 0.5 and 0.2 are the same size.
+  // Bars are scaled by their quantity, and only against nodes that measure the same thing.
+  const metricMax = new Map<string, number>();
+  for (const node of scene.nodes) {
+    if (node.object === "bar" && node.quantity) {
+      metricMax.set(node.quantity.metric, Math.max(metricMax.get(node.quantity.metric) ?? 0, node.quantity.value));
+    }
+  }
+  const barScale = (id: string) => {
+    const node = scene.nodes.find((item) => item.id === id);
+    if (!node || node.object !== "bar" || !node.quantity) return 1;
+    const max = metricMax.get(node.quantity.metric) ?? node.quantity.value;
+    return Math.max(0.12, node.quantity.value / Math.max(0.0001, max));
+  };
   // While a pictogram enters, show the strongest state its archetype actually has; the vocabulary
   // refuses a state an archetype does not define, and that refusal is the point.
   const enteringState = (id: string, step: number) => {
@@ -90,16 +104,28 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
         if (!spot) return null;
         return (
           <div key={`node-${node.id}`}>
-            <Primitives
-              primitives={present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step)).primitives}
-              left={spot.cx - 110}
-              top={spot.cy - 110}
-              size={220}
-              ink={INK}
-              accent={GOLD}
-              strokeWidth={6}
-              opacity={step}
-            />
+            <div
+              style={{
+                position: "absolute",
+                left: spot.cx - 110,
+                top: spot.cy - 110,
+                width: 220,
+                height: 220,
+                transform: `scaleY(${barScale(node.id)})`,
+                transformOrigin: "center bottom",
+              }}
+            >
+              <Primitives
+                primitives={present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step)).primitives}
+                left={0}
+                top={0}
+                size={220}
+                ink={INK}
+                accent={GOLD}
+                strokeWidth={6}
+                opacity={step}
+              />
+            </div>
             <div
               style={{
                 position: "absolute",

@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "638a3012fda1b1e0e76638ed6803d15d11afe154658f05082f923dcafaf22c41";
+export const SPACING_SCENE_SHA256 = "a9df6c9b31cc53421318e66e5051544f71bdae42a44a076232eaf1a39aa1e1d7";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -34,7 +34,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one hour",
       "style": "number",
-      "object": "bar",
+      "object": "plate",
       "role": "quantity",
       "evidence": [
         0
@@ -55,7 +55,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one month",
       "style": "number",
-      "object": "bar",
+      "object": "plate",
       "role": "quantity",
       "evidence": [
         0

@@ -2767,3 +2767,24 @@ Open in this unit: the spacing set has not yet been rendered and measured for pi
 drawing is still sparse - the pictogram shapes are the archetypes' simplest presentation and several
 of them (unit, plate, receiver) read as plain rectangles at this size. That is presentation work, not
 content work, and it belongs with the other four languages once the two subjects are both measured.
+
+## 11.11 Bars only where a comparison is real
+
+Inspection of the pictogram spacing film showed "1 hour: half the work" and "1 month: one fifth left"
+drawn as two bars of identical height. Their quantities measure different things (work needed versus
+retention), so each was scaled against its own metric and both came out at full height, which reads as
+"these are equal" - a claim the sources do not make.
+
+Two changes: the pictogram scales a bar by its quantity against nodes that share its metric, and the
+spacing content no longer uses `bar` for those two nodes. They are labelled facts, so they are plates.
+The bar archetype stays for magnitudes that can be compared.
+
+Re-measured after the change, 16:50 EET, every frame:
+- pictogram, spacing set (/tmp/film-pg-sp3): 182/182, 119 caption measurements, 0 violations.
+- blueprint, spacing set (/tmp/film-bp-sp5): 182/182, 85 caption measurements, 0 violations.
+- pictogram, GPS set (/tmp/film-pg-gps2): 182/182, 119, 0. blueprint, GPS set (/tmp/film-bp-gps5):
+  182/182, 85, 0.
+
+Contact sheets, three frames each, built with ffmpeg tile from those four films:
+/downloads/sheet-bp-gps.png, /downloads/sheet-bp-sp5.png, /downloads/sheet-pg-gps2.png,
+/downloads/sheet-pg-sp3.png.
