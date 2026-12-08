@@ -67,3 +67,40 @@ export function activeSegment(schedule: CaptionSchedule, frame: number): Caption
 export function entranceFor(nodes: number, beatFrames: number): number {
   return Math.max(1, nodes) * beatFrames;
 }
+
+/**
+ * Where each language's scene entrance ends and how long its caption reveal takes, in frames. Root
+ * computes the film's duration from these and the components start their captions from the same
+ * numbers, so a schedule cannot be built against one entrance and painted against another.
+ */
+export const ENTRANCE_FRAMES: Record<string, (nodes: number, beatFrames: number) => number> = {
+  "dark-keynote": (nodes, beatFrames) => entranceFor(nodes, beatFrames),
+  // The grid draws, then the caption is written under it.
+  whiteboard: (nodes, beatFrames) => 10 + nodes * beatFrames,
+  // The sheet is laid out before anything is written on it.
+  blueprint: () => 96,
+  // The blocks step in one at a time.
+  "iso-infographic": (nodes) => 30 + nodes * 8,
+  // Three beats of glyphs before the text column is written.
+  "pictogram-motion": (_nodes, beatFrames) => 3 * beatFrames,
+};
+
+export const REVEAL_FRAMES: Record<string, (beatFrames: number) => number> = {
+  "dark-keynote": () => 18,
+  whiteboard: (beatFrames) => beatFrames,
+  blueprint: () => 22,
+  "iso-infographic": () => 20,
+  "pictogram-motion": (beatFrames) => beatFrames,
+};
+
+export function scheduleFor(
+  language: string,
+  statements: string[],
+  nodes: number,
+  beatFrames: number,
+  fps = 30,
+): CaptionSchedule {
+  const entrance = (ENTRANCE_FRAMES[language] ?? entranceFor)(nodes, beatFrames);
+  const reveal = (REVEAL_FRAMES[language] ?? (() => 18))(beatFrames);
+  return buildCaptionSchedule(statements, { fps, entranceFrames: entrance, revealFrames: reveal });
+}

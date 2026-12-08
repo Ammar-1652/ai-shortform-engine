@@ -6,12 +6,15 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type WhiteboardProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   /** Frames per drawn element. */
   stepFrames?: number;
@@ -26,7 +29,7 @@ function drawingFor(object: string | undefined, fraction?: number) {
   }
 }
 
-export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
+export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: WhiteboardProps) {
   const frame = useCurrentFrame();
   const t = tokens("whiteboard");
   const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 4, rows: 10, margin: 84, gutter: 24 });
@@ -280,9 +283,14 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
 
       {/* The headline statement, written last: ink for legibility, accent reserved for the underline. */}
       {(() => {
-        const reveal = progress(frame, 10 + scene.nodes.length * stepFrames, stepFrames);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("whiteboard", scene.statements, scene.nodes.length, stepFrames)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const reveal = progress(frame, segment ? segment.from : 10 + scene.nodes.length * stepFrames, stepFrames);
         if (reveal <= 0) return null;
-        const line = scene.statements[0] ?? scene.title;
+        const line = segment ? segment.text : scene.statements[0] ?? scene.title;
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

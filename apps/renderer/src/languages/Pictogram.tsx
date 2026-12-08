@@ -5,12 +5,15 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { ARCHETYPES, present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type PictogramProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   /** Frames per beat. */
   beatFrames?: number;
@@ -29,7 +32,7 @@ function stepped(frame: number, start: number, beat: number): number {
   return Math.round(snap(p) * steps) / steps;
 }
 
-export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
+export function Pictogram({ scene, beatFrames = 20, captionSchedule }: PictogramProps) {
   const frame = useCurrentFrame();
   const t = tokens("pictogram-motion");
   const grid = 320; // one square cell = 1/6 of the frame height
@@ -178,9 +181,14 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
 
       {/* Text column: ink on cream, Arabic and Latin resolved per line. */}
       {(() => {
-        const reveal = stepped(frame, beatFrames * 3, beatFrames);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("pictogram-motion", scene.statements, scene.nodes.length, beatFrames)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const reveal = stepped(frame, segment ? segment.from : beatFrames * 3, beatFrames);
         if (reveal <= 0) return null;
-        const line = scene.statements[0] ?? scene.title;
+        const line = segment ? segment.text : scene.statements[0] ?? scene.title;
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

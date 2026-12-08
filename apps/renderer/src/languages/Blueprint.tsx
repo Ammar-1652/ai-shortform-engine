@@ -5,12 +5,15 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present } from "../vocabulary/objects.js";
 
 export type BlueprintProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   stepFrames?: number;
 };
@@ -93,7 +96,7 @@ function drawingFor(object: string | undefined, fraction?: number) {
   }
 }
 
-export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
+export function Blueprint({ scene, stepFrames = 24, captionSchedule }: BlueprintProps) {
   const frame = useCurrentFrame();
   const t = tokens("blueprint");
   const ink = t.ink;
@@ -458,9 +461,14 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
 
       {/* The one sentence of explanation, in the drafting voice. */}
       {(() => {
-        const p = progress(frame, 96, 22);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("blueprint", scene.statements, scene.nodes.length, stepFrames ?? 19)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const p = progress(frame, segment ? segment.from : 96, 22);
         if (p <= 0) return null;
-        const line = scene.statements[0] ?? "";
+        const line = segment ? segment.text : scene.statements[0] ?? "";
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

@@ -5,12 +5,15 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneNode } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type IsometricProps = {
+  /** "reading" paints every statement in turn for the time its own text needs. */
+  captionSchedule?: "reading";
   scene: Scene;
   /** Screen scale: px per world unit. */
   scale?: number;
@@ -72,7 +75,7 @@ function drawingFor(object: string | undefined, fraction?: number) {
   }
 }
 
-export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProps) {
+export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule }: IsometricProps) {
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
@@ -404,11 +407,16 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
       })()}
       {/* Closing statement at the foot, ink on ground. */}
       {(() => {
-        const reveal = progress(frame, 30 + blocks.length * 8, 20);
+        const schedule = captionSchedule === "reading"
+          ? scheduleFor("iso-infographic", scene.statements, scene.nodes.length, stepFrames ?? 19)
+          : null;
+        const segment = schedule ? activeSegment(schedule, frame) : null;
+        if (schedule && !segment) return null;
+        const reveal = progress(frame, segment ? segment.from : 30 + blocks.length * 8, 20);
         if (reveal <= 0) return null;
         // The caption carries both sources the scene draws from, so it is the first statement in
         // the content set: one caption that accounts for every node, not one source per stem.
-        const line = scene.statements[0] ?? scene.subtitle ?? "";
+        const line = segment ? segment.text : scene.statements[0] ?? scene.subtitle ?? "";
         if (!line) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (

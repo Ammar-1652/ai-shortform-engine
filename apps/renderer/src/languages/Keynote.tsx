@@ -5,7 +5,7 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
-import { activeSegment, buildCaptionSchedule, entranceFor } from "./captionSchedule.js";
+import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
@@ -306,7 +306,7 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
         // frame, and it starts when its segment does. Without one the film keeps its old single
         // caption, so props built before this existed render exactly as they did.
         const schedule = captionSchedule === "reading"
-          ? buildCaptionSchedule(scene.statements, { entranceFrames: entranceFor(scene.nodes.length, beatFrames) })
+          ? scheduleFor("dark-keynote", scene.statements, scene.nodes.length, beatFrames)
           : null;
         const segment = schedule ? activeSegment(schedule, frame) : null;
         if (schedule && !segment) return null;
