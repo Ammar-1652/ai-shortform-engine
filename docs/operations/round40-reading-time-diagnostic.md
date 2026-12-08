@@ -7,7 +7,17 @@ a caption must stay fully on screen for at least `cjk/4.5 + other/15 + 1.5` seco
 Available time is the contiguous stretch in which that caption's text is painted and its box is
 inside the frame, read from the measure reports. Measured with
 `measure-visual-language-captions.mjs` after the harness began recording each caption's text
-(commit f2c7aff): rep193-202 for ten films at 21:56-22:02, rep189/190 for swiss at 21:49.
+(commit f2c7aff): rep193-202 for ten films at 21:56-22:02, rep203/204 for swiss at 22:04.
+
+Each film's evidence is one small file under `reading-time-reports/`, written by
+`scripts/reading_time_report.py` from a measure report: the caption pieces, their first and last
+frame, the time available, the time the text needs, and the command line that produced the report.
+The full per-frame reports are not archived; they are rebuilt in one command from the props, which
+is what the command line in each extract is for:
+
+    CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged \
+      node apps/renderer/scripts/measure-visual-language-captions.mjs PROPS OUT /opt/google/chrome/google-chrome
+    PYTHONPATH=src python3 scripts/reading_time_report.py PROPS OUT docs/operations/reading-time-reports/<film>.json
 
 | language | stem | caption | first frame | last frame | available | required | verdict |
 |---|---|---|---|---|---|---|---|
