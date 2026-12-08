@@ -145,8 +145,8 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // The band is tall and narrow, so the chain has to be too: a flat diagonal makes width bind and
   // leaves the frame half empty. The step across still exceeds the step down by more than a block,
   // so the stations stay separated.
-  const STEP_X = 4.0;
-  const STEP_Y = 2.2;
+  const STEP_X = 5.4;
+  const STEP_Y = 3.4;
   const blocks: Block[] = scene.nodes.map((node, index) => ({
     x: index * STEP_X,
     y: index * STEP_Y,
