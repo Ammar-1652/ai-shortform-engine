@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "0ca8e4673093b7a205298532e22f4e46a764ea43617e6475bc254168113af159";
+export const SPACING_SCENE_SHA256 = "638a3012fda1b1e0e76638ed6803d15d11afe154658f05082f923dcafaf22c41";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -93,7 +93,7 @@ export const SPACING_SCENE: Scene = {
     },
     {
       "id": "gap",
-      "label": "فجوة 20-40%",
+      "label": "فجوة ⁦20-40%⁩",
       "kind": "quantity",
       "semantic_role": "the practical recommendation",
       "style": "number",

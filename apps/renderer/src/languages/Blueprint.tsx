@@ -5,7 +5,7 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
-import { progress, type Scene } from "./scene.js";
+import { progress, type Scene, type SceneQuantity } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type BlueprintProps = {
@@ -13,30 +13,57 @@ export type BlueprintProps = {
   stepFrames?: number;
 };
 
-type Shape =
-  | { kind: "rect"; x: number; y: number; w: number; h: number; r?: number }
-  | { kind: "circle"; cx: number; cy: number; r: number };
+type Placement = { id: string; label: string; note?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
-/** The drawing: a machine section, in drafting coordinates on a 1080x1920 sheet. */
-const SHAPES: Shape[] = [
-  { kind: "rect", x: 180, y: 500, w: 720, h: 340 },
-  { kind: "rect", x: 260, y: 590, w: 250, h: 160, r: 6 },
-  { kind: "circle", cx: 720, cy: 670, r: 100 },
-  { kind: "circle", cx: 720, cy: 670, r: 38 },
-  { kind: "rect", x: 280, y: 860, w: 520, h: 48, r: 4 },
-  { kind: "rect", x: 350, y: 908, w: 140, h: 180 },
-  { kind: "rect", x: 610, y: 908, w: 140, h: 180 },
-];
+/**
+ * Lay the scene out from its own structure. Nodes are ordered by walking the edges, so the drawing
+ * follows the graph rather than the array, and a branching scene reads as a branch.
+ */
+function place(scene: Scene, sheet: { left: number; top: number; width: number; height: number }): Placement[] {
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  const degree = new Map<string, number>();
+  for (const node of scene.nodes) degree.set(node.id, 0);
+  for (const edge of scene.edges) {
+    degree.set(edge.from, (degree.get(edge.from) ?? 0) + 1);
+    degree.set(edge.to, (degree.get(edge.to) ?? 0) + 1);
+  }
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const walk = (id: string) => {
+    if (seen.has(id) || !byId.has(id)) return;
+    seen.add(id);
+    order.push(id);
+    for (const edge of scene.edges) {
+      if (edge.from === id) walk(edge.to);
+      if (edge.to === id) walk(edge.from);
+    }
+  };
+  // Start at an end of the graph when there is one, so a chain reads in its own direction.
+  const ends = scene.nodes.filter((node) => (degree.get(node.id) ?? 0) <= 1).map((node) => node.id);
+  for (const id of [...ends, ...scene.nodes.map((node) => node.id)]) walk(id);
 
-/** Dimension lines the drawing states about itself, in drafting coordinates. */
-const DIMENSIONS = {
-  /** Overall width of the section, measured across the top edge. */
-  width: { from: 180, to: 900, line: 450, edge: 500, label: "720 mm" },
-  /** Overall height, measured down the left edge. */
-  height: { from: 500, to: 840, line: 168, edge: 180, label: "340 mm" },
-  /** Bore diameter, called out from the bore's own edge. */
-  bore: { cx: 720, cy: 670, r: 100, label: "\u00d8180" },
-};
+  const columns = order.length > 4 ? 3 : 2;
+  const rows = Math.ceil(order.length / columns);
+  const cellW = (sheet.width - 120) / columns;
+  // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
+  // reads as an unfinished drawing.
+  const cellH = (sheet.height - 220) / Math.max(1, rows);
+  return order.map((id, index) => {
+    const node = byId.get(id)!;
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    return {
+      id,
+      label: node.label,
+      note: node.note,
+      x: sheet.left + 60 + column * cellW,
+      y: sheet.top + 130 + row * cellH,
+      w: cellW - 40,
+      h: Math.min(220, cellH - 140),
+      quantity: node.quantity,
+    };
+  });
+}
 
 export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
   const frame = useCurrentFrame();
@@ -47,6 +74,13 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
   const sheet = { left: 84, top: 120, width: 912, height: 1330 };
 
   const drawn = (index: number) => progress(frame, 6 + index * 8, 20);
+  const placements = place(scene, sheet);
+  const centre = new Map(placements.map((item) => [item.id, { x: item.x + item.w / 2, y: item.y + item.h / 2 }]));
+  // A quantity is drawn to scale only against nodes that measure the same thing.
+  const metrics = new Map<string, number>();
+  for (const item of placements) {
+    if (item.quantity) metrics.set(item.quantity.metric, Math.max(metrics.get(item.quantity.metric) ?? 0, item.quantity.value));
+  }
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -72,104 +106,115 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
           ))}
         </g>
 
-        {/* The drawing, one stroke at a time. */}
+        {/* Nodes, each plate drawn on its own stroke. */}
         <g fill="none" stroke={ink} strokeWidth={t.stroke.rule} strokeLinecap="round">
-          {SHAPES.map((shape, index) => {
+          {placements.map((item, index) => {
             const p = drawn(index);
             if (p <= 0) return null;
             const dash = 4000;
             const style = { strokeDasharray: dash, strokeDashoffset: dash * (1 - p) };
-            if (shape.kind === "rect") {
-              return (
-                <rect key={`s-${index}`} x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx={shape.r ?? 0} style={style} />
-              );
-            }
-            return <circle key={`s-${index}`} cx={shape.cx} cy={shape.cy} r={shape.r} style={style} />;
+            return <rect key={`node-${item.id}`} x={item.x} y={item.y} width={item.w} height={item.h} style={style} />;
           })}
         </g>
 
-        {/* Dimension lines with arrowheads, drawn after their shape. */}
-        {(() => {
-          const p = progress(frame, 60, 24);
-          if (p <= 0) return null;
-          const { from: x1, to: x2, line: y, edge } = DIMENSIONS.width;
-          const ex = x1 + (x2 - x1) * p;
-          return (
-            <g stroke={t.signal} fill={t.signal} strokeWidth={t.stroke.hair}>
-              <line x1={x1} y1={y} x2={ex} y2={y} />
-              <line x1={x1} y1={y - 14} x2={x1} y2={y + 14} />
-              <line x1={x1} y1={y + 14} x2={x1} y2={edge} opacity={0.8} />
-              <line x1={x2} y1={y + 14} x2={x2} y2={edge} opacity={0.8} />
-              {p >= 1 ? (
-                <>
-                  <polygon points={`${x2},${y} ${x2 - 16},${y - 7} ${x2 - 16},${y + 7}`} />
-                  <polygon points={`${x1},${y} ${x1 + 16},${y - 7} ${x1 + 16},${y + 7}`} />
-                  <line x1={x2} y1={y - 14} x2={x2} y2={y + 14} />
-                </>
-              ) : null}
-            </g>
-          );
-        })()}
-
-        {/* Centre lines through the bore. */}
-        <g stroke={t.quiet} strokeDasharray="12 8" strokeWidth={1} opacity={0.8}>
-          <line x1={560} y1={500} x2={560} y2={1088} />
-          <line x1={620} y1={670} x2={900} y2={670} />
+        {/* Relations, drawn from the scene's own edges and labelled with what they assert. */}
+        <g fill="none" stroke={t.signal} strokeWidth={t.stroke.hair}>
+          {scene.edges.map((edge, index) => {
+            const from = centre.get(edge.from);
+            const to = centre.get(edge.to);
+            if (!from || !to) return null;
+            const p = progress(frame, 40 + index * 6, 18);
+            if (p <= 0) return null;
+            const ex = from.x + (to.x - from.x) * p;
+            const ey = from.y + (to.y - from.y) * p;
+            const midX = (from.x + to.x) / 2;
+            return (
+              <g key={`edge-${index}`}>
+                <line x1={from.x} y1={from.y} x2={ex} y2={ey} strokeDasharray={edge.relation === "supports" || edge.relation === "measures" ? "10 8" : undefined} />
+                {p >= 1 ? (
+                  <circle
+                    cx={to.x + (from.x - to.x) * 0.09}
+                    cy={to.y + (from.y - to.y) * 0.09}
+                    r={5}
+                    fill={t.signal}
+                    stroke="none"
+                    opacity={0.85}
+                  />
+                ) : null}
+              </g>
+            );
+          })}
         </g>
+
       </svg>
 
-      {/* Dimension text: the width above the section, the height rotated down its left edge. */}
-      {(() => {
-        const p = progress(frame, 60, 24);
-        if (p < 1) return null;
-        const width = DIMENSIONS.width;
-        const height = DIMENSIONS.height;
-        const heightMid = (height.from + height.to) / 2;
+      {/* A dimension only where the content has a measurement. The bar is scaled against nodes that
+          share its metric and the callout states the value with its unit; no millimetres are invented
+          for a subject that has no physical size. Numbers are isolated so Arabic text and a Latin
+          range do not reorder each other. */}
+      {placements.map((item, index) => {
+        if (!item.quantity) return null;
+        const p = progress(frame, 70 + index * 6, 20);
+        if (p <= 0) return null;
+        const max = metrics.get(item.quantity.metric) ?? item.quantity.value;
+        const width = 60 + (item.quantity.value / Math.max(1, max)) * (item.w - 120);
+        const rtl = /[\u0600-\u06FF]/.test(item.quantity.scope);
         return (
-          <>
+          <div key={`dim-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 18, width: item.w - 20, opacity: p }}>
+            <div style={{ height: 2, width: width * p, backgroundColor: t.signal }} />
             <div
               style={{
-                position: "absolute",
-                left: (width.from + width.to) / 2 - 52,
-                top: width.line - 46,
-                fontFamily: t.fontLatin,
-                fontSize: 26,
-                letterSpacing: "0.08em",
+                marginTop: 6,
+                fontFamily: fontFor("blueprint", item.quantity.unit),
+                fontSize: 20,
+                lineHeight: 1.25,
                 color: t.signal,
+                direction: rtl ? "rtl" : "ltr",
+                unicodeBidi: "plaintext",
+                textAlign: rtl ? "right" : "left",
               }}
             >
-              {width.label}
+              {`\u2066${item.quantity.value} ${item.quantity.unit}\u2069`}
             </div>
-            <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-              <g stroke={t.signal} strokeWidth={t.stroke.hair}>
-                <line x1={height.line} y1={height.from} x2={height.line} y2={height.to} />
-                <line x1={height.line - 14} y1={height.from} x2={height.edge} y2={height.from} opacity={0.8} />
-                <line x1={height.line - 14} y1={height.to} x2={height.edge} y2={height.to} opacity={0.8} />
-                <polygon points={`${height.line},${height.from} ${height.line - 7},${height.from + 16} ${height.line + 7},${height.from + 16}`} fill={t.signal} />
-                <polygon points={`${height.line},${height.to} ${height.line - 7},${height.to - 16} ${height.line + 7},${height.to - 16}`} fill={t.signal} />
-              </g>
-            </svg>
-            <div
-              style={{
-                position: "absolute",
-                left: height.line - 63,
-                top: heightMid - 14,
-                width: 60,
-                whiteSpace: "nowrap",
-                textAlign: "center",
-                transform: "rotate(-90deg)",
-                transformOrigin: "50% 50%",
-                fontFamily: t.fontLatin,
-                fontSize: 24,
-                letterSpacing: "0.08em",
-                color: t.signal,
-              }}
-            >
-              {height.label}
-            </div>
-          </>
+          </div>
         );
-      })()}
+      })}
+
+      {/* Node labels, inside their plates and wrapping there. */}
+      {placements.map((item, index) => {
+        const p = progress(frame, 10 + index * 8, 16);
+        if (p <= 0) return null;
+        const rtl = /[\u0600-\u06FF]/.test(item.label);
+        return (
+          <div
+            key={`label-${item.id}`}
+            style={{
+              position: "absolute",
+              left: item.x + 16,
+              top: item.y + 16,
+              width: item.w - 32,
+              height: item.h - 32,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: rtl ? "flex-end" : "flex-start",
+              fontFamily: fontFor("blueprint", item.label),
+              // The label wraps inside the plate rather than spilling past its edge: 26 px holds a
+              // three-word Arabic phrase on two lines in a 170 px plate.
+              fontSize: 26,
+              lineHeight: 1.3,
+              wordBreak: "break-word",
+              color: ink,
+              opacity: p,
+              direction: rtl ? "rtl" : "ltr",
+              unicodeBidi: "plaintext",
+              textAlign: rtl ? "right" : "left",
+            }}
+          >
+            {item.label}
+          </div>
+        );
+      })}
+
 
       {/* Title block: sheet number, scale, revision. */}
       <div
@@ -214,46 +259,6 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         ))}
       </div>
 
-      {/* Bore callout: a leader from the bore's own edge to its diameter, drawn after the section. */}
-      {(() => {
-        const p = progress(frame, 78, 26);
-        if (p <= 0) return null;
-        const { cx, cy, r, label } = DIMENSIONS.bore;
-        const start = { x: cx + r * 0.72, y: cy - r * 0.72 };
-        const elbow = { x: 868, y: 470 };
-        const end = { x: 868, y: 420 };
-        const len1 = Math.hypot(elbow.x - start.x, elbow.y - start.y);
-        const len2 = Math.hypot(end.x - elbow.x, end.y - elbow.y);
-        const total = len1 + len2;
-        const drawnLen = total * p;
-        const a = Math.min(drawnLen, len1);
-        const b = Math.max(0, drawnLen - len1);
-        const p1 = { x: start.x + (elbow.x - start.x) * (a / len1), y: start.y + (elbow.y - start.y) * (a / len1) };
-        const p2 = { x: elbow.x + (end.x - elbow.x) * (b / len2), y: elbow.y + (end.y - elbow.y) * (b / len2) };
-        return (
-          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            <polyline
-              points={`${start.x},${start.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
-              fill="none"
-              stroke={t.signal}
-              strokeWidth={t.stroke.hair}
-            />
-            <circle cx={start.x} cy={start.y} r={5} fill={t.signal} opacity={p} />
-            {p >= 1 ? (
-              <text
-                x={end.x + 8}
-                y={end.y + 10}
-                fontFamily={t.fontLatin}
-                fontSize={26}
-                letterSpacing="0.08em"
-                fill={t.signal}
-              >
-                {label}
-              </text>
-            ) : null}
-          </svg>
-        );
-      })()}
 
       {/* The one sentence of explanation, in the drafting voice. */}
       {(() => {

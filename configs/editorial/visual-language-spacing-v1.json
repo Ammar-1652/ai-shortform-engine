@@ -75,7 +75,7 @@
     },
     {
       "id": "gap",
-      "label_ar": "فجوة 20-40%",
+      "label_ar": "فجوة ⁦20-40%⁩",
       "label_en": "Gap 20-40% of delay",
       "kind": "quantity",
       "semantic_role": "the practical recommendation",

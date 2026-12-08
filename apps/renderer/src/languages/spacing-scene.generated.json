@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "0ca8e4673093b7a205298532e22f4e46a764ea43617e6475bc254168113af159",
+  "scene_sha256": "638a3012fda1b1e0e76638ed6803d15d11afe154658f05082f923dcafaf22c41",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -89,7 +89,7 @@
       },
       {
         "id": "gap",
-        "label": "فجوة 20-40%",
+        "label": "فجوة ⁦20-40%⁩",
         "kind": "quantity",
         "semantic_role": "the practical recommendation",
         "style": "number",

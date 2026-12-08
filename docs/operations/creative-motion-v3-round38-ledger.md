@@ -2696,3 +2696,35 @@ and measured on every frame -> 182/182 frames, 546 caption measurements, 0 viola
 The same translate-and-fade entrance is used by the other five languages. Each one is measured on
 every frame as part of its section 5 repair, and any that paints outside its region gets the same
 in-place reveal.
+
+## 11.8 Section 5, blueprint: the drawing comes from the scene
+
+Before: `Blueprint.tsx` drew a fixed machine section from a `SHAPES` constant and stated invented
+dimensions about it - "720 mm", "340 mm", and a bore callout "D180" - for subjects that have no
+physical size. Every content set produced the same drawing, which is the failure the brief names.
+
+Now the component draws the scene it is given:
+- nodes are ordered by walking the scene's own edges (starting from an end when the graph has one), so
+  a chain reads in its own direction and a branch reads as a branch;
+- each node is a plate with its label inside it, wrapping rather than spilling past the edge;
+- each edge is a line between the two plates, dashed for `supports` and `measures`, solid for the
+  causal relations, so the drawing distinguishes what the content actually asserts;
+- a dimension bar appears only where a node carries a quantity, scaled against nodes that share its
+  metric, labelled with the value and its unit. No millimetres are invented;
+- the title block and the caption stay as they were.
+
+Content fix found by inspection: the spacing set's gap label rendered its Latin range reordered inside
+Arabic text ("-%40-20"). The label now isolates the range (U+2066/U+2069), and the renderer sets
+`unicodeBidi: plaintext` on the label and callout text.
+
+Evidence, 16:40 to 16:41 EET:
+- GPS set: rendered to /tmp/film-bp-gps5 (182 frames, 30.9 s) and measured on every frame ->
+  182/182, 85 caption measurements, 0 violations.
+- Spacing set: rendered to /tmp/film-bp-sp4 (182 frames, 30.7 s) and measured on every frame ->
+  182/182, 85 caption measurements, 0 violations.
+- The two subjects no longer share artwork: frames at the same index differ byte for byte, and the
+  drawings differ in node count, labels, callouts and edge structure.
+- Frames inspected as pixels, not from code: /downloads/bp-gps4-150.png and /downloads/bp-sp4-150.png.
+
+Still open in this section: pictogram-motion (hardcoded umbrella, bus and rain) and the other four
+languages. The pictogram repair is next.
