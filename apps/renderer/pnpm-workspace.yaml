@@ -1,0 +1,7 @@
+packages:
+  - "."
+
+# pnpm 12 reads build-script approval from here, not from package.json `pnpm`.
+# Only reviewed dependency build scripts are permitted.
+onlyBuiltDependencies:
+  - esbuild

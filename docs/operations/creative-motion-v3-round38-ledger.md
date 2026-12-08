@@ -6,9 +6,10 @@ Baseline: `round-38-v3.0-lemo-opuscar`, stacked on the reviewed round-37 head
 ## Environment facts (this checkout)
 
 - Python 3.11.18 through `uv sync --python 3.11`; the system interpreter is 3.10.
-- `pnpm install --frozen-lockfile` fails on pnpm 12 with `ERR_PNPM_IGNORED_BUILDS`
-  (esbuild). pnpm 12 no longer reads the `pnpm.onlyBuiltDependencies` field in
-  `apps/renderer/package.json`. Local workaround: `--dangerously-allow-all-builds`.
+- `pnpm install --frozen-lockfile` failed on pnpm 12 with `ERR_PNPM_IGNORED_BUILDS`
+  (esbuild) because pnpm 12 no longer reads `pnpm.onlyBuiltDependencies` from
+  `apps/renderer/package.json`. Fixed in 3.5: the reviewed approval now lives in
+  `apps/renderer/pnpm-workspace.yaml`, and the frozen install passes with no flag.
   A durable fix is still owed.
 - Chrome is present at `/usr/bin/google-chrome`; Remotion's headless shell downloads
   on demand, so browser tests can run here.
@@ -640,8 +641,8 @@ What is not proven, or open:
 4. An Arabic graphic cannot be drawn over an English alignment: the direction document has no language
    field (it is extra-forbidden) and the evidence binding refuses a display text that is not the bound
    evidence. Arabic work has to start from Arabic source.
-5. `pnpm install --frozen-lockfile` still fails on pnpm 12 with `ERR_PNPM_IGNORED_BUILDS`; the local
-   workaround is `--dangerously-allow-all-builds`. A durable fix is owed and is outside this tranche.
+5. `pnpm install --frozen-lockfile` on pnpm 12 used to fail with `ERR_PNPM_IGNORED_BUILDS`; fixed in
+   3.5 by moving the reviewed build-script approval to `apps/renderer/pnpm-workspace.yaml`.
 6. The pinned caption fonts are staged at `/home/sandbox/fonts` and are not committed; any run that
    measures text needs `CLIPFORGE_CAPTION_FONT_DIR` pointed at them.
 
