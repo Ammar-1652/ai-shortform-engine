@@ -24,7 +24,10 @@ for three films per invocation.
 
 | language | frames | bytes | sha256 |
 | --- | --- | --- | --- |
-| dark-keynote | 198 | 467,763 | `0621893298aca24c9501c2d01bfa203f92d34162596843bd8257ae198b95547e` |
+| swiss-motion | 150 | 276,643 | `3c6ed4b80573d66654a3869759ff3b497bad8eb6dfd2acf3dfed3f378daac064` |
+| whiteboard | 160 | 242,920 | `3a61604dea53b5dd53cb22041c2467f72dc2c3208033e86c175ef3ab627d2ac5` |
+| iso-infographic | 160 | 1,288,766 | `19bf148785cd7a75cbd9e7e18b43bb658e4a646a53e6bd783b62511849357fb6` |
+| dark-keynote | 160 | 467,763 | `0621893298aca24c9501c2d01bfa203f92d34162596843bd8257ae198b95547e` |
 | blueprint | 150 | 177,557 | `e679f4c7ed5b657e875ac0eb4f7bf5ad2282c9c747b6d43bbe23c93e62a528af` |
 | pictogram-motion | 150 | 123,613 | `ded83e994bba5169aa92ca92068392815b71f6e9ab3762fc3483bddba1599135` |
 
