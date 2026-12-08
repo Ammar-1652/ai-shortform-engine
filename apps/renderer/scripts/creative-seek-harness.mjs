@@ -213,6 +213,34 @@ export async function openSeekPage({
           };
         })
         .filter((entry) => entry.right > entry.left && entry.bottom > entry.top);
+      // Labels are obstacles too, and they are subjects of their own: a label that lands on a block
+      // face, a leader, the spine or another label is the same defect a caption on the artwork is.
+      const labels = Array.from(document.querySelectorAll("[data-label]")).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          id: element.getAttribute("data-label") || "",
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+        };
+      });
+      const labelCollisions = [];
+      const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      for (const label of labels) {
+        for (const obstacle of obstacles) {
+          if (obstacle.id === label.id) continue;
+          if (intersects(label, obstacle)) {
+            labelCollisions.push({ label: label.id, against: obstacle.id, kind: "obstacle" });
+          }
+        }
+        for (const other of labels) {
+          if (other.id === label.id) continue;
+          if (intersects(label, other)) {
+            labelCollisions.push({ label: label.id, against: other.id, kind: "label" });
+          }
+        }
+      }
       for (const caption of captionFit) {
         const rect = caption.text_rect;
         const right = rect.left + rect.width;
@@ -234,11 +262,12 @@ export async function openSeekPage({
       }
       if (!root) {
         // A composition without a diagnostic root still has captions to measure.
-        return { present: false, caption_fit: captionFit };
+        return { present: false, caption_fit: captionFit, label_collisions: labelCollisions };
       }
       return {
         present: true,
         caption_fit: captionFit,
+        label_collisions: labelCollisions,
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
         caption_boxes: captionBoxes,

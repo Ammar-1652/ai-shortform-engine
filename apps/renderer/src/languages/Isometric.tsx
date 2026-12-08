@@ -88,12 +88,15 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
 
   // A steeper spine than a single row: the chain descends as it advances, so the picture uses the
   // height of the frame instead of a thin band across its middle.
-  const STEP_X = 2.0;
-  const STEP_Y = 1.15;
+  // Blocks must not interpenetrate: two stations overlap unless the difference between their steps
+  // is at least the block size, so the step across is wider than the step down plus the block.
+  const BLOCK = 1.6;
+  const STEP_X = 2.9;
+  const STEP_Y = 1.1;
   const blocks: Block[] = scene.nodes.map((node, index) => ({
     x: index * STEP_X,
     y: index * STEP_Y,
-    size: 1.6,
+    size: BLOCK,
     height: heightFor(node),
     hue: RAMP[index % RAMP.length] ?? "#3F7F5E",
     label: node.label,
@@ -134,9 +137,13 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const BAND_BOTTOM = 1416;
   const bandW = 1080 - 2 * SAFE;
   const bandH = BAND_BOTTOM - BAND_TOP;
+  // The composition is the blocks *and* their labels: the labels hang off the right of the chain,
+  // so a fit around the blocks alone centres the wrong shape and leaves the picture sitting left.
   const LABEL_BAND = 200;
+  const LABEL_ALLOWANCE = 470;
   const fitFor = (k: number) => {
-    const extent = extentAt(k);
+    const blockExtent = extentAt(k);
+    const extent = { ...blockExtent, maxX: blockExtent.maxX + LABEL_ALLOWANCE };
     const width = extent.maxX - extent.minX;
     const height = extent.maxY - extent.minY + LABEL_BAND;
     return { extent, width, height };
@@ -147,6 +154,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
   const fitShiftY = BAND_TOP + LABEL_BAND + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
+  // Every label hangs in one column clear of the whole chain. Labels beside their own block cannot
+  // work here: the chain is packed, so a label to the right of one station sits on the next
+  // station's faces. The column is beyond the rightmost corner of every block, by construction.
+  const chainRight = sorted.reduce((right, block) => {
+    const corner = project(block.x + block.size, block.y, block.height, fittedScale);
+    return Math.max(right, centre.x + fitShift + corner.x);
+  }, Number.NEGATIVE_INFINITY);
+  const labelColumnX = chainRight + 64;
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
     const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
@@ -243,22 +258,15 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           // Each label sits beside its own block: to its right when there is room, to its left when
           // there is not, with a short leader of the same length either way. A label no longer
           // travels to a shared band at the top, so no leader crosses a block and no two cross.
-          const rightFace = p(block.x + block.size, block.y + block.size / 2, h * 0.55);
-          const leftFace = p(block.x, block.y + block.size / 2, h * 0.55);
-          const estimatedWidth = Math.min(420, block.label.length * 34 * 0.55);
-          const LEAD = 46;
-          const roomRight = 1080 - SAFE - 12 - (rightFace.x + LEAD + estimatedWidth);
-          const useRight = roomRight >= 0;
-          const side = useRight ? 1 : -1;
-          const anchorFace = useRight ? rightFace : leftFace;
-          const labelY = anchorFace.y + 10;
-          const labelX = Math.min(
-            Math.max(anchorFace.x + side * (LEAD + estimatedWidth / 2), SAFE + estimatedWidth / 2),
-            1080 - SAFE - estimatedWidth / 2,
-          );
-          const leaderFrom = anchorFace.y;
-          const leaderTo = labelY - 6;
-          const leaderX = anchorFace.x;
+          // The corner the label clears is the outermost corner of the block's whole silhouette, not
+          // the midpoint of one face: the faces' bounding boxes run a further half block out, and a
+          // label set from the face midpoint lands back on the block.
+          const rightFace = p(block.x + block.size, block.y, h);
+          const labelY = rightFace.y + 12;
+          const labelX = labelColumnX;
+          const leaderFrom = rightFace.y;
+          const leaderTo = labelY - 8;
+          const leaderX = rightFace.x;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
           return (
             <g key={`block-${index}`}>
@@ -270,7 +278,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
                 data-obstacle={`leader-${block.label}`}
                 x1={leaderX}
                 y1={leaderFrom}
-                x2={labelX - side * (estimatedWidth / 2)}
+                x2={labelX - 12}
                 y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
@@ -292,9 +300,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
               </text>
               <text
                 data-obstacle={`label-${block.label}`}
+                data-label={`label-${block.label}`}
                 x={labelX}
                 y={labelY}
-                textAnchor="middle"
+                textAnchor={rtl ? "end" : "start"}
                 fontFamily={fontFor("iso-infographic", block.label)}
                 fontSize={34}
                 fill={t.ink}

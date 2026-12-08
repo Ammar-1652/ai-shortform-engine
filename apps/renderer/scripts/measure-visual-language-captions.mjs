@@ -51,13 +51,16 @@ for (const [propsPath, outPath] of pairs) {
   try {
     for (const frame of frames) {
       const state = await page.seek(frame);
-      measured.push({ frame, captions: state.caption_fit ?? [] });
+      measured.push({ frame, captions: state.caption_fit ?? [], labels: state.label_collisions ?? [] });
     }
   } finally {
     await page.close?.();
   }
   const violations = [];
   for (const entry of measured) {
+    for (const collision of entry.labels ?? []) {
+      violations.push({ frame: entry.frame, id: collision.label, kind: "label_collision", against: collision.against, against_kind: collision.kind });
+    }
     for (const caption of entry.captions) {
       const overflow = caption.overflow ?? {};
       const worst = Math.max(overflow.left ?? 0, overflow.right ?? 0, overflow.top ?? 0, overflow.bottom ?? 0);

@@ -330,6 +330,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
           <div
             key={`label-${item.id}`}
             data-obstacle={`label-${item.id}`}
+            data-label={`label-${item.id}`}
             style={{
               position: "absolute",
               left: item.x,

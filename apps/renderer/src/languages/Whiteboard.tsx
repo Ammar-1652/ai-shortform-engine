@@ -237,6 +237,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
           <div
             key={`label-${node.id}`}
             data-obstacle={`label-${node.id}`}
+            data-label={`label-${node.id}`}
             style={{
               position: "absolute",
               left: box.x,
