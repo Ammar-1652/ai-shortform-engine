@@ -114,3 +114,70 @@ def test_more_card_assets_than_grid_cards_is_refused() -> None:
     cards = [_card(index, start=index, end=None) for index in range(4)]
     with pytest.raises(ValidationError, match="more card assets than the grid has cards"):
         _event(cards, grid_count=3)
+
+
+def _binding(**overrides: object) -> object:
+    from types import SimpleNamespace
+
+    values: dict[str, object] = {
+        "sha256": "c" * 64,
+        "license_record_id": "license-1",
+        "license_status": "licensed",
+        "media_type": "video",
+        "media_duration_us": 2_000_000,
+    }
+    values.update(overrides)
+    return SimpleNamespace(**values)
+
+
+def _graphic_with(cards: list[MotionGraphicAssetCard]) -> object:
+    from types import SimpleNamespace
+
+    return SimpleNamespace(asset_cards=cards)
+
+
+def test_a_resolved_card_carries_its_content_and_license_evidence() -> None:
+    from clipforge.hero.advanced_build import _enriched_cards
+
+    card = _card(0, start=0, end=10)
+    enriched = _enriched_cards(_graphic_with([card]), {"asset-graphic-0": _binding()})
+    assert enriched[0].content_sha256 == "c" * 64
+    assert enriched[0].license_record_id == "license-1"
+    assert enriched[0].duration_us == 2_000_000
+
+
+def test_an_unresolved_card_asset_is_refused_instead_of_falling_back() -> None:
+    from clipforge.hero.advanced_build import MediaError, _enriched_cards
+
+    with pytest.raises(MediaError, match="which was not resolved"):
+        _enriched_cards(_graphic_with([_card(0, start=0, end=10)]), {})
+
+
+def test_a_video_card_without_a_probed_duration_is_refused() -> None:
+    from clipforge.hero.advanced_build import MediaError, _enriched_cards
+
+    with pytest.raises(MediaError, match="without a probed duration"):
+        _enriched_cards(
+            _graphic_with([_card(0, start=0, end=10)]),
+            {"asset-graphic-0": _binding(media_duration_us=None)},
+        )
+
+
+def test_a_card_source_in_past_the_media_duration_is_refused() -> None:
+    from clipforge.hero.advanced_build import MediaError, _enriched_cards
+
+    with pytest.raises(MediaError, match="source-in"):
+        _enriched_cards(
+            _graphic_with([_card(0, start=0, end=10)]),
+            {"asset-graphic-0": _binding(media_duration_us=200_000)},
+        )
+
+
+def test_an_image_card_needs_no_probed_duration() -> None:
+    from clipforge.hero.advanced_build import _enriched_cards
+
+    card = _card(0, start=0, end=10).model_copy(update={"media_type": "image"})
+    enriched = _enriched_cards(
+        _graphic_with([card]), {"asset-graphic-0": _binding(media_type="image", media_duration_us=None)}
+    )
+    assert enriched[0].media_type == "image"

@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from clipforge import __version__
 from clipforge.campaign.overlays import TARTEEL_PROFILE_ID
@@ -574,18 +574,7 @@ def _motion_graphics(
                     if graphic.asset_id
                     else None,
                     asset_loop=graphic.asset_loop,
-                    asset_cards=[
-                        card.model_copy(
-                            update={
-                                "content_sha256": (asset_bindings or {})[card.asset_id].sha256,
-                                "license_record_id": (asset_bindings or {})[card.asset_id].license_record_id,
-                                "license_status": (asset_bindings or {})[card.asset_id].license_status,
-                                "media_type": (asset_bindings or {})[card.asset_id].media_type,
-                                "duration_us": (asset_bindings or {})[card.asset_id].media_duration_us,
-                            }
-                        )
-                        for card in graphic.asset_cards
-                    ],
+                    asset_cards=_enriched_cards(graphic, asset_bindings or {}),
                 )
                 if graphic.recipe_id is not None and graphic.component_id is not None
                 else None
@@ -598,18 +587,7 @@ def _motion_graphics(
             asset_loop=graphic.asset_loop,
             parameters=graphic.parameters,
             language=language,
-            asset_cards=[
-                card.model_copy(
-                    update={
-                        "content_sha256": (asset_bindings or {})[card.asset_id].sha256,
-                        "license_record_id": (asset_bindings or {})[card.asset_id].license_record_id,
-                        "license_status": (asset_bindings or {})[card.asset_id].license_status,
-                        "media_type": (asset_bindings or {})[card.asset_id].media_type,
-                        "duration_us": (asset_bindings or {})[card.asset_id].media_duration_us,
-                    }
-                )
-                for card in graphic.asset_cards
-            ],
+            asset_cards=_enriched_cards(graphic, asset_bindings or {}),
         )
         for graphic in option.motion_graphics
     ]
@@ -639,6 +617,47 @@ def _drop_typography_graphic_collisions(
             for graphic in motion_graphics
         )
     ]
+
+
+def _enriched_cards(graphic: Any, asset_bindings: Mapping[str, Any]) -> list[Any]:
+    """Bind each card to its resolved asset, or refuse the plan.
+
+    A card is only playable once its asset is resolved: the renderer needs the content hash and
+    license record, and a video card needs the probed duration so a source-in past the end of the
+    media is caught here instead of at paint time. There is no fallback to the graphic's primary
+    asset: a card that names an asset that did not resolve refuses the plan.
+    """
+
+    cards: list[Any] = []
+    for card in getattr(graphic, "asset_cards", []) or []:
+        binding = asset_bindings.get(card.asset_id)
+        if binding is None:
+            raise MediaError(
+                f"sticky grid card {card.card_id} names asset {card.asset_id}, which was not resolved"
+            )
+        if binding.media_type == "video":
+            if binding.media_duration_us is None:
+                raise MediaError(
+                    f"sticky grid card {card.card_id} plays video asset {card.asset_id} "
+                    "without a probed duration"
+                )
+            if card.source_in_us >= binding.media_duration_us:
+                raise MediaError(
+                    f"sticky grid card {card.card_id} source-in {card.source_in_us} is past the "
+                    f"{binding.media_duration_us} us of asset {card.asset_id}"
+                )
+        cards.append(
+            card.model_copy(
+                update={
+                    "content_sha256": binding.sha256,
+                    "license_record_id": binding.license_record_id,
+                    "license_status": binding.license_status,
+                    "media_type": binding.media_type,
+                    "duration_us": binding.media_duration_us,
+                }
+            )
+        )
+    return cards
 
 
 def _diagrams(option: DirectionOption, *, require_grounded: bool = False) -> list[DiagramEvent]:
