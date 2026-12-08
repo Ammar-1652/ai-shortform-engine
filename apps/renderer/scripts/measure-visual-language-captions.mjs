@@ -85,10 +85,16 @@ for (const [propsPath, outPath] of pairs) {
   const leaderLanguages = new Set(["iso-infographic", "blueprint"]);
   const unionFill = measured.reduce((worst, entry) => {
     if (!entry.union) return worst;
-    const height = entry.union.bottom - entry.union.top;
-    const ratio = Math.round((height / bandHeight) * 1000) / 1000;
-    return { ratio, frame: entry.frame, height: Math.round(height) };
-  }, { ratio: Number.POSITIVE_INFINITY, frame: -1, height: 0 });
+    // Fill is the part of the union that is actually inside the band. A union that is tall but sits
+    // above the band would otherwise report a healthy fill and an overflow at the same time, which
+    // reads as a contradiction: those are two facts about one box, and the fill has to be the
+    // overlap, not the height.
+    const height = Math.min(entry.union.bottom, bandBottom) - Math.max(entry.union.top, bandTop);
+    const ratio = Math.round((Math.max(0, height) / bandHeight) * 1000) / 1000;
+    // The scene's fullest frame is the one that has to fill the band: a film that fades out at the
+    // end would otherwise fail a fill floor with the drawing at its most complete.
+    return ratio > worst.ratio ? { ratio, frame: entry.frame, height: Math.round(Math.max(0, height)) } : worst;
+  }, { ratio: Number.NEGATIVE_INFINITY, frame: -1, height: 0 });
   if (!sceneIsArtwork) {
     // nothing to check: the statements are the scene here
   } else if (!Number.isFinite(unionFill.ratio)) {
