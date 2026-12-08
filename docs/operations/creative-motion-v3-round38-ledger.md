@@ -970,3 +970,31 @@ face would close it.
 Next step for this item: have `CaptionPlate` publish its resolved box (a `data-caption-box` attribute, read back
 through the viewer-evidence path) and build the lane from the drawn box instead of a Python mirror of a formula
 the fit loop changes at paint time.
+
+### 3.2 The drawn caption box is the authority
+
+The lane now comes from the box the renderer actually paints, not from a Python estimate.
+
+- `CaptionPlate` measures its own pill and publishes `data-caption-box` (frame pixels), republishing once
+  `document.fonts.ready` resolves: the first layout pass can run against a fallback face, and the box moved
+  151,1432,713x82 only after that republish was added. An unlaid-out plate publishes nothing.
+- The seek harness returns those boxes per frame and `determinism-report.json` carries them as `caption_boxes`.
+- `src/clipforge/hero/caption_geometry.py` reads them and holds both checks: clearance against the drawn box, and
+  drift between the plate model and the drawn box. The plan uses a recorded drawn box
+  (`work/caption-geometry.json`) when one exists, so a second plan places graphics against the drawn plate.
+- `AdvancedHeroDraft` refuses at paint time: `CaptionCollisionError` when the active diagram comes closer than
+  24 px to a drawn caption. `apps/renderer/src/hero/creative-layout.ts` carries the mirrored
+  `resolveMeaningfulBox`, `captionLane`, `captionPlateHeight` and `verticalClearance`.
+
+Measured history on the Arabic stack case, all on real renders:
+
+| plan | declared diagram | drawn plate | drawn card | result |
+| --- | --- | --- | --- | --- |
+| run 740bb2d4 | (199, 1508, 681x292) | 1430-1509 (pixels) | 1520-1799 | 11 px, model-only lane |
+| run 8697d349 | (232, 1536, 616x264) | 151,1432,713x82 | n/a | refused, 22 px |
+| run 3e94fc25 | (232, 1536, 616x264) | 151,1432,713x82 | n/a | refused, 22 px (box now stable) |
+| run 403dcef3 | (234, 1538, 611x262) | 151,1432,713x82 | 1552-1799 | rendered, 38 px gap |
+
+The two refusals are the policy working: the recorded box was one generation stale and the renderer would not
+paint the overlap. `pytest` caption_geometry + caption_graphics_collision + creative_motion_engine +
+advanced_hero -> 88 passed; `vitest` creative-layout + captions -> 32 passed; `ruff` clean. Commit `68caea3`.
