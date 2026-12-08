@@ -211,9 +211,9 @@ def _persist_clean_direction(
                         else 180
                         if template_key == "sticky_grid"
                         else 120,
-                        y=(600 if max_stack else 600) if template_key == "text_stack_3d" else 900,
+                        y=600 if template_key == "text_stack_3d" else 900,
                         width=984 if template_key == "text_stack_3d" else 420,
-                        height=(420 if max_stack else 420) if template_key == "text_stack_3d" else 260,
+                        height=420 if template_key == "text_stack_3d" else 260,
                         recipe_id=recipe_id,
                         recipe_version=recipe.recipe_version,
                         recipe_sha256=recipe.recipe_sha256,
@@ -243,7 +243,7 @@ def _persist_clean_direction(
                             if template_key == "kinetic_typography"
                             else MotionGraphicParameters(
                                 parameter_set="text_stack_3d",
-                                depth_px=20 if max_stack else 18,
+                                depth_px=80 if max_stack else 18,
                                 layer_count=8 if max_stack else 4,
                                 perspective_permille=1400 if max_stack else 900,
                                 rotation_x_deg=-20 if max_stack else 0,
