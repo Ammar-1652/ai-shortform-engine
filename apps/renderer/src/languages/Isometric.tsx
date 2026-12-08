@@ -114,29 +114,43 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
     blocks.reduce(
       (acc, block) => {
         for (const [dx, dy] of [[0, 0], [block.size, 0], [block.size, block.size], [0, block.size]] as const) {
-          const point = project(block.x + dx, block.y + dy, block.height, k);
-          acc.min = Math.min(acc.min, point.x);
-          acc.max = Math.max(acc.max, point.x);
+          for (const z of [0, block.height]) {
+            const point = project(block.x + dx, block.y + dy, z, k);
+            acc.minX = Math.min(acc.minX, point.x);
+            acc.maxX = Math.max(acc.maxX, point.x);
+            acc.minY = Math.min(acc.minY, point.y);
+            acc.maxY = Math.max(acc.maxY, point.y);
+          }
         }
         return acc;
       },
-      { min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY },
+      { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minY: Number.POSITIVE_INFINITY, maxY: Number.NEGATIVE_INFINITY },
     );
-  // Fit the whole chain inside a 72 px margin at 1080 wide. The extent grows with the scale, so the
-  // scale itself is reduced when the chain is wider than the band it has to live in; without this the
-  // last station ran off the right edge and read as a crop rather than the end of a sequence.
+  // The drawing has a box of its own: the side margins, the title above and the caption's reserved
+  // region below. It is fitted to both axes, and then centred in that box, so no leader has to
+  // stretch across the picture to reach a label and no block runs into the caption.
   const SAFE = 72;
-  const band = 1080 - 2 * SAFE;
-  const natural = extentAt(scale);
-  const fittedScale = Math.min(scale, (scale * band) / Math.max(1, natural.max - natural.min));
-  const fitExtent = extentAt(fittedScale);
-  const fitWidth = fitExtent.max - fitExtent.min;
-  const fitShift = SAFE + Math.max(0, (band - fitWidth) / 2) - fitExtent.min - centre.x;
+  const BAND_TOP = 240;
+  const BAND_BOTTOM = 1416;
+  const bandW = 1080 - 2 * SAFE;
+  const bandH = BAND_BOTTOM - BAND_TOP;
+  const LABEL_BAND = 200;
+  const fitFor = (k: number) => {
+    const extent = extentAt(k);
+    const width = extent.maxX - extent.minX;
+    const height = extent.maxY - extent.minY + LABEL_BAND;
+    return { extent, width, height };
+  };
+  const natural = fitFor(scale);
+  const fittedScale = Math.min(scale, (scale * bandW) / Math.max(1, natural.width), (scale * bandH) / Math.max(1, natural.height));
+  const fitExtent = fitFor(fittedScale);
+  const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
+  const fitShiftY = BAND_TOP + LABEL_BAND + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
     const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
-    return Math.min(lowest, centre.y + point.y);
+    return Math.min(lowest, centre.y + fitShiftY + point.y);
   }, Number.POSITIVE_INFINITY);
   // A taller label ladder above the tallest block: 96 px put the lowest labels on the block
   // faces, and 54 px between levels was tighter than the label's own line box.
@@ -166,9 +180,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           const a = project(block.x + block.size / 2, block.y + block.size + 0.42, 0, fittedScale);
           const b = project(nextBlock.x + nextBlock.size / 2, nextBlock.y + nextBlock.size + 0.42, 0, fittedScale);
           const ax = centre.x + fitShift + a.x;
-          const ay = centre.y + a.y + camera;
+          const ay = centre.y + fitShiftY + a.y + camera;
           const bx = centre.x + fitShift + b.x;
-          const by = centre.y + b.y + camera;
+          const by = centre.y + fitShiftY + b.y + camera;
           const ex = ax + (bx - ax) * draw;
           const ey = ay + (by - ay) * draw;
           const angle = Math.atan2(by - ay, bx - ax);
@@ -197,7 +211,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           const h = block.height * draw;
           const p = (x: number, y: number, z: number) => {
             const point = project(x, y, z, fittedScale);
-            return { x: centre.x + fitShift + point.x, y: centre.y + point.y + camera };
+            return { x: centre.x + fitShift + point.x, y: centre.y + fitShiftY + point.y + camera };
           };
           const top = [
             p(block.x, block.y, h),
@@ -226,33 +240,37 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           const foot = p(block.x + block.size / 2, block.y + block.size / 2, 0);
           // A block in the front row labels below its foot, otherwise the label lands on the face of
           // the block behind it. Back-row blocks label above the top face.
-          const labelBelow = false;
-          // Three baselines, not two: with five stations the alternating pair put neighbours'
-          // labels on the same line and they collided. Three levels separate every neighbour.
-          const labelY = labelBand - (index % 3) * 70;
-          // The leader leaves from the back edge of the top face, so it does not cross the object
-          // drawing that now sits on that face.
-          const leaderAnchor = p(block.x + block.size / 2, block.y, h);
-          const leaderFrom = leaderAnchor.y;
-          const leaderTo = labelY + 16;
+          // Each label sits beside its own block: to its right when there is room, to its left when
+          // there is not, with a short leader of the same length either way. A label no longer
+          // travels to a shared band at the top, so no leader crosses a block and no two cross.
+          const rightFace = p(block.x + block.size, block.y + block.size / 2, h * 0.55);
+          const leftFace = p(block.x, block.y + block.size / 2, h * 0.55);
+          const estimatedWidth = Math.min(420, block.label.length * 34 * 0.55);
+          const LEAD = 46;
+          const roomRight = 1080 - SAFE - 12 - (rightFace.x + LEAD + estimatedWidth);
+          const useRight = roomRight >= 0;
+          const side = useRight ? 1 : -1;
+          const anchorFace = useRight ? rightFace : leftFace;
+          const labelY = anchorFace.y + 10;
+          const labelX = Math.min(
+            Math.max(anchorFace.x + side * (LEAD + estimatedWidth / 2), SAFE + estimatedWidth / 2),
+            1080 - SAFE - estimatedWidth / 2,
+          );
+          const leaderFrom = anchorFace.y;
+          const leaderTo = labelY - 6;
+          const leaderX = anchorFace.x;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
-          // A centred label on a block near the frame edge runs past the picture: the first
-          // render put a final Arabic letter at x 1074-1079 on a 1080-wide frame. The label is
-          // clamped into the safe band using a width estimate, and the leader line follows it so
-          // the label still points at its block. The estimate is checked against measured pixels
-          // after the render rather than trusted.
-          const estimatedHalfWidth = Math.min(240, (block.label.length * 34 * 0.52) / 2);
-          const labelX = Math.min(Math.max(anchor.x, 48 + estimatedHalfWidth), 1080 - 48 - estimatedHalfWidth);
           return (
             <g key={`block-${index}`}>
-              <polygon points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
-              <polygon points={toPoints(right)} fill={rightColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
-              <polygon points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />
+              <polygon data-obstacle={`face-${block.label}`} points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
+              <polygon data-obstacle={`face-${block.label}`} points={toPoints(right)} fill={rightColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
+              <polygon data-obstacle={`face-${block.label}`} points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />
               {/* Leader and label sit above the block, in ink. */}
               <line
-                x1={leaderAnchor.x}
+                data-obstacle={`leader-${block.label}`}
+                x1={leaderX}
                 y1={leaderFrom}
-                x2={labelX}
+                x2={labelX - side * (estimatedWidth / 2)}
                 y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
@@ -260,6 +278,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
               {/* The station number sits on the block's own left face, in the spine's order, clear of
                   the leader: a readable index rather than a smudge at the leader's head. */}
               <text
+                data-obstacle={`index-${block.label}`}
                 x={p(block.x, block.y + block.size / 2, h / 2).x}
                 y={p(block.x, block.y + block.size / 2, h / 2).y + 9}
                 textAnchor="middle"
@@ -272,6 +291,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
                 {String(blocks.indexOf(block) + 1).padStart(2, "0")}
               </text>
               <text
+                data-obstacle={`label-${block.label}`}
                 x={labelX}
                 y={labelY}
                 textAnchor="middle"
@@ -294,7 +314,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
         if (draw < 0.98) return null;
         const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
         const cx = centre.x + fitShift + point.x;
-        const cy = centre.y + point.y + camera;
+        const cy = centre.y + fitShiftY + point.y + camera;
         const side = block.size * fittedScale * 0.92;
         // A share draws to its own value, so 0.5 and 0.2 are different lengths on the face.
         const valueScale =
@@ -304,6 +324,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
         return (
           <div
             key={`glyph-${index}`}
+            data-obstacle={`glyph-${block.label}`}
             style={{
               position: "absolute",
               left: cx - side / 2,

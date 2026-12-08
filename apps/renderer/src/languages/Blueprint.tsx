@@ -148,7 +148,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             const path = `M ${item.x + c} ${item.y} H ${item.x + item.w - c} L ${item.x + item.w} ${item.y + c} V ${item.y + item.h - c} L ${item.x + item.w - c} ${item.y + item.h} H ${item.x + c} L ${item.x} ${item.y + item.h - c} V ${item.y + c} Z`;
             return (
               <g key={`node-${item.id}`}>
-                <path d={path} style={style} />
+                <path data-obstacle={`plate-${item.id}`} d={path} style={style} />
                 {item.id === hatched ? (
                   // The section is hatched only where the content gives it a measurable extent.
                   <path d={path} fill="url(#hatch)" stroke="none" opacity={0.3 * p} />
@@ -204,6 +204,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             return (
               <g key={`edge-${index}`}>
                 <polyline
+                  data-obstacle={`relation-${index}`}
                   points={drawnPts.join(" ")}
                   strokeDasharray={edge.relation === "supports" || edge.relation === "measures" ? "10 8" : undefined}
                 />
@@ -230,6 +231,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         return (
           <div
             key={`drawing-${item.id}`}
+            data-obstacle={`glyph-${item.id}`}
             style={{
               position: "absolute",
               left: item.x + (item.w - size) / 2,
@@ -327,6 +329,7 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         return (
           <div
             key={`label-${item.id}`}
+            data-obstacle={`label-${item.id}`}
             style={{
               position: "absolute",
               left: item.x,

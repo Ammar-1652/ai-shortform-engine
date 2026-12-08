@@ -113,6 +113,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
         return (
           <div
             key={node.id}
+            data-obstacle={`card-${node.id}`}
             style={{
               position: "absolute",
               left: x,

@@ -64,11 +64,21 @@ for (const [propsPath, outPath] of pairs) {
       const clips = (caption.overflow_style ?? "visible") !== "visible";
       const selfOverflow = clips && ((caption.scroll_overflow_x ?? 0) > 0 || (caption.scroll_overflow_y ?? 0) > 0);
       if (worst > 0.5 || selfOverflow) {
-        violations.push({ frame: entry.frame, id: caption.id, overflow, scroll_x: caption.scroll_overflow_x, scroll_y: caption.scroll_overflow_y });
+        violations.push({ frame: entry.frame, id: caption.id, kind: "region", overflow, scroll_x: caption.scroll_overflow_x, scroll_y: caption.scroll_overflow_y });
+      }
+      // The drawn scene is an obstacle too: a caption that lands on a block, a leader or a glyph is
+      // a defect even when it sits inside the region its layout declared.
+      if (caption.obstacle_hit) {
+        violations.push({ frame: entry.frame, id: caption.id, kind: "obstacle", obstacle: caption.obstacle_hit });
       }
     }
   }
   const captionsMeasured = measured.reduce((total, entry) => total + entry.captions.length, 0);
+  // A composition that fails to mount reports no captions and no violations, which used to read as
+  // clean. A film with nothing measured is a failure of the measurement, not a pass.
+  if (captionsMeasured === 0) {
+    violations.push({ frame: -1, id: "none", kind: "no_captions", detail: "the composition reported no caption text elements" });
+  }
   const report = {
     language: inputProps.language,
     composition: { width: composition.width, height: composition.height, fps: composition.fps, durationInFrames: composition.durationInFrames },
@@ -77,6 +87,15 @@ for (const [propsPath, outPath] of pairs) {
     frames_total: composition.durationInFrames,
     frames_measured: measured.length,
     captions_measured: captionsMeasured,
+    obstacles_measured: measured.reduce((total, entry) => Math.max(total, entry.captions[0]?.obstacles_measured ?? 0), 0),
+    min_obstacle_clearance: measured.reduce((lowest, entry) => {
+      for (const caption of entry.captions) {
+        if (caption.obstacle_clearance !== null && caption.obstacle_clearance !== undefined) {
+          lowest = Math.min(lowest, caption.obstacle_clearance);
+        }
+      }
+      return lowest;
+    }, Number.POSITIVE_INFINITY),
     complete: measured.length === composition.durationInFrames,
     measured,
     violations,

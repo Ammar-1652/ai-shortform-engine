@@ -198,6 +198,40 @@ export async function openSeekPage({
           font_size: style.fontSize,
         };
       });
+      // Obstacles: everything the layout marks as drawn scene - a block face, a leader, a glyph, a
+      // node label. A caption that lands on one is a defect whether or not it stays inside its
+      // declared region, which is what the region check alone could not see.
+      const obstacles = Array.from(document.querySelectorAll("[data-obstacle]"))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            id: element.getAttribute("data-obstacle") || "",
+            left: rect.left,
+            top: rect.top,
+            right: rect.right,
+            bottom: rect.bottom,
+          };
+        })
+        .filter((entry) => entry.right > entry.left && entry.bottom > entry.top);
+      for (const caption of captionFit) {
+        const rect = caption.text_rect;
+        const right = rect.left + rect.width;
+        const bottom = rect.top + rect.height;
+        let hit = null;
+        let clearance = Number.POSITIVE_INFINITY;
+        for (const obstacle of obstacles) {
+          const dx = Math.max(obstacle.left - right, rect.left - obstacle.right, 0);
+          const dy = Math.max(obstacle.top - bottom, rect.top - obstacle.bottom, 0);
+          if (dx === 0 && dy === 0) {
+            hit = { id: obstacle.id, obstacle: { left: obstacle.left, top: obstacle.top, right: obstacle.right, bottom: obstacle.bottom } };
+            break;
+          }
+          clearance = Math.min(clearance, Math.max(dx, dy));
+        }
+        caption.obstacle_hit = hit;
+        caption.obstacle_clearance = Number.isFinite(clearance) ? Math.round(clearance * 10) / 10 : null;
+        caption.obstacles_measured = obstacles.length;
+      }
       if (!root) {
         // A composition without a diagnostic root still has captions to measure.
         return { present: false, caption_fit: captionFit };

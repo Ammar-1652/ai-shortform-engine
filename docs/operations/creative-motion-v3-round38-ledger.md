@@ -2993,3 +2993,39 @@ just under the title to just above the caption, station numbers legible on the f
 
 Still open: the label column (labels stack at the top and their leaders converge) and the spacing
 caption completeness in whiteboard and iso.
+
+## 11.21 - the caption gate now measures the drawn scene, and iso's leaders stay off the artwork
+
+The gate measured each caption only against the region its layout declared in the props. Blocks,
+leaders, glyphs and node labels were not in the obstacle set, so a caption a few pixels from a block
+face passed as clean - and the twelve-film table I reported at 18:00 said only "inside its declared
+region", which is less than the brief asks for.
+
+Now: every language marks its drawn scene with `data-obstacle` (block faces, leaders, glyphs, node
+labels, cards, the swiss headline), the harness collects their rects per frame, and a caption that
+intersects one is a violation of kind "obstacle" with the offending rect. The report carries
+`obstacles_measured` and `min_obstacle_clearance` per film. A film that reports no captions at all is
+now a violation of kind "no_captions": while wiring this up, a TypeScript error made the blueprint
+composition throw, and the gate reported 182 frames, 0 captions, 0 violations, clean - an empty
+measurement reading as a pass.
+
+iso layout: the drawing is now fitted to a box (72 px side margins, 240 above, 1416 below where the
+caption begins) on both axes and centred in it, so it no longer runs into the caption; each label sits
+beside its own block - to the right when there is room, to the left when there is not - with a short
+leader of the same length, so no leader crosses a block and no two cross.
+
+Measured with the obstacle gate, every frame, all twelve (reports at /tmp/params/rep18-*.json and
+rep19-*.json):
+- blueprint: GPS 182/182, 85 captions, 16 obstacles, min clearance 110.2 px, 0 violations | spacing
+  182/182, 85, 15, 110.2, 0
+- pictogram-motion: GPS 182/182, 119, 10, 161, 0 | spacing 182/182, 119, 10, 161, 0
+- whiteboard: GPS 182/182, 76, 15, 26, 0 | spacing 182/182, 76, 15, 26, 0
+- iso-infographic: GPS 182/182, 111, 35, 261.6, 0 | spacing 182/182, 111, 35, 208.8, 0
+- dark-keynote: GPS 182/182, 103, 5, 338.9, 0 | spacing 182/182, 103, 5, 288.9, 0
+- swiss-motion: GPS 182/182, 546, 1, 37, 0 | spacing 182/182, 546, 1, 37, 0
+
+The two thin margins are whiteboard at 26 px and swiss-motion at 37 px; swiss marks only its headline,
+so its obstacle set is one element and its number says little.
+
+Still open: the spacing caption completeness in whiteboard and iso (every node accounted for, both
+attributions).

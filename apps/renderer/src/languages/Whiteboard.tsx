@@ -155,6 +155,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             return (
               <g key={node.id}>
                 <path
+                  data-obstacle={`card-${node.id}`}
                   d={strokeRect(box.x, box.y, box.width, box.height, 900 + index * 31, 3)}
                   stroke={index === 0 ? signal : ink}
                   strokeWidth={t.stroke.rule + 1}
@@ -204,6 +205,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         return (
           <div
             key={`drawing-${node.id}`}
+            data-obstacle={`glyph-${node.id}`}
             style={{
               position: "absolute",
               left: box.x + (box.width - size) / 2,
@@ -234,6 +236,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         return (
           <div
             key={`label-${node.id}`}
+            data-obstacle={`label-${node.id}`}
             style={{
               position: "absolute",
               left: box.x,

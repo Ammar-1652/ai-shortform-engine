@@ -86,6 +86,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
         const headline = cell(grid, 0, 4, 6, 2);
         return (
           <div
+            data-obstacle="headline"
             style={{
               position: "absolute",
               left: headline.x,

@@ -110,6 +110,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
         return (
           <div key={`node-${node.id}`}>
             <div
+              data-obstacle={`glyph-${node.id}`}
               style={{
                 position: "absolute",
                 left: spot.cx - GLYPH / 2,
@@ -135,6 +136,7 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
               />
             </div>
             <div
+              data-obstacle={`label-${node.id}`}
               style={{
                 position: "absolute",
                 left: spot.cx - 150,
