@@ -1,0 +1,125 @@
+"""The typed scene contract: meaning, quantity and evidence, checked on the real content sets.
+
+Round 39's scene was five ids, four edges and three statements plus one `value` column that the
+isometric layout read as bar height. The contract below is what the brief asks for: a kind for each
+node, a semantic role separate from how it is drawn, quantities that carry metric, unit, scope and
+comparison, and a source for every factual claim.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from clipforge.paths import find_repo_root
+from clipforge.schemas.visual_language_scene import (
+    SceneEdge,
+    SceneNode,
+    SceneQuantity,
+    VisualLanguageScene,
+)
+
+CONTENT_SETS = (
+    "configs/editorial/visual-language-demo-gps-v1.json",
+    "configs/editorial/visual-language-spacing-v1.json",
+)
+
+
+def _generator():
+    root = find_repo_root()
+    loader = importlib.util.spec_from_file_location("scene_generator", root / "scripts/generate_visual_language_scene.py")
+    assert loader and loader.loader
+    module = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(module)
+    return root, module
+
+
+def _scene(root: Path, module, source: str) -> VisualLanguageScene:
+    payload, _ = module.scene_document(root, Path(source))
+    from clipforge.schemas.visual_language_scene import SceneNode as Node
+
+    return VisualLanguageScene(
+        scene_id=payload["scene_id"],
+        title=payload["title_ar"],
+        subtitle=payload["title_en"],
+        nodes=[
+            Node(
+                id=node["id"],
+                label=node["label_ar"],
+                note=node.get("label_en"),
+                kind=node["kind"],
+                semantic_role=node["semantic_role"],
+                style=node["style"],
+                quantity=SceneQuantity(**node["quantity"]) if node.get("quantity") else None,
+                evidence=node["evidence"],
+            )
+            for node in payload["nodes"]
+        ],
+        edges=[
+            SceneEdge(**{"from": edge["from"], "to": edge["to"], "relation": edge["relation"],
+                         "label": edge.get("label_ar"), "evidence": edge["evidence"]})
+            for edge in payload["edges"]
+        ],
+        statements=payload["statements_ar"],
+        statement_evidence=payload["statement_evidence"],
+        sources=payload["sources"],
+    )
+
+
+@pytest.mark.parametrize("source", CONTENT_SETS)
+def test_real_content_sets_satisfy_the_contract(source: str) -> None:
+    root, module = _generator()
+    scene = _scene(root, module, source)
+    assert scene.nodes and scene.statements
+    for node in scene.nodes:
+        assert node.evidence, f"{node.id} cites no source"
+        assert node.semantic_role, f"{node.id} has no semantic role"
+        if node.kind in {"quantity", "measurement"}:
+            assert node.quantity is not None
+            assert node.quantity.unit and node.quantity.scope and node.quantity.comparison
+    for edge in scene.edges:
+        assert edge.evidence
+    # The generated module must carry the same typed fields the contract requires.
+    _, emitted = module.scene_document(root, Path(source))
+    assert all("kind" in node and "semantic_role" in node and "style" in node for node in emitted["nodes"])
+    assert all("relation" in edge and "evidence" in edge for edge in emitted["edges"])
+
+
+def test_a_quantity_without_its_meaning_is_refused() -> None:
+    with pytest.raises(ValidationError, match="must carry its metric, unit, scope and comparison"):
+        SceneNode(id="offset", label="38 microseconds", kind="quantity", semantic_role="measured error",
+                  style="number", evidence=[0])
+
+
+def test_a_node_without_a_source_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        SceneNode(id="fix", label="Your position", kind="state", semantic_role="outcome", style="label", evidence=[])
+
+
+def test_a_metaphor_has_to_say_what_it_stands_for() -> None:
+    with pytest.raises(ValidationError, match="what it stands for"):
+        SceneNode(id="clock", label="a clock", kind="metaphor", semantic_role="time passing", style="icon",
+                  evidence=[0])
+
+
+def test_an_edge_cannot_name_a_node_the_scene_lacks() -> None:
+    node = SceneNode(id="a", label="A", kind="entity", semantic_role="thing", style="label", evidence=[0])
+    with pytest.raises(ValidationError, match="names a node the scene does not have"):
+        VisualLanguageScene(
+            scene_id="s", title="t", nodes=[node],
+            edges=[SceneEdge(**{"from": "a", "to": "b", "relation": "causes", "evidence": [0]})],
+            statements=["s"], statement_evidence=[[0]], sources=["src"],
+        )
+
+
+def test_an_object_may_carry_a_measured_count() -> None:
+    node = SceneNode(
+        id="satellites", label="Four satellites", kind="object", semantic_role="infrastructure",
+        style="icon", evidence=[0],
+        quantity=SceneQuantity(metric="satellites required", unit="satellites", value=4,
+                               scope="minimum for a fix", comparison="minimum"),
+    )
+    assert node.quantity is not None and node.quantity.value == 4

@@ -1,0 +1,128 @@
+"""The typed semantic scene a visual language renders.
+
+Round 39 carried five nodes, four edges and three statements as untyped strings and a single
+``value`` column. That column was an ordinal position used as bar height, so a node labelled
+"38 microseconds" drew taller than one labelled "atomic clocks" for no reason the content could
+defend. This module keeps the same scene (nodes, edges, statements) and gives each part the meaning
+the brief asks for: what kind of thing it is, what role it plays, how it should be drawn, which
+quantity it carries, and which source supports it.
+
+The rule the validators enforce: a fact that a viewer could check must name its source, and a number
+must carry its metric, unit, scope and comparison rather than a bare magnitude.
+"""
+
+from __future__ import annotations
+
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+
+from clipforge.schemas.common import Versioned
+
+ConceptKind = Literal[
+    "entity",
+    "object",
+    "process_step",
+    "relationship",
+    "quantity",
+    "measurement",
+    "state",
+    "action",
+    "evidence_label",
+    "metaphor",
+]
+
+Relation = Literal[
+    "causes",
+    "produces",
+    "enables",
+    "carries",
+    "measures",
+    "supports",
+    "part_of",
+    "contrast",
+    "sequence",
+]
+
+QUANTIFIED: frozenset[str] = frozenset({"quantity", "measurement"})
+
+
+class SceneQuantity(Versioned):
+    """A number with the meaning that makes it comparable."""
+
+    metric: str = Field(min_length=1, max_length=200)
+    unit: str = Field(min_length=1, max_length=60)
+    value: float
+    scope: str = Field(min_length=1, max_length=400)
+    comparison: str = Field(min_length=1, max_length=200)
+
+
+class SceneNode(Versioned):
+    id: str = Field(min_length=1, max_length=60, pattern=r"^[a-z0-9][a-z0-9-]*$")
+    label: str = Field(min_length=1, max_length=120)
+    note: str | None = Field(default=None, max_length=200)
+    kind: ConceptKind
+    semantic_role: str = Field(min_length=1, max_length=120)
+    style: str = Field(min_length=1, max_length=40)
+    quantity: SceneQuantity | None = None
+    evidence: list[int] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def quantities_carry_their_meaning(self) -> Self:
+        if self.kind in QUANTIFIED and self.quantity is None:
+            raise ValueError(f"{self.kind} node {self.id} must carry its metric, unit, scope and comparison")
+        if self.kind in {"metaphor", "relationship"} and self.quantity is not None:
+            # A metaphor stands for something else and a relationship is not a thing that has a size;
+            # a number attached to either would be a magnitude nothing in the content supports.
+            raise ValueError(f"{self.kind} node {self.id} cannot carry a quantity")
+        if self.kind == "metaphor" and not self.note:
+            raise ValueError(f"metaphor node {self.id} must say in its note what it stands for")
+        return self
+
+
+class SceneEdge(Versioned):
+    source: str = Field(alias="from", min_length=1, max_length=60)
+    target: str = Field(alias="to", min_length=1, max_length=60)
+    relation: Relation
+    label: str | None = Field(default=None, max_length=120)
+    evidence: list[int] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def an_edge_joins_two_things(self) -> Self:
+        if self.source == self.target:
+            raise ValueError(f"edge {self.source} cannot point at itself")
+        return self
+
+
+class VisualLanguageScene(Versioned):
+    scene_id: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=1, max_length=200)
+    subtitle: str | None = Field(default=None, max_length=200)
+    nodes: list[SceneNode] = Field(min_length=1, max_length=24)
+    edges: list[SceneEdge] = Field(default_factory=list, max_length=48)
+    statements: list[str] = Field(min_length=1, max_length=8)
+    statement_evidence: list[list[int]] = Field(min_length=1, max_length=8)
+    sources: list[str] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def the_scene_is_internally_grounded(self) -> Self:
+        ids = [node.id for node in self.nodes]
+        if len(set(ids)) != len(ids):
+            raise ValueError("scene node ids must be unique")
+        known = set(ids)
+        for edge in self.edges:
+            if edge.source not in known or edge.target not in known:
+                raise ValueError(f"edge {edge.source} -> {edge.target} names a node the scene does not have")
+        if len(self.statement_evidence) != len(self.statements):
+            raise ValueError("every statement needs its own evidence list")
+        limit = len(self.sources)
+        for node in self.nodes:
+            if any(index < 0 or index >= limit for index in node.evidence):
+                raise ValueError(f"node {node.id} cites a source the scene does not list")
+        for edge in self.edges:
+            if any(index < 0 or index >= limit for index in edge.evidence):
+                raise ValueError(f"edge {edge.source} -> {edge.target} cites a source the scene does not list")
+        for index, evidence in enumerate(self.statement_evidence):
+            if not evidence or any(item < 0 or item >= limit for item in evidence):
+                raise ValueError(f"statement {index} cites no listed source")
+        return self

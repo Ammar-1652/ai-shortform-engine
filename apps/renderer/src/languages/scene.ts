@@ -6,12 +6,44 @@
 
 export type NodeRole = "concept" | "step" | "quantity" | "object" | "label";
 
+/** What kind of thing the node is, which decides what may be drawn from it. */
+export type ConceptKind =
+  | "entity"
+  | "object"
+  | "process_step"
+  | "relationship"
+  | "quantity"
+  | "measurement"
+  | "state"
+  | "action"
+  | "evidence_label"
+  | "metaphor";
+
+/** A number with the meaning that makes it comparable. */
+export type SceneQuantity = {
+  metric: string;
+  unit: string;
+  value: number;
+  scope: string;
+  comparison: string;
+};
+
 export type SceneNode = {
   id: string;
   label: string;
   role: NodeRole;
-  /** Optional numeric value the layout may use for size or position. */
-  value?: number;
+  kind?: ConceptKind;
+  /** What the node does in the argument, separate from how it is drawn. */
+  semantic_role?: string;
+  /** How the language should draw it. Style never decides what the content is. */
+  style?: string;
+  /**
+   * A quantity, with its metric, unit, scope and comparison. A layout may scale by
+   * `quantity.value` only when the quantity exists; there is no ordinal fallback.
+   */
+  quantity?: SceneQuantity;
+  /** Indices into `Scene.sources` that support this node. */
+  evidence?: number[];
   /** Optional second line: a note, a translation, a unit. */
   note?: string;
 };
@@ -21,15 +53,23 @@ export type SceneEdge = {
   to: string;
   label?: string;
   kind?: "flow" | "relation" | "callout";
+  /** What the edge asserts. A drawing must not turn "supports" into a causal arrow. */
+  relation?: "causes" | "produces" | "enables" | "carries" | "measures" | "supports" | "part_of" | "contrast" | "sequence";
+  evidence?: number[];
 };
 
 export type Scene = {
+  scene_id?: string;
   title: string;
   subtitle?: string;
   nodes: SceneNode[];
   edges: SceneEdge[];
   /** Facts the film must state, in reading order. */
   statements: string[];
+  /** Which source in `sources` supports each statement, by index. */
+  statement_evidence?: number[][];
+  /** The sources the scene cites, in the order its evidence indices refer to. */
+  sources?: string[];
 };
 
 /** A deterministic grid. Columns and rows are derived from the content, never random. */

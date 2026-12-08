@@ -2589,3 +2589,52 @@ after the two new gate tests ("covers 2 of 182 frames", "measured no captions") 
 What this does not yet prove: the six films above are the GPS content set. The stress set (three
 long Arabic statements) has not been re-measured on every frame in this run; the preview test that
 does it now covers every frame but was not executed here.
+
+## 11.5 Sections 3 and 4: the capability model and the source-grounded content contract
+
+Written in the parent's revised order (3 and 4 together, then 10, then 5 and 6 per language).
+
+Capability model: new `docs/architecture/visual-language-capability-model.md` names the seven layers
+(source facts, semantic entities and relationships, scene design, language grammar, drawing and motion
+primitives, treatment orchestration, authorized rendering), inventories what each of the six modules
+provides today, and records the violations with their file and line. The load-bearing rule: a
+language defines how content is represented, never what content appears.
+
+Content contract, extending the existing scene rather than a parallel model:
+- new `src/clipforge/schemas/visual_language_scene.py`: `SceneNode` (kind from entity, object, process
+  step, relationship, quantity, measurement, state, action, evidence-bound label, explicit metaphor;
+  semantic role separate from drawing style; evidence indices), `SceneQuantity` (metric, unit, value,
+  scope, comparison), `SceneEdge` (relation from causes, produces, enables, carries, measures,
+  supports, part_of, contrast, sequence, plus evidence), `VisualLanguageScene` (unique ids, edges that
+  name real nodes, every node, edge and statement citing a listed source, statement evidence aligned
+  with statements). A quantity/measurement node without its meaning is refused; a metaphor that does
+  not say what it stands for is refused; a node with no source is refused.
+- both content sets rewritten to carry kind, semantic role, style, quantity and evidence per node,
+  typed relations per edge, and per-statement evidence. The GPS set keeps its causal chain
+  (satellites carry clocks, relativity produces the offset, correcting it enables the fix). The
+  spacing set loses its invented chain: the forgetting curve measures two points, and the 2006
+  meta-analysis supports the 2008 gap recommendation. That is three edges and a star, not four flow
+  edges in a line, because the sources do not describe a journey from the meta-analysis into the gap.
+- `scripts/generate_visual_language_scene.py` compiles the typed contract and derives the renderer's
+  older fields from it (role from kind, edge kind from relation). The generated scene artifacts carry
+  the typed fields, so a language can read meaning, and one that only reads role/value/statements
+  keeps working. Regenerated: `demo-scene.generated.{json,ts}` and `spacing-scene.generated.{json,ts}`;
+  `--check` passes for both.
+- `apps/renderer/src/languages/scene.ts` gained `ConceptKind`, `SceneQuantity`, per-node kind,
+  semantic_role, style, quantity and evidence, and per-edge relation and evidence.
+- `apps/renderer/src/languages/Isometric.tsx` no longer sizes blocks from `node.value` with an index
+  fallback. Height encodes a quantity only when every quantified node shares one metric; otherwise
+  the blocks are equal. Comparing heights across "satellites", "atomic clocks" and "microseconds per
+  day" would assert a comparison the content never made.
+
+Tests, 16:28 EET: `tests/test_visual_language_scene_contract.py` (7 tests) and
+`tests/test_visual_language_capability_boundaries.py` (13 cases) -> 18 passed, 1 xfailed. The xfail is
+strict and deliberate: Pictogram still draws a fixed umbrella, bus and rain, so the guard turns green
+only when section 5 removes that cast. `npx tsc --noEmit -p apps/renderer` is clean.
+
+Render check, 16:28 EET: props rebuilt from the typed scene and rendered
+(`node apps/renderer/scripts/render-visual-language-video.mjs /tmp/params/gps2-swiss.json
+/tmp/film-contract-check`), 182 frames, 1080x1920, 30.9 s, 293,169 bytes, byte-identical in size to the
+pre-contract swiss render. That is the expected result and a real limitation: swiss-motion draws from
+statements alone, so typed node and edge meaning does not reach its output yet. Sections 5 and 6 make
+the languages consume it.

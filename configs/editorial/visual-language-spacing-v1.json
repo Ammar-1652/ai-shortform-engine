@@ -8,58 +8,117 @@
       "id": "curve",
       "label_ar": "منحنى النسيان",
       "label_en": "Forgetting curve",
-      "role": "concept",
-      "value": 1
+      "kind": "entity",
+      "semantic_role": "measured phenomenon",
+      "style": "chart",
+      "evidence": [
+        0
+      ]
     },
     {
       "id": "hour",
       "label_ar": "ساعة: نصف الجهد",
       "label_en": "1 hour: half the work",
-      "role": "quantity",
-      "value": 2
+      "kind": "quantity",
+      "semantic_role": "retention after one hour",
+      "style": "number",
+      "quantity": {
+        "metric": "work needed to relearn, relative to the first learning",
+        "unit": "share of original work",
+        "value": 0.5,
+        "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
+        "comparison": "approximate"
+      },
+      "evidence": [
+        0
+      ]
     },
     {
       "id": "month",
       "label_ar": "شهر: الخمس يبقى",
       "label_en": "1 month: one fifth left",
-      "role": "quantity",
-      "value": 3
+      "kind": "quantity",
+      "semantic_role": "retention after one month",
+      "style": "number",
+      "quantity": {
+        "metric": "retention after a month",
+        "unit": "share of original",
+        "value": 0.2,
+        "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
+        "comparison": "approximate"
+      },
+      "evidence": [
+        0
+      ]
     },
     {
       "id": "meta",
       "label_ar": "839 قياسا",
       "label_en": "839 assessments",
-      "role": "quantity",
-      "value": 4
+      "kind": "measurement",
+      "semantic_role": "pooled evidence for spacing",
+      "style": "number",
+      "quantity": {
+        "metric": "recall after spaced versus massed study",
+        "unit": "percent recall",
+        "value": 47.3,
+        "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
+        "comparison": "spaced versus massed"
+      },
+      "evidence": [
+        1
+      ]
     },
     {
       "id": "gap",
       "label_ar": "فجوة 20-40%",
       "label_en": "Gap 20-40% of delay",
-      "role": "step",
-      "value": 5
+      "kind": "quantity",
+      "semantic_role": "the practical recommendation",
+      "style": "number",
+      "quantity": {
+        "metric": "optimal gap between two study sessions",
+        "unit": "percent of the test delay",
+        "value": 20,
+        "scope": "1,354 participants; about 20-40% of a one-week delay, 5-10% of a one-year delay",
+        "comparison": "range 20-40%"
+      },
+      "evidence": [
+        2
+      ]
     }
   ],
   "edges": [
     {
       "from": "curve",
       "to": "hour",
-      "kind": "flow"
+      "relation": "measures",
+      "label_ar": "بعد ساعة",
+      "label_en": "after one hour",
+      "evidence": [
+        0
+      ]
     },
     {
-      "from": "hour",
+      "from": "curve",
       "to": "month",
-      "kind": "flow"
-    },
-    {
-      "from": "month",
-      "to": "meta",
-      "kind": "flow"
+      "relation": "measures",
+      "label_ar": "بعد شهر",
+      "label_en": "after one month",
+      "evidence": [
+        0
+      ]
     },
     {
       "from": "meta",
       "to": "gap",
-      "kind": "flow"
+      "relation": "supports",
+      "label_ar": "التحليل التجميعي يدعم توصية الفاصل",
+      "label_en": "the pooled evidence supports the gap recommendation",
+      "evidence": [
+        1,
+        2
+      ]
     }
   ],
   "statements_ar": [
@@ -76,5 +135,16 @@
     "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7 (translation, psychclassics.yorku.ca/Ebbinghaus/memory7.htm)",
     "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks. Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354",
     "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11). doi:10.1111/j.1467-9280.2008.02209.x"
+  ],
+  "statement_evidence": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
   ]
 }

@@ -1,72 +1,157 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "4595ee21eee341a93fd9ea9caff460ffcaa63e7337b55cef4d70c07eb22aea34",
+  "scene_sha256": "2da25f6e5bdc5263838f1861b4be71f39845862055dc0d3a501b0de4de64d385",
   "scene": {
+    "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
     "subtitle": "Why spaced repetition beats cramming",
+    "sources": [
+      "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7 (translation, psychclassics.yorku.ca/Ebbinghaus/memory7.htm)",
+      "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks. Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354",
+      "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11). doi:10.1111/j.1467-9280.2008.02209.x"
+    ],
     "nodes": [
       {
         "id": "curve",
         "label": "منحنى النسيان",
+        "kind": "entity",
+        "semantic_role": "measured phenomenon",
+        "style": "chart",
         "role": "concept",
-        "value": 1,
+        "evidence": [
+          0
+        ],
         "note": "Forgetting curve"
       },
       {
         "id": "hour",
         "label": "ساعة: نصف الجهد",
+        "kind": "quantity",
+        "semantic_role": "retention after one hour",
+        "style": "number",
         "role": "quantity",
-        "value": 2,
-        "note": "1 hour: half the work"
+        "evidence": [
+          0
+        ],
+        "note": "1 hour: half the work",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "work needed to relearn, relative to the first learning",
+          "unit": "share of original work",
+          "value": 0.5,
+          "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
+          "comparison": "approximate"
+        }
       },
       {
         "id": "month",
         "label": "شهر: الخمس يبقى",
+        "kind": "quantity",
+        "semantic_role": "retention after one month",
+        "style": "number",
         "role": "quantity",
-        "value": 3,
-        "note": "1 month: one fifth left"
+        "evidence": [
+          0
+        ],
+        "note": "1 month: one fifth left",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "retention after a month",
+          "unit": "share of original",
+          "value": 0.2,
+          "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
+          "comparison": "approximate"
+        }
       },
       {
         "id": "meta",
         "label": "839 قياسا",
+        "kind": "measurement",
+        "semantic_role": "pooled evidence for spacing",
+        "style": "number",
         "role": "quantity",
-        "value": 4,
-        "note": "839 assessments"
+        "evidence": [
+          1
+        ],
+        "note": "839 assessments",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "recall after spaced versus massed study",
+          "unit": "percent recall",
+          "value": 47.3,
+          "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
+          "comparison": "spaced versus massed"
+        }
       },
       {
         "id": "gap",
         "label": "فجوة 20-40%",
-        "role": "step",
-        "value": 5,
-        "note": "Gap 20-40% of delay"
+        "kind": "quantity",
+        "semantic_role": "the practical recommendation",
+        "style": "number",
+        "role": "quantity",
+        "evidence": [
+          2
+        ],
+        "note": "Gap 20-40% of delay",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "optimal gap between two study sessions",
+          "unit": "percent of the test delay",
+          "value": 20.0,
+          "scope": "1,354 participants; about 20-40% of a one-week delay, 5-10% of a one-year delay",
+          "comparison": "range 20-40%"
+        }
       }
     ],
     "edges": [
       {
         "from": "curve",
         "to": "hour",
-        "kind": "flow"
+        "relation": "measures",
+        "kind": "relation",
+        "label": "بعد ساعة",
+        "evidence": [
+          0
+        ]
       },
       {
-        "from": "hour",
+        "from": "curve",
         "to": "month",
-        "kind": "flow"
-      },
-      {
-        "from": "month",
-        "to": "meta",
-        "kind": "flow"
+        "relation": "measures",
+        "kind": "relation",
+        "label": "بعد شهر",
+        "evidence": [
+          0
+        ]
       },
       {
         "from": "meta",
         "to": "gap",
-        "kind": "flow"
+        "relation": "supports",
+        "kind": "relation",
+        "label": "التحليل التجميعي يدعم توصية الفاصل",
+        "evidence": [
+          1,
+          2
+        ]
       }
     ],
     "statements": [
       "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يحتاج المرء نصف الجهد الأصلي، وبعد شهر يبقى نحو الخمس.",
       "تحليل تلوي لـ Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، التذكر 47.3% مع التكرار المتباعد مقابل 36.7% مع الحشو.",
       "وفي 2008: 1354 مشاركا، وأفضل فجوة بين جلستين نحو 20-40% من مدة التأجيل لأسبوع، وتنزل إلى 5-10% لسنة."
+    ],
+    "statement_evidence": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ]
     ]
   }
 }

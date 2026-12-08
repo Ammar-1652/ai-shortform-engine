@@ -15,6 +15,12 @@ import json
 from pathlib import Path
 
 from clipforge.paths import find_repo_root
+from clipforge.schemas.visual_language_scene import (
+    SceneEdge,
+    SceneNode,
+    SceneQuantity,
+    VisualLanguageScene,
+)
 
 SOURCE = Path("configs/editorial/visual-language-demo-gps-v1.json")
 OUTPUT = Path("apps/renderer/src/languages/demo-scene.generated.ts")
@@ -27,24 +33,108 @@ def paths_for(stem: str) -> tuple[Path, Path]:
     return LANGUAGES / f"{stem}.generated.ts", LANGUAGES / f"{stem}.generated.json"
 
 
+# The renderer's older drawing fields, derived from the typed meaning rather than authored by hand.
+# A language that only understands role/value/edges keeps working; a language that understands the
+# typed contract draws what the content actually says.
+ROLE_BY_KIND = {
+    "entity": "concept",
+    "object": "object",
+    "process_step": "step",
+    "relationship": "concept",
+    "quantity": "quantity",
+    "measurement": "quantity",
+    "state": "label",
+    "action": "step",
+    "evidence_label": "label",
+    "metaphor": "concept",
+}
+
+EDGE_KIND_BY_RELATION = {
+    "causes": "flow",
+    "produces": "flow",
+    "enables": "flow",
+    "carries": "flow",
+    "sequence": "flow",
+    "measures": "relation",
+    "supports": "relation",
+    "part_of": "relation",
+    "contrast": "relation",
+}
+
+
 def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
     payload = json.loads((root / source).read_text(encoding="utf-8"))
-    nodes = [
-        {
-            "id": node["id"],
-            "label": node["label_ar"],
-            "role": node["role"],
-            "value": node.get("value"),
-            "note": node.get("label_en"),
+    typed = VisualLanguageScene(
+        scene_id=payload["scene_id"],
+        title=payload["title_ar"],
+        subtitle=payload["title_en"],
+        nodes=[
+            SceneNode(
+                id=node["id"],
+                label=node["label_ar"],
+                note=node.get("label_en"),
+                kind=node["kind"],
+                semantic_role=node["semantic_role"],
+                style=node["style"],
+                quantity=SceneQuantity(**node["quantity"]) if node.get("quantity") else None,
+                evidence=node["evidence"],
+            )
+            for node in payload["nodes"]
+        ],
+        edges=[
+            SceneEdge(
+                **{
+                    "from": edge["from"],
+                    "to": edge["to"],
+                    "relation": edge["relation"],
+                    "label": edge.get("label_ar"),
+                    "evidence": edge["evidence"],
+                }
+            )
+            for edge in payload["edges"]
+        ],
+        statements=payload["statements_ar"],
+        statement_evidence=payload["statement_evidence"],
+        sources=payload["sources"],
+    )
+    nodes = []
+    for node in typed.nodes:
+        # Absent keys rather than nulls: the renderer's types say a quantity either exists with its
+        # meaning or is not there at all.
+        entry: dict[str, object] = {
+            "id": node.id,
+            "label": node.label,
+            "kind": node.kind,
+            "semantic_role": node.semantic_role,
+            "style": node.style,
+            "role": ROLE_BY_KIND[node.kind],
+            "evidence": node.evidence,
         }
-        for node in payload["nodes"]
+        if node.note is not None:
+            entry["note"] = node.note
+        if node.quantity is not None:
+            entry["quantity"] = node.quantity.model_dump(mode="json")
+        nodes.append(entry)
+    edges = [
+        {
+            "from": edge.source,
+            "to": edge.target,
+            "relation": edge.relation,
+            "kind": EDGE_KIND_BY_RELATION[edge.relation],
+            "label": edge.label,
+            "evidence": edge.evidence,
+        }
+        for edge in typed.edges
     ]
     scene = {
-        "title": payload["title_ar"],
-        "subtitle": payload["title_en"],
+        "scene_id": typed.scene_id,
+        "title": typed.title,
+        "subtitle": typed.subtitle,
+        "sources": typed.sources,
         "nodes": nodes,
-        "edges": payload["edges"],
-        "statements": payload["statements_ar"],
+        "edges": edges,
+        "statements": typed.statements,
+        "statement_evidence": typed.statement_evidence,
     }
     return payload, scene
 

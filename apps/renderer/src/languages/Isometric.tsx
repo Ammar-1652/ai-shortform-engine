@@ -5,7 +5,7 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
-import { progress, type Scene } from "./scene.js";
+import { progress, type Scene, type SceneNode } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type IsometricProps = {
@@ -46,11 +46,21 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
+  // Height encodes a quantity, and only when every quantified node measures the same thing. The old
+  // rule scaled by node.value with an index fallback, so a node labelled "38 microseconds" stood
+  // taller than one labelled "atomic clocks" because of where it sat in the array. Comparing heights
+  // across different metrics would assert a comparison the content never made, so those stay equal.
+  const quantified = scene.nodes.flatMap((node) => (node.quantity ? [node.quantity] : []));
+  const sharedMetric = quantified.length > 0 && new Set(quantified.map((q) => q.metric)).size === 1;
+  const metricMax = Math.max(1, ...quantified.map((q) => q.value));
+  const heightFor = (node: SceneNode): number =>
+    sharedMetric && node.quantity ? 0.5 + Math.min(3, (node.quantity.value / metricMax) * 3) * 0.55 : 0.9;
+
   const blocks: Block[] = scene.nodes.map((node, index) => ({
     x: index * 2.4,
     y: 0,
     size: 1.6,
-    height: 0.5 + Math.min(3, Math.max(0, node.value ?? index + 1)) * 0.55,
+    height: heightFor(node),
     hue: RAMP[index % RAMP.length] ?? "#3F7F5E",
     label: node.label,
     note: node.note,

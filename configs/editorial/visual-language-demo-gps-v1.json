@@ -8,58 +8,122 @@
       "id": "satellites",
       "label_ar": "أربعة أقمار",
       "label_en": "Four satellites",
-      "role": "object",
-      "value": 4
+      "kind": "object",
+      "semantic_role": "required infrastructure",
+      "style": "icon",
+      "quantity": {
+        "metric": "satellites required for a position fix",
+        "unit": "satellites",
+        "value": 4,
+        "scope": "minimum for a three-dimensional fix, per the interface specification",
+        "comparison": "minimum"
+      },
+      "evidence": [
+        1
+      ]
     },
     {
       "id": "clocks",
       "label_ar": "ساعات ذرية",
       "label_en": "Atomic clocks",
-      "role": "object",
-      "value": 2
+      "kind": "object",
+      "semantic_role": "instrument carried by each satellite",
+      "style": "icon",
+      "quantity": {
+        "metric": "atomic clocks per satellite",
+        "unit": "clocks",
+        "value": 1,
+        "scope": "one per satellite in this explanation",
+        "comparison": "exact"
+      },
+      "evidence": [
+        0,
+        1
+      ]
     },
     {
       "id": "relativity",
       "label_ar": "النسبية",
       "label_en": "Relativity",
-      "role": "concept",
-      "value": 1
+      "kind": "entity",
+      "semantic_role": "physical cause of the clock offset",
+      "style": "label",
+      "evidence": [
+        0
+      ]
     },
     {
       "id": "offset",
       "label_ar": "38 ميكروثانية يوميا",
       "label_en": "38 microseconds a day",
-      "role": "quantity",
-      "value": 3
+      "kind": "quantity",
+      "semantic_role": "measured clock error",
+      "style": "number",
+      "quantity": {
+        "metric": "clock offset accumulated",
+        "unit": "microseconds per day",
+        "value": 38,
+        "scope": "on-orbit clock relative to a ground clock",
+        "comparison": "approximate"
+      },
+      "evidence": [
+        0
+      ]
     },
     {
       "id": "fix",
       "label_ar": "موقعك على الخريطة",
       "label_en": "Your position",
-      "role": "step",
-      "value": 5
+      "kind": "state",
+      "semantic_role": "outcome for the receiver",
+      "style": "label",
+      "evidence": [
+        0,
+        1
+      ]
     }
   ],
   "edges": [
     {
       "from": "satellites",
       "to": "clocks",
-      "kind": "flow"
+      "relation": "carries",
+      "label_ar": "يحمل كل قمر ساعة ذرية",
+      "label_en": "each satellite carries a clock",
+      "evidence": [
+        1
+      ]
     },
     {
       "from": "clocks",
       "to": "relativity",
-      "kind": "flow"
+      "relation": "causes",
+      "label_ar": "انحراف الساعة بسبب النسبية",
+      "label_en": "the offset is a relativistic effect",
+      "evidence": [
+        0
+      ]
     },
     {
       "from": "relativity",
       "to": "offset",
-      "kind": "flow"
+      "relation": "produces",
+      "label_ar": "ينتج عنه فرق 38 ميكروثانية يوميا",
+      "label_en": "it produces the 38 microsecond offset",
+      "evidence": [
+        0
+      ]
     },
     {
       "from": "offset",
       "to": "fix",
-      "kind": "flow"
+      "relation": "enables",
+      "label_ar": "تصحيح الفرق يتيح تحديد الموقع",
+      "label_en": "correcting it makes the fix possible",
+      "evidence": [
+        0,
+        1
+      ]
     }
   ],
   "statements_ar": [
@@ -75,5 +139,18 @@
   "sources": [
     "NIST, atomic clocks and the GPS time offset (public explanation)",
     "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
+  ],
+  "statement_evidence": [
+    [
+      1,
+      0
+    ],
+    [
+      0
+    ],
+    [
+      0,
+      1
+    ]
   ]
 }
