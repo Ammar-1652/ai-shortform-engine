@@ -2059,3 +2059,27 @@ for cannot be produced through this path without a design decision:
 Neither is mine to choose. What is committed is the honest half: the schema admits the template with its component,
 purpose and interval rules (10.4), a real direction exists against a real candidate (10.5), and the render path refuses
 the treatment for a stated structural reason rather than silently shrinking it.
+
+### 10.7 One authorization concept, two treatment kinds
+
+The advanced hero path is a boxed-illustration-beside-captions model: every motion graphic it authorizes is an
+illustration inside a declared rectangle that must stay clear of the caption lane, and its receipt binds the render batch,
+the source bytes, the renderer dependency hash and, through the batch input, the direction, plan, catalog and release.
+A visual language is a different treatment, not a bigger box: it owns the frame, and squeezing a full-frame poster into an
+840x400 rectangle would misrepresent what was painted. Wiring one into the other is therefore not a missing patch and
+should not be attempted again; a language that wants to sit beside captions would have to be designed as a boxed variant,
+which is a different design.
+
+Rather than add a second authorization concept, `AdvancedRenderAuthorization` gained two fields: `treatment_kind`
+(`boxed_graphic` or `full_frame_visual_language`, defaulting to boxed) and `frame_coverage` (`graphic_region` or
+`full_frame`), with a validator that keeps them consistent, so every existing receipt still validates unchanged.
+`clipforge.hero.visual_language_render.authorize_visual_language_film` issues the film receipt through that same record:
+it re-reads the direction and recomputes its digest, requires the live catalog fingerprint, the recipe's own hash, version
+and component, the language the recipe renders, the active knowledge release and its manifest, the source hash carried by
+the direction, the content set bytes, the renderer dependency hash, and the composition's frame requirement
+(`max(150, beat_frames x (nodes + statements) + 30)`), refusing with both numbers when the clip cannot carry the film.
+The receipt names the film as its item, binds `batch-input.json` by hash and stages the direction and content set.
+
+Evidence at 09:51 EET: `pytest tests/test_visual_language_render.py tests/test_direction.py tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py -q`
+→ 61 passed, including a receipt that binds every hash, a refusal when the film is too short, and a check that the shared
+record still defaults to a boxed graphic and refuses a full-frame kind with boxed coverage.

@@ -1,0 +1,136 @@
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from clipforge.editorial.knowledge import KnowledgeLibrary, canonical_digest
+from clipforge.editorial.motion_catalog import MotionCatalog
+from clipforge.errors import MediaError
+from clipforge.hero.render_checkpoint import renderer_dependency_files
+from clipforge.hero.visual_language_render import authorize_visual_language_film, required_film_frames
+from clipforge.media.hashing import sha256_file
+from clipforge.schemas.advanced import advanced_fingerprint
+from clipforge.schemas.visual_language import VisualLanguageFilmInput
+from tests.test_direction import _document
+
+CONTENT_SET = Path("configs/editorial/visual-language-demo-gps-v1.json")
+
+
+def _direction():
+    document = _document()
+    return document.model_copy(
+        update={
+            "direction_id": "direction-film-1",
+            "source_sha256": "a" * 64,
+            "motion_catalog_sha256": MotionCatalog.load().fingerprint(),
+        }
+    )
+
+
+def _film(tmp_path: Path, frames: int) -> tuple[VisualLanguageFilmInput, Path, Path]:
+    run_dir = tmp_path / "work" / "run"
+    run_dir.mkdir(parents=True)
+    direction = _direction()
+    direction_path = run_dir / "direction.json"
+    direction_path.write_text(direction.model_dump_json(), encoding="utf-8")
+    catalog = MotionCatalog.load()
+    recipe = catalog.find("motion-visual-language-swiss-v1")
+    release = KnowledgeLibrary.load().active_release()
+    content_set = json.loads(CONTENT_SET.read_text(encoding="utf-8"))
+    film = VisualLanguageFilmInput(
+        film_id="film-swiss-1",
+        language="swiss-motion",
+        recipe_id=recipe.recipe_id,
+        recipe_version=recipe.recipe_version,
+        recipe_sha256=recipe.recipe_sha256,
+        component_id=recipe.component_id,
+        direction_id=direction.direction_id,
+        direction_sha256=canonical_digest(direction),
+        catalog_fingerprint=catalog.fingerprint(),
+        knowledge_release_id=release.release_id,
+        knowledge_release_manifest_sha256=release.manifest_sha256,
+        content_set_id=content_set["scene_id"],
+        content_set_sha256=sha256_file(CONTENT_SET),
+        source_asset_id="source-1",
+        source_sha256="a" * 64,
+        beat_frames=24,
+        frame_count=frames,
+        output_relative_path="film.mp4",
+        renderer_dependency_sha256=advanced_fingerprint(renderer_dependency_files()),
+    )
+    return film, direction_path, run_dir
+
+
+def test_visual_language_film_receipt_binds_every_hash_and_covers_the_frame(tmp_path: Path) -> None:
+    frames = required_film_frames(json.loads(CONTENT_SET.read_text(encoding="utf-8")), 24)
+    film, direction_path, run_dir = _film(tmp_path, frames)
+    receipt = authorize_visual_language_film(
+        root=tmp_path / "work",
+        run_dir=run_dir,
+        film_input=film,
+        direction_path=direction_path,
+        content_set_path=CONTENT_SET,
+        output=run_dir / "film.mp4",
+        dependency_sha256=film.renderer_dependency_sha256,
+        actor="test",
+    )
+    assert receipt.treatment_kind == "full_frame_visual_language"
+    assert receipt.frame_coverage == "full_frame"
+    assert receipt.batch_sha256 == sha256_file(run_dir / "batch-input.json")
+    assert receipt.items[0].staged_sha256["direction.json"] == sha256_file(direction_path)
+    assert (run_dir / "authorization.json").is_file()
+
+
+def test_visual_language_film_is_refused_when_the_clip_cannot_carry_the_composition(tmp_path: Path) -> None:
+    film, direction_path, run_dir = _film(tmp_path, 120)
+    with pytest.raises(MediaError, match="too short for its composition"):
+        authorize_visual_language_film(
+            root=tmp_path / "work",
+            run_dir=run_dir,
+            film_input=film,
+            direction_path=direction_path,
+            content_set_path=CONTENT_SET,
+            output=run_dir / "film.mp4",
+            dependency_sha256=film.renderer_dependency_sha256,
+            actor="test",
+        )
+
+
+def test_the_shared_receipt_defaults_to_a_boxed_graphic(tmp_path: Path) -> None:
+    from datetime import UTC, datetime
+
+    from clipforge.schemas.provenance import ArtifactProvenance
+    from clipforge.schemas.render_checkpoint import AdvancedRenderAuthorization, RenderAuthorizationItem
+
+    receipt = AdvancedRenderAuthorization(
+        authorization_id="auth-1",
+        advanced_set_id="set-1",
+        source_asset_id="source-1",
+        source_sha256="b" * 64,
+        batch_sha256="c" * 64,
+        renderer_dependency_sha256="d" * 64,
+        renderer_dependency_files={"bundle.js": "e" * 64},
+        items=[
+            RenderAuthorizationItem(
+                candidate_id="candidate-1",
+                input_sha256="f" * 64,
+                output_relative_path="out.mp4",
+                staged_sha256={"input.json": "0" * 64},
+            )
+        ],
+        created_at=datetime.now(UTC),
+        provenance=ArtifactProvenance(
+            created_at=datetime.now(UTC),
+            created_by="test",
+            tool="clipforge-advanced-authorization",
+            tool_version="0.0.0",
+            source_asset_ids=["source-1"],
+        ),
+    )
+    assert receipt.treatment_kind == "boxed_graphic"
+    assert receipt.frame_coverage == "graphic_region"
+    with pytest.raises(ValidationError, match="frame coverage must match"):
+        AdvancedRenderAuthorization.model_validate(
+            {**receipt.model_dump(mode="json"), "treatment_kind": "full_frame_visual_language"}
+        )
