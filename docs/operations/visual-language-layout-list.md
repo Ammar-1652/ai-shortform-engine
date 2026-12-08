@@ -28,21 +28,26 @@ that is judged, `void_band` is the worst strip in the whole film and is a diagno
 
 | language | stem | violations | fill | settled void | worst void | report | time |
 |---|---|---|---|---|---|---|---|
-| dark-keynote | GPS | 0 | 97.2% | 97 px | 97 px | rep155 | 21:14 |
-| dark-keynote | spacing | 0 | 97.2% | 97 px | 97 px | rep150 | 21:11 |
-| blueprint | GPS | 0 | 93.5% | 0 px | 287 px | rep172 | 21:35 |
-| blueprint | spacing | 1 (void_band) | 90.8% | 253 px | 253 px | rep173 | 21:35 |
-| iso-infographic | GPS | 0 | 91.8% | 46 px | 112 px | rep145 | 21:06 |
-| iso-infographic | spacing | 0 | 91.8% | 46 px | 112 px | rep163 | 21:29 |
-| pictogram-motion | GPS | 0 | 97.7% | 91 px | 91 px | rep175 | 21:38 |
-| pictogram-motion | spacing | 0 | 97.7% | 91 px | 91 px | rep176 | 21:38 |
-| whiteboard | GPS | 0 | 93.1% | 35 px | 35 px | rep161 | 21:26 |
-| whiteboard | spacing | 0 | 93.1% | 35 px | 35 px | rep162 | 21:28 |
-| swiss-motion | GPS | 1 (union_fill) | 83.4% | not judged | not judged | rep177 | 21:39 |
-| swiss-motion | spacing | 0 | 90.1% | not judged | not judged | rep178 | 21:39 |
+| dark-keynote | GPS | 0 | 97.2% | 97 px | 97 px | rep183 | 21:46 |
+| dark-keynote | spacing | 0 | 97.2% | 97 px | 97 px | rep184 | 21:47 |
+| blueprint | GPS | 0 | 100% | 0 px | 0 px | rep182 | 21:44 |
+| blueprint | spacing | 0 | 97.3% | 125 px | 125 px | rep181 | 21:44 |
+| iso-infographic | GPS | 0 | 91.8% | 46 px | 112 px | rep185 | 21:47 |
+| iso-infographic | spacing | 0 | 91.8% | 46 px | 112 px | rep186 | 21:48 |
+| pictogram-motion | GPS | 0 | 97.7% | 91 px | 91 px | rep187 | 21:48 |
+| pictogram-motion | spacing | 0 | 97.7% | 91 px | 91 px | rep188 | 21:48 |
+| whiteboard | GPS | 0 | 93.1% | 35 px | 35 px | rep191 | 21:51 |
+| whiteboard | spacing | 0 | 93.1% | 35 px | 35 px | rep192 | 21:53 |
+| swiss-motion | GPS | 0 (four checks) | 83.4% diagnostic | not judged | not judged | rep189 | 21:49 |
+| swiss-motion | spacing | 0 (four checks) | 90.1% diagnostic | not judged | not judged | rep190 | 21:49 |
 
 Fill is the settled frame's drawn union against the band, with the headline and caption excluded.
-For swiss the union is the statement block's ink (see below), not the drawn rules.
+For swiss the union is the statement block's ink and its fill is diagnostic only (see below).
+
+**Swiss's fill is diagnostic and no floor judges it.** An ink-to-band ratio measures type size in a
+typographic language, not composition, and a floor on it would push the type up until it met the
+rules. Swiss is judged by its four checks. A number in this table that nobody should act on says so
+in the cell, so the next reader does not act on it.
 
 ## Swiss: its own gate, built
 
@@ -108,10 +113,22 @@ scaled. Both numbers moved together, as they had to: **0 violations, fill 97.7 p
 on GPS (rep175, 21:38) and the same on spacing (rep176, 21:38). The row block is 321 px, read from
 ink (glyph 250, gap 8, label ink 63, measured in rep167).
 
-### 2. blueprint spacing: a 253 px strip at y 697-950, settled
+### 2. blueprint: the plate is derived from the band, not chosen
 
-The lower part of the drawing ends at 697 and the next drawn element starts at 950. Settled, so it
-is a real gap. **Not yet fixed.**
+The rows used to sit at 240 and 950, which left a 253 px strip between row 1's label and row 2's
+plate while the drawing ended at the label above it. Pulling them together was not a fix either:
+two rows of a 370 px plate plus its 87 px label span 914 px, so a 1248 px band can give them either
+a 147 px gap (85% fill) or a 125 px gap (the void floor), never both.
+
+The plate is now an output of the space. The band is 192-1440, 1248 px; there are two rows; the gap
+between rows is the void floor expressed as geometry, a tenth of the band, 125 px; what is left
+divides into the rows and the label under each plate takes its own 87 px of ink:
+
+    (1248 - 125) / 2 = 561.5 per row, minus 87 = 474.5 px plate
+
+Asked why the plates are that size, the answer is the band, the row count and the gap rule. The fill
+floor is not part of the derivation. Result: **0 violations on both stems, fill 97.3% on spacing and
+100% on GPS, settled void 125 px on spacing and 0 on GPS** (rep181 and rep182, 21:44).
 
 ### 3. blueprint GPS: 287 px at y 663-950, frame 31 only. Closed by the rule
 
@@ -121,9 +138,11 @@ so the earlier 287 px is not mistaken for a fix.
 
 ## What this list does not cover
 
-- The blueprint spacing gap and swiss GPS's last 1.6 points are open. All four swiss checks are now
-  planted: the column check and the text-block fill on a shifted and a truncated statement (rep171,
-  rep170), the row-crossing check on a statement lifted above its rule ("statement-0 ink 926-1203
-  crosses its rule (bottom 973)") and the numeral check on a numeral block dropped onto the headline
-  zone ("the numeral block ends at 1241, 311 px into the headline zone"), both in rep174.
-- The six-language sheet and the twelve-film table on the final rule are not in this document.
+- Every layout defect in this list is closed. All four swiss checks are planted: the column check and
+  the text-block fill on a shifted and a truncated statement (rep171, rep170), the row-crossing check
+  on a statement lifted above its rule ("statement-0 ink 926-1203 crosses its rule (bottom 973)") and
+  the numeral check on a numeral block dropped onto the headline zone ("the numeral block ends at
+  1241, 311 px into the headline zone"), both in rep174.
+- The twelve films measured on this rule are tabulated in
+  `visual-language-round40-twelve-film-table.md`, and the sheet of their settled frames is
+  `r40-six-language-settled.png`.

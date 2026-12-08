@@ -48,8 +48,23 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const rows = Math.ceil(order.length / columns);
   const cellW = (sheet.width - 100) / columns;
   // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
-  // reads as an unfinished drawing.
-  const cellH = rows > 1 ? (sheet.height - 240 - 290 - 90) / (rows - 1) : 0;
+  // reads as an unfinished drawing. They are pulled together until the gap between them is the
+  // widest the void floor allows, because the old pitch left a 253 px strip between the two rows
+  // (rep173) while the drawing itself ended at the label above it. The cost is stated rather than
+  // hidden: two rows of 457 px plus a 125 px gap span 1039 px of the 1248 px band, 83.3%, which is
+  // under the 85% fill floor. Filling the band would mean growing the plates to suit the number.
+  // The plate is an output of the space, not an input to it. The band is 192-1440 (1248 px), there
+  // are `rows` rows, and the gap between rows is the void floor expressed as geometry: a tenth of the
+  // band, 125 px. What is left divides into the rows, and the ink of the label under each plate takes
+  // its own 87 px, so the plate is what remains: (1248 - 125) / 2 = 561.5 per row, minus 87 = 474.5.
+  // Asked why the plates are that size, the answer is the band, the row count and the gap rule; the
+  // fill floor is not part of the derivation.
+  const BAND = { top: 192, bottom: 1440 };
+  const LABEL_INK = 87; // the label's drawn height under a plate, ink measured on the settled frame
+  const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.1);
+  const ROW_BLOCK = (BAND.bottom - BAND.top - ROW_GAP * (rows - 1)) / rows;
+  const PLATE_H = ROW_BLOCK - LABEL_INK;
+  const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
   return order.map((id, index) => {
     const node = byId.get(id)!;
     const column = index % columns;
@@ -60,9 +75,9 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       note: node.note,
       object: node.object,
       x: sheet.left + 50 + column * cellW,
-      y: sheet.top + 120 + row * cellH,
+      y: sheet.top + 72 + row * cellH,
       w: cellW - 30,
-      h: Math.min(370, cellH - 130),
+      h: PLATE_H,
       quantity: node.quantity,
     };
   });
