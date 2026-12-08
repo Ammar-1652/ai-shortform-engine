@@ -34,16 +34,16 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
     { x: 470, y: 960 },
   ];
   const tidy = [
-    { x: 96, y: 380 },
-    { x: 400, y: 380 },
-    { x: 704, y: 380 },
-    { x: 96, y: 720 },
-    { x: 400, y: 720 },
-    { x: 704, y: 720 },
+    { x: 96, y: 430 },
+    { x: 400, y: 430 },
+    { x: 704, y: 430 },
+    { x: 96, y: 790 },
+    { x: 400, y: 790 },
+    { x: 704, y: 790 },
   ];
 
   const cursorFrom = { x: 820, y: 1420 };
-  const cursorTo = { x: 150, y: 470 };
+  const cursorTo = { x: 400, y: 636 };
 
   return (
     <AbsoluteFill style={{ backgroundColor: stage }}>
@@ -111,8 +111,8 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: x,
               top: y,
-              width: 268,
-              height: 190,
+              width: 340,
+              height: 250,
               borderRadius: t.radius,
               backgroundColor: surface,
               border: `1px solid rgba(255,255,255,${isSubject && settle > 0.5 ? 0.34 : 0.08})`,
@@ -148,7 +148,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               <div
                 style={{
                   fontFamily: fontFor("dark-keynote", node.label),
-                  fontSize: 26,
+                  fontSize: 30,
                   lineHeight: 1.2,
                   color: t.ink,
                 }}
@@ -207,7 +207,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: 96,
               right: 96,
-              bottom: 210,
+              bottom: 300,
               opacity: reveal,
               fontFamily: fontFor("dark-keynote", line),
               fontSize: 40,

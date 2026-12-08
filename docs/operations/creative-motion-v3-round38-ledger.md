@@ -1806,3 +1806,9 @@ dashed ground route with an arrowhead at each station, drawn in front of the blo
 hidden behind them; the single hue per role is replaced by a deliberate five-step ramp (green, teal, blue, violet,
 amber) so no two adjacent stations share a tone; and the composition is scaled to 76 px per unit with 34 px labels,
 which puts the rightmost block corner at x 1056.5 inside a 1080 frame instead of clipping past it.
+
+Iso, final pass: the frame now reads as one page instead of three islands. Labels sit in a single band above the row
+(alternating two baselines inside it) with leaders down to their own block, so no label can land on a neighbour's face.
+Scale is 88 px per unit with the origin at x 220, which puts the far corner of the last block at x 1073.6 inside the 1080
+frame; the earlier 320 origin clipped it at 1112.6. Vertical rhythm: title at 150, label band at ~460, blocks 500-980,
+closing statement at ~1090.

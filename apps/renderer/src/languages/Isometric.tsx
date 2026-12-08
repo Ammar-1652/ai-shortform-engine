@@ -42,7 +42,7 @@ const RAMP = ["#3F7F5E", "#3E9E8B", "#3E6EA8", "#7A5FA8", "#C4661F", "#A8452E"];
 
 type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string };
 
-export function Isometric({ scene, scale = 76, stepFrames = 30 }: IsometricProps) {
+export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps) {
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
@@ -59,8 +59,14 @@ export function Isometric({ scene, scale = 76, stepFrames = 30 }: IsometricProps
   // Painter sort: depth is x + y + z, far blocks first.
   const sorted = [...blocks].sort((a, b) => a.x + a.y + a.height - (b.x + b.y + b.height));
 
-  const centre = { x: 372, y: 930 };
+  const centre = { x: 220, y: 800 };
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
+  // One label band above the tallest block; labels alternate between two baselines inside it.
+  const topOfRow = blocks.reduce((lowest, block) => {
+    const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
+    return Math.min(lowest, centre.y + point.y);
+  }, Number.POSITIVE_INFINITY);
+  const labelBand = topOfRow - 96;
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -147,9 +153,9 @@ export function Isometric({ scene, scale = 76, stepFrames = 30 }: IsometricProps
           // A block in the front row labels below its foot, otherwise the label lands on the face of
           // the block behind it. Back-row blocks label above the top face.
           const labelBelow = false;
+          const labelY = labelBand - (index % 2 === 0 ? 0 : 54);
           const leaderFrom = anchor.y;
-          const leaderTo = anchor.y - 40;
-          const labelY = anchor.y - 54;
+          const leaderTo = labelY + 16;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
           return (
             <g key={`block-${index}`}>
@@ -232,7 +238,7 @@ export function Isometric({ scene, scale = 76, stepFrames = 30 }: IsometricProps
               position: "absolute",
               left: 84,
               right: 84,
-              bottom: 170,
+              bottom: 470,
               opacity: reveal,
               fontFamily: fontFor("iso-infographic", line),
               fontSize: 44,
