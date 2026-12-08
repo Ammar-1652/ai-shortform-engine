@@ -76,7 +76,11 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // fill floor is not part of the derivation.
   const BAND = { top: 192, bottom: 1440 };
   const LABEL_INK = PLATE_LABEL_INK;
-  const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.1);
+  // The gap between rows is measured against the void floor, not set to it: the floor is a tenth of
+  // the band (125 px), but the label band reserves three lines and a two-line label leaves slack
+  // under it, so a gap of exactly a tenth left an empty strip of 162 px (spacing set, rep260). Six
+  // hundredths of the band plus the slack stays under the floor.
+  const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.06);
   const ROW_BLOCK = (BAND.bottom - BAND.top - ROW_GAP * (rows - 1)) / rows;
   // The dimension callout is part of the row, not an afterthought hung below it: at 74 px under the
   // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
