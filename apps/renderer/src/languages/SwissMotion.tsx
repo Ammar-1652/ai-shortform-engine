@@ -64,6 +64,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
 
       {/* Giant numeral: the rule number, optically flush left in the first cell block. */}
       <div
+        data-obstacle="rule-number"
         style={{
           position: "absolute",
           left: grid.left,

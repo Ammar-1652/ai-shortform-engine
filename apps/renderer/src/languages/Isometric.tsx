@@ -167,14 +167,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
   const fitShiftY = BAND_TOP + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
-  // Every label hangs in one column clear of the whole chain. Labels beside their own block cannot
-  // work here: the chain is packed, so a label to the right of one station sits on the next
-  // station's faces. The column is beyond the rightmost corner of every block, by construction.
-  const chainRight = sorted.reduce((right, block) => {
-    const corner = project(block.x + block.size, block.y, block.height, fittedScale);
-    return Math.max(right, centre.x + fitShift + corner.x);
-  }, Number.NEGATIVE_INFINITY);
-  const labelColumnX = chainRight + LEAD_GAP;
+  // Each label hangs off its own block's right corner at a constant offset, so every leader is the
+  // same short length and the label column follows the spine's diagonal instead of standing off it.
+  // The blocks are separated now, so the stagger has room: the next station's silhouette sits a
+  // clear step higher than the label beside this one.
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
     const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
@@ -275,10 +271,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           // the midpoint of one face: the faces' bounding boxes run a further half block out, and a
           // label set from the face midpoint lands back on the block.
           const rightFace = p(block.x + block.size, block.y, h);
-          const labelY = rightFace.y + 12;
-          const labelX = labelColumnX;
+          const labelY = rightFace.y - 14;
+          const labelX = rightFace.x + LEAD_GAP;
           const leaderFrom = rightFace.y;
-          const leaderTo = labelY - 8;
+          const leaderTo = labelY - 6;
           const leaderX = rightFace.x;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
           return (
@@ -291,7 +287,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
                 data-obstacle={`leader-${block.label}`}
                 x1={leaderX}
                 y1={leaderFrom}
-                x2={labelX - 12}
+                x2={labelX - 10}
                 y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
