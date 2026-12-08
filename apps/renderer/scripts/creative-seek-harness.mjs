@@ -176,10 +176,15 @@ export async function openSeekPage({
 
   const executedOrder = () => page.evaluate(() => [...(window.__creativeSeekLog ?? [])]);
 
+  // Pixels are the evidence a procedural Canvas or WebGL component leaves; a DOM
+  // signature cannot see them. The capture happens on the same mounted instance
+  // the seeks drive, so accumulated state shows up in the picture itself.
+  const capture = async () => page.screenshot({ type: "png", captureBeyondViewport: false });
+
   const close = async () => {
     await page.close();
     if (!browserInstance) await browser.close({ silent: true });
   };
 
-  return { seek, executedOrder, close, browser };
+  return { seek, executedOrder, capture, close, browser };
 }

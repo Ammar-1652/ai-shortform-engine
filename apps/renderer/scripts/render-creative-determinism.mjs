@@ -16,6 +16,11 @@
  *     the geometry, opacity and transform the component actually paints per
  *     frame must be identical across orders. A stateful component shows up here
  *     even when every isolated render matches.
+ *  3. Pixel evidence on that same mounted instance: every seeked frame is
+ *     captured and compared with the isolated still for the same frame, with a
+ *     screenshot tolerance, and the first frame is revisited to check that the
+ *     instance does not carry state between visits. A DOM signature cannot see a
+ *     procedural Canvas or WebGL component change; these pixels can.
  *
  * Diagnostic only: it validates the existing service authorization receipt,
  * writes below the supplied diagnostic directory, and never writes the
@@ -247,6 +252,9 @@ async function stateRun(label, order, browserInstance) {
   });
   const frames = {};
   const captionBoxes = {};
+  const pixels = {};
+  const stateDir = path.join(outputRoot, "state-frames", label);
+  mkdirSync(stateDir, { recursive: true });
   try {
     for (const frame of order) {
       const state = await page.seek(frame);
@@ -257,9 +265,26 @@ async function stateRun(label, order, browserInstance) {
       if (Array.isArray(state.caption_boxes) && state.caption_boxes.length > 0) {
         captionBoxes[String(frame)] = state.caption_boxes;
       }
+      // The picture this mounted instance actually painted at this frame, after whatever
+      // seeks came before it. A DOM signature cannot see a procedural Canvas or WebGL
+      // component change; these pixels can.
+      const buffer = await page.capture();
+      writeFileSync(path.join(stateDir, `${frame}.png`), buffer);
+      pixels[String(frame)] = decodePng(buffer);
     }
     const executed = await page.executedOrder();
-    return { label, kind: "state", order, executed, frames, captionBoxes };
+    // Repeated-frame check: visiting the same frame twice on the same instance must paint the
+    // same picture, otherwise the component carries state between visits.
+    const repeatFrame = order[0];
+    const repeatState = await page.seek(repeatFrame);
+    const repeatBuffer = await page.capture();
+    writeFileSync(path.join(stateDir, `${repeatFrame}-repeat.png`), repeatBuffer);
+    const repeat = {
+      frame: repeatFrame,
+      equal: comparePixels(pixels[String(repeatFrame)], decodePng(repeatBuffer)).equal,
+      signatureEqual: frames[String(repeatFrame)] === repeatState.signature,
+    };
+    return { label, kind: "state", order, executed, frames, captionBoxes, pixels, repeat };
   } finally {
     await page.close();
   }
@@ -360,17 +385,71 @@ const stateComparisons = stateRuns.slice(1).map((run) => {
   const differing = Object.keys(reference.frames).filter(
     (frame) => reference.frames[frame] !== run.frames[frame],
   );
+  // A run that never visited a frame in the reference set has not been compared for it.
+  const missingFrames = Object.keys(reference.frames).filter((frame) => !(frame in run.frames));
   return {
     label: run.label,
     requested: run.order,
     executed: run.executed,
     orderHonoured: JSON.stringify(run.order) === JSON.stringify(run.executed),
     differingFrames: differing.map(Number),
-    equal: differing.length === 0,
+    missingFrames: missingFrames.map(Number),
+    equal: differing.length === 0 && missingFrames.length === 0,
   };
 });
+
+// Pixels on the persistent instance. Every frame captured after an out-of-order seek is compared
+// with the isolated renderStill evidence for that same frame. The tolerance is wider than the
+// still-to-still tolerance because a page screenshot and a renderer still go through different
+// capture paths: the same frame is expected to agree, not to be byte-identical.
+const statePixelTolerance = { maxChannelDelta: 8, meanChannelDelta: 1.5 };
+const statePixelComparisons = stateRuns.map((run) => {
+  const reference = run.label.startsWith("state-event-") ? eventReference : callerReference;
+  const missing = [];
+  let worstMax = 0;
+  let worstMean = 0;
+  for (const [frame, pixels] of Object.entries(run.pixels)) {
+    const still = reference.frames[frame];
+    if (!still) {
+      missing.push(frame);
+      continue;
+    }
+    const result = comparePixels(still.pixels, pixels, statePixelTolerance);
+    if (!result.equal) {
+      return {
+        label: run.label,
+        equal: false,
+        reason: `pixels differ from the isolated render at frame ${frame}`,
+        ...result,
+      };
+    }
+    worstMax = Math.max(worstMax, result.maxDelta);
+    worstMean = Math.max(worstMean, result.meanDelta);
+  }
+  if (missing.length > 0) {
+    return { label: run.label, equal: false, reason: `no isolated render for frames ${missing.join(",")}` };
+  }
+  return {
+    label: run.label,
+    equal: true,
+    reason: "matches the isolated render within the screenshot tolerance",
+    maxDelta: worstMax,
+    meanDelta: worstMean,
+  };
+});
+for (const comparison of statePixelComparisons) {
+  if (!comparison.equal) failures.push(`${comparison.label}: ${comparison.reason}`);
+}
+for (const run of stateRuns) {
+  if (!run.repeat.equal || !run.repeat.signatureEqual) {
+    failures.push(`${run.label}: revisiting frame ${run.repeat.frame} painted something different`);
+  }
+}
 for (const comparison of stateComparisons) {
   if (!comparison.orderHonoured) failures.push(`${comparison.label}: the page received a different frame order`);
+  if (comparison.missingFrames.length > 0) {
+    failures.push(`${comparison.label}: never visited frames ${comparison.missingFrames.join(",")}`);
+  }
   if (stateConclusive && !comparison.equal) {
     failures.push(`${comparison.label}: painted state differs at frames ${comparison.differingFrames.join(",")}`);
   }
@@ -424,6 +503,14 @@ const report = {
     ),
   })),
   state_comparisons: stateComparisons,
+  state_pixel_tolerance: {
+    max_channel_delta: statePixelTolerance.maxChannelDelta,
+    mean_channel_delta: statePixelTolerance.meanChannelDelta,
+    reason:
+      "a page screenshot and a renderer still take different capture paths, so the same frame is expected to agree rather than to be byte-identical",
+  },
+  state_pixel_comparisons: statePixelComparisons,
+  state_repeat_checks: stateRuns.map((run) => ({ label: run.label, ...run.repeat })),
   // The drawn caption box per frame, when the composition rendered a plate. The
   // collision policy is checked against these boxes, never against a formula.
   caption_boxes: Object.assign({}, ...stateRuns.map((run) => run.captionBoxes ?? {})),
