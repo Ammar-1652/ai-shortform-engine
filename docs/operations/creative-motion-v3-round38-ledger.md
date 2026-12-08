@@ -2310,3 +2310,12 @@ twelve receipts (`1c4c3ba9`, `e7c9cde4`, `bbfb6c22`, `d53c313c`, `4404440d`, `bd
 `9fd92df6`, `e03f0944`, `949db9ad`, `14a95d2b`, `61749c51`) bound films that were not the ones just
 rendered. The hashes in the table exposed it: eight of them matched renders from an earlier pass. The
 run directories from that attempt are left in place as the evidence.
+
+## 10.18 The stress fixture found a declared region that was not derived from its own top
+
+The caption test on the stress content set was red and the failing language was blueprint: its
+caption overflowed the declared band by 6.78 px at the bottom. The cause was in the declaration, not
+the layout: the blueprint region's top had been moved to 1570 while its height was still computed as
+`FRAME_H - SAFE - 1640`, so the band ended 70 px short of where it claimed to end. The height is now
+derived from the region's own top, the test passes, and the fixture stays in place so the next
+content set cannot be longer than what is covered without failing here first.
