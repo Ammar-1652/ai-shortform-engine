@@ -1,164 +1,164 @@
 {
- "scene_id": "visual-language-demo-gps-v1",
- "note": "One factual content set used unchanged across all six languages so the comparison is controlled. Facts: GPS needs at least four satellites for a position fix; each satellite carries an atomic clock; the clocks run about 38 microseconds per day fast relative to clocks on the ground (about 7 slower from orbital speed, about 45 faster from weaker gravity), and that offset is corrected in the system.",
- "title_ar": "كيف يعرف هاتفك مكانك",
- "title_en": "How your phone knows where you are",
- "nodes": [
-  {
-   "id": "satellites",
-   "label_ar": "أربعة أقمار",
-   "label_en": "Four satellites",
-   "kind": "object",
-   "semantic_role": "required infrastructure",
-   "style": "icon",
-   "quantity": {
-    "metric": "satellites required for a position fix",
-    "unit": "satellites",
-    "value": 4,
-    "scope": "minimum for a three-dimensional fix, per the interface specification",
-    "comparison": "minimum",
-    "unit_ar": "أقمار"
-   },
-   "evidence": [
-    1
-   ],
-   "object": "unit"
-  },
-  {
-   "id": "clocks",
-   "label_ar": "ساعات ذرية",
-   "label_en": "Atomic clocks",
-   "kind": "object",
-   "semantic_role": "instrument carried by each satellite",
-   "style": "icon",
-   "quantity": {
-    "metric": "atomic clocks per satellite",
-    "unit": "clocks",
-    "value": 1,
-    "scope": "one per satellite in this explanation",
-    "comparison": "exact",
-    "unit_ar": "ساعة ذرية"
-   },
-   "evidence": [
-    0,
-    1
-   ],
-   "object": "instrument"
-  },
-  {
-   "id": "relativity",
-   "label_ar": "النسبية",
-   "label_en": "Relativity",
-   "kind": "entity",
-   "semantic_role": "physical cause of the clock offset",
-   "style": "label",
-   "evidence": [
-    0
-   ],
-   "object": "plate"
-  },
-  {
-   "id": "offset",
-   "label_ar": "38 ميكروثانية يوميا",
-   "label_en": "38 microseconds a day",
-   "kind": "quantity",
-   "semantic_role": "measured clock error",
-   "style": "number",
-   "quantity": {
-    "metric": "clock offset accumulated",
-    "unit": "microseconds per day",
-    "value": 38,
-    "scope": "on-orbit clock relative to a ground clock",
-    "comparison": "approximate",
-    "unit_ar": "ميكروثانية يوميا"
-   },
-   "evidence": [
-    0
-   ],
-   "object": "bar"
-  },
-  {
-   "id": "fix",
-   "label_ar": "موقعك على الخريطة",
-   "label_en": "Your position",
-   "kind": "state",
-   "semantic_role": "outcome for the receiver",
-   "style": "label",
-   "evidence": [
-    0,
-    1
-   ],
-   "object": "receiver"
-  }
- ],
- "edges": [
-  {
-   "from": "satellites",
-   "to": "clocks",
-   "relation": "carries",
-   "label_ar": "يحمل كل قمر ساعة ذرية",
-   "label_en": "each satellite carries a clock",
-   "evidence": [
-    1
-   ]
-  },
-  {
-   "from": "clocks",
-   "to": "relativity",
-   "relation": "causes",
-   "label_ar": "انحراف الساعة بسبب النسبية",
-   "label_en": "the offset is a relativistic effect",
-   "evidence": [
-    0
-   ]
-  },
-  {
-   "from": "relativity",
-   "to": "offset",
-   "relation": "produces",
-   "label_ar": "ينتج عنه فرق 38 ميكروثانية يوميا",
-   "label_en": "it produces the 38 microsecond offset",
-   "evidence": [
-    0
-   ]
-  },
-  {
-   "from": "offset",
-   "to": "fix",
-   "relation": "enables",
-   "label_ar": "تصحيح الفرق يتيح تحديد الموقع",
-   "label_en": "correcting it makes the fix possible",
-   "evidence": [
-    0,
-    1
-   ]
-  }
- ],
- "statements_ar": [
-  "أربعة أقمار، وساعة ذرية في كل واحد منها.",
-  "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
-  "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين."
- ],
- "statements_en": [
-  "Four satellites, each carrying an atomic clock.",
-  "Those clocks run about 38 microseconds a day fast.",
-  "The system corrects for it, and your position lands within a metre or two."
- ],
- "sources": [
-  "NIST, atomic clocks and the GPS time offset (public explanation)",
-  "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
- ],
- "statement_evidence": [
-  [
-   1,
-   0
+  "scene_id": "visual-language-demo-gps-v1",
+  "note": "One factual content set used unchanged across all six languages so the comparison is controlled. Facts: GPS needs at least four satellites for a position fix; each satellite carries an atomic clock; the clocks run about 38 microseconds per day fast relative to clocks on the ground (about 7 slower from orbital speed, about 45 faster from weaker gravity), and that offset is corrected in the system.",
+  "title_ar": "كيف يعرف هاتفك مكانك",
+  "title_en": "How your phone knows where you are",
+  "nodes": [
+    {
+      "id": "satellites",
+      "label_ar": "أربعة أقمار",
+      "label_en": "Four satellites",
+      "kind": "object",
+      "semantic_role": "required infrastructure",
+      "style": "icon",
+      "quantity": {
+        "metric": "satellites required for a position fix",
+        "unit": "satellites",
+        "value": 4,
+        "scope": "minimum for a three-dimensional fix, per the interface specification",
+        "comparison": "minimum",
+        "unit_ar": "أقمار"
+      },
+      "evidence": [
+        1
+      ],
+      "object": "tally"
+    },
+    {
+      "id": "clocks",
+      "label_ar": "ساعات ذرية",
+      "label_en": "Atomic clocks",
+      "kind": "object",
+      "semantic_role": "instrument carried by each satellite",
+      "style": "icon",
+      "quantity": {
+        "metric": "atomic clocks per satellite",
+        "unit": "clocks",
+        "value": 1,
+        "scope": "one per satellite in this explanation",
+        "comparison": "exact",
+        "unit_ar": "ساعة ذرية"
+      },
+      "evidence": [
+        0,
+        1
+      ],
+      "object": "instrument"
+    },
+    {
+      "id": "relativity",
+      "label_ar": "النسبية",
+      "label_en": "Relativity",
+      "kind": "entity",
+      "semantic_role": "physical cause of the clock offset",
+      "style": "label",
+      "evidence": [
+        0
+      ],
+      "object": "curve"
+    },
+    {
+      "id": "offset",
+      "label_ar": "38 ميكروثانية يوميا",
+      "label_en": "38 microseconds a day",
+      "kind": "quantity",
+      "semantic_role": "measured clock error",
+      "style": "number",
+      "quantity": {
+        "metric": "clock offset accumulated",
+        "unit": "microseconds per day",
+        "value": 38,
+        "scope": "on-orbit clock relative to a ground clock",
+        "comparison": "approximate",
+        "unit_ar": "ميكروثانية يوميا"
+      },
+      "evidence": [
+        0
+      ],
+      "object": "interval"
+    },
+    {
+      "id": "fix",
+      "label_ar": "موقعك على الخريطة",
+      "label_en": "Your position",
+      "kind": "state",
+      "semantic_role": "outcome for the receiver",
+      "style": "label",
+      "evidence": [
+        0,
+        1
+      ],
+      "object": "position"
+    }
   ],
-  [
-   0
+  "edges": [
+    {
+      "from": "satellites",
+      "to": "clocks",
+      "relation": "carries",
+      "label_ar": "يحمل كل قمر ساعة ذرية",
+      "label_en": "each satellite carries a clock",
+      "evidence": [
+        1
+      ]
+    },
+    {
+      "from": "clocks",
+      "to": "relativity",
+      "relation": "causes",
+      "label_ar": "انحراف الساعة بسبب النسبية",
+      "label_en": "the offset is a relativistic effect",
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "from": "relativity",
+      "to": "offset",
+      "relation": "produces",
+      "label_ar": "ينتج عنه فرق 38 ميكروثانية يوميا",
+      "label_en": "it produces the 38 microsecond offset",
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "from": "offset",
+      "to": "fix",
+      "relation": "enables",
+      "label_ar": "تصحيح الفرق يتيح تحديد الموقع",
+      "label_en": "correcting it makes the fix possible",
+      "evidence": [
+        0,
+        1
+      ]
+    }
   ],
-  [
-   0,
-   1
+  "statements_ar": [
+    "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+    "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+    "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين."
+  ],
+  "statements_en": [
+    "Four satellites, each carrying an atomic clock.",
+    "Those clocks run about 38 microseconds a day fast.",
+    "The system corrects for it, and your position lands within a metre or two."
+  ],
+  "sources": [
+    "NIST, atomic clocks and the GPS time offset (public explanation)",
+    "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
+  ],
+  "statement_evidence": [
+    [
+      1,
+      0
+    ],
+    [
+      0
+    ],
+    [
+      0,
+      1
+    ]
   ]
- ]
 }

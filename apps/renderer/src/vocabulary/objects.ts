@@ -202,6 +202,20 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 2, exit: 1 },
   },
+  position: {
+    id: "position",
+    semantic_role: "a place inside a bounded area",
+    states: ["rest", "active", "highlighted"],
+    // A bounded area with one marked point in it. A handset with waves was read as a phone, not as
+    // where the phone is: the fact is a location, so the drawing has to show a place in a frame.
+    base: [
+      { shape: "rect", x: 6, y: 14, w: 88, h: 72 },
+      { shape: "circle", cx: 62, cy: 44, r: 7, fill: true },
+      { shape: "line", x1: 62, y1: 26, x2: 62, y2: 62 },
+      { shape: "line", x1: 44, y1: 44, x2: 80, y2: 44 },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
   share: {
     id: "share",
     semantic_role: "a part of a whole, measured against the whole",
