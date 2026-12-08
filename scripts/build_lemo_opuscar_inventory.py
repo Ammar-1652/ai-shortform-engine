@@ -45,6 +45,74 @@ MATURITY_DEFINITIONS = {
     "production_admitted": "approved for ordinary production use",
 }
 
+# Styles this repository has implemented, with what the rendered output actually proves. Applied by
+# both build and migrate so a regeneration cannot silently drop it. Everything not listed here keeps
+# the mechanical defaults above: the inventory records membership, not implementation.
+#
+# The evidence pointers are deliberate. Hashes and frame counts for the films live in the section 10
+# receipt tables (`docs/operations/creative-motion-v3-round39-section10-consolidated.md`), which are
+# rebuilt from the receipts and the files on disk; copying them here would give the inventory a second
+# copy that goes stale. What is recorded here is the shape of the proof, not a duplicate of it.
+IMPLEMENTED: dict[str, dict[str, object]] = {
+    upstream_id: {
+        "maturity": {
+            "inventory_captured": True,
+            "source_files_inspected": 0,
+            "dependency_closure_reviewed": False,
+            "visual_grammar_understood": True,
+            "technical_reuse_strategy_decided": True,
+            "file_level_rights_cleared": False,
+            "shared_capability_implemented": False,
+            "production_route_implemented": True,
+            "portrait_output_rendered": True,
+            "creative_fidelity_evaluated": False,
+            "production_admitted": False,
+        },
+        "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+        "language_status": "arabic_rtl_rendered_no_native_review",
+        "production_binding": "bound_in_synthetic_fixture_stack",
+        "production_admission": "admitted_in_synthetic_fixture_stack",
+        "blockers": [
+            "synthetic fixture source and aligner only; no production transcript",
+            "no native-speaker review of the Arabic",
+            "capabilities this style declares remain absent (see missing_capabilities)",
+        ],
+        "implementation_evidence": {
+            "component": component,
+            "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+            "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+            "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+            "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+            "content_sets": [
+                "configs/editorial/visual-language-demo-gps-v1.json",
+                "configs/editorial/visual-language-spacing-v1.json",
+            ],
+        },
+    }
+    for upstream_id, component in {
+        "swiss-motion": "apps/renderer/src/languages/SwissMotion.tsx",
+        "whiteboard": "apps/renderer/src/languages/Whiteboard.tsx",
+        "iso-infographic": "apps/renderer/src/languages/Isometric.tsx",
+        "dark-keynote": "apps/renderer/src/languages/Keynote.tsx",
+        "blueprint": "apps/renderer/src/languages/Blueprint.tsx",
+        "pictogram-motion": "apps/renderer/src/languages/Pictogram.tsx",
+    }.items()
+}
+
+
+def apply_implementation(style: dict[str, object]) -> dict[str, object]:
+    """Overlay what a rendered implementation proves onto a mechanical inventory record."""
+    proven = IMPLEMENTED.get(str(style["upstream_id"]))
+    if proven is None:
+        return style
+    merged = dict(style)
+    merged.update({key: value for key, value in proven.items() if key != "maturity"})
+    maturity = dict(proven["maturity"])
+    maturity["source_files_inspected"] = 0
+    merged["maturity"] = maturity
+    return merged
+
+
 CAPABILITY_TERMS = (
     ("canvas", "canvas_drawing"),
     ("webgl", "gpu_or_shader"),
@@ -212,6 +280,7 @@ def build(root: Path) -> dict[str, object]:
     styles_root = root / "styles"
     directories = sorted(item for item in styles_root.iterdir() if item.is_dir() and item.name != "_template")
     styles = [build_style(root, directory) for directory in directories]
+    styles = [apply_implementation(style) for style in styles]
     validate(styles)
     digest = tree_digest(styles_root)
     return {
@@ -251,7 +320,7 @@ def migrate(path: Path) -> dict[str, object]:
         }
         upgraded["maturity"] = unset_maturity()
         upgraded["visual_grammar"] = "recorded_in_STYLE.md_not_analyzed"
-        styles.append(upgraded)
+        styles.append(apply_implementation(upgraded))
     validate(styles)
     upstream = dict(previous["upstream"])
     upstream["identity"] = verify_identity(None, None)

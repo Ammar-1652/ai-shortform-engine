@@ -12,11 +12,15 @@ drawing.
 | swiss-motion | Modular grid, giant rule numeral, flush-left headline, statement rows with hairlines, one signal-colour counter column, entrances by clip-reveal on the beat. | No camera vocabulary beyond a static page, no knife-cut deletions, no spread-to-spread pan. |
 | whiteboard | Warm board, sheen, multiply ink, deterministic hand-drawn strokes that draw on in order, arrowheads that terminate inside their target box. | No lettering font in stroke order, no dry-marker texture, no props (markers, eraser, magnets). |
 | iso-infographic | Upstream 30-degree projection formula verbatim, three tones per face from one hue, painter sorting, numbered stations joined by a visible ground route, labels in their own band. | No composite objects, no strata, no people, camera is a 60 px lift rather than a pan vocabulary. |
-| dark-keynote | Near-black stage with radial lift and 48 px hairline grid, original rounded windows, one luminous accent, a cursor whose click snaps six windows into order. | No 2.5D camera, no strip-rendered rotation, no light-as-reveal masking, no notification cards, no problem colour. |
-| blueprint | Drafting sheet with grid, a machine section drawn stroke by stroke, a dimension with witness lines and arrowheads, centre lines, title block, revision cloud. | No exploded-assembly motion, no hatching, no multi-view projection, no callout balloons. |
+| dark-keynote | Near-black stage with radial lift and 48 px hairline grid, original rounded windows, one luminous accent, a cursor whose click snaps the windows into order. Each card carries its claim centred in the body, its translation and a two-digit position marker, and a short last row is centred rather than left with a hole (ledger 10.22, 10.25, 10.26). | No 2.5D camera, no strip-rendered rotation, no light-as-reveal masking, no notification cards, no problem colour. |
+| blueprint | Drafting sheet with grid, a machine section drawn stroke by stroke, a 720 mm width dimension with witness lines and arrowheads, a rotated 340 mm height dimension, an Ø180 bore callout on a leader from the bore's own edge, centre lines and a title block. The revision cloud was removed in ledger 10.23: it crossed the section with no meaning. | No exploded-assembly motion, no hatching, no multi-view projection, no callout balloons. |
 | pictogram-motion | Cream ground on a one-cell grid, flat two-tone pictograms, hero umbrella on a sun disc that opens on its beat, beat-quantised entrances. | No pattern model, no figure model, no motion blur, no environment masks. |
 
 ## Files
+
+This table records the first section 9 renders and is kept as the record of that run. The films that
+ship today are the section 10 ones: every language is 182 frames, and their receipts, hashes and
+contact-sheet hashes are in `docs/operations/creative-motion-v3-round39-section10-consolidated.md`.
 
 Rendered 2026-12-08 between 09:22 and 09:24 EET by
 `node scripts/render-visual-language-batch.mjs /tmp/vl/videos /opt/google/chrome/google-chrome <props...>`, one bundle

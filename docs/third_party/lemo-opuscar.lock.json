@@ -14,8 +14,8 @@
     ],
     "identity": {
       "verified": true,
-      "method": "styles tree sha256 compared with the pinned digest",
-      "observed_commit": null,
+      "method": "styles tree sha256 compared with the pinned digest and git rev-parse HEAD compared with the pinned commit",
+      "observed_commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
       "observed_tree_sha256": "fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586",
       "expected_tree_sha256": "fbb9390fb03dd8e4de049cd762efcd5112191b6f03fbde0ca424ea58c45f8586",
       "reason": null
@@ -537,12 +537,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -593,15 +593,28 @@
         "Hardware launches",
         "Tech explainers"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/Blueprint.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "brick-toy",
@@ -1657,12 +1670,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -1713,15 +1726,28 @@
         "SaaS",
         "Keynotes"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/Keynote.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "data-physical",
@@ -3259,12 +3285,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -3315,15 +3341,28 @@
         "Supply chains",
         "Annual reports"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/Isometric.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "isometric-picture-book",
@@ -5099,12 +5138,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -5151,15 +5190,28 @@
         "Brand and event identity films",
         "Explainers told through signs and objects"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/Pictogram.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "pip-simulation",
@@ -6751,12 +6803,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -6805,15 +6857,28 @@
         "Events",
         "Design education"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/SwissMotion.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "teardown",
@@ -7781,12 +7846,12 @@
         "inventory_captured": true,
         "source_files_inspected": 0,
         "dependency_closure_reviewed": false,
-        "visual_grammar_understood": false,
-        "technical_reuse_strategy_decided": false,
+        "visual_grammar_understood": true,
+        "technical_reuse_strategy_decided": true,
         "file_level_rights_cleared": false,
         "shared_capability_implemented": false,
-        "production_route_implemented": false,
-        "portrait_output_rendered": false,
+        "production_route_implemented": true,
+        "portrait_output_rendered": true,
         "creative_fidelity_evaluated": false,
         "production_admitted": false
       },
@@ -7837,15 +7902,28 @@
         "Online courses",
         "Science"
       ],
-      "production_binding": "not_admitted",
-      "portrait_render": "not_started",
-      "language_status": "language_neutral_unverified",
+      "production_binding": "bound_in_synthetic_fixture_stack",
+      "portrait_render": "rendered_1080x1920_182_frames_30fps_two_content_sets",
+      "language_status": "arabic_rtl_rendered_no_native_review",
       "technical_verification": "not_started",
       "creative_review": "not_started",
-      "production_admission": "reference_only",
+      "production_admission": "admitted_in_synthetic_fixture_stack",
       "blockers": [
-        "style-specific production adaptation and output proof pending"
-      ]
+        "synthetic fixture source and aligner only; no production transcript",
+        "no native-speaker review of the Arabic",
+        "capabilities this style declares remain absent (see missing_capabilities)"
+      ],
+      "implementation_evidence": {
+        "component": "apps/renderer/src/languages/Whiteboard.tsx",
+        "ledger": "docs/operations/creative-motion-v3-round38-ledger.md sections 9 and 10",
+        "receipts": "docs/operations/creative-motion-v3-round39-section10-consolidated.md",
+        "caption_fit": "measured clean on both content sets; tests/test_visual_language_caption_fit.py",
+        "determinism": "re-rendering an unchanged layout reproduced the identical MP4 sha256",
+        "content_sets": [
+          "configs/editorial/visual-language-demo-gps-v1.json",
+          "configs/editorial/visual-language-spacing-v1.json"
+        ]
+      }
     },
     {
       "upstream_id": "woodcut",
