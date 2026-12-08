@@ -93,7 +93,11 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
               left: headline.x,
               top: headline.y,
               width: headline.width,
-              height: headline.height,
+              // The mask is the title's own box, not the grid cell: at cell height the cell reached
+              // 165 px below the first statement's hairline, so the title slid up through that rule
+              // and the letters were painted over it for the first eleven frames. Sized to the title,
+              // the reveal is clipped by the title's own edges and cannot paint on the rule.
+              height: "auto",
               // The headline shares the statements' six-column cell, so it takes the same gutter
               // on both sides. Without it a large Arabic headline ran to the cell edge and its
               // final glyph was clipped by the cell's overflow rather than wrapping.

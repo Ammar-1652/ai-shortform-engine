@@ -351,12 +351,37 @@ export async function openSeekPage({
       // landed on the first row of cards measured clean. Its own ink is a subject here, against
       // every other obstacle and every label.
       const headlineCollisions = [];
+      // A clip reveal is how a masthead is drawn in at least one of these languages: the title
+      // slides up behind a mask sized to its own box. The painted letters are then the part inside
+      // the mask, and the unmasked ink rect describes a title the frame does not show. Swiss frame 5
+      // is that case: the letters are cut at the mask edge and the rect still crossed the statement
+      // rule. The headline subject is therefore measured as painted, intersected with every ancestor
+      // that clips. Labels and captions keep the unclipped ink, because for them a clip is a defect.
+      const visibleRect = (element) => {
+        let box = inkRect(element);
+        for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          const clips = style.overflow !== "visible" || style.overflowX !== "visible" || style.overflowY !== "visible";
+          if (!clips) continue;
+          const rect = node.getBoundingClientRect();
+          box = {
+            left: Math.max(box.left, rect.left),
+            top: Math.max(box.top, rect.top),
+            right: Math.min(box.right, rect.right),
+            bottom: Math.min(box.bottom, rect.bottom),
+          };
+          if (box.right <= box.left || box.bottom <= box.top) return null;
+        }
+        return box;
+      };
       const headlineSubjects = Array.from(document.querySelectorAll("[data-headline]"))
         .filter(isDrawn)
         .map((element) => {
-          const rect = inkRect(element);
+          const rect = visibleRect(element);
+          if (!rect) return null;
           return { id: element.getAttribute("data-headline") || "headline", element, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
-        });
+        })
+        .filter(Boolean);
       for (const headline of headlineSubjects) {
         const rect = { left: Math.round(headline.left), top: Math.round(headline.top), right: Math.round(headline.right), bottom: Math.round(headline.bottom) };
         for (const obstacle of obstacles) {
