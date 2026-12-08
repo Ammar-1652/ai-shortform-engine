@@ -2971,3 +2971,14 @@ Still open from the parent's 18:11 message: the iso label column (labels stack a
 converge on the right three stations) and caption completeness on the spacing stem in both whiteboard
 and iso (every node accounted for, with both attributions - Ebbinghaus for the curve and the two
 shares, Cepeda 2006 for the 839 and the 20-40% gap).
+
+## 11.19 - iso station numbers are an index, not a smudge
+
+The number sat at labelY + 34 in t.quiet with the leader starting through it, and it used the
+painter-sort index, so digits were bisected and did not run in spine order. Each block now carries its
+number on its own left face, white on the coloured face, in the order of the chain (01..05), clear of
+the leader. Verified on the spacing frame at 18:16: 01 to 05 in order, each legible on its face.
+
+Still open: the chain fills only the middle quarter of the frame and must grow into the band between
+title and caption (steeper spine or shorter step rather than a smaller chain), the right label column,
+and the spacing caption completeness in whiteboard and iso.

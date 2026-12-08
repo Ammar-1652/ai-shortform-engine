@@ -253,18 +253,19 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
               />
-              {/* The step number is a caption under its label now, not the content of the block. */}
+              {/* The station number sits on the block's own left face, in the spine's order, clear of
+                  the leader: a readable index rather than a smudge at the leader's head. */}
               <text
-                x={labelX}
-                y={labelY + 34}
+                x={p(block.x, block.y + block.size / 2, h / 2).x}
+                y={p(block.x, block.y + block.size / 2, h / 2).y + 9}
                 textAnchor="middle"
                 fontFamily={t.fontLatin}
-                fontSize={22}
+                fontSize={26}
                 fontWeight={700}
-                fill={t.quiet}
-                opacity={0.9}
+                fill="#FFFFFF"
+                opacity={0.92 * draw}
               >
-                {String(index + 1).padStart(2, "0")}
+                {String(blocks.indexOf(block) + 1).padStart(2, "0")}
               </text>
               <text
                 x={labelX}
