@@ -21,9 +21,13 @@ export type BlueprintProps = {
 // The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
 // row derivation and the dimension callout both need it, and a second copy would drift.
 const PLATE_LABEL_INK = 87;
-/** The row reserves the dimension callout as well as the label: svg 14 + 24 clearance + a two-line
- *  text, measured at 69. Module scope because the relation router has to clear the same block. */
-const CALLOUT_BLOCK = 76;
+/** The row reserves the dimension callout as well as the label: svg 14 + 24 clearance + the text.
+ *  The text is an output of the column width, not a constant: at the three-column width the longest
+ *  callout in the heat-pump and GPS scenes wraps to three lines of 34, and the measured callout in
+ *  rep236/rep237 (frame 89) is 119 px tall, which ran 45 px past a block that reserved two lines.
+ *  So the block reserves three lines: 14 + 24 + 102 = 140. Module scope because the relation router
+ *  has to clear the same block. */
+const CALLOUT_BLOCK = 140;
 
 type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
