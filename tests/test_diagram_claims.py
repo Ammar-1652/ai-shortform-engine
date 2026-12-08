@@ -288,3 +288,29 @@ def test_qa_ignores_a_legacy_diagram_without_claims() -> None:
     plan = _plan_with_claims([])
     selected = _option(_instruction())
     assert _diagram_claim_blocker(plan, selected) is None
+
+
+def test_overlapping_diagram_instructions_are_refused_before_authorization() -> None:
+    first = _verified_instruction()
+    second = _verified_instruction().model_copy(
+        update={
+            "instruction_id": "diagram-2",
+            "interval": OutputInterval(output_start_us=500_000, output_end_us=1_500_000),
+        }
+    )
+    option = _option(first).model_copy(update={"diagram_instructions": [first, second]})
+    with pytest.raises(MediaError, match="diagram instructions overlap"):
+        _diagrams(option, require_grounded=True)
+
+
+def test_adjacent_diagrams_do_not_overlap() -> None:
+    first = _verified_instruction()
+    second = _verified_instruction().model_copy(
+        update={
+            "instruction_id": "diagram-2",
+            "interval": OutputInterval(output_start_us=1_000_000, output_end_us=2_000_000),
+        }
+    )
+    option = _option(first).model_copy(update={"diagram_instructions": [first, second]})
+    events = _diagrams(option, require_grounded=True)
+    assert [event.event_id for event in events] == ["diagram-1", "diagram-2"]

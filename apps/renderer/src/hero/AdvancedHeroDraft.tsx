@@ -728,20 +728,23 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
   // Legacy/offline fixtures may omit locale evidence. Keep the layout
   // deterministic without treating the sentinel as a supported locale claim.
   const language = !rawLanguage || rawLanguage === "missing" ? "en-US" : rawLanguage;
-  const diagram = (input.diagrams ?? []).find((item) => active(frame, item.interval));
+  // Every active diagram is drawn. The plan refuses overlapping diagram intervals before
+  // authorization, so at most one is active here; filtering rather than taking the first
+  // means an authorized event can never be silently dropped.
+  const diagrams = (input.diagrams ?? []).filter((item) => active(frame, item.interval));
   const motionGraphics = (input.motion_graphics ?? []).filter((item) => active(frame, item.interval));
   const transitions = (input.transitions ?? []).filter((item) => active(frame, item.interval));
   const cameraMotion = input.camera_motion ?? [];
   validateCameraEvents(cameraMotion);
   validateMotionRecipes(input.motion_recipe_ids ?? [], input.motion_catalog_sha256);
-  if (diagram && (diagram.payload?.kind ?? "number_comparison") !== "number_comparison") {
-    throw new Error(`unsupported production diagram kind ${String(diagram.payload?.kind)}`);
-  }
-  if (diagram) {
-    const x = diagram.x ?? 120;
-    const y = diagram.y ?? 280;
-    const width = diagram.width ?? 840;
-    const height = diagram.height ?? 360;
+  for (const item of diagrams) {
+    if ((item.payload?.kind ?? "number_comparison") !== "number_comparison") {
+      throw new Error(`unsupported production diagram kind ${String(item.payload?.kind)}`);
+    }
+    const x = item.x ?? 120;
+    const y = item.y ?? 280;
+    const width = item.width ?? 840;
+    const height = item.height ?? 360;
     if (x < 48 || y < 48 || width < 80 || height < 80 || x + width > 1032 || y + height > 1872) {
       throw new Error("diagram geometry is outside the production safe area");
     }
@@ -750,14 +753,15 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
   // body caption is bottom-pinned and its font is shrunk to fit; that drawn box
   // is the authority, so a plan that slipped past the Python policy still cannot
   // deliver a frame with the graphic inside the gap.
+  const activeDiagram = diagrams[0];
   const diagramRect: FrameBox | null =
-    diagram === undefined
+    activeDiagram === undefined
       ? null
       : {
-          left: diagram.x ?? 120,
-          top: diagram.y ?? 280,
-          width: diagram.width ?? 840,
-          height: diagram.height ?? 360,
+          left: activeDiagram.x ?? 120,
+          top: activeDiagram.y ?? 280,
+          width: activeDiagram.width ?? 840,
+          height: activeDiagram.height ?? 360,
         };
   useLayoutEffect(() => {
     if (diagramRect === null) return;
@@ -775,7 +779,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
       const clearance = verticalClearance(caption, diagramRect);
       if (clearance !== null && clearance < CAPTION_GAP_PX) {
         throw new CaptionCollisionError(
-          `diagram ${diagram?.event_id ?? "unknown"} at ${diagramRect.left},${diagramRect.top} ${diagramRect.width}x${diagramRect.height} has ${clearance} px clearance from the drawn caption at ${caption.left},${caption.top} ${caption.width}x${caption.height}, under the ${CAPTION_GAP_PX} px gap`,
+          `diagram ${activeDiagram?.event_id ?? "unknown"} at ${diagramRect.left},${diagramRect.top} ${diagramRect.width}x${diagramRect.height} has ${clearance} px clearance from the drawn caption at ${caption.left},${caption.top} ${caption.width}x${caption.height}, under the ${CAPTION_GAP_PX} px gap`,
         );
       }
     }
@@ -1033,8 +1037,8 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           </Sequence>
         );
       })}
-      {diagram === undefined ? null : (
-        <AbsoluteFill style={{ left: diagram.x ?? 120, top: diagram.y ?? 280, width: diagram.width ?? 840, height: diagram.height ?? 360, display: "flex", justifyContent: "center" }}>
+      {diagrams.map((diagram) => (
+        <AbsoluteFill key={diagram.event_id} style={{ left: diagram.x ?? 120, top: diagram.y ?? 280, width: diagram.width ?? 840, height: diagram.height ?? 360, display: "flex", justifyContent: "center" }}>
           <div
             style={{
               width: "100%",
@@ -1064,7 +1068,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
             </div>
           </div>
         </AbsoluteFill>
-      )}
+      ))}
       {motionGraphics.map((graphic) => {
         if (
           graphic.template !== "kinetic_typography" &&

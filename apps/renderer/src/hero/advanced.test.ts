@@ -19,6 +19,12 @@ const motionGraphic = readFileSync(resolve(dirname(fileURLToPath(import.meta.url
 const creativeMotion = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "CreativeMotion.tsx"), "utf8");
 
 describe("advanced hero composition", () => {
+  it("draws every active diagram instead of taking the first", () => {
+    expect(source).toContain("const diagrams = (input.diagrams ?? []).filter((item) => active(frame, item.interval));");
+    expect(source).not.toContain("(input.diagrams ?? []).find(");
+    expect(source).toContain("{diagrams.map((diagram) => (");
+  });
+
   it("keeps text as React children and stays local", () => {
     expect(source).not.toContain("innerHTML");
     expect(source).not.toContain("dangerouslySetInnerHTML");

@@ -685,6 +685,16 @@ def _diagrams(option: DirectionOption, *, require_grounded: bool = False) -> lis
                 raise MediaError(
                     "diagram claim cites evidence the direction does not carry: " + claim.evidence_id
                 )
+        for earlier in events:
+            if (
+                instruction.interval.output_start_us < earlier.interval.output_end_us
+                and earlier.interval.output_start_us < instruction.interval.output_end_us
+            ):
+                raise MediaError(
+                    "diagram instructions overlap: "
+                    f"{earlier.event_id} and {instruction.instruction_id} would both be active; "
+                    "composition ownership for overlapping diagrams is not supported"
+                )
         events.append(
             DiagramEvent(
                 event_id=instruction.instruction_id,
