@@ -18,6 +18,10 @@ export type BlueprintProps = {
   stepFrames?: number;
 };
 
+// The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
+// row derivation and the dimension callout both need it, and a second copy would drift.
+const PLATE_LABEL_INK = 87;
+
 type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
 
 /**
@@ -63,10 +67,15 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // Asked why the plates are that size, the answer is the band, the row count and the gap rule; the
   // fill floor is not part of the derivation.
   const BAND = { top: 192, bottom: 1440 };
-  const LABEL_INK = 87; // the label's drawn height under a plate, ink measured on the settled frame
+  const LABEL_INK = PLATE_LABEL_INK;
   const ROW_GAP = Math.round((BAND.bottom - BAND.top) * 0.1);
   const ROW_BLOCK = (BAND.bottom - BAND.top - ROW_GAP * (rows - 1)) / rows;
-  const PLATE_H = ROW_BLOCK - LABEL_INK;
+  // The dimension callout is part of the row, not an afterthought hung below it: at 74 px under the
+  // plate the callout ran 56 px past the band's bottom into the caption zone (rep222), because the
+  // row block was derived as plate plus label and nothing else. The row now reserves the callout too,
+  // so the plate is what remains after the label and the callout.
+  const CALLOUT_BLOCK = 64;
+  const PLATE_H = ROW_BLOCK - LABEL_INK - CALLOUT_BLOCK;
   const cellH = rows > 1 ? ROW_BLOCK + ROW_GAP : 0;
   return order.map((id, index) => {
     const node = byId.get(id)!;
@@ -313,7 +322,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           : `${item.quantity.value}`;
         const rtl = /[\u0600-\u06FF]/.test(unitText);
         return (
-          <div key={`dim-${item.id}`} data-dimension={item.id} data-obstacle={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + 74, width: item.w - 20, opacity: p }}>
+          <div key={`dim-${item.id}`} data-dimension={item.id} data-label={`dimension-${item.id}`} data-label-owner={`dimension-${item.id}`} style={{ position: "absolute", left: item.x + 20, top: item.y + item.h + PLATE_LABEL_INK + 10, width: item.w - 110, opacity: p }}>
             <svg width={item.w} height={14} style={{ display: "block" }}>
               {/* Witness lines drop from the plate edge; the dimension line runs between them with
                   arrowheads at both ends. */}
