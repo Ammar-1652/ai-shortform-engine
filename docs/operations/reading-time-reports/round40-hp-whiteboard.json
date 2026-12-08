@@ -1,48 +1,51 @@
 {
- "language": "whiteboard",
- "props": "/tmp/params/hp-whiteboard.json",
- "measure_report": "/tmp/params/rep213-hp-whiteboard.json",
- "command": "",
- "frames_total": 814,
- "duration_s": 27.13,
- "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
- "captions": [
-  {
-   "id": "statement",
-   "text": "المضخّة الحرارية لا تولّد الحرارة بالاحتراق، بل تنقلها من الهواء أو الأرض إلى المبنى.",
-   "first_frame": 87,
-   "last_frame": 293,
-   "frames": 207,
-   "available_s": 6.9,
-   "required_s": 6.3,
-   "cjk_chars": 0,
-   "other_chars": 72,
-   "verdict": "pass"
-  },
-  {
-   "id": "statement",
-   "text": "والمضخّات المتاحة اليوم أكثر كفاءة من غلايات الغاز بثلاث إلى خمس مرات، بحسب تقرير وكالة الطاقة الدولية ⁦2022⁩.",
-   "first_frame": 295,
-   "last_frame": 543,
-   "frames": 249,
-   "available_s": 8.3,
-   "required_s": 7.7,
-   "cjk_chars": 0,
-   "other_chars": 93,
-   "verdict": "pass"
-  },
-  {
-   "id": "statement",
-   "text": "وفي ⁦2021⁩ غطّت نحو ⁦10⁩% من احتياجات التدفئة عالميا، وفي النرويج تجهّز ⁦60⁩% من المباني بمضخّات حرارية.",
-   "first_frame": 545,
-   "last_frame": 783,
-   "frames": 239,
-   "available_s": 7.97,
-   "required_s": 7.37,
-   "cjk_chars": 0,
-   "other_chars": 88,
-   "verdict": "pass"
-  }
- ],
- "under": 0
+  "language": "whiteboard",
+  "props": "/tmp/params/hp-whiteboard.json",
+  "measure_report": "/tmp/params/rep213-hp-whiteboard.json",
+  "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs /tmp/params/hp-whiteboard.json /tmp/params/rep213-hp-whiteboard.json /opt/google/chrome/google-chrome",
+  "frames_total": 814,
+  "duration_s": 27.13,
+  "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+  "captions": [
+    {
+      "id": "statement",
+      "text": "المضخّة الحرارية لا تولّد الحرارة بالاحتراق، بل تنقلها من الهواء أو الأرض إلى المبنى.",
+      "first_frame": 87,
+      "last_frame": 293,
+      "frames": 207,
+      "available_s": 6.9,
+      "required_s": 6.3,
+      "cjk_chars": 0,
+      "other_chars": 72,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "والمضخّات المتاحة اليوم أكثر كفاءة من غلايات الغاز بثلاث إلى خمس مرات، بحسب تقرير وكالة الطاقة الدولية ⁦2022⁩.",
+      "first_frame": 295,
+      "last_frame": 543,
+      "frames": 249,
+      "available_s": 8.3,
+      "required_s": 7.7,
+      "cjk_chars": 0,
+      "other_chars": 93,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "وفي ⁦2021⁩ غطّت نحو ⁦10⁩% من احتياجات التدفئة عالميا، وفي النرويج تجهّز ⁦60⁩% من المباني بمضخّات حرارية.",
+      "first_frame": 545,
+      "last_frame": 783,
+      "frames": 239,
+      "available_s": 7.97,
+      "required_s": 7.37,
+      "cjk_chars": 0,
+      "other_chars": 88,
+      "verdict": "pass"
+    }
+  ],
+  "under": 0,
+  "props_command": "PYTHONPATH=src .venv/bin/python3 scripts/build_visual_language_props.py whiteboard --out /tmp/params/hp-whiteboard.json --caption-schedule reading --scene-json apps/renderer/src/languages/heatpump-scene.generated.json",
+  "props_command_reproduces_props": false,
+  "props_command_note": "Rebuilding from today's tree does NOT reproduce this file: the generated scene artifact (apps/renderer/src/languages/heatpump-scene.generated.json) has changed since these props were built, so the numbers in this extract are historical and cannot be re-run from this commit."
 }
