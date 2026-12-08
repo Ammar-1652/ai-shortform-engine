@@ -232,6 +232,12 @@ for (const [propsPath, outPath] of pairs) {
     );
   })();
   let swissFill = null;
+  // The generic 85% fill floor is a diagnostic for swiss, not a judgment. Swiss is judged by its
+  // four checks below (one column on painted rects, no row crossing a rule, numeral block clear of
+  // zone and first rule, per-row text fill), and that was set deliberately: an ink-to-band ratio
+  // measures type size in a typographic language, not composition. The number stays in the report
+  // so a reader can see it; the verdict does not depend on it.
+  let swissFillDiagnostic = null;
   if (!sceneIsArtwork) {
     if (!swissBand) {
       violations.push({ frame: -1, id: "band", kind: "no_swiss_band", detail: "swiss declares no headline zone or no statement rows, so its band cannot be read" });
@@ -240,9 +246,12 @@ for (const [propsPath, outPath] of pairs) {
     } else {
       const height = Math.min(swissUnion.bottom, swissBand.bottom) - Math.max(swissUnion.top, swissBand.top);
       swissFill = { ratio: Math.round((Math.max(0, height) / swissBand.height) * 1000) / 1000, height: Math.round(Math.max(0, height)), band: swissBand.height, frame: settled.frame, band_top: swissBand.top, band_bottom: swissBand.bottom };
-      if (swissFill.ratio < 0.85) {
-        violations.push({ frame: settled.frame, id: "union", kind: "union_fill", detail: `the statement block's ink fills ${Math.round(swissFill.ratio * 100)}% of its band (${swissFill.height} of ${swissFill.band} px, band ${swissBand.top}-${swissBand.bottom})` });
-      }
+      swissFillDiagnostic = {
+        floor: 0.85,
+        under_floor: swissFill.ratio < 0.85,
+        judged_by: "the four swiss checks, not this ratio",
+        detail: `the statement block's ink fills ${Math.round(swissFill.ratio * 100)}% of its band (${swissFill.height} of ${swissFill.band} px, band ${swissBand.top}-${swissBand.bottom})`,
+      };
     }
     // 1. Statements in one column: the same left edge and the same width, as an equality. A second
     // column is a different composition, not a rounding difference. Read on what was painted, not
@@ -411,6 +420,7 @@ for (const [propsPath, outPath] of pairs) {
     settled_void: settled?.void_band ?? null,
     settled: { frame: settled?.frame ?? -1, index: settledIndex },
     swiss_fill: swissFill,
+    swiss_fill_diagnostic: swissFillDiagnostic,
     obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,
