@@ -618,5 +618,7 @@ export async function openSeekPage({
     if (!browserInstance) await browser.close({ silent: true });
   };
 
-  return { seek, executedOrder, capture, close, browser };
+  const evaluate = (fn, arg) => page.evaluate(fn, arg);
+
+  return { seek, executedOrder, capture, evaluate, close, browser };
 }

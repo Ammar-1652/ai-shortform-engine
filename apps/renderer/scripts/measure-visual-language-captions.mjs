@@ -103,6 +103,73 @@ for (const [propsPath, outPath] of pairs) {
   } finally {
     await page.close?.();
   }
+  // The box-union figure below cannot fail: a drawing fitted to a band fills that band by
+  // construction, and it is blind to empty paper inside the union and to everything below the band.
+  // This probe asks the picture instead. One screenshot, on a frame that carries a caption, decoded
+  // in the page: the lowest inked row, and how much of the bottom third carries ink at all.
+  const captionFrames = measured.filter((entry) =>
+    (entry.captions ?? []).some((caption) => String(caption.text ?? "").trim().length > 0),
+  );
+  let frameInk = null;
+  if (captionFrames.length > 0) {
+    const probeFrame = captionFrames[Math.floor(captionFrames.length / 2)];
+    const probePage = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
+    try {
+      await probePage.seek(probeFrame.frame);
+      const declaredBand = (inputProps.captionRegions ?? [])[0] ?? null;
+      if (declaredBand) {
+        await probePage.evaluate((band) => {
+          window.__captionBand = band;
+        }, { top: declaredBand.top, height: declaredBand.height });
+      }
+      const png = await probePage.capture();
+      frameInk = await probePage.evaluate(async (base64) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${base64}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, image.height);
+        // The frame's own ground colour, sampled from its top-left corner.
+        const ground = [data[0], data[1], data[2]];
+        const third = Math.floor(image.height * 2 / 3);
+        const band = window.__captionBand ?? null;
+        let lowest = -1;
+        let thirdInk = 0;
+        let thirdAll = 0;
+        let bandInk = 0;
+        let bandAll = 0;
+        for (let y = 0; y < image.height; y += 1) {
+          for (let x = 0; x < image.width; x += 2) {
+            const index = (y * image.width + x) * 4;
+            const delta = Math.abs(data[index] - ground[0]) + Math.abs(data[index + 1] - ground[1]) + Math.abs(data[index + 2] - ground[2]);
+            if (delta <= 24) continue;
+            if (y > lowest) lowest = y;
+            if (y >= third) thirdInk += 1;
+            if (band && y >= band.top && y < band.top + band.height) bandInk += 1;
+          }
+          if (y >= third) thirdAll += Math.ceil(image.width / 2);
+          if (band && y >= band.top && y < band.top + band.height) bandAll += Math.ceil(image.width / 2);
+        }
+        return {
+          frame: null,
+          width: image.width,
+          height: image.height,
+          lowest_ink_row: lowest,
+          bottom_third_top: third,
+          bottom_third_share: thirdAll > 0 ? Math.round((thirdInk / thirdAll) * 1000) / 1000 : 0,
+          caption_band: band,
+          caption_band_share: bandAll > 0 ? Math.round((bandInk / bandAll) * 1000) / 1000 : null,
+        };
+      }, png.toString("base64"));
+      if (frameInk) frameInk.frame = probeFrame.frame;
+    } finally {
+      await probePage.close?.();
+    }
+  }
   const violations = [];
 
   // A frame that shows one fact twice must derive both renderings from one value. The label and the
@@ -356,8 +423,6 @@ for (const [propsPath, outPath] of pairs) {
     }
   } else if (!Number.isFinite(unionFill.ratio)) {
     violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
-  } else if (unionFill.ratio < 0.85) {
-    violations.push({ frame: unionFill.frame, id: "union", kind: "union_fill", detail: `the drawn scene fills ${Math.round(unionFill.ratio * 100)}% of the settled band (${unionFill.height} of ${unionFill.band} px)` });
   }
   // Fill is not the only thing: a drawing that fills the band by spilling over the headline or into
   // the caption is not composed, so containment is checked on the same box.
@@ -371,6 +436,20 @@ for (const [propsPath, outPath] of pairs) {
       const over = Math.max(0, Math.round(band.top - box.top), Math.round(box.bottom - band.bottom));
       if (over > unionOverflow.over) unionOverflow = { over, frame: entry.frame, top: box.top, bottom: box.bottom, id: box.id, band: `${band.top}-${band.bottom}` };
     }
+  }
+  // A frame that carries a caption must put ink in the bottom third. This is the measure the box
+  // union could not be: it reads the picture, not the boxes the layout declared.
+  // The question that can fail: on a frame that carries a caption, does the region the layout declared
+  // for it actually carry ink? A bottom-third threshold cannot: the artwork itself reaches into that
+  // third, so every frame passes it. The declared band is the layout's own claim, and the picture
+  // either backs it or it does not.
+  if (frameInk && frameInk.caption_band && (frameInk.caption_band_share ?? 0) < 0.002) {
+    violations.push({
+      frame: frameInk.frame,
+      id: "frame",
+      kind: "caption_band_empty",
+      detail: `the caption band ${frameInk.caption_band.top}-${frameInk.caption_band.top + frameInk.caption_band.height} carries ${Math.round((frameInk.caption_band_share ?? 0) * 1000) / 10}% ink on a caption-bearing frame (frame ${frameInk.frame})`,
+    });
   }
   if (sceneIsArtwork && unionOverflow.over > 0) {
     violations.push({ frame: unionOverflow.frame, id: unionOverflow.id || "union", kind: "union_overflow", detail: `${unionOverflow.id} runs ${unionOverflow.over} px outside the band (${unionOverflow.top}-${unionOverflow.bottom} against band ${unionOverflow.band})` });
@@ -403,6 +482,35 @@ for (const [propsPath, outPath] of pairs) {
   }
   if (leaderSpread.spread > 2) {
     violations.push({ frame: leaderSpread.frame, id: "leaders", kind: "unequal_leaders", detail: `leader lengths ${leaderSpread.lengths[0]} to ${leaderSpread.lengths[1]} px` });
+  }
+  // Clearance between a caption and the artwork is a rule here, not a number the report prints. The
+  // floor is the frame's own margin: SAFE is 72 px in every language's layout, and the project already
+  // treats 72 px as the least space between two things on a 1080-wide frame (6.7 percent of its
+  // width). A caption closer than that to a block, a leader or a glyph reads as part of it. It is a
+  // layout standard inherited from the frame's margin, not a measured typographic minimum, and it is
+  // applied to every language so the figure cannot stay decorative.
+  const CLEARANCE_FLOOR_PX = 72;
+  const worstClearance = new Map();
+  for (const entry of measured) {
+    for (const caption of entry.captions) {
+      const clearance = caption.obstacle_clearance;
+      if (clearance === null || clearance === undefined) continue;
+      const id = caption.id ?? "caption";
+      const held = worstClearance.get(id);
+      if (!held || clearance < held.clearance) {
+        worstClearance.set(id, { clearance, frame: entry.frame, against: caption.obstacle_nearest ?? "" });
+      }
+    }
+  }
+  for (const [id, held] of worstClearance) {
+    if (held.clearance < CLEARANCE_FLOOR_PX) {
+      violations.push({
+        frame: held.frame,
+        id,
+        kind: "obstacle_clearance",
+        detail: `${id} clears ${held.against || "an obstacle"} by ${held.clearance} px, under the ${CLEARANCE_FLOOR_PX} px floor`,
+      });
+    }
   }
   for (const entry of measured) {
     for (const collision of entry.labels ?? []) {
@@ -455,7 +563,10 @@ for (const [propsPath, outPath] of pairs) {
       return closest;
     }, { clearance: Number.POSITIVE_INFINITY, id: "", frame: -1 }),
     leader_length_spread: leaderSpread,
-    union_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
+    // Named for what it measures: the artwork's box against the band it was fitted to. It cannot
+    // fail while the layout is derived from that band, so it is not the coverage claim; frame_ink is.
+    band_box_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
+    frame_ink: frameInk,
     union_overflow: unionOverflow,
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
     void_band: worstVoid,

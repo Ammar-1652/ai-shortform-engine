@@ -32,7 +32,7 @@ def load(path):
     if d["language"] == "swiss-motion":
         kinds = sorted({x["kind"] for x in d["violations"]})
         return {"viol": v, "kinds": kinds, "fill": d.get("swiss_fill", {}).get("ratio")}
-    return {"viol": v, "kinds": sorted({x["kind"] for x in d["violations"]}), "fill": d["union_fill"]["ratio"]}
+    return {"viol": v, "kinds": sorted({x["kind"] for x in d["violations"]}), "fill": d["band_box_fill"]["ratio"]}
 
 reports = {
  ("gps","dark-keynote"): f"{REPORTS_DIR}/rep210-gps-dark-keynote.json",
