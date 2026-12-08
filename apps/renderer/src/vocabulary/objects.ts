@@ -409,10 +409,10 @@ function transform(base: Primitive[], style: PresentationStyle, state: ObjectSta
   const emphasised = state === "active" || state === "highlighted";
   switch (style) {
     case "line":
-      // Outline only: strokes, no fills, the label kept as a slot.
-      return base.map((item) => ("fill" in item || item.shape === "rect" || item.shape === "circle" || item.shape === "path"
-        ? { ...item, fill: false }
-        : item));
+      // Outline only, except the regions an archetype declares as filled: a share's portion is ink
+      // inside its frame and the value is the ink. Stripping the fill left a divider, and the reader
+      // had to guess which side of it was the quantity - on a 10% card a wrong guess reads 90%.
+      return base.map((item) => ("fill" in item ? { ...item, fill: item.fill === true } : item));
     case "pictogram":
       // Flat silhouette: closed shapes filled, and a stroke becomes a ribbon so a pictogram reads as
       // a solid mark rather than a hairline.
