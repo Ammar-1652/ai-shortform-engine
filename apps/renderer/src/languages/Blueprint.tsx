@@ -104,9 +104,9 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
 
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
-function drawingFor(object: string | undefined, fraction?: number) {
+function drawingFor(object: string | undefined, fraction?: number, count?: number) {
   try {
-    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
+    return present(object ?? "plate", "line", "rest", { fraction, count }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -305,12 +305,17 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             <Primitives
               primitives={drawingFor(
                 item.object,
-                // A share is filled to its own number, not to the entrance's progress: the frame is
-                // the whole and the fill is the part, so 10% and 60% are different drawings. The
-                // fill still grows with the draw so the plate does not appear with a finished bar.
+                // A glyph that carries a value draws to that value, not to the entrance's progress:
+                // a share fills its whole by its own number, and a curve rises to its own height
+                // against the largest value that shares its metric. Both still grow with the draw,
+                // so a plate does not appear with a finished glyph.
                 item.object === "share" && item.quantity
                   ? Math.min(1, Math.max(0, item.quantity.value / 100)) * scale
-                  : scale,
+                  : item.object === "curve" && item.quantity
+                    ? Math.max(0.15, item.quantity.value / Math.max(1e-6, metrics.get(item.quantity.metric) ?? item.quantity.value)) * scale
+                    : scale,
+                // A count is counted: four is four strokes.
+                item.object === "tally" && item.quantity ? item.quantity.value : undefined,
               )}
               left={0}
               top={0}

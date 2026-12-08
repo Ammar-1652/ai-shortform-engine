@@ -55,7 +55,7 @@
       "evidence": [
         0
       ],
-      "object": "curve"
+      "object": "signal"
     },
     {
       "id": "offset",
@@ -75,7 +75,7 @@
       "evidence": [
         0
       ],
-      "object": "interval"
+      "object": "curve"
     },
     {
       "id": "fix",

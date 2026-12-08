@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-demo-gps-v1",
-  "scene_sha256": "55c4e29072d3bc5169b5cb26312f9f5ee48ecfea25095df988c2c0bab2816882",
+  "scene_sha256": "43f512078c3ec031224180a1bf71cb0d2aa46dbf265261b01bd3af6b7cab7e1e",
   "scene": {
     "scene_id": "visual-language-demo-gps-v1",
     "title": "كيف يعرف هاتفك مكانك",
@@ -63,7 +63,7 @@
         "kind": "entity",
         "semantic_role": "physical cause of the clock offset",
         "style": "label",
-        "object": "curve",
+        "object": "signal",
         "role": "concept",
         "evidence": [
           0
@@ -76,7 +76,7 @@
         "kind": "quantity",
         "semantic_role": "measured clock error",
         "style": "number",
-        "object": "interval",
+        "object": "curve",
         "role": "quantity",
         "evidence": [
           0

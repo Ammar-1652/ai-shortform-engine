@@ -269,7 +269,7 @@ export function present(
   archetypeId: string,
   style: PresentationStyle,
   state: ObjectState = "rest",
-  options: { fraction?: number } = {},
+  options: { fraction?: number; count?: number } = {},
 ): Presentation {
   const archetype = ARCHETYPES[archetypeId];
   if (!archetype) throw new Error(`unknown archetype: ${archetypeId}`);
@@ -279,11 +279,15 @@ export function present(
   // A magnitude draws to a fraction of its own scale, about its own baseline, so two values of the
   // same metric are different drawings rather than the same shape with different numbers.
   const base =
-    archetypeId === "bar" && options.fraction !== undefined
-      ? scaleBar(archetype.base, options.fraction)
-      : archetypeId === "share" && options.fraction !== undefined
-        ? scaleShare(archetype.base, options.fraction)
-        : archetype.base;
+    archetypeId === "tally" && options.count !== undefined
+      ? tallyMarks(options.count)
+      : archetypeId === "bar" && options.fraction !== undefined
+        ? scaleBar(archetype.base, options.fraction)
+        : archetypeId === "curve" && options.fraction !== undefined
+          ? scaleCurve(archetype.base, options.fraction)
+          : archetypeId === "share" && options.fraction !== undefined
+            ? scaleShare(archetype.base, options.fraction)
+            : archetype.base;
   return {
     archetype: archetypeId,
     style,
@@ -291,6 +295,45 @@ export function present(
     primitives: transform(base, style, state),
     envelope: archetype.envelope,
   };
+}
+
+/** A count draws itself: four strokes for four, a strike through each completed five.
+ *
+ *  The tally was a fixed five-mark drawing, so a card whose label said four printed the mark for
+ *  five. A count that cannot take the count is decoration.
+ */
+function tallyMarks(count: number): Primitive[] {
+  const whole = Math.max(0, Math.floor(count));
+  const groups = Math.floor(whole / 5);
+  const rest = whole % 5;
+  const out: Primitive[] = [];
+  let x = 10;
+  const top = 22;
+  const bottom = 78;
+  for (let g = 0; g < groups; g += 1) {
+    for (let i = 0; i < 4; i += 1) out.push({ shape: "line", x1: x + i * 12, y1: top, x2: x + i * 12, y2: bottom });
+    out.push({ shape: "path", d: `M ${x - 5} ${bottom - 8} L ${x + 41} ${top + 8}` });
+    x += 54;
+  }
+  for (let i = 0; i < rest; i += 1) out.push({ shape: "line", x1: x + i * 12, y1: top, x2: x + i * 12, y2: bottom });
+  out.push({ shape: "line", x1: 4, y1: bottom + 8, x2: 96, y2: bottom + 8 });
+  return out;
+}
+
+/** A curve draws to a fraction of its own height, about its own baseline. */
+function scaleCurve(base: Primitive[], fraction: number): Primitive[] {
+  const f = Math.max(0, Math.min(1, fraction));
+  return base.map((primitive) => {
+    if (primitive.shape === "path" && primitive.d.includes("C")) {
+      // The plotted curve is the only cubic path: squash it about the baseline at y 84.
+      const scaled = primitive.d.replace(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g, (m, a, b) => {
+        const y = 84 - (84 - Number(b)) * f;
+        return `${a} ${Math.round(y * 100) / 100}`;
+      });
+      return { ...primitive, d: scaled };
+    }
+    return primitive;
+  });
 }
 
 /** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */

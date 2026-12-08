@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_GPS_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_GPS_SCENE_SHA256 = "55c4e29072d3bc5169b5cb26312f9f5ee48ecfea25095df988c2c0bab2816882";
+export const DEMO_GPS_SCENE_SHA256 = "43f512078c3ec031224180a1bf71cb0d2aa46dbf265261b01bd3af6b7cab7e1e";
 
 export const DEMO_GPS_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -67,7 +67,7 @@ export const DEMO_GPS_SCENE: Scene = {
       "kind": "entity",
       "semantic_role": "physical cause of the clock offset",
       "style": "label",
-      "object": "curve",
+      "object": "signal",
       "role": "concept",
       "evidence": [
         0
@@ -80,7 +80,7 @@ export const DEMO_GPS_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "measured clock error",
       "style": "number",
-      "object": "interval",
+      "object": "curve",
       "role": "quantity",
       "evidence": [
         0
