@@ -345,6 +345,10 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
             data-label={`label-${item.id}`}
             style={{
               position: "absolute",
+              // Inset labels were tried and reverted: at 64 px a side the Arabic labels broke words
+              // across lines ("ميكروثاني / ة يوميا"), which is worse than the collision. The label
+              // box stays the plate's width and the relation has to be routed, not the words
+              // squeezed.
               left: item.x,
               top: item.y + item.h + 12,
               width: item.w,
