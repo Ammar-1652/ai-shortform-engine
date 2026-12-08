@@ -72,6 +72,8 @@ for (const [propsPath, outPath] of pairs) {
         frame,
         captions: state.caption_fit ?? [],
         labels: state.label_collisions ?? [],
+        headlines: state.headline_collisions ?? [],
+        numerals: state.numerals ?? [],
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
         union_bottom_id: state.union_bottom_id ?? null,
@@ -91,6 +93,16 @@ for (const [propsPath, outPath] of pairs) {
   // region can start well above the words, and then a card that sits above the words reads as an
   // overflow. The drawn text is the thing the artwork must clear.
   const drawnCaptionTop = measured.reduce((top, entry) => {
+    // The headline is a subject too: a title that lands on the first row of cards is a collision
+    // whether or not anything declared the title to be a caption.
+    for (const collision of entry.headlines ?? []) {
+      violations.push({ frame: entry.frame, id: collision.id, kind: "headline_collision", against: collision.against, against_kind: collision.kind, headline_rect: collision.headline_rect, obstacle_rect: collision.obstacle_rect ?? collision.label_rect });
+    }
+    for (const check of entry.numerals ?? []) {
+      if (!check.matches) {
+        violations.push({ frame: entry.frame, id: check.id, kind: "numeral_order", pair: check.pair, painted: check.painted, before_left: check.before_left, after_left: check.after_left, detail: `the range is written ${check.pair} and paints ${check.painted}: the first number sits at x ${check.before_left}, the second at x ${check.after_left}` });
+      }
+    }
     for (const caption of entry.captions) {
       const captionTop = caption.text_rect?.top;
       if (Number.isFinite(captionTop)) top = Math.min(top, captionTop);

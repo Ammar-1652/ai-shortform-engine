@@ -307,6 +307,37 @@ export async function openSeekPage({
           }
         }
       }
+      // The headline is drawn content, not furniture. It used to be invisible to every check: not a
+      // caption, not a label, and only ever an obstacle, so a title that wrapped to two lines and
+      // landed on the first row of cards measured clean. Its own ink is a subject here, against
+      // every other obstacle and every label.
+      const headlineCollisions = [];
+      const headlineSubjects = Array.from(document.querySelectorAll("[data-headline]"))
+        .filter(isDrawn)
+        .map((element) => {
+          const rect = inkRect(element);
+          return { id: element.getAttribute("data-headline") || "headline", element, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+        });
+      for (const headline of headlineSubjects) {
+        const rect = { left: Math.round(headline.left), top: Math.round(headline.top), right: Math.round(headline.right), bottom: Math.round(headline.bottom) };
+        for (const obstacle of obstacles) {
+          if (obstacle.element && (obstacle.element === headline.element || obstacle.element.contains(headline.element) || headline.element.contains(obstacle.element))) continue;
+          if (intersects(headline, obstacle)) {
+            headlineCollisions.push({
+              id: headline.id,
+              against: obstacle.id,
+              kind: "obstacle",
+              headline_rect: rect,
+              obstacle_rect: { left: Math.round(obstacle.left), top: Math.round(obstacle.top), right: Math.round(obstacle.right), bottom: Math.round(obstacle.bottom) },
+            });
+          }
+        }
+        for (const label of labels) {
+          if (intersects(headline, label)) {
+            headlineCollisions.push({ id: headline.id, against: label.id, kind: "label", headline_rect: rect, label_rect: { left: Math.round(label.left), top: Math.round(label.top), right: Math.round(label.right), bottom: Math.round(label.bottom) } });
+          }
+        }
+      }
       for (const [captionIndex, caption] of captionFit.entries()) {
         const rect = caption.text_rect;
         const right = rect.left + rect.width;
@@ -335,6 +366,58 @@ export async function openSeekPage({
         caption.obstacle_hit = hit;
         caption.obstacle_clearance = Number.isFinite(clearance) ? Math.round(clearance * 10) / 10 : null;
         caption.obstacles_measured = obstacles.length;
+      }
+      // Numerals. Comparing the source string's digits with the painted element's textContent
+      // proves nothing about bidi: the DOM keeps logical order, so a caption that paints "40-20%"
+      // still reads "20-40%" to textContent, and a planted reversal measured clean. What a reader
+      // sees is where the glyphs are, so the check is geometric: a range written A-B must paint A
+      // to the left of B. Only dash-joined pairs are compared, because two numbers in separate
+      // Arabic clauses are legitimately laid out right to left and that is not a defect.
+      const foldDigits = (value) => String(value ?? "").replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660));
+      const propsScene = (() => {
+        try {
+          return JSON.parse(window.remotion_inputProps ?? "{}").scene ?? {};
+        } catch {
+          return {};
+        }
+      })();
+      const numeralChecks = [];
+      for (const [captionIndex, caption] of captionFit.entries()) {
+        const element = captionElements[captionIndex];
+        if (!element) continue;
+        const runs = [];
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node) {
+          const text = node.textContent ?? "";
+          const pattern = /[0-9\u0660-\u0669]+/g;
+          let match = pattern.exec(text);
+          while (match) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const rect = range.getBoundingClientRect();
+            runs.push({ value: foldDigits(match[0]), index: match.index, length: match[0].length, text, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom });
+            match = pattern.exec(text);
+          }
+          node = walker.nextNode();
+        }
+        for (let index = 0; index + 1 < runs.length; index += 1) {
+          const before = runs[index];
+          const after = runs[index + 1];
+          if (before.text !== after.text) continue;
+          const between = before.text.slice(before.index + before.length, after.index);
+          if (!/^\s*[-\u2013\u2014]\s*$/.test(between)) continue;
+          const paintedLeftToRight = before.left < after.left - 1;
+          numeralChecks.push({
+            id: caption.id,
+            pair: `${before.value}-${after.value}`,
+            painted: `${paintedLeftToRight ? before.value : after.value}-${paintedLeftToRight ? after.value : before.value}`,
+            before_left: Math.round(before.left),
+            after_left: Math.round(after.left),
+            matches: paintedLeftToRight,
+          });
+        }
       }
       // The union of everything drawn, labels included, so the gate can ask how much of the band
       // the composition actually fills instead of only whether it stayed inside it.
@@ -368,6 +451,8 @@ export async function openSeekPage({
       const measuredScene = {
         caption_fit: captionFit,
         label_collisions: labelCollisions,
+        headline_collisions: headlineCollisions,
+        numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,

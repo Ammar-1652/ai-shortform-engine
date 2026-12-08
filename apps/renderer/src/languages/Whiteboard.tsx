@@ -35,8 +35,12 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
   // with a 110 gap the cards cleared the caption by 26 px, which is not a margin at 1080, and the
   // drawing filled only 85% of the space between the title and the words.
   const boxHeight = 330;
-  const CARD_TOP = 220;
-  const ROW_GAP = 120;
+  // The title gets its own band: at 220 the first row started under a title that wraps to two
+  // lines in Arabic, and the second line and its accent rule landed on the top of both cards.
+  // The room comes out of the row gaps, not out of the headline's type size and not out of the
+  // cards' height, so the drawing keeps the size it had and the board gains 110 px of title band.
+  const CARD_TOP = 330;
+  const ROW_GAP = 65;
   const boxAt = (index: number) => {
     // With an odd number of nodes the last row holds one box, and left-aligned it left the right
     // half of that row empty: the composition read as unfinished. The odd node out is centred in
@@ -104,6 +108,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
             }}
           >
             <span
+              data-headline="headline"
               style={{
                 display: "inline-block",
                 borderBottom: `${t.stroke.heavy}px solid ${accent}`,
