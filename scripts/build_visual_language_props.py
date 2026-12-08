@@ -58,6 +58,8 @@ def main() -> int:
         "beatFrames": args.beat_frames,
         "showGrid": True,
         "scene": artifact["scene"],
+        # The digest of the scene these props were built from, so a render can refuse stale props.
+        "scene_sha256": artifact["scene_sha256"],
     }
     args.out.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     beats = len(artifact["scene"]["nodes"]) + len(artifact["scene"]["statements"])

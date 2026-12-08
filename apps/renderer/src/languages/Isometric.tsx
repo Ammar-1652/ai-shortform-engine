@@ -42,18 +42,37 @@ function mix(hex: string, target: string, amount: number): string {
 // cup. Two adjacent stations never share a tone, which is what a single hue per role produced.
 const RAMP = ["#3F7F5E", "#3E9E8B", "#3E6EA8", "#7A5FA8", "#C4661F", "#A8452E"];
 
-type Block = { x: number; y: number; size: number; height: number; hue: string; label: string; note?: string; object?: string };
+type Block = {
+  x: number;
+  y: number;
+  size: number;
+  height: number;
+  hue: string;
+  label: string;
+  note?: string;
+  object?: string;
+  quantity?: { metric: string; value: number };
+};
+
+/** The largest value among the nodes that share a metric, so a share is drawn against its own scale. */
+function metricMaxShared(metric: string, scene: Scene): number {
+  let max = 0;
+  for (const node of scene.nodes) {
+    if (node.quantity && node.quantity.metric === metric) max = Math.max(max, node.quantity.value);
+  }
+  return max;
+}
 
 /** The line drawing of a node's own object; the block carries it on its top face. */
-function drawingFor(object: string | undefined) {
+function drawingFor(object: string | undefined, fraction?: number) {
   try {
-    return present(object ?? "plate", "line").primitives;
+    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
 }
 
-export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps) {
+export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProps) {
   const frame = useCurrentFrame();
   const t = tokens("iso-infographic");
 
@@ -76,6 +95,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
     label: node.label,
     note: node.note,
     object: node.object,
+    quantity: node.quantity ? { metric: node.quantity.metric, value: node.quantity.value } : undefined,
   }));
 
   // Painter sort: depth is x + y + z, far blocks first.
@@ -262,7 +282,12 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
         const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
         const cx = centre.x + fitShift + point.x;
         const cy = centre.y + point.y + camera;
-        const side = block.size * scale * 0.86;
+        const side = block.size * scale * 0.92;
+        // A share draws to its own value, so 0.5 and 0.2 are different lengths on the face.
+        const valueScale =
+          block.object === "bar" && block.quantity
+            ? Math.max(0.18, block.quantity.value / Math.max(1e-6, metricMaxShared(block.quantity.metric, scene)))
+            : 1;
         return (
           <div
             key={`glyph-${index}`}
@@ -277,7 +302,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
             }}
           >
             <Primitives
-              primitives={drawingFor(block.object)}
+              primitives={drawingFor(block.object, valueScale)}
               left={0}
               top={0}
               size={side}

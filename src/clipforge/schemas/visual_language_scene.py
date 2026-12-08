@@ -49,7 +49,7 @@ QUANTIFIED: frozenset[str] = frozenset({"quantity", "measurement"})
 # The drawable archetypes the renderer's vocabulary defines. Kept in step with
 # apps/renderer/src/vocabulary/objects.ts by tests/test_visual_language_scene_contract.py.
 OBJECT_ARCHETYPES: frozenset[str] = frozenset(
-    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "link", "plate"}
+    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "tally", "link", "plate"}
 )
 
 

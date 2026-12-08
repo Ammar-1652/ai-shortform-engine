@@ -116,12 +116,15 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
                 top: spot.cy - GLYPH / 2,
                 width: GLYPH,
                 height: GLYPH,
-                transform: `scaleY(${barScale(node.id)})`,
-                transformOrigin: "center bottom",
+
               }}
             >
               <Primitives
-                primitives={present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step)).primitives}
+                primitives={
+                  present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step), {
+                    fraction: barScale(node.id),
+                  }).primitives
+                }
                 left={0}
                 top={0}
                 size={GLYPH}

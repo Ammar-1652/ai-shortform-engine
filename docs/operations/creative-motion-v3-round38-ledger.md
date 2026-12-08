@@ -2904,3 +2904,37 @@ Three items from the parent at 17:46, none started:
    props files in 11.14 were rendered without one. The guard belongs on the scene digest the props
    carry against the digest of the generated scene the props were built from, checked on every
    render, not on a rebuild being remembered.
+
+## 11.16 - a share is not a count, and props must be the scene the repo generated
+
+Vocabulary (`apps/renderer/src/vocabulary/objects.ts`): a new `tally` archetype - four marks and a
+strike across them on a ruled baseline - so a count of discrete things and a share of one are never
+the same drawing. `present()` takes an optional `fraction` and a `bar` draws its column to that
+fraction about its own baseline, keeping the baseline and the scale ticks where they are. Every
+language passes the fraction instead of squashing the whole glyph with a CSS transform, which had
+shrunk the baseline along with the bar.
+
+Content: the spacing set's `meta` node ("839 قياسا", 47.3 percent recall) was typed `bar`, the same
+archetype as the two shares. It is now `tally`; the schema's allowed object set carries `tally`; the
+spacing scene was recompiled, so its digest changed again.
+
+iso-infographic: the scale went 88 to 112 px per world unit and the top-face glyph to 0.92 of the
+face, because the marks were too small to carry meaning at 1080.
+
+Render guard (`apps/renderer/scripts/render-visual-language-video.mjs`): every render now requires
+props that carry `scene_sha256`, and that digest and the props' own scene must match a generated scene
+in the repo. The digest is computed by the Python generator, so the guard compares the props' scene
+with the generated artifact instead of recomputing a hash in JavaScript (a JS rehash disagreed on
+float formatting: 1.0 serialises as "1.0" in Python and "1" in JavaScript). `build_visual_language_props.py`
+writes the digest into the props. Covered by `tests/test_visual_language_render_guard.py`: props with
+no digest, props whose scene differs, and props whose digest differs are all refused. 3 passed, 18:09.
+
+Measured this run, every frame, all six languages on both stems (reports at /tmp/params/rep14-*.json):
+- blueprint: GPS 182/182, 85 captions, 0 violations | spacing 182/182, 85, 0 (17:59)
+- pictogram-motion: GPS 182/182, 119, 0 | spacing 182/182, 119, 0 (17:59)
+- dark-keynote: GPS 182/182, 103, 0 | spacing 182/182, 103, 0 (18:00)
+- swiss-motion: GPS 182/182, 546, 0 | spacing 182/182, 546, 0 (18:00)
+- iso-infographic: GPS 182/182, 111, 0 | spacing 182/182, 111, 0 (18:02)
+- whiteboard: GPS 182/182, 76, 0 (18:03) | spacing 182/182, 76, 0 (18:04)
+Those twelve films were rendered from the props built at 17:48 (gps14-*/sp14-*), which predate the
+digest field; the scenes are identical to the ones the guard now checks.

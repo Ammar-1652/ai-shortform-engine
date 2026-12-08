@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "9044c496a8ca041c28b1666562136b1d8e4f06cf080f4276cf4a9c3e36723407",
+  "scene_sha256": "47305c804e929f0ee43b634e9f9507374abcaeee485ede211238d84c52429e5c",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -72,7 +72,7 @@
         "kind": "measurement",
         "semantic_role": "pooled evidence for spacing",
         "style": "number",
-        "object": "bar",
+        "object": "tally",
         "role": "quantity",
         "evidence": [
           1

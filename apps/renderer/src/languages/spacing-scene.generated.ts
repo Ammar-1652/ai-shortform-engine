@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "9044c496a8ca041c28b1666562136b1d8e4f06cf080f4276cf4a9c3e36723407";
+export const SPACING_SCENE_SHA256 = "47305c804e929f0ee43b634e9f9507374abcaeee485ede211238d84c52429e5c";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -76,7 +76,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "measurement",
       "semantic_role": "pooled evidence for spacing",
       "style": "number",
-      "object": "bar",
+      "object": "tally",
       "role": "quantity",
       "evidence": [
         1

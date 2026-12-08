@@ -11,7 +11,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,40 @@ const entryPoint = path.resolve(here, "../src/hero/index.tsx");
 const propsBytes = readFileSync(propsPath);
 const propsSha256 = createHash("sha256").update(propsBytes).digest("hex");
 const inputProps = JSON.parse(propsBytes.toString("utf8"));
+
+// The props must carry the digest of the scene they were built from, and that digest must be the
+// digest of a generated scene in this repo. Props built before the scene changed then cannot be
+// rendered at all, instead of quietly drawing a film with no objects in it.
+function stableStringify(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  return `{${Object.keys(value)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+    .join(",")}}`;
+}
+
+const claimedSceneDigest = inputProps.scene_sha256;
+if (typeof claimedSceneDigest !== "string" || claimedSceneDigest.length !== 64) {
+  throw new Error("props carry no scene_sha256: rebuild them with scripts/build_visual_language_props.py");
+}
+const generatedScenes = ["demo-scene", "spacing-scene"]
+  .map((stem) => path.resolve(here, `../src/languages/${stem}.generated.json`))
+  .filter((file) => existsSync(file))
+  .map((file) => JSON.parse(readFileSync(file, "utf8")));
+const authorisedScene = generatedScenes.find(
+  (artifact) =>
+    artifact.scene_id === inputProps.scene?.scene_id &&
+    artifact.scene_sha256 === claimedSceneDigest &&
+    // The scene itself, not only the digest it claims: the digest is computed by the generator in
+    // Python, so it is compared against the generated artifact rather than recomputed here.
+    stableStringify(artifact.scene) === stableStringify(inputProps.scene),
+);
+if (!authorisedScene) {
+  throw new Error(
+    `props scene ${String(inputProps.scene?.scene_id)} at ${claimedSceneDigest.slice(0, 12)} matches no generated scene in this repo`,
+  );
+}
 
 let authorization = null;
 if (authorizationPath) {

@@ -70,9 +70,9 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
 
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
-function drawingFor(object: string | undefined) {
+function drawingFor(object: string | undefined, fraction?: number) {
   try {
-    return present(object ?? "plate", "line").primitives;
+    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -236,13 +236,11 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
               top: item.y + (item.h - size) / 2,
               width: size,
               height: size,
-              transform: `scaleY(${scale})`,
-              transformOrigin: "center bottom",
               opacity: p,
             }}
           >
             <Primitives
-              primitives={drawingFor(item.object)}
+              primitives={drawingFor(item.object, scale)}
               left={0}
               top={0}
               size={size}

@@ -18,9 +18,9 @@ export type WhiteboardProps = {
 };
 
 /** The line drawing of a node's own object, drawn the way the rest of the board is drawn. */
-function drawingFor(object: string | undefined) {
+function drawingFor(object: string | undefined, fraction?: number) {
   try {
-    return present(object ?? "plate", "line").primitives;
+    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -199,7 +199,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
         const p = progress(frame, start, Math.max(8, Math.round(stepFrames * 0.8)));
         if (p <= 0) return null;
         const size = Math.min(box.width * 0.46, box.height * 0.42);
-        const primitives = drawingFor(node.object);
+        const primitives = drawingFor(node.object, barScale(node));
         const shown = primitives.slice(0, Math.max(1, Math.ceil(primitives.length * p)));
         return (
           <div
@@ -210,8 +210,7 @@ export function Whiteboard({ scene, stepFrames = 26 }: WhiteboardProps) {
               top: box.y + box.height * 0.08,
               width: size,
               height: size,
-              transform: `rotate(-1.2deg) scaleY(${barScale(node)})`,
-              transformOrigin: "center bottom",
+              transform: "rotate(-1.2deg)",
             }}
           >
             <Primitives

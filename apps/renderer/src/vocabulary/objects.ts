@@ -172,6 +172,23 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 1, hold: 3, exit: 1 },
   },
+  tally: {
+    id: "tally",
+    semantic_role: "a count of discrete things, not a share of one",
+    states: ["rest", "measured"],
+    // Four marks and a strike across them on a ruled baseline: the mark a count makes, so a count
+    // and a share are never the same drawing.
+    base: [
+      { shape: "line", x1: 14, y1: 74, x2: 86, y2: 74 },
+      { shape: "line", x1: 26, y1: 30, x2: 26, y2: 74 },
+      { shape: "line", x1: 38, y1: 30, x2: 38, y2: 74 },
+      { shape: "line", x1: 50, y1: 30, x2: 50, y2: 74 },
+      { shape: "line", x1: 62, y1: 30, x2: 62, y2: 74 },
+      { shape: "line", x1: 20, y1: 66, x2: 70, y2: 38 },
+      { shape: "text", x: 50, y: 92, slot: "value" },
+    ],
+    envelope: { entrance: 1, hold: 3, exit: 1 },
+  },
   link: {
     id: "link",
     semantic_role: "a stated relationship between two things",
@@ -208,19 +225,40 @@ export const ARCHETYPES: Record<string, Archetype> = {
  * makes a line drawing, a pictogram, an isometric object, a technical schematic, a geometric graphic
  * or a spatial element out of it, so the same fact is never defined six times.
  */
-export function present(archetypeId: string, style: PresentationStyle, state: ObjectState = "rest"): Presentation {
+export function present(
+  archetypeId: string,
+  style: PresentationStyle,
+  state: ObjectState = "rest",
+  options: { fraction?: number } = {},
+): Presentation {
   const archetype = ARCHETYPES[archetypeId];
   if (!archetype) throw new Error(`unknown archetype: ${archetypeId}`);
   if (!archetype.states.includes(state)) {
     throw new Error(`${archetypeId} has no ${state} state; it has ${archetype.states.join(", ")}`);
   }
+  // A magnitude draws to a fraction of its own scale, about its own baseline, so two values of the
+  // same metric are different drawings rather than the same shape with different numbers.
+  const base =
+    archetypeId === "bar" && options.fraction !== undefined ? scaleBar(archetype.base, options.fraction) : archetype.base;
   return {
     archetype: archetypeId,
     style,
     state,
-    primitives: transform(archetype.base, style, state),
+    primitives: transform(base, style, state),
     envelope: archetype.envelope,
   };
+}
+
+/** Shorten the bar's column to a fraction of its height, keeping its baseline where it is. */
+function scaleBar(base: Primitive[], fraction: number): Primitive[] {
+  const f = Math.min(1, Math.max(0.12, fraction));
+  return base.map((item) => {
+    if (item.shape === "rect" && item.h > 30) {
+      const h = item.h * f;
+      return { ...item, y: item.y + (item.h - h), h };
+    }
+    return item;
+  });
 }
 
 function transform(base: Primitive[], style: PresentationStyle, state: ObjectState): Primitive[] {
