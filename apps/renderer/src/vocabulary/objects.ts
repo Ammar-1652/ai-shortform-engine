@@ -66,14 +66,13 @@ export const ARCHETYPES: Record<string, Archetype> = {
     id: "unit",
     semantic_role: "a discrete thing the argument counts",
     states: ["rest", "active", "highlighted"],
-    // A body with a cap and two feet: reads as a discrete object rather than a blank square, and
-    // still says nothing about which object it is.
+    // One solid thing seen in three-quarter view: a front face, a top and a side, so it reads as a
+    // discrete object rather than a bag, a lock or a blank square, and names no subject.
     base: [
-      { shape: "rect", x: 30, y: 34, w: 40, h: 36 },
-      { shape: "rect", x: 40, y: 24, w: 20, h: 10 },
-      { shape: "line", x1: 36, y1: 70, x2: 36, y2: 78 },
-      { shape: "line", x1: 64, y1: 70, x2: 64, y2: 78 },
-      { shape: "text", x: 50, y: 92, slot: "label" },
+      { shape: "rect", x: 26, y: 40, w: 40, h: 38 },
+      { shape: "path", d: "M 26 40 L 40 26 L 80 26 L 66 40" },
+      { shape: "path", d: "M 66 40 L 80 26 L 80 64 L 66 78" },
+      { shape: "text", x: 50, y: 94, slot: "label" },
     ],
     envelope: { entrance: 1, hold: 3, exit: 1 },
   },
@@ -190,13 +189,15 @@ export const ARCHETYPES: Record<string, Archetype> = {
     id: "plate",
     semantic_role: "a surface that carries a label",
     states: ["rest", "highlighted"],
-    // A plate with a fold at its corner and a ruled label band: a card, not a rectangle.
+    // A flat slab bolted at two points with a ruled band across it: a plate that carries a label,
+    // not a sheet of paper. The two holes are what make it a plate at a glance.
     base: [
-      { shape: "rect", x: 14, y: 28, w: 72, h: 44 },
-      { shape: "path", d: "M 70 28 L 86 44 L 70 44 Z" },
-      { shape: "line", x1: 22, y1: 58, x2: 62, y2: 58 },
-      { shape: "line", x1: 22, y1: 50, x2: 70, y2: 50 },
-      { shape: "text", x: 50, y: 66, slot: "label" },
+      { shape: "rect", x: 12, y: 30, w: 76, h: 40 },
+      { shape: "circle", cx: 22, cy: 39, r: 3 },
+      { shape: "circle", cx: 78, cy: 39, r: 3 },
+      { shape: "line", x1: 12, y1: 52, x2: 88, y2: 52 },
+      { shape: "line", x1: 12, y1: 60, x2: 88, y2: 60 },
+      { shape: "text", x: 50, y: 68, slot: "label" },
     ],
     envelope: { entrance: 1, hold: 4, exit: 1 },
   },

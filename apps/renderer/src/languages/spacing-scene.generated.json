@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "a9df6c9b31cc53421318e66e5051544f71bdae42a44a076232eaf1a39aa1e1d7",
+  "scene_sha256": "9044c496a8ca041c28b1666562136b1d8e4f06cf080f4276cf4a9c3e36723407",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -30,7 +30,7 @@
         "kind": "quantity",
         "semantic_role": "retention after one hour",
         "style": "number",
-        "object": "plate",
+        "object": "bar",
         "role": "quantity",
         "evidence": [
           0
@@ -38,8 +38,8 @@
         "note": "1 hour: half the work",
         "quantity": {
           "schema_version": "1.0.0",
-          "metric": "work needed to relearn, relative to the first learning",
-          "unit": "share of original work",
+          "metric": "share of the original retained after the interval",
+          "unit": "share of original",
           "value": 0.5,
           "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
           "comparison": "approximate"
@@ -51,7 +51,7 @@
         "kind": "quantity",
         "semantic_role": "retention after one month",
         "style": "number",
-        "object": "plate",
+        "object": "bar",
         "role": "quantity",
         "evidence": [
           0
@@ -59,7 +59,7 @@
         "note": "1 month: one fifth left",
         "quantity": {
           "schema_version": "1.0.0",
-          "metric": "retention after a month",
+          "metric": "share of the original retained after the interval",
           "unit": "share of original",
           "value": 0.2,
           "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",

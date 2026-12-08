@@ -24,8 +24,8 @@
       "semantic_role": "retention after one hour",
       "style": "number",
       "quantity": {
-        "metric": "work needed to relearn, relative to the first learning",
-        "unit": "share of original work",
+        "metric": "share of the original retained after the interval",
+        "unit": "share of original",
         "value": 0.5,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
         "comparison": "approximate"
@@ -33,7 +33,7 @@
       "evidence": [
         0
       ],
-      "object": "plate"
+      "object": "bar"
     },
     {
       "id": "month",
@@ -43,7 +43,7 @@
       "semantic_role": "retention after one month",
       "style": "number",
       "quantity": {
-        "metric": "retention after a month",
+        "metric": "share of the original retained after the interval",
         "unit": "share of original",
         "value": 0.2,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
@@ -52,7 +52,7 @@
       "evidence": [
         0
       ],
-      "object": "plate"
+      "object": "bar"
     },
     {
       "id": "meta",

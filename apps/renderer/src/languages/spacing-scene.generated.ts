@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "a9df6c9b31cc53421318e66e5051544f71bdae42a44a076232eaf1a39aa1e1d7";
+export const SPACING_SCENE_SHA256 = "9044c496a8ca041c28b1666562136b1d8e4f06cf080f4276cf4a9c3e36723407";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -34,7 +34,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one hour",
       "style": "number",
-      "object": "plate",
+      "object": "bar",
       "role": "quantity",
       "evidence": [
         0
@@ -42,8 +42,8 @@ export const SPACING_SCENE: Scene = {
       "note": "1 hour: half the work",
       "quantity": {
         "schema_version": "1.0.0",
-        "metric": "work needed to relearn, relative to the first learning",
-        "unit": "share of original work",
+        "metric": "share of the original retained after the interval",
+        "unit": "share of original",
         "value": 0.5,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
         "comparison": "approximate"
@@ -55,7 +55,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "quantity",
       "semantic_role": "retention after one month",
       "style": "number",
-      "object": "plate",
+      "object": "bar",
       "role": "quantity",
       "evidence": [
         0
@@ -63,7 +63,7 @@ export const SPACING_SCENE: Scene = {
       "note": "1 month: one fifth left",
       "quantity": {
         "schema_version": "1.0.0",
-        "metric": "retention after a month",
+        "metric": "share of the original retained after the interval",
         "unit": "share of original",
         "value": 0.2,
         "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",

@@ -2826,3 +2826,33 @@ Vocabulary tests: `npx vitest run src/vocabulary` - 7 passed, 17:04:47.
 Known residual, reported to the parent rather than smoothed over: the sheet still has an empty band
 across its lower left below the last row of plates (the title block occupies the lower right), and
 the GPS pictogram keeps a clear band above the first row. Neither is a caption or legibility defect.
+
+## 11.13 - quantity nodes draw as quantities, unit and plate redrawn, sheet filled
+
+Content set (`configs/editorial/visual-language-spacing-v1.json`): the two share nodes (`hour`,
+`month`) were typed as `plate` with two different metrics, so two different measured facts drew the
+same shape. Both now carry one metric, "share of the original retained after the interval", and one
+unit, "share of original", and they draw as `bar`. Their semantic roles, scopes and evidence are
+unchanged. Consequence: the spacing scene was recompiled (`generate_visual_language_scene.py
+--content ... --stem spacing-scene`), which changes its `scene_sha256`, and the spacing props were
+rebuilt.
+
+Vocabulary: `unit` is now a solid seen in three-quarter view (front face, top, side) instead of a
+body with a cap and feet, which read as a bag or a lock. `plate` is now a flat slab with two
+mounting holes and a ruled band instead of a card with a folded corner, which read as a document.
+
+Blueprint: a `bar` node scales to its own value against the nodes that share its metric, in the
+drawing as well as in the dimension callout, so 0.5 and 0.2 are different drawings. Rows fill the
+sheet height (plate height 370), and the title block sits inside the last column's cell, so it no
+longer lands on a plate or a label.
+
+Measured this run, every frame:
+- blueprint GPS and spacing (17:19): 182/182 frames each, 85 caption measurements each, 0 violations.
+- whiteboard GPS (17:16): 182/182, 76, 0. iso-infographic GPS: 182/182, 111, 0.
+- dark-keynote GPS (17:17): 182/182, 103, 0. swiss-motion GPS: 182/182, 546, 0.
+Reports at /tmp/params/rep10-*.json.
+
+Open, reported to the parent: the whiteboard language draws its nodes as empty hand-drawn cards with
+no object drawing inside them, and iso-infographic tiles carry a step number and a colour but no
+object drawing, so neither explains its subject without the labels. Both are the next pass. The
+spacing-stem films for these four languages have not been rendered yet.

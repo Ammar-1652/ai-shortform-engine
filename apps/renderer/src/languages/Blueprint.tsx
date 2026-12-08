@@ -49,7 +49,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const cellW = (sheet.width - 100) / columns;
   // Rows fill the sheet rather than crowding into its top: a schematic that uses a third of the page
   // reads as an unfinished drawing.
-  const cellH = (sheet.height - 200) / Math.max(1, rows);
+  const cellH = rows > 1 ? (sheet.height - 240 - 290 - 90) / (rows - 1) : 0;
   return order.map((id, index) => {
     const node = byId.get(id)!;
     const column = index % columns;
@@ -62,7 +62,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       x: sheet.left + 50 + column * cellW,
       y: sheet.top + 120 + row * cellH,
       w: cellW - 30,
-      h: Math.min(290, cellH - 110),
+      h: Math.min(370, cellH - 130),
       quantity: node.quantity,
     };
   });
@@ -101,6 +101,8 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
       hatchedValue = item.quantity.value;
     }
   }
+  const titleColumns = scene.nodes.length > 4 ? 3 : 2;
+  const titleCellW = (sheet.width - 100) / titleColumns;
   const metrics = new Map<string, number>();
   for (const item of placements) {
     if (item.quantity) metrics.set(item.quantity.metric, Math.max(metrics.get(item.quantity.metric) ?? 0, item.quantity.value));
@@ -219,18 +221,36 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
         const p = drawn(index);
         if (p <= 0) return null;
         const size = Math.min(item.w, item.h) - 56;
+        // A quantity draws to its own value against the other nodes that measure the same thing, so
+        // 0.5 and 0.2 are different drawings rather than the same shape with different numbers.
+        const scale =
+          item.object === "bar" && item.quantity
+            ? Math.max(0.15, item.quantity.value / Math.max(1e-6, metrics.get(item.quantity.metric) ?? item.quantity.value))
+            : 1;
         return (
-          <Primitives
+          <div
             key={`drawing-${item.id}`}
-            primitives={drawingFor(item.object)}
-            left={item.x + (item.w - size) / 2}
-            top={item.y + (item.h - size) / 2}
-            size={size}
-            ink={ink}
-            accent={t.signal}
-            strokeWidth={2.6}
-            opacity={p}
-          />
+            style={{
+              position: "absolute",
+              left: item.x + (item.w - size) / 2,
+              top: item.y + (item.h - size) / 2,
+              width: size,
+              height: size,
+              transform: `scaleY(${scale})`,
+              transformOrigin: "center bottom",
+              opacity: p,
+            }}
+          >
+            <Primitives
+              primitives={drawingFor(item.object)}
+              left={0}
+              top={0}
+              size={size}
+              ink={ink}
+              accent={t.signal}
+              strokeWidth={2.6}
+            />
+          </div>
         );
       })}
 
@@ -340,12 +360,14 @@ export function Blueprint({ scene, stepFrames = 24 }: BlueprintProps) {
       <div
         style={{
           position: "absolute",
-          left: sheet.left + sheet.width - 420,
-          top: sheet.top + sheet.height - 190,
-          width: 420,
+          // The title block sits inside the last column's cell, so it never lands on a plate or a
+          // label when the rows use the whole sheet.
+          left: sheet.left + 50 + (titleColumns - 1) * titleCellW,
+          top: sheet.top + sheet.height - 250,
+          width: titleCellW - 30,
           border: `1px solid ${t.quiet}`,
           fontFamily: t.fontLatin,
-          fontSize: 20,
+          fontSize: 18,
           color: ink,
         }}
       >
