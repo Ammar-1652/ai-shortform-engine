@@ -41,25 +41,25 @@ another language or shows a caption outside its declared region.
 
 ## 10.3 GPS set: receipts
 
-| language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | contact sheet sha256 | content set coverage |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| swiss-motion | `f4092e67-4e54-490d-b8e8-6334d0c03bbd` | `direction-film-swiss-final6` | 182 / 182 | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | yes | `5adabbcc2b992b2fc83e131c632ac9f2...` | all three statements (a caption row each) |
-| whiteboard | `6c96a16f-e1ac-4b79-af4c-cceab773abfc` | `direction-film-whiteboard-final6` | 182 / 182 | `676b111ea07efcac0a868d7feda402fac6c4a2a818b4f43586f993451b6bd63b` | yes | `46d07c8466c79c12a6e3f62eb4fa5172...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `d5ce2ba1-20ee-4012-bcfa-d3fb95f25a90` | `direction-film-iso-final7` | 182 / 182 | `1a27df423998c98cf29e619e26127b0cf134262d64a00cef1a334140de7ef5a3` | yes | `01b589488e468e3f7ee7fd68d851b4aa...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `b468b5c0-6a43-4814-b3e7-997016033d50` | `direction-film-keynote-final7` | 182 / 182 | `751a39d1c21b38843203a87a3e48896fcf44c135db89ee1282579afceebc4f43` | yes | `89785e04e38f4a71b02965383114b40b...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `5b1668f8-c4cc-4b03-a368-2dedb1275b03` | `direction-film-blueprint-final7` | 182 / 182 | `830d783da7ede8baaeaffc3d11e76072f76d013863bc6c61f4443a216a1931c1` | yes | `eeaeaffcc871d8564b2d3b91f4e60353...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `c2637eb8-fb1e-4c79-b98a-ac8f91a69e07` | `direction-film-pictogram-final7` | 182 / 182 | `fe1b4fd40ba09ce1359c91ecacfb3a7e23b718f63c0f45c189b456e4394225c7` | yes | `b63e18b31ff516d11d2f66c5863cd6bc...` | statement 1 of 3 (`statements[0]`) |
+| language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| swiss-motion | `142e6335-9a94-46a4-b5b9-ccfc49463738` | `direction-film-swiss-final9` | 182 / 182 | `9c00236720a12ea38aa99d0f4a2ed56e338787cedd7922d278945ded3b15a339` | yes | clean, required | `5adabbcc2b992b2fc83e131c632ac9f2...` | all three statements (a caption row each) |
+| whiteboard | `205f45aa-1942-44a2-b955-3c51ce399f0e` | `direction-film-whiteboard-final9` | 182 / 182 | `676b111ea07efcac0a868d7feda402fac6c4a2a818b4f43586f993451b6bd63b` | yes | clean, required | `46d07c8466c79c12a6e3f62eb4fa5172...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `97fb6658-7580-40cf-989b-7f9d072bec99` | `direction-film-iso-final9` | 182 / 182 | `1a27df423998c98cf29e619e26127b0cf134262d64a00cef1a334140de7ef5a3` | yes | clean, required | `01b589488e468e3f7ee7fd68d851b4aa...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `0c6e7870-61a0-435a-bc74-b58d56c2d345` | `direction-film-keynote-final9` | 182 / 182 | `751a39d1c21b38843203a87a3e48896fcf44c135db89ee1282579afceebc4f43` | yes | clean, required | `89785e04e38f4a71b02965383114b40b...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `a7a86b39-8f8b-470b-9b96-b4afc51ce366` | `direction-film-blueprint-final9` | 182 / 182 | `830d783da7ede8baaeaffc3d11e76072f76d013863bc6c61f4443a216a1931c1` | yes | clean, required | `eeaeaffcc871d8564b2d3b91f4e60353...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `055f6ca5-9d0e-4724-9321-36c122bef9cc` | `direction-film-pictogram-final9` | 182 / 182 | `fe1b4fd40ba09ce1359c91ecacfb3a7e23b718f63c0f45c189b456e4394225c7` | yes | clean, required | `b63e18b31ff516d11d2f66c5863cd6bc...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.4 Spacing set: receipts
 
-| language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | contact sheet sha256 | content set coverage |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| swiss-motion | `8773d7d0-7093-4fa7-a2aa-b45b0dfbc534` | `direction-film-swiss-spacing-3` | 182 / 182 | `3e04f613cc4467e41631a5af6cb9c6961f84ebfd7634faab83e405184aa1f498` | yes | `520d3b60c6d39bce0843a127f1729f6a...` | all three statements (a caption row each) |
-| whiteboard | `be2b7853-6661-40c6-96d3-c387ec3ed669` | `direction-film-whiteboard-spacing-3` | 182 / 182 | `3063727f516059db3711e370ffcc74651abb2b974ef6eb6ef69f916f1396b08c` | yes | `3498a9d6a954231fc142080b4b251169...` | statement 1 of 3 (`statements[0]`) |
-| iso-infographic | `0fcdf029-bbc3-4a85-9b22-ee44be27b3d5` | `direction-film-iso-spacing-4` | 182 / 182 | `ef779c08f6382e67c830c073dfac983777125e257b397a00cb5959af46c09076` | yes | `f13247ae38192e8ff47bbf367e8fe3c5...` | statement 2 of 3 (`statements[1]`) |
-| dark-keynote | `e1425763-d8f6-4fac-b5ee-5762d3967ec8` | `direction-film-keynote-spacing-4` | 182 / 182 | `5b2158894f6f8e16f1ec63a842207eeb41410743a71e99f1be1172d673ca6f39` | yes | `1c3a69c85d0796dab47c1abe45171e79...` | statement 1 of 3 (`statements[0]`) |
-| blueprint | `a7c6926d-5f27-4c39-8733-7d807784de34` | `direction-film-blueprint-spacing-4` | 182 / 182 | `421ce43cc03933934371fe48e5cce40042d428e8d3f01ef6d2cd3fa41337123a` | yes | `41bfdc1512b81e92dd98a97a2c48c2bc...` | statement 1 of 3 (`statements[0]`) |
-| pictogram-motion | `1e64bcdc-f6ad-40dd-8118-22752dfd3d43` | `direction-film-pictogram-spacing-4` | 182 / 182 | `9de65ae411746d993c6007dbd9884c11c4f113855b6b783fc3f6a0e6bb53670a` | yes | `a479a3fb8eead66791cabe96d0ab6282...` | statement 1 of 3 (`statements[0]`) |
+| language | authorization | direction | frames measured / authorized | MP4 sha256 | receipt = film | caption report | contact sheet sha256 | content set coverage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| swiss-motion | `72a66856-3c26-40e8-b57e-2f98c26d12f9` | `direction-film-swiss-spacing-6` | 182 / 182 | `3e04f613cc4467e41631a5af6cb9c6961f84ebfd7634faab83e405184aa1f498` | yes | clean, required | `520d3b60c6d39bce0843a127f1729f6a...` | all three statements (a caption row each) |
+| whiteboard | `4817b866-4374-4f22-9c94-eaf99d5e5f6b` | `direction-film-whiteboard-spacing-6` | 182 / 182 | `3063727f516059db3711e370ffcc74651abb2b974ef6eb6ef69f916f1396b08c` | yes | clean, required | `3498a9d6a954231fc142080b4b251169...` | statement 1 of 3 (`statements[0]`) |
+| iso-infographic | `087123c5-5e25-4182-8f13-444b655d88cf` | `direction-film-iso-spacing-6` | 182 / 182 | `ef779c08f6382e67c830c073dfac983777125e257b397a00cb5959af46c09076` | yes | clean, required | `f13247ae38192e8ff47bbf367e8fe3c5...` | statement 2 of 3 (`statements[1]`) |
+| dark-keynote | `810afe3b-eb6f-4ecd-9eda-10bfcb37806a` | `direction-film-keynote-spacing-6` | 182 / 182 | `5b2158894f6f8e16f1ec63a842207eeb41410743a71e99f1be1172d673ca6f39` | yes | clean, required | `1c3a69c85d0796dab47c1abe45171e79...` | statement 1 of 3 (`statements[0]`) |
+| blueprint | `42474c27-4d6a-4760-a1c7-fd24e21727f1` | `direction-film-blueprint-spacing-6` | 182 / 182 | `421ce43cc03933934371fe48e5cce40042d428e8d3f01ef6d2cd3fa41337123a` | yes | clean, required | `41bfdc1512b81e92dd98a97a2c48c2bc...` | statement 1 of 3 (`statements[0]`) |
+| pictogram-motion | `c03c9ff1-d306-48d8-a8ef-49f4c7d17167` | `direction-film-pictogram-spacing-6` | 182 / 182 | `9de65ae411746d993c6007dbd9884c11c4f113855b6b783fc3f6a0e6bb53670a` | yes | clean, required | `a479a3fb8eead66791cabe96d0ab6282...` | statement 1 of 3 (`statements[0]`) |
 
 ## 10.5 Coverage is not uniform, and that is the point of this table
 
@@ -83,8 +83,10 @@ captions outside their bands in iso and pictogram. The fix is one rule rather th
   per side and the line count;
 - a caption must be inside its region, and an element that can clip (overflow not `visible`) must
   not have content larger than its box;
-- `authorize_visual_language_film` refuses a report showing a violation, and can refuse a film with
-  no report at all;
+- `authorize_visual_language_film` refuses a report showing a violation or a report for another
+  language, and refuses a film with no report at all (`allow_unverified_caption=False`). Every
+  receipt in 10.3 and 10.4 was issued under that flag with its caption report attached, so the
+  receipt records the caption evidence rather than merely permitting it;
 - `tests/test_visual_language_caption_fit.py` measures all six languages against the longest content
   set and asserts containment.
 

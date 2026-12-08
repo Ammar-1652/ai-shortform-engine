@@ -2294,3 +2294,19 @@ touch.
 
 The twelve contact sheets under `docs/operations/assets/round39/` were regenerated from these
 renders and are current.
+
+## 10.17 Every receipt now carries the caption evidence, and one batch of receipts is void
+
+The receipt path could already refuse a film with a bad caption report, but nothing was passing a
+report, so the rule was advisory. All twelve films were re-issued with `allow_unverified_caption=False`
+and their measured report attached: GPS swiss `142e6335`, whiteboard `205f45aa`, iso `97fb6658`,
+keynote `0c6e7870`, blueprint `a7a86b39`, pictogram `055f6ca5`; spacing swiss `72a66856`, whiteboard
+`4817b866`, iso `087123c5`, keynote `810afe3b`, blueprint `42474c27`, pictogram `c03c9ff1`. Each
+verifies at 182 frames against the current MP4.
+
+One batch before it is void and is recorded rather than quietly replaced. A first attempt at this
+re-issue copied its films from the older per-language run directories instead of the new renders, so
+twelve receipts (`1c4c3ba9`, `e7c9cde4`, `bbfb6c22`, `d53c313c`, `4404440d`, `bdd179a8`, `30220f2c`,
+`9fd92df6`, `e03f0944`, `949db9ad`, `14a95d2b`, `61749c51`) bound films that were not the ones just
+rendered. The hashes in the table exposed it: eight of them matched renders from an earlier pass. The
+run directories from that attempt are left in place as the evidence.
