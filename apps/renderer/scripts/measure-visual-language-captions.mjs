@@ -51,12 +51,27 @@ for (const [propsPath, outPath] of pairs) {
   try {
     for (const frame of frames) {
       const state = await page.seek(frame);
-      measured.push({ frame, captions: state.caption_fit ?? [], labels: state.label_collisions ?? [] });
+      measured.push({ frame, captions: state.caption_fit ?? [], labels: state.label_collisions ?? [], leaders: state.leader_lengths ?? [] });
     }
   } finally {
     await page.close?.();
   }
   const violations = [];
+  // A leader check that measures nothing must fail, not pass: the empty-measurement defect again.
+  const leaderSpread = measured.reduce((widest, entry) => {
+    const lengths = entry.leaders ?? [];
+    if (lengths.length === 0) return widest;
+    const spread = Math.max(...lengths) - Math.min(...lengths);
+    return spread > widest.spread
+      ? { spread, frame: entry.frame, lengths: [Math.min(...lengths), Math.max(...lengths)], count: lengths.length }
+      : { ...widest, count: Math.max(widest.count, lengths.length) };
+  }, { spread: 0, frame: -1, lengths: [], count: 0 });
+  if (leaderSpread.count === 0) {
+    violations.push({ frame: -1, id: "leaders", kind: "no_leaders", detail: "the composition reported no leader elements to measure" });
+  }
+  if (leaderSpread.spread > 2) {
+    violations.push({ frame: leaderSpread.frame, id: "leaders", kind: "unequal_leaders", detail: `leader lengths ${leaderSpread.lengths[0]} to ${leaderSpread.lengths[1]} px` });
+  }
   for (const entry of measured) {
     for (const collision of entry.labels ?? []) {
       violations.push({ frame: entry.frame, id: collision.label, kind: "label_collision", against: collision.against, against_kind: collision.kind });
@@ -107,6 +122,7 @@ for (const [propsPath, outPath] of pairs) {
       }
       return closest;
     }, { clearance: Number.POSITIVE_INFINITY, id: "", frame: -1 }),
+    leader_length_spread: leaderSpread,
     complete: measured.length === composition.durationInFrames,
     measured,
     violations,

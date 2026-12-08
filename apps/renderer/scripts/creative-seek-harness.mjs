@@ -225,6 +225,14 @@ export async function openSeekPage({
           bottom: rect.bottom,
         };
       });
+      // Leaders must all be the same length: a diagram whose leaders vary from 40 to 400 px is
+      // reading as a legend. Measured here so the claim is checked, not assumed from a constant.
+      const leaderLengths = Array.from(document.querySelectorAll("[data-obstacle]"))
+        .filter((element) => (element.getAttribute("data-obstacle") || "").startsWith("leader-"))
+        .map((element) => {
+          const box = element.getBoundingClientRect();
+          return Math.round(Math.hypot(box.width, box.height) * 10) / 10;
+        });
       const labelCollisions = [];
       const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       for (const label of labels) {
@@ -274,6 +282,7 @@ export async function openSeekPage({
         present: true,
         caption_fit: captionFit,
         label_collisions: labelCollisions,
+        leader_lengths: leaderLengths,
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
         caption_boxes: captionBoxes,
