@@ -1256,3 +1256,32 @@ A card asset does not become a B-roll insert, measured on both sides:
 - pixels: across all 36 frames of the 07:02:53 render, the largest red-or-blue coverage of the whole frame is
   0.929% (frames 18-21, inside the card windows); every other frame is 0%. A card asset promoted to a full-frame
   insert would show as a frame dominated by that colour.
+
+### 4.4 TextStack3D instance isolation
+
+The measurement box is the component's own ref. The document-wide `[data-text-stack-box]` selector is gone, so
+a mounted stack reads only its own element.
+
+The measurement is bound to an identity (`textStackMeasurementIdentity` in `creative-layout.ts`) built from the
+actual text, the font identity, font readiness, language and direction, the content box, depth, layer count,
+perspective, rotation, the declared size and `TEXT_STACK_COMPONENT_VERSION`. The measured block carries that
+identity, the resolver only receives a measurement whose identity matches the component's current inputs, and a
+change of identity re-measures. The block is measured after `document.fonts.ready`, so a fallback-face
+measurement cannot pass as the painted one; the box exposes `data-measure-identity`, `data-measure-font-px` and
+`data-font-ready` as evidence.
+
+Two instances cannot share dimensions, for two independent reasons:
+- a plan cannot contain two simultaneous text stacks. Two overlapping motion graphics are refused by the
+  direction schema: `prepare --case text_stack_two` at 07:06:31 failed with "overlapping motion graphics are
+  rejected".
+- if a pair were mounted outside the plan, each instance measures through its own ref under its own identity, so
+  a measurement taken for one cannot satisfy the other's identity check.
+
+Not yet evidenced, and not claimed:
+- a rendered pair of stacks. The fixture timeline is about 1.2 s, and a text stack needs 20 frames of interval,
+  so a second sequential stack does not fit; the plan therefore cannot produce the pair, which is the same
+  constraint as above rather than a missing test.
+- painted bounds for long text, Arabic, mixed-direction content and the maximum admitted configuration.
+- the pre-authorization versus browser-measured relationship is only half stated: the renderer refuses below the
+  body-scale floor instead of shrinking silently, but the planner-side envelope has not yet been written down as
+  a conservative bound.

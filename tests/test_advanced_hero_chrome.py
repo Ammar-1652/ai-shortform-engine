@@ -82,6 +82,7 @@ def _persist_clean_direction(
     sfx_id: str,
     creative_template: str | None = None,
     card_assets: tuple[str, str] | None = None,
+    second_stack: bool = False,
 ) -> None:
     """Create the same typed brief an operator would hand to the CLI."""
     template_key = _creative_template_key(creative_template)
@@ -321,6 +322,32 @@ def _persist_clean_direction(
                         ),
                     )
                 )
+                if second_stack and template_key == "text_stack_3d":
+                    graphics.append(
+                        DirectionMotionGraphic(
+                            graphic_id=f"{option_id}-{creative_template}-second",
+                            template=template_key,  # type: ignore[arg-type]
+                            interval=OutputInterval(output_start_us=1_300_000, output_end_us=2_000_000),
+                            source_evidence_ids=[graphic_evidence.evidence_id],
+                            purpose=MotionPurpose.KEY_PHRASE,
+                            display_text="a second stack after the first one clears",
+                            x=48,
+                            y=320,
+                            width=984,
+                            height=300,
+                            recipe_id=recipe_ids[0],
+                            recipe_version=recipe.recipe_version,
+                            recipe_sha256=recipe.recipe_sha256,
+                            component_id=recipe.component_id,  # type: ignore[arg-type]
+                            parameters=MotionGraphicParameters(
+                                parameter_set="text_stack_3d",
+                                depth_px=10,
+                                layer_count=2,
+                                rotation_y_deg=0,
+                                duration_frames=12,
+                            ),
+                        )
+                    )
             camera_motion.append(
                 DirectionCameraMotion(
                     motion_id=f"{option_id}-camera",

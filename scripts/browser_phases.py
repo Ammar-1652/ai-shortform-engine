@@ -132,8 +132,9 @@ def prepare(root: Path, case: str, language: str = "en", phrase: str = PHRASE) -
         candidate_id,
         "broll-1",
         "sfx-1",
-        "sticky_grid" if card_assets else case,
+        "text_stack_3d" if case == "text_stack_two" else ("sticky_grid" if card_assets else case),
         card_assets=card_assets,
+        second_stack=case == "text_stack_two",
     )
     _persist_generic_speech_review(fixture, candidate_id)
     plan = plan_advanced_candidate(
