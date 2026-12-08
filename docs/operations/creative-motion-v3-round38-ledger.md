@@ -1868,3 +1868,20 @@ and the environment masks. The gold rule sits further below the text than intend
 All six languages now render through the `VisualLanguage` composition: swiss-motion, whiteboard, iso-infographic,
 dark-keynote, blueprint, pictogram-motion. None of them has a recipe, release membership or production route yet, which
 is section 10's work.
+
+### 9.7 Delivery: six films, sheets, hashes, limitations
+
+All six languages rendered to MP4 at 1080x1920/30 fps on 2026-12-08 between 09:22 and 09:24 EET through
+`scripts/render-visual-language-batch.mjs`, one bundle per three films. The delivery record is
+`docs/operations/creative-motion-v3-round39-six-languages.md`: what each language is, what it does not yet do, the
+per-film frame count measured with ffprobe, byte count and sha256, the contact-sheet and index-sheet inventory, and the
+lineage note that these films have no knowledge release, direction id or authorization behind them.
+
+Two errors were caught before the delivery was called done: the first version of the document carried hashes for only the
+last render batch because the second batch overwrote the report file, so every MP4 was re-hashed from disk; and the frame
+counts were computed guesses, two of which were wrong (iso 160 measured 240, keynote 160 measured 198), so the table now
+carries measured counts.
+
+Section 10 as written remains open: knowledge retrieval, visual-language selection, executable capability binding,
+treatment decisions, geometry validation and authorization per language, plus one shared factual content set across all
+six. What exists is the language layer and its rendering.
