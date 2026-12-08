@@ -19,10 +19,16 @@ from clipforge.paths import find_repo_root
 SOURCE = Path("configs/editorial/visual-language-demo-gps-v1.json")
 OUTPUT = Path("apps/renderer/src/languages/demo-scene.generated.ts")
 DATA = Path("apps/renderer/src/languages/demo-scene.generated.json")
+LANGUAGES = Path("apps/renderer/src/languages")
 
 
-def scene_document(root: Path) -> tuple[dict, dict]:
-    payload = json.loads((root / SOURCE).read_text(encoding="utf-8"))
+def paths_for(stem: str) -> tuple[Path, Path]:
+    """The artifact pair for one content set: <stem>.generated.json and .ts side by side."""
+    return LANGUAGES / f"{stem}.generated.ts", LANGUAGES / f"{stem}.generated.json"
+
+
+def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
+    payload = json.loads((root / source).read_text(encoding="utf-8"))
     nodes = [
         {
             "id": node["id"],
@@ -49,8 +55,8 @@ def scene_sha256(scene: dict) -> str:
     ).hexdigest()
 
 
-def render(root: Path) -> tuple[str, str]:
-    payload, scene = scene_document(root)
+def render(root: Path, source: Path = SOURCE) -> tuple[str, str]:
+    payload, scene = scene_document(root, source)
     digest = scene_sha256(scene)
     data = json.dumps({"scene_id": payload["scene_id"], "scene_sha256": digest, "scene": scene},
                       ensure_ascii=False, indent=2) + "\n"
@@ -64,10 +70,11 @@ def render(root: Path) -> tuple[str, str]:
     return typescript, data
 
 
-def check(root: Path) -> list[str]:
-    typescript, data = render(root)
+def check(root: Path, source: Path = SOURCE, stem: str = "demo-scene") -> list[str]:
+    typescript, data = render(root, source)
+    output, data_path = paths_for(stem)
     problems = []
-    for path, expected in ((OUTPUT, typescript), (DATA, data)):
+    for path, expected in ((output, typescript), (data_path, data)):
         target = root / path
         if not target.is_file():
             problems.append(f"{path} is missing")
@@ -75,10 +82,10 @@ def check(root: Path) -> list[str]:
             problems.append(f"{path} is stale or came from a different generation")
     if problems:
         return problems
-    artifact = json.loads((root / DATA).read_text(encoding="utf-8"))
+    artifact = json.loads((root / data_path).read_text(encoding="utf-8"))
     if artifact["scene_sha256"] != scene_sha256(artifact["scene"]):
         problems.append("scene json digest does not match its own scene")
-    module = (root / OUTPUT).read_text(encoding="utf-8")
+    module = (root / output).read_text(encoding="utf-8")
     if f'"{artifact["scene_sha256"]}"' not in module:
         problems.append("typescript module does not carry the scene json digest")
     return problems
@@ -87,17 +94,20 @@ def check(root: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail when either generated file is stale")
+    parser.add_argument("--content", type=Path, default=SOURCE, help="content set to compile")
+    parser.add_argument("--stem", default="demo-scene", help="artifact stem, e.g. demo-scene or spacing-scene")
     args = parser.parse_args()
     root = find_repo_root()
+    output, data_path = paths_for(args.stem)
     if args.check:
-        problems = check(root)
+        problems = check(root, args.content, args.stem)
         for problem in problems:
             print(problem)
         return 1 if problems else 0
-    typescript, data = render(root)
-    (root / OUTPUT).write_text(typescript, encoding="utf-8")
-    (root / DATA).write_text(data, encoding="utf-8")
-    print(f"wrote {OUTPUT} and {DATA}")
+    typescript, data = render(root, args.content)
+    (root / output).write_text(typescript, encoding="utf-8")
+    (root / data_path).write_text(data, encoding="utf-8")
+    print(f"wrote {output} and {data_path}")
     return 0
 
 

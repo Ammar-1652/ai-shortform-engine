@@ -20,9 +20,11 @@ def main() -> int:
     parser.add_argument("language")
     parser.add_argument("--beat-frames", type=int, default=19)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--scene-json", type=Path, default=DATA,
+                        help="generated scene artifact to build from (default: the GPS demo scene)")
     args = parser.parse_args()
     root = find_repo_root()
-    artifact = json.loads((root / DATA).read_text(encoding="utf-8"))
+    artifact = json.loads((root / args.scene_json).read_text(encoding="utf-8"))
     props = {
         "language": args.language,
         "beatFrames": args.beat_frames,

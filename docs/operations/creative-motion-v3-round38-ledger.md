@@ -2202,3 +2202,28 @@ within 48 px of any frame edge at those frames. Limit, stated plainly: a frame-e
 test proves no glyph touches the picture. It does not prove each text block sits inside
 its own declared region, which is a per-block measurement against each layout's
 container geometry and is still outstanding for these four.
+
+## 10.12 The isometric diagram ran off the frame, in both content sets
+
+The spacing content set (10.13) put a wider set of labels through the same six layouts, and a
+per-frame ink test at frames 60, 120 and 180 found iso-infographic with 1,162 pixels within 12 px
+of the right edge, the ink running to x 1073 on a 1080-wide frame. It was not text this time: the
+last isometric block's right face was cut by the frame edge. The same measurement on the GPS film
+gave the identical 9,011 pixels in the 48 px band and the identical 1,162 within 12 px, so this
+was a standing overflow in the layout, not something the new content caused. The grid is laid out
+from a fixed centre at x 220, and a five-station journey projects to a width of 975 px, which
+does not fit the 984 px between 48 px margins once it starts at x 98.
+
+Fix: the component measures the projected extent of every block at full height and shifts the
+whole group so that extent sits inside the 48 px margin. The dot lattice stays where it was, since
+it is a repeating ground and shifting it would leave a bare band on one side. The first attempt at
+this got the sign of the shift wrong, because the extent is measured relative to the projection
+origin while the shift is applied to the centre; the render was measured after that attempt and
+showed the ink pushed to x 1079, which is how the error was caught rather than shipped. After the
+correction, frame 120 has no ink inside the 48 px band and the ink bbox runs x 52-1028, so both
+margins are 52 px. The GPS receipt was re-issued for the new render: `3499ac57` at 182 measured
+frames, MP4 sha256 `1a27df423998...`.
+
+The swiss red accent bars sit 24 px inside the frame edge (x 1032-1055) in both content sets and
+have no ink within 12 px: they are a drawn element of the layout, not a clipped one, and are left
+as designed.

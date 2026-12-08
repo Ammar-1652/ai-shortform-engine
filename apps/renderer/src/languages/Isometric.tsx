@@ -60,6 +60,24 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
   const sorted = [...blocks].sort((a, b) => a.x + a.y + a.height - (b.x + b.y + b.height));
 
   const centre = { x: 220, y: 800 };
+  // Fit the diagram inside the frame. The grid is laid out from a fixed centre, so a five-station
+  // journey put the last block's right corner past x 1073 on a 1080-wide frame: measured 1,162
+  // pixels within 12 px of the edge, identical in two different content sets. The projected
+  // extent is measured here and the whole group is shifted so it sits inside a 48 px margin.
+  const fitExtent = blocks.reduce(
+    (acc, block) => {
+      for (const [dx, dy] of [[0, 0], [block.size, 0], [block.size, block.size], [0, block.size]] as const) {
+        const point = project(block.x + dx, block.y + dy, block.height, scale);
+        acc.min = Math.min(acc.min, point.x);
+        acc.max = Math.max(acc.max, point.x);
+      }
+      return acc;
+    },
+    { min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY },
+  );
+  const fitWidth = fitExtent.max - fitExtent.min;
+  // fitExtent is relative to the projection origin, so the centre is subtracted here.
+  const fitShift = 48 + Math.max(0, (984 - fitWidth) / 2) - fitExtent.min - centre.x;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
@@ -91,9 +109,9 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           if (draw <= 0) return null;
           const a = project(block.x + block.size / 2, block.y + block.size + 0.42, 0, scale);
           const b = project(nextBlock.x + nextBlock.size / 2, nextBlock.y + nextBlock.size + 0.42, 0, scale);
-          const ax = centre.x + a.x;
+          const ax = centre.x + fitShift + a.x;
           const ay = centre.y + a.y + camera;
-          const bx = centre.x + b.x;
+          const bx = centre.x + fitShift + b.x;
           const by = centre.y + b.y + camera;
           const ex = ax + (bx - ax) * draw;
           const ey = ay + (by - ay) * draw;
@@ -123,7 +141,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           const h = block.height * draw;
           const p = (x: number, y: number, z: number) => {
             const point = project(x, y, z, scale);
-            return { x: centre.x + point.x, y: centre.y + point.y + camera };
+            return { x: centre.x + fitShift + point.x, y: centre.y + point.y + camera };
           };
           const top = [
             p(block.x, block.y, h),
