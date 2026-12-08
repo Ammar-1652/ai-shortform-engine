@@ -138,6 +138,9 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
             <div
               data-obstacle={`label-${node.id}`}
               data-label={`label-${node.id}`}
+              // The label names the glyph above it and its ink meets the glyph's box by a few
+              // pixels: they are one object, declared rather than treated as a collision.
+              data-label-owner={`glyph-${node.id}`}
               style={{
                 position: "absolute",
                 left: spot.cx - 150,
