@@ -308,7 +308,7 @@ def _persist_clean_direction(
                                     source_evidence_ids=[graphic_evidence.evidence_id],
                                     semantic_role="second card",
                                     fit="contain",
-                                    source_in_us=250_000,
+                                    source_in_us=1_800_000,
                                     duration_us=2_000_000,
                                     loop=False,
                                     local_start_frame=4,
