@@ -175,3 +175,55 @@ def test_a_payload_claim_that_disagrees_with_the_payload_is_refused() -> None:
             right_display="$900K",
             claims=[_claim(value=1_100_000, display="$1.1M")],
         )
+
+
+def _verified_instruction() -> DirectionDiagramInstruction:
+    return _instruction(
+        claims=[
+            _claim(side="left", value=1_200_000, display="$1.2M"),
+            _claim(side="right", value=900_000, display="$900K"),
+        ]
+    )
+
+
+def test_grounded_diagram_needs_a_claim_for_each_side() -> None:
+    with pytest.raises(MediaError, match="needs a claim for each side"):
+        _diagrams(_option(_instruction()), require_grounded=True)
+
+
+def test_grounded_diagram_refuses_an_unverified_claim() -> None:
+    instruction = _verified_instruction()
+    unverified = instruction.claims[0].model_copy(update={"verification": "unverified"})
+    patched = instruction.model_copy(update={"claims": [unverified, instruction.claims[1]]})
+    with pytest.raises(MediaError, match="not operator-verified: left"):
+        _diagrams(_option(patched), require_grounded=True)
+
+
+def test_grounded_diagram_with_verified_claims_builds_and_carries_them() -> None:
+    events = _diagrams(_option(_verified_instruction()), require_grounded=True)
+    assert [claim.side for claim in events[0].payload.claims] == ["left", "right"]
+    assert {claim.verification for claim in events[0].payload.claims} == {"operator_verified"}
+
+
+def test_legacy_route_still_accepts_a_direction_without_claims() -> None:
+    events = _diagrams(_option(_instruction(claims=[])), require_grounded=False)
+    assert events[0].payload.claims == []
+
+
+def test_a_claim_bound_to_evidence_no_beat_uses_is_stale() -> None:
+    instruction = _verified_instruction()
+    option = _option(instruction)
+    orphan = _evidence("evidence-2")
+    beats = [beat.model_copy(update={"evidence_ids": ["evidence-1"]}) for beat in option.beats]
+    stale_option = option.model_copy(update={"evidence": [*option.evidence, orphan], "beats": beats})
+    # evidence-2 is carried by the direction but no beat cites it, so a claim bound to it is stale.
+    stale_claim = instruction.claims[0].model_copy(update={"evidence_id": "evidence-2"})
+    patched_instruction = instruction.model_copy(
+        update={
+            "source_evidence_ids": ["evidence-1", "evidence-2"],
+            "claims": [stale_claim, instruction.claims[1]],
+        }
+    )
+    stale_option = stale_option.model_copy(update={"diagram_instructions": [patched_instruction]})
+    with pytest.raises(MediaError, match="stale"):
+        _diagrams(stale_option, require_grounded=True)

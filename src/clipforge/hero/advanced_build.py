@@ -198,7 +198,10 @@ def build_advanced_plan(
         )
         motion_recipe_ids = list(selected_direction.motion_recipe_ids)
         motion_catalog_sha256 = direction.motion_catalog_sha256 or ""
-        diagrams = _diagrams(selected_direction)
+        diagrams = _diagrams(
+            selected_direction,
+            require_grounded=profile.diagram_version == "advanced-diagram-grounded-v1",
+        )
         diagrams = _resolve_diagram_collisions(
             diagrams,
             typography,
@@ -638,13 +641,19 @@ def _drop_typography_graphic_collisions(
     ]
 
 
-def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
+def _diagrams(option: DirectionOption, *, require_grounded: bool = False) -> list[DiagramEvent]:
     """Turn the selected direction's diagram instructions into plan events.
 
     Every instruction must cite evidence the direction itself carries, so a
     diagram can never introduce a number the source does not support.
+
+    A cited id proves only that a record exists. Under the grounded diagram version every printed
+    number must also carry its own claim: which record it came from, the metric, the value in its
+    unit, and a person's verification. The legacy version keeps historical directions readable, but
+    it is an explicit route rather than a silent default.
     """
     evidence_ids = {item.evidence_id for item in option.evidence}
+    live_evidence = {evidence_id for beat in option.beats for evidence_id in beat.evidence_ids}
     events: list[DiagramEvent] = []
     for instruction in getattr(option, "diagram_instructions", []):
         unknown = [item for item in instruction.source_evidence_ids if item not in evidence_ids]
@@ -652,6 +661,25 @@ def _diagrams(option: DirectionOption) -> list[DiagramEvent]:
             raise MediaError(
                 "diagram instruction cites evidence the direction does not carry: " + ", ".join(unknown)
             )
+        claims = list(getattr(instruction, "claims", []) or [])
+        for claim in claims:
+            if claim.evidence_id not in live_evidence:
+                raise MediaError(
+                    "diagram claim cites evidence no beat still uses, so the reading is stale: "
+                    + claim.evidence_id
+                )
+        if require_grounded:
+            sides = {claim.side for claim in claims}
+            if sides != {"left", "right"}:
+                raise MediaError(
+                    "grounded diagram needs a claim for each side; "
+                    f"{instruction.instruction_id} carries {sorted(sides) or 'none'}"
+                )
+            unverified = [claim.side for claim in claims if claim.verification != "operator_verified"]
+            if unverified:
+                raise MediaError(
+                    "grounded diagram claim is not operator-verified: " + ", ".join(sorted(unverified))
+                )
         for claim in getattr(instruction, "claims", []) or []:
             if claim.evidence_id not in evidence_ids:
                 raise MediaError(
