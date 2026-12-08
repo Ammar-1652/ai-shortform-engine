@@ -1506,3 +1506,27 @@ Audited every microsecond-to-frame conversion that feeds a card window or an eve
 
 Checked at 08:41:58 EET: `npx vitest run src/hero/program-frames.test.ts src/hero/advanced.test.ts
 src/hero/hero.test.ts` -> 3 files, 17 tests passed.
+
+## 5. Opus Motion Library introduced as a read-only technical reference
+
+Reviewed at `7bde15aa904671fb0a1a06c2d88e7012dbab2069`; full review in
+`docs/third_party/opus-motion-library-review.md`. Nothing installed, vendored or copied, and no dependency added.
+
+Counts established programmatically rather than from the README: 617 catalog entries, 617 distinct catalog files,
+617 motion files on disk with an exact set match in both directions, and 617 imports in the auto-generated registry,
+so the library registers 617 motion components. Advertised numbers disagree with each other: README says 616 across
+18 families, `AGENTS.md` and the agent skill say 605, and `props-schema.json` says 616 with 616 entries. The props
+schema is missing exactly one id, `section-build-3d`, which is the newest motion and the subject of the pinned
+commit; the directory tree has 20 directories where the README counts 18 families, because `mix` and `transition`
+sit in the same tree. Transitions 97, styles 148 and recipes 33 all match.
+
+The lemo-opuscar reconciliation the amendment asked for: ClipForge's own pin is upstream 2.0.0, where `REUSE.toml`
+licenses code MIT, every Markdown file and the image-generation prompts CC BY-NC 4.0 with a film-scoped extra
+permission, and demo stills CC BY 4.0. opus-motion's notices reproduce only MIT for lemo and add that prompts,
+styles and films "belong to their authors", and its research brief records "MIT (+CC BY 4.0 docs)". Both are wrong
+at the pinned revision: lemo's docs and prompts are CC BY-NC 4.0, not MIT and not CC BY 4.0, and they are licensed
+on conditions rather than reserved. Its 196 crediting files cite 91 distinct lemo references: 23 code-like, 3
+explicit `.md` documents, 63 bare style directories that name neither. No lemo revision is recorded in the
+repository, so its MIT claim is defensible only for a pre-2.0.0 snapshot and nothing shows one was used. Any file
+adapted from lemo documentation or prompts therefore needs the film-scoped permission or a commercial licence before
+commercial use, and that check is per file, against the pinned `REUSE.toml`.
