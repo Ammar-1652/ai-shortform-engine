@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0.0",
+  "packs": {
+    "core": {
+      "production_profiles": [
+        "advanced-hero-caption-core"
+      ],
+      "fonts": [
+        "clipforge-dejavu-bold.ttf",
+        "clipforge-noto-cjk-bold.ttc",
+        "clipforge-noto-arabic-bold.ttf"
+      ]
+    },
+    "concat": {
+      "production_profiles": [
+        "concat-editorial-v1"
+      ],
+      "fonts": [
+        "HankenGrotesk-SemiBold.ttf",
+        "Anton-Regular.ttf",
+        "SpaceGrotesk-Bold.ttf",
+        "NotoSansArabicUI-Concat.ttf"
+      ]
+    },
+    "quran": {
+      "production_profiles": [
+        "quran-editorial-v1"
+      ],
+      "fonts": [
+        "clipforge-dejavu-bold.ttf",
+        "clipforge-noto-cjk-bold.ttc",
+        "clipforge-noto-arabic-bold.ttf",
+        "AmiriQuran.ttf"
+      ]
+    }
+  },
+  "rules": {
+    "endpoints": "every artifact URL is an exact version or commit; no latest/download-latest endpoint is accepted",
+    "verification": "the artifact hash is checked before extraction and the font hash is checked before staging",
+    "substitution": "a missing or changed font fails the bootstrap; a system font is never substituted",
+    "identity": "changing a pinned hash requires a new reviewed recipe identity and invalidates dependent geometry and visual evidence"
+  },
+  "fonts": [
+    {
+      "staged_name": "clipforge-dejavu-bold.ttf",
+      "packs": [
+        "core",
+        "quran"
+      ],
+      "purpose": "Latin, Greek and Cyrillic fallback",
+      "language_coverage": [
+        "Latin",
+        "Greek",
+        "Cyrillic"
+      ],
+      "sha256": "b5d64817b6331723b5e59eaaa6db90057cbed58e9733f65687f110638192359f",
+      "bytes": 708920,
+      "license": {
+        "spdx": "Bitstream-Vera",
+        "notice": "Bitstream Vera Fonts Copyright / DejaVu changes are public domain",
+        "file": "usr/share/licenses/ttf-dejavu/LICENSE"
+      },
+      "artifact": {
+        "kind": "arch-package",
+        "version": "2.37+18+g9b5d1b2f-8",
+        "url": "https://archive.archlinux.org/packages/t/ttf-dejavu/ttf-dejavu-2.37%2B18%2Bg9b5d1b2f-8-any.pkg.tar.zst",
+        "sha256": "d46da489e776dd3d74def85d6d613509db408e9de7a7e3445c63832fd3798e65",
+        "bytes": 2734601,
+        "member": "usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
+      }
+    },
+    {
+      "staged_name": "clipforge-noto-cjk-bold.ttc",
+      "packs": [
+        "core",
+        "quran"
+      ],
+      "purpose": "Japanese, Chinese and Korean glyph coverage",
+      "language_coverage": [
+        "ja",
+        "zh-Hans",
+        "zh-Hant",
+        "ko"
+      ],
+      "sha256": "faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb",
+      "bytes": 20050760,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Noto Project Authors",
+        "file": "usr/share/licenses/noto-fonts-cjk/LICENSE"
+      },
+      "artifact": {
+        "kind": "arch-package",
+        "version": "20240730-1",
+        "url": "https://archive.archlinux.org/packages/n/noto-fonts-cjk/noto-fonts-cjk-20240730-1-any.pkg.tar.zst",
+        "sha256": "bab25db69704a9055a7b5f608a6ec921ea0b15aa54e1e35ae4d83aa1c0970662",
+        "bytes": 197917504,
+        "member": "usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc"
+      }
+    },
+    {
+      "staged_name": "clipforge-noto-arabic-bold.ttf",
+      "packs": [
+        "core",
+        "quran"
+      ],
+      "purpose": "Arabic shaping and glyph coverage",
+      "language_coverage": [
+        "ar",
+        "fa",
+        "ur"
+      ],
+      "sha256": "4e5462d2e8be880317b9f49b5b2da109ddb6a3563d91cc604b67f3535832a555",
+      "bytes": 261460,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Noto Project Authors",
+        "file": "LICENSE"
+      },
+      "artifact": {
+        "kind": "release-zip",
+        "version": "NotoSansArabic-v2.013",
+        "url": "https://github.com/notofonts/arabic/releases/download/NotoSansArabic-v2.013/NotoSansArabic-v2.013.zip",
+        "sha256": "1301aceaea84c501cf2e6dcfb3182e2328c8eae5725817fcb239672bda7154f1",
+        "member": "NotoSansArabic/hinted/ttf/NotoSansArabic-Bold.ttf"
+      }
+    },
+    {
+      "staged_name": "HankenGrotesk-SemiBold.ttf",
+      "bundled_name": "concat/HankenGrotesk-SemiBold.ttf",
+      "packs": [
+        "concat"
+      ],
+      "purpose": "Concat editorial display and body text",
+      "language_coverage": [
+        "Latin",
+        "Latin Extended"
+      ],
+      "sha256": "4f70ae1dd1c951e80603732344f18507d6a6932a3df9f7f6d8a91d4495d41e17",
+      "bytes": 66520,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Hanken Grotesk Project Authors",
+        "file": "apps/renderer/assets/fonts/concat/LICENSE-HankenGrotesk.txt",
+        "sha256": "56c54eb6be2d6c11ce6d24e53146189c6922bdf02cd80f0e1cc2f5a087ab52be"
+      },
+      "artifact": {
+        "kind": "git-file",
+        "version": "60ecb4a1fda62501f67afaf7e036143c95f196f8",
+        "repository": "https://github.com/jub0t/Concat",
+        "url": "https://raw.githubusercontent.com/jub0t/Concat/60ecb4a1fda62501f67afaf7e036143c95f196f8/src/crates/concat-text/fonts/HankenGrotesk-SemiBold.ttf",
+        "member": "src/crates/concat-text/fonts/HankenGrotesk-SemiBold.ttf"
+      }
+    },
+    {
+      "staged_name": "Anton-Regular.ttf",
+      "bundled_name": "concat/Anton-Regular.ttf",
+      "packs": [
+        "concat"
+      ],
+      "purpose": "Concat display weight for hook and punch lines",
+      "language_coverage": [
+        "Latin"
+      ],
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "bytes": 170812,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Anton Project Authors",
+        "file": "apps/renderer/assets/fonts/concat/LICENSE-Anton.txt",
+        "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+      },
+      "artifact": {
+        "kind": "git-file",
+        "version": "60ecb4a1fda62501f67afaf7e036143c95f196f8",
+        "repository": "https://github.com/jub0t/Concat",
+        "url": "https://raw.githubusercontent.com/jub0t/Concat/60ecb4a1fda62501f67afaf7e036143c95f196f8/src/crates/concat-text/fonts/Anton-Regular.ttf",
+        "member": "src/crates/concat-text/fonts/Anton-Regular.ttf"
+      }
+    },
+    {
+      "staged_name": "SpaceGrotesk-Bold.ttf",
+      "bundled_name": "concat/SpaceGrotesk-Bold.ttf",
+      "packs": [
+        "concat"
+      ],
+      "purpose": "Concat label weight",
+      "language_coverage": [
+        "Latin"
+      ],
+      "sha256": "42c2abe5fddba9a6da76fabab653246fcf48daa3ae3fc6251e61f8215fdda006",
+      "bytes": 140452,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Florian Karsten",
+        "file": "apps/renderer/assets/fonts/concat/LICENSE-SpaceGrotesk.txt",
+        "sha256": "5134a4aedeef9cf7db7aa28babceaf4f3c89ca3ef5b556d4c701acfd2b402437"
+      },
+      "artifact": {
+        "kind": "git-file",
+        "version": "60ecb4a1fda62501f67afaf7e036143c95f196f8",
+        "repository": "https://github.com/jub0t/Concat",
+        "url": "https://raw.githubusercontent.com/jub0t/Concat/60ecb4a1fda62501f67afaf7e036143c95f196f8/src/crates/concat-text/fonts/SpaceGrotesk-Bold.ttf",
+        "member": "src/crates/concat-text/fonts/SpaceGrotesk-Bold.ttf"
+      }
+    },
+    {
+      "staged_name": "NotoSansArabicUI-Concat.ttf",
+      "bundled_name": "concat/NotoSansArabicUI-Concat.ttf",
+      "packs": [
+        "concat"
+      ],
+      "purpose": "Arabic fallback inside the Concat editorial style",
+      "language_coverage": [
+        "ar"
+      ],
+      "sha256": "9187fa244db5f50201cfb0ede30ae7269651d090290f164c0703403fd0fab1b2",
+      "bytes": 77088,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Noto Project Authors",
+        "file": "apps/renderer/assets/fonts/concat/LICENSE-NotoSansArabicUI.txt",
+        "sha256": "a783ea143e23dc0374b472b79d3b76a369e57a28eb599d19535073c0a4b3aa4d"
+      },
+      "artifact": {
+        "kind": "git-file",
+        "version": "60ecb4a1fda62501f67afaf7e036143c95f196f8",
+        "repository": "https://github.com/jub0t/Concat",
+        "url": "https://raw.githubusercontent.com/jub0t/Concat/60ecb4a1fda62501f67afaf7e036143c95f196f8/src/crates/concat-text/fonts/NotoSansArabicUI-Concat.ttf",
+        "member": "src/crates/concat-text/fonts/NotoSansArabicUI-Concat.ttf"
+      }
+    },
+    {
+      "staged_name": "AmiriQuran.ttf",
+      "packs": [
+        "quran"
+      ],
+      "purpose": "Quran editorial captions",
+      "language_coverage": [
+        "ar"
+      ],
+      "sha256": "8fa95faaf7bd18b71789f6f57312003e30c5029218a035e5baf613a0222ab82d",
+      "bytes": null,
+      "license": {
+        "spdx": "OFL-1.1",
+        "notice": "SIL Open Font License 1.1, Amiri Project Authors"
+      },
+      "artifact": {
+        "kind": "unrecorded",
+        "note": "The staged file and its hash are pinned, but the exact upstream artifact this build came from was never recorded. Recording it is an open item in round 39, 3.7."
+      }
+    }
+  ]
+}
