@@ -51,13 +51,42 @@ for (const [propsPath, outPath] of pairs) {
   try {
     for (const frame of frames) {
       const state = await page.seek(frame);
-      measured.push({ frame, captions: state.caption_fit ?? [], labels: state.label_collisions ?? [], leaders: state.leader_lengths ?? [] });
+      measured.push({
+        frame,
+        captions: state.caption_fit ?? [],
+        labels: state.label_collisions ?? [],
+        leaders: state.leader_lengths ?? [],
+        union: state.union_box ?? null,
+        obstacle_ids: state.obstacle_ids ?? [],
+      });
     }
   } finally {
     await page.close?.();
   }
   const violations = [];
   // A leader check that measures nothing must fail, not pass: the empty-measurement defect again.
+  // Containment is not fill: a drawing can sit at 60% of its band with zero violations, which the
+  // gate could not tell from a frame that uses the space. The floor is 85% of the band between the
+  // top margin and the caption's declared region.
+  const bandBottom = (inputProps.captionRegions ?? []).reduce(
+    (top, region) => Math.min(top, region.top),
+    composition.height,
+  );
+  const bandTop = Math.round(composition.height * 0.1);
+  const bandHeight = Math.max(1, bandBottom - bandTop);
+  // Measured on the composed frame, not on the first one: the scene builds in over the film, so the
+  // earliest frames legitimately hold a fraction of it and would fail any floor.
+  const unionFill = measured.reduce((worst, entry) => {
+    if (!entry.union) return worst;
+    const height = entry.union.bottom - entry.union.top;
+    const ratio = Math.round((height / bandHeight) * 1000) / 1000;
+    return { ratio, frame: entry.frame, height: Math.round(height) };
+  }, { ratio: Number.POSITIVE_INFINITY, frame: -1, height: 0 });
+  if (!Number.isFinite(unionFill.ratio)) {
+    violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
+  } else if (unionFill.ratio < 0.85) {
+    violations.push({ frame: unionFill.frame, id: "union", kind: "union_fill", detail: `the drawn scene fills ${Math.round(unionFill.ratio * 100)}% of the band (${unionFill.height} of ${bandHeight} px)` });
+  }
   const leaderSpread = measured.reduce((widest, entry) => {
     const lengths = entry.leaders ?? [];
     if (lengths.length === 0) return widest;
@@ -123,6 +152,8 @@ for (const [propsPath, outPath] of pairs) {
       return closest;
     }, { clearance: Number.POSITIVE_INFINITY, id: "", frame: -1 }),
     leader_length_spread: leaderSpread,
+    union_fill: { ...unionFill, band_top: bandTop, band_bottom: bandBottom },
+    obstacle_ids: measured[measured.length - 1]?.obstacle_ids ?? [],
     complete: measured.length === composition.durationInFrames,
     measured,
     violations,

@@ -91,8 +91,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   // Blocks must not interpenetrate: two stations overlap unless the difference between their steps
   // is at least the block size, so the step across is wider than the step down plus the block.
   const BLOCK = 1.6;
-  const STEP_X = 2.9;
-  const STEP_Y = 1.1;
+  // The band is tall and narrow, so the chain has to be too: a flat diagonal makes width bind and
+  // leaves the frame half empty. The step across still exceeds the step down by more than a block,
+  // so the stations stay separated.
+  const STEP_X = 4.0;
+  const STEP_Y = 2.2;
   const blocks: Block[] = scene.nodes.map((node, index) => ({
     x: index * STEP_X,
     y: index * STEP_Y,

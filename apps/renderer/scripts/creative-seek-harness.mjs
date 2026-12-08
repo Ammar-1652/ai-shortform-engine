@@ -168,7 +168,9 @@ export async function openSeekPage({
       // declares for it. A layout that draws its caption outside that region, or that lets the
       // text overflow its own box, shows up here as numbers rather than as a reviewer's glance.
       const declaredRegions = (window.remotion_inputProps && JSON.parse(window.remotion_inputProps).captionRegions) || [];
+      const captionElements = [];
       const captionFit = Array.from(document.querySelectorAll("[data-caption-text]")).map((element) => {
+        captionElements.push(element);
         const text = element.getBoundingClientRect();
         const id = element.getAttribute("data-caption-text") ?? "";
         const declared = declaredRegions.find((entry) => entry.id === id) ?? null;
@@ -206,6 +208,7 @@ export async function openSeekPage({
           const rect = element.getBoundingClientRect();
           return {
             id: element.getAttribute("data-obstacle") || "",
+            element,
             left: rect.left,
             top: rect.top,
             right: rect.right,
@@ -227,12 +230,12 @@ export async function openSeekPage({
       });
       // Leaders must all be the same length: a diagram whose leaders vary from 40 to 400 px is
       // reading as a legend. Measured here so the claim is checked, not assumed from a constant.
-      const leaderLengths = Array.from(document.querySelectorAll("[data-obstacle]"))
-        .filter((element) => (element.getAttribute("data-obstacle") || "").startsWith("leader-"))
-        .map((element) => {
-          const box = element.getBoundingClientRect();
-          return Math.round(Math.hypot(box.width, box.height) * 10) / 10;
-        });
+      // Read from the same obstacle sweep that the collision check uses, so a leader that is an
+      // obstacle is a leader that gets measured. A separate query returned nothing while the
+      // obstacle list held the same ids, which is the kind of split a gate must not have.
+      const leaderLengths = obstacles
+        .filter((entry) => entry.id.startsWith("leader-"))
+        .map((entry) => Math.round(Math.hypot(entry.right - entry.left, entry.bottom - entry.top) * 10) / 10);
       const labelCollisions = [];
       const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       for (const label of labels) {
@@ -249,7 +252,7 @@ export async function openSeekPage({
           }
         }
       }
-      for (const caption of captionFit) {
+      for (const [captionIndex, caption] of captionFit.entries()) {
         const rect = caption.text_rect;
         const right = rect.left + rect.width;
         const bottom = rect.top + rect.height;
@@ -257,6 +260,10 @@ export async function openSeekPage({
         let nearest = "";
         let clearance = Number.POSITIVE_INFINITY;
         for (const obstacle of obstacles) {
+          // An element is never an obstacle to itself: a caption that lives inside a marked box
+          // would otherwise collide with the box it sits in, which is not a defect in the frame.
+          const own = captionElements[captionIndex];
+          if (own && obstacle.element && (obstacle.element === own || obstacle.element.contains(own))) continue;
           const dx = Math.max(obstacle.left - right, rect.left - obstacle.right, 0);
           const dy = Math.max(obstacle.top - bottom, rect.top - obstacle.bottom, 0);
           if (dx === 0 && dy === 0) {
@@ -274,15 +281,32 @@ export async function openSeekPage({
         caption.obstacle_clearance = Number.isFinite(clearance) ? Math.round(clearance * 10) / 10 : null;
         caption.obstacles_measured = obstacles.length;
       }
-      if (!root) {
-        // A composition without a diagnostic root still has captions to measure.
-        return { present: false, caption_fit: captionFit, label_collisions: labelCollisions };
-      }
-      return {
-        present: true,
+      // The union of everything drawn, labels included, so the gate can ask how much of the band
+      // the composition actually fills instead of only whether it stayed inside it.
+      const unionBox = [...obstacles, ...labels].reduce(
+        (box, entry) => ({
+          left: Math.min(box.left, entry.left),
+          top: Math.min(box.top, entry.top),
+          right: Math.max(box.right, entry.right),
+          bottom: Math.max(box.bottom, entry.bottom),
+        }),
+        { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY },
+      );
+      const measuredScene = {
         caption_fit: captionFit,
         label_collisions: labelCollisions,
         leader_lengths: leaderLengths,
+        obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
+        union_box: Number.isFinite(unionBox.left) ? unionBox : null,
+        diagnostic_root: Boolean(root),
+      };
+      if (!root) {
+        // A composition without a diagnostic root still has captions and a drawn scene to measure.
+        return { present: false, ...measuredScene };
+      }
+      return {
+        present: true,
+        ...measuredScene,
         signature: [root, ...Array.from(root.querySelectorAll("*"))].map(describe).join("\n"),
         text: (root.innerText ?? "").slice(0, 200),
         caption_boxes: captionBoxes,
