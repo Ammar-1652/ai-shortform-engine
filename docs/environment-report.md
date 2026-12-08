@@ -101,3 +101,28 @@ make --version
 `uv sync --all-groups` created `.venv` with CPython 3.11.15 (`uv run python` prints `3.11.15`). `.python-version` is `3.11`. System `/usr/bin/python3` remains 3.14.7 and is not the interpreter for tests or the CLI.
 
 pnpm 10.34.6 was installed after the inspection (`npm install -g pnpm@10`) because it was missing. The renderer lockfile was produced with that pnpm.
+
+## Supported package manager (round 39, 3.5)
+
+| item | value |
+| --- | --- |
+| pnpm | 12.26.0 (the version used for every renderer install and test run below) |
+| node | 22.23.5, floor `>=22` declared in `apps/renderer/package.json` |
+| pnpm floor | `>=12`, declared in `apps/renderer/package.json` engines |
+| build scripts | `esbuild` only, approved in `apps/renderer/pnpm-workspace.yaml` |
+
+pnpm 12 stopped reading `pnpm.onlyBuiltDependencies` from `package.json`, so a frozen install failed with
+`ERR_PNPM_IGNORED_BUILDS` and the only way through was `--dangerously-allow-all-builds`. The approval now
+lives in `apps/renderer/pnpm-workspace.yaml`, the file pnpm 12 reads, and names one dependency. With that
+file, `pnpm install --frozen-lockfile` in `apps/renderer` completes with no flag:
+
+```
+$ cd apps/renderer && pnpm install --frozen-lockfile
+Lockfile passes supply-chain policies
+Lockfile is up to date, resolution step is skipped
+Done in 22ms using pnpm v12.26.0
+```
+
+Not verified here: the first install into an empty store on a fresh machine. The store on this machine
+already held the built esbuild artifact, so the cold path is unproven. What is verified is that the flag
+is no longer needed and the approval is declared where pnpm 12 reads it.

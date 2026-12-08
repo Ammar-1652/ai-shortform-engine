@@ -919,6 +919,29 @@ against the manifest, variation-selector normalisation, refusal naming the seque
 resolving from its own codepoints). `pytest tests/test_advanced_hero.py tests/test_emoji_assets.py` -> 57
 passed. `ruff check src/clipforge` clean.
 
+### 3.1 follow-up: the glyphs draw as React elements
+
+`AdvancedHeroDraft.tsx` drew the pinned artwork with `dangerouslySetInnerHTML`, which broke
+`src/hero/advanced.test.ts > keeps text as React children and stays local`: that test forbids the attribute in
+the composition file, and it was right to. The assertion was left exactly as it was; the drawing changed.
+
+`scripts/build_emoji_glyphs.py` now parses each pinned SVG into an element tree (camelCase props, `style` as an
+object) and emits `emoji-glyphs.generated.ts` with `EmojiGlyph = { viewBox, root }`. `src/hero/emoji-glyph-element.ts`
+turns a glyph into React elements once and memoises it, and the component renders that instead of injecting HTML.
+
+Measured on the Arabic kinetic case, old path against the React-element path, decoded PNG frames, gold pixels
+(R>150, G>110, B<110), 1080x1920 frames:
+
+| frame | old path, set `960ec1c1` | React elements, set `b5e1cce6` |
+| --- | --- | --- |
+| 11 | 467 px, (123,296)-(164,335) | 468 px, (123,296)-(164,335) |
+| 18 | 464 px, (123,296)-(164,335) | 463 px, (123,296)-(164,335) |
+| 30 | 463 px, (123,296)-(164,335) | 465 px, (123,296)-(164,335) |
+
+Tests after the change: `npx vitest run` in `apps/renderer` -> 17 files, 92 tests passed;
+`npx tsc --noEmit` clean. `src/hero/emoji-glyph-element.test.ts` also server-renders a glyph and asserts the
+result is `<svg>` with paths and no escaped markup.
+
 ### 3.2 The caption lane is measured from the drawn plate, not estimated
 
 Nothing compared a meaningful diagram against the authoritative caption boxes, so the Arabic stack plan put a
