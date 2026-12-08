@@ -54,3 +54,33 @@ Two limits of this measurement, stated so the number is not read for more than i
 The floor is not the open question: the films are shorter than their own script, so this is a
 section 11 duration problem (duration and reveal schedule derived from the caption), not a gate
 setting. Nothing has been wired into the gate.
+
+## Two lines of section 11 work, reconciled
+
+The round-40 work and the branch it was built on forked at `ca00e6d`, and each side finished
+section 11 on its own. The merge `b34a83e` joins them. The comparison, so nobody has to redo it:
+
+| branch commit | its patch on this line | verdict |
+| --- | --- | --- |
+| `278dfe0` builder: do not print a frame count the reading schedule decides | `432753c` | identical patch (`git patch-id` `0abc748aeae7`) |
+| `7548f06` section 11: the film's duration and caption reveals derived from the text | `93b9fda` | identical patch (`bf70f8cfc208`) |
+| `bfa6729` reading time: one small extract per film instead of 11 MB of frames | `456e2f6` | identical patch (`225ca7b07f8a`) |
+| `2d264c5` docs: the twelve measure reports behind the reading-time numbers | - | empty commit, no diff; the reports themselves arrived in `bfa6729` |
+
+So there is one implementation, not two: the branch's three content commits were already on this
+line under different hashes, and its fourth carries no content. Nothing had to be chosen between.
+
+The extract files are a different matter, and there both sets stand:
+
+- `reading-time-reports/{language}-{set}.json`, twelve files, one per film of the two earlier content
+  sets. 182 frames each, one caption, and each records the command that produced it.
+- `reading-time-reports/round40-{set}-{language}.json`, eighteen files, three content sets including
+  the heat pump. 529 to 1011 frames, three captions each, length from the reading schedule.
+
+They measure different films: the first twelve are the fixed-length films the diagnostic above is
+about, the second eighteen are the schedule-length films section 11 now produces. Neither replaces
+the other, so both stay.
+
+One defect in the eighteen, recorded rather than fixed here: their `command` field is empty, so the
+number in each cannot be re-run from the file alone. The twelve carry theirs. Backfilling the
+eighteen is outstanding work.
