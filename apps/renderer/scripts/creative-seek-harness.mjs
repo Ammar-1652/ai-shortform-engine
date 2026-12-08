@@ -203,7 +203,21 @@ export async function openSeekPage({
       // Obstacles: everything the layout marks as drawn scene - a block face, a leader, a glyph, a
       // node label. A caption that lands on one is a defect whether or not it stays inside its
       // declared region, which is what the region check alone could not see.
+      // An element that is not drawn is neither an obstacle nor part of the scene: opacity, visibility
+      // and display all decide that, and they can be set on an ancestor. Measuring the DOM instead
+      // of the frame is how a bare title frame reported a box 1558 px down the page.
+      const isDrawn = (element) => {
+        if (element.getClientRects().length === 0) return false;
+        for (let node = element; node && node !== document.body; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === "none") return false;
+          if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+          if (Number.parseFloat(style.opacity) < 0.01) return false;
+        }
+        return true;
+      };
       const obstacles = Array.from(document.querySelectorAll("[data-obstacle]"))
+        .filter(isDrawn)
         .map((element) => {
           const rect = element.getBoundingClientRect();
           return {
@@ -218,7 +232,7 @@ export async function openSeekPage({
         .filter((entry) => entry.right > entry.left && entry.bottom > entry.top);
       // Labels are obstacles too, and they are subjects of their own: a label that lands on a block
       // face, a leader, the spine or another label is the same defect a caption on the artwork is.
-      const labels = Array.from(document.querySelectorAll("[data-label]")).map((element) => {
+      const labels = Array.from(document.querySelectorAll("[data-label]")).filter(isDrawn).map((element) => {
         const rect = element.getBoundingClientRect();
         return {
           id: element.getAttribute("data-label") || "",
@@ -301,6 +315,10 @@ export async function openSeekPage({
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
+        union_bottom_id: [...sceneObstacles, ...labels].reduce(
+          (lowest, entry) => (entry.bottom > lowest.bottom ? { bottom: entry.bottom, id: entry.id } : lowest),
+          { bottom: Number.NEGATIVE_INFINITY, id: "" },
+        ),
         diagnostic_root: Boolean(root),
       };
       if (!root) {

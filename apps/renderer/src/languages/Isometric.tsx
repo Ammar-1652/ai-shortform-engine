@@ -149,7 +149,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   // stretch across the picture to reach a label and no block runs into the caption.
   const SAFE = 72;
   const BAND_TOP = 240;
-  const BAND_BOTTOM = 1416;
+  // The band ends where the caption's words begin, which is lower than the region reserved for it:
+  // the drawing was fitted to a box that stopped short and left a strip nobody uses.
+  const BAND_BOTTOM = 1560;
   const bandW = 1080 - 2 * SAFE;
   const bandH = BAND_BOTTOM - BAND_TOP;
   // The composition is the blocks *and* their labels: the labels hang off the right of the chain,

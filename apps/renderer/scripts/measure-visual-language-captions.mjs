@@ -57,6 +57,7 @@ for (const [propsPath, outPath] of pairs) {
         labels: state.label_collisions ?? [],
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
+        union_bottom_id: state.union_bottom_id ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
       });
     }
@@ -68,10 +69,19 @@ for (const [propsPath, outPath] of pairs) {
   // Containment is not fill: a drawing can sit at 60% of its band with zero violations, which the
   // gate could not tell from a frame that uses the space. The floor is 85% of the band between the
   // top margin and the caption's declared region.
-  const bandBottom = (inputProps.captionRegions ?? []).reduce(
-    (top, region) => Math.min(top, region.top),
-    composition.height,
-  );
+  // The band ends where the caption text actually begins, not where its declared region begins: a
+  // region can start well above the words, and then a card that sits above the words reads as an
+  // overflow. The drawn text is the thing the artwork must clear.
+  const drawnCaptionTop = measured.reduce((top, entry) => {
+    for (const caption of entry.captions) {
+      const captionTop = caption.text_rect?.top;
+      if (Number.isFinite(captionTop)) top = Math.min(top, captionTop);
+    }
+    return top;
+  }, Number.POSITIVE_INFINITY);
+  const bandBottom = Number.isFinite(drawnCaptionTop)
+    ? Math.round(drawnCaptionTop)
+    : (inputProps.captionRegions ?? []).reduce((top, region) => Math.min(top, region.top), composition.height);
   const bandTop = Math.round(composition.height * 0.1);
   const bandHeight = Math.max(1, bandBottom - bandTop);
   // Measured on the composed frame, not on the first one: the scene builds in over the film, so the
@@ -107,7 +117,7 @@ for (const [propsPath, outPath] of pairs) {
   const unionOverflow = measured.reduce((worst, entry) => {
     if (!entry.union) return worst;
     const over = Math.max(0, Math.round(bandTop - entry.union.top), Math.round(entry.union.bottom - bandBottom));
-    return over > worst.over ? { over, frame: entry.frame, top: Math.round(entry.union.top), bottom: Math.round(entry.union.bottom) } : worst;
+    return over > worst.over ? { over, frame: entry.frame, top: Math.round(entry.union.top), bottom: Math.round(entry.union.bottom), bottom_id: entry.union_bottom_id?.id ?? "" } : worst;
   }, { over: 0, frame: -1, top: 0, bottom: 0 });
   if (sceneIsArtwork && unionOverflow.over > 0) {
     violations.push({ frame: unionOverflow.frame, id: "union", kind: "union_overflow", detail: `the drawn scene runs ${unionOverflow.over} px outside the band (top ${unionOverflow.top}, bottom ${unionOverflow.bottom}, band ${bandTop}-${bandBottom})` });
