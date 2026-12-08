@@ -2000,3 +2000,28 @@ Evidence at 09:45 EET: `pytest tests/test_direction.py -q` → 19 passed (18 exi
 swiss graphic, refuses a whiteboard component on a swiss declaration, and refuses a 30-frame interval);
 `pytest tests/test_creative_motion_engine.py tests/test_editorial_knowledge.py tests/test_motion_interval_frames.py -q`
 → 50 passed; `pytest tests/test_advanced_hero.py -q` → 52 passed in 62 s.
+
+### 10.5 A real direction for swiss-motion, and the next wall behind it
+
+Against the surviving Arabic stack (`/tmp/cf-ar`, source-1, candidate `2dc59662-d04d-53d3-9c74-ff336a87d282`) a new
+direction was saved at 09:47 EET: `direction-visual-language-swiss`, digest `e4f248104a1a`, catalog fingerprint
+`2d80a4ad9637`, with `motion-visual-language-swiss-v1` as option-b's treatment (graphic `visual-language-swiss-1`,
+840x400 at x 72 y 900, interval 0-1.2 s, `beat_frames` 6, display text the option's own Arabic sentence). The direction
+replaced the option's kinetic-typography graphic rather than sitting beside it, because two graphics in the same option
+would overlap.
+
+Two facts that came out of doing it rather than reading it:
+
+- The candidate's clip is 1.2 s (its caption time map is a single 0-1200000 segment), which is 36 frames at 30 fps. The
+  schema's rule (one beat plus the 30-frame tail) fits only at the minimum `beat_frames` of 6. The swiss composition needs
+  `max(150, beat_frames x (nodes + statements) + 30)` frames, which is 294 for the eleven-statement demo scene, so this
+  candidate cannot play the treatment end to end. It is schema-valid and honestly too short; a longer candidate is
+  needed for a real swiss film.
+- `clipforge hero advanced plan source-1 <candidate>` then refused the persisted plan as stale
+  (`motion graphic geometry evidence is stale`, the kinetic graphic's geometry was computed against the old catalog), and
+  re-planning produced `d04c6933-5320-4e39-8505-a813fcc6c715` with no blocker.
+
+The render that would issue the receipt then stopped at the renderer's own production whitelist:
+`render-advanced-hero.mjs:271` throws `unsupported production motion graphic visual_language` (run
+`1afcd9ad-bb1c-4eda-b560-b1a8717b9452`). The schema admits the template, the renderer component exists, and the advanced
+render script does not list it yet. That whitelist is the next unit, and the receipt stays out of reach until it is done.
