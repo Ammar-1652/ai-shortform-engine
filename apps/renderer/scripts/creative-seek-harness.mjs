@@ -195,6 +195,10 @@ export async function openSeekPage({
         );
         return {
           id,
+          // Which sentence is painted, not only where the box is. A reading-time check needs the
+          // text itself, and four of the six languages paint all their sentences through one
+          // caption element, so the box alone cannot say which sentence a frame is showing.
+          text: (element.innerText ?? element.textContent ?? "").trim(),
           text_rect: { left: text.left, top: text.top, width: text.width, height: text.height },
           ink_rect: inkLines.length > 0
             ? { left: ink.left, top: ink.top, right: ink.right, bottom: ink.bottom, width: ink.right - ink.left, height: ink.bottom - ink.top }
