@@ -145,8 +145,8 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // The band is tall and narrow, so the chain has to be too: a flat diagonal makes width bind and
   // leaves the frame half empty. The step across still exceeds the step down by more than a block,
   // so the stations stay separated.
-  const STEP_X = 5.4;
-  const STEP_Y = 3.4;
+  const STEP_X = 6.2;
+  const STEP_Y = 4.4;
   const blocks: Block[] = scene.nodes.map((node, index) => ({
     x: index * STEP_X,
     y: index * STEP_Y,
@@ -179,7 +179,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
     context.font = `34px ${fontFor("iso-infographic", text)}`;
     return context.measureText(text).width;
   };
-  const LABEL_ALLOWANCE = LEAD_GAP + Math.max(...blocks.map((block) => labelWidth(block.label))) + 16;
+  // A fact plate sits on its node's own annotation line, between the block and its label, so the band
+  // reserves the plate's width as well as the label's. The gap after the plate is measured from the
+  // label's own text: a glyph with no boundary beside running text reads as part of the text.
+  const FACT_PLATE = 185;
+  const PLATE_GAP = 26;
+  const PLATE_ALLOWANCE = FACT_PLATE + PLATE_GAP;
+  const LABEL_ALLOWANCE =
+    LEAD_GAP + PLATE_ALLOWANCE + Math.max(...blocks.map((block) => labelWidth(block.label))) + 16;
   // A label wraps inside the frame instead of running past it: the type is drawn at 34 px and does
   // not scale with the drawing, so a long label left the frame at the right edge while the blocks
   // shrank to fit (iso-infographic, spacing set: "التذكر ... مقابل 36.7% مع الح" clipped mid-word).
@@ -243,7 +250,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
     const blockExtent = extentAt(k);
     // Labels sit above their block's corner, so the fit has to reserve that height too or the
     // topmost label rides over the headline.
-    const extent = { ...blockExtent, maxX: blockExtent.maxX + LABEL_ALLOWANCE, minY: blockExtent.minY - 70 };
+    // A margin at the foot as well as the top: the fit reserved 70 px above for the label band but
+    // nothing below, so the last block's face settled 9 px past the band's bottom edge.
+    const extent = {
+      ...blockExtent,
+      maxX: blockExtent.maxX + LABEL_ALLOWANCE,
+      minY: blockExtent.minY - 70,
+      maxY: blockExtent.maxY + 16,
+    };
     const width = extent.maxX - extent.minX;
     const height = extent.maxY - extent.minY;
     return { extent, width, height };
@@ -251,10 +265,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   const natural = fitFor(scale);
   // Scale up until a real edge is touched: the side margins or the band between the title and the
   // caption. The base scale used to be a ceiling, which left the drawing small in a large field.
-  const fittedScale = scale * Math.min((bandW * 0.995) / Math.max(1, natural.width), (bandH * 0.995) / Math.max(1, natural.height));
+  // The band is fitted 20 px short of its foot: the margin above is reserved for the label band, and
+  // without the same at the bottom the last block's face settled 2 px past the band's edge on the
+  // stroke alone.
+  const bandFitH = bandH - 20;
+  const fittedScale = scale * Math.min((bandW * 0.995) / Math.max(1, natural.width), (bandFitH * 0.995) / Math.max(1, natural.height));
   const fitExtent = fitFor(fittedScale);
   const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
-  const fitShiftY = BAND_TOP + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
+  const fitShiftY = BAND_TOP + Math.max(0, (bandFitH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
   // Each label hangs off its own block's right corner at a constant offset, so every leader is the
   // same short length and the label column follows the spine's diagonal instead of standing off it.
@@ -268,16 +286,18 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // A taller label ladder above the tallest block: 96 px put the lowest labels on the block
   // faces, and 54 px between levels was tighter than the label's own line box.
   const labelBand = topOfRow - 190;
-  // A fact that cannot be read on a block face is drawn on a plate of its own instead. The measured
-  // reason: the two values on a comparison differ by 0.106 of its span, which displaces the dividers
-  // 19.6 px on a 185 px frame and 10.6 px on a 100 px block face, so the comparison is not readable
-  // at the size a face can offer here. The plate is 185 px, the frame the other languages use.
-  const FACT_PLATE = 185;
+  // A fact cannot be read on a block face at this size: the two values on a comparison differ by
+  // 0.106 of its span, which displaces the dividers 19.6 px on a 185 px frame and 10.6 px on a 100 px
+  // block face. So the cube is the station marker and the fact is drawn on the node's own annotation
+  // line, at the width the other languages draw that fact at.
   const plates: {
     label: string;
     left: number;
     top: number;
     size: number;
+    height: number;
+    viewBox: string;
+    preserveAspectRatio: string;
     ink: string;
     primitives: ReturnType<typeof drawingFor>;
     opacity: number;
@@ -402,34 +422,38 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
           // label set from the face midpoint lands back on the block.
           const rightFace = p(block.x + block.size, block.y, h);
           const labelY = rightFace.y - 14;
-          const labelX = rightFace.x + LEAD_GAP;
+          // The plate goes on the side with room: beside the label when the frame leaves the label its
+          // 200 px, and on the block's other side when it does not. Either way the reader sees the
+          // block, then its fact, then the label that names it.
+          const roomOnRight = FRAME_WIDTH - FRAME_MARGIN - (rightFace.x + LEAD_GAP + PLATE_ALLOWANCE);
+          const plateOnRight = roomOnRight >= 200;
           const leaderFrom = rightFace.y;
           const leaderTo = labelY - 6;
           const leaderX = rightFace.x;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
-          // A comparison is not readable on a face this size, so it gets a plate of its own at the
-          // 185 px the other languages draw it at: in the free space under its own block, with a
-          // short leader from the block's foot, so no line crosses another block.
-          const plateLeft = Math.max(
-            FRAME_MARGIN,
-            Math.min(foot.x - FACT_PLATE - 48, FRAME_WIDTH - FRAME_MARGIN - FACT_PLATE),
-          );
-          const plateTop = Math.min(foot.y + 40, BAND_BOTTOM - FACT_PLATE - 16);
+          // A comparison needs 185 px of width and only of width: its two bars are 14 px tall, so its
+          // box is 185 x 44 with the drawing cropped to the bars instead of padded into a square the
+          // fact does not use. Every other fact is square and smaller, so the cube stays the loudest
+          // object on the sheet.
+          const plateWidth = block.object === "comparison" ? FACT_PLATE : Math.round(FACT_PLATE * 0.6);
+          const plateHeight = block.object === "comparison" ? 44 : Math.round(FACT_PLATE * 0.6);
+          const plateBox = block.object === "comparison" ? "0 14 100 72" : "0 0 100 100";
+          // The label starts one measured gap after its own fact, not after the widest fact in the
+          // scene: a constant allowance left the short facts 100 px away from the words that name them.
+          const labelX = plateOnRight ? rightFace.x + LEAD_GAP + plateWidth + PLATE_GAP : rightFace.x + LEAD_GAP;
+          // On the mirrored side the plate clears the block's whole silhouette, not just its right
+          // corner: measured from the leftmost corner the block projects to, or the plate lands on the
+          // cube it annotates.
+          const silhouetteLeft = Math.min(...top.map((point) => point.x), ...left.map((point) => point.x));
+          const plateLeft = plateOnRight
+            ? Math.max(FRAME_MARGIN, Math.min(rightFace.x + LEAD_GAP, FRAME_WIDTH - FRAME_MARGIN - plateWidth))
+            : Math.max(FRAME_MARGIN, silhouetteLeft - LEAD_GAP - plateWidth);
+          const plateTop = labelY - plateHeight / 2 - 4;
           return (
             <g key={`block-${index}`}>
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(right)} fill={rightColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />
-              {/* Leader and label sit above the block, in ink. */}
-              <line
-                data-obstacle={`leader-${block.label}`}
-                x1={leaderX}
-                y1={leaderFrom}
-                x2={labelX - 10}
-                y2={leaderTo}
-                stroke={t.ink}
-                strokeWidth={t.stroke.rule}
-              />
               {/* The station number sits on the block's own visible left face, at that face's own
                   centre and at a size the face can hold: a readable index rather than a smudge at the
                   leader's head, and never a digit cut by the face's edge. */}
@@ -479,7 +503,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                 direction={rtl ? "rtl" : "ltr"}
               >
                 {(() => {
-                  const lines = wrapLabel(block.label, rtl ? labelX - FRAME_MARGIN : FRAME_WIDTH - FRAME_MARGIN - labelX);
+                  const labelSpace = FRAME_WIDTH - FRAME_MARGIN - labelX;
+                  if (labelSpace < 200) {
+                    throw new Error(
+                      `iso: the label column has ${labelSpace.toFixed(0)} px for "${block.label.slice(0, 24)}" ` +
+                        `(needs 200) - the plate and the label do not both fit beside this block`,
+                    );
+                  }
+                  const lines = wrapLabel(block.label, labelSpace);
                   return lines.map((line, lineIndex) => (
                     <tspan key={`line-${lineIndex}`} x={labelX} dy={lineIndex === 0 ? 0 : 40}>
                       {line}
@@ -487,14 +518,25 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                   ));
                 })()}
               </text>
-              {block.object === "comparison" ? (
+              {block.object ? (
                 <g>
+                  {/* The tick sits at the block end of the leader, so the eye reads block, fact, label. */}
                   <line
-                    data-obstacle={`plate-leader-${block.label}`}
-                    x1={foot.x}
-                    y1={foot.y}
-                    x2={plateLeft + FACT_PLATE}
-                    y2={plateTop + 24}
+                    data-obstacle={`leader-${block.label}`}
+                    x1={plateOnRight ? rightFace.x : silhouetteLeft}
+                    y1={rightFace.y}
+                    x2={plateOnRight ? plateLeft : plateLeft + plateWidth}
+                    y2={plateTop + plateHeight / 2}
+                    stroke={t.quiet}
+                    strokeWidth={t.stroke.hair}
+                    opacity={draw}
+                  />
+                  <line
+                    data-obstacle={`tick-${block.label}`}
+                    x1={plateOnRight ? rightFace.x : silhouetteLeft}
+                    y1={rightFace.y - 6}
+                    x2={plateOnRight ? rightFace.x : silhouetteLeft}
+                    y2={rightFace.y + 6}
                     stroke={t.ink}
                     strokeWidth={t.stroke.rule}
                     opacity={draw}
@@ -503,7 +545,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     label: block.label,
                     left: plateLeft,
                     top: plateTop,
-                    size: FACT_PLATE,
+                    size: plateWidth,
+                    height: plateHeight,
+                    viewBox: plateBox,
+                    preserveAspectRatio: block.object === "comparison" ? "none" : "xMidYMid meet",
                     ink: mix(block.hue, "#231A2C", 0.78),
                     primitives: drawingFor(block.object, factFor(block).fraction, factFor(block).count, factFor(block).fraction2),
                     opacity: draw,
@@ -521,69 +566,21 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
         <div
           key={`plate-${plate.label}`}
           data-obstacle={`plate-${plate.label}`}
-          style={{ position: "absolute", left: plate.left, top: plate.top, width: plate.size, height: plate.size, opacity: plate.opacity }}
+          style={{ position: "absolute", left: plate.left, top: plate.top, width: plate.size, height: plate.height, opacity: plate.opacity }}
         >
-          <svg width={plate.size} height={plate.size} style={{ position: "absolute", left: 0, top: 0 }}>
-            <rect
-              x={0.5}
-              y={0.5}
-              width={plate.size - 1}
-              height={plate.size - 1}
-              rx={10}
-              fill="#FFFFFF"
-              stroke={t.ink}
-              strokeWidth={t.stroke.hair}
-            />
-          </svg>
           <Primitives
             primitives={plate.primitives}
             left={0}
             top={0}
             size={plate.size}
+            height={plate.height}
+            viewBox={plate.viewBox}
+            preserveAspectRatio={plate.preserveAspectRatio}
             ink={plate.ink}
             strokeWidth={4}
           />
         </div>
       ))}
-
-      {/* Each block carries the object it stands for, lying on its top face in the same 30 degree
-          plane, so the block itself says what it is and the number is only a caption. */}
-      {sorted.map((block, index) => {
-        const draw = progress(frame, 6 + index * 8, 18);
-        if (draw < 0.98) return null;
-        const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
-        const cx = centre.x + fitShift + point.x;
-        const cy = centre.y + fitShiftY + point.y + camera;
-        const side = block.size * fittedScale * 0.92;
-        // A comparison is not readable at the size a block face offers here, so it is drawn on its
-        // own plate under the label instead of on the face.
-        if (block.object === "comparison") return null;
-        const fact = factFor(block);
-        return (
-          <div
-            key={`glyph-${index}`}
-            data-obstacle={`glyph-${block.label}`}
-            style={{
-              position: "absolute",
-              left: cx - side / 2,
-              top: cy - side / 2,
-              width: side,
-              height: side,
-              transform: "matrix(0.866, 0.5, -0.866, 0.5, 0, 0)",
-              opacity: draw,
-            }}
-          >
-            <Primitives
-              primitives={drawingFor(block.object, fact.fraction, fact.count, fact.fraction2)}
-              left={0}
-              top={0}
-              size={side}
-              ink={mix(block.hue, "#231A2C", 0.78)}
-              strokeWidth={4}
-            />
-          </div>
-        );
-      })}
 
       {/* Headline: the story line, drawn last. */}
       {(() => {

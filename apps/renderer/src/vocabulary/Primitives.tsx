@@ -14,6 +14,11 @@ export type PrimitivesProps = {
   left: number;
   top: number;
   size: number;
+  /** Height, when the fact's own aspect is not square. Defaults to `size`. */
+  height?: number;
+  /** The part of the 0..100 box that holds the drawing, when the box's own padding is not wanted. */
+  viewBox?: string;
+  preserveAspectRatio?: string;
   ink: string;
   accent?: string;
   label?: string;
@@ -28,6 +33,9 @@ export function Primitives({
   left,
   top,
   size,
+  height,
+  viewBox,
+  preserveAspectRatio,
   ink,
   accent,
   label,
@@ -41,8 +49,9 @@ export function Primitives({
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 100 100"
+      height={height ?? size}
+      viewBox={viewBox ?? "0 0 100 100"}
+      preserveAspectRatio={preserveAspectRatio ?? "xMidYMid meet"}
       style={{ position: "absolute", left, top, opacity, overflow: "visible" }}
     >
       <g stroke={ink} strokeWidth={strokeWidth / scale} fill="none" strokeLinecap="round" strokeLinejoin="round">
