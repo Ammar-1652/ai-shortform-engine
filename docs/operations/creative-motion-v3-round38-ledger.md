@@ -2025,3 +2025,37 @@ The render that would issue the receipt then stopped at the renderer's own produ
 `render-advanced-hero.mjs:271` throws `unsupported production motion graphic visual_language` (run
 `1afcd9ad-bb1c-4eda-b560-b1a8717b9452`). The schema admits the template, the renderer component exists, and the advanced
 render script does not list it yet. That whitelist is the next unit, and the receipt stays out of reach until it is done.
+
+### 10.6 The advanced hero path cannot carry a visual language, and why that is the honest end of this route
+
+Two renderer whitelists had to admit the template before the pipeline could even reach the treatment:
+`render-advanced-hero.mjs` (its `motionGraphicTemplates` set plus a language-to-component map, because the component
+depends on the declared language) and `AdvancedHeroDraft.tsx` (its own template check). With both patched, the render on
+the Arabic stack got past validation and failed inside the component tree instead:
+
+- run `af834e37-db0f-4e78-8dcd-2925d1810390`: `unsupported production motion graphic visual_language` thrown from
+  `AdvancedHeroDraft` (that was the second whitelist, now patched);
+- run `2c7aa522-628a-4aea-b37a-3c595639b3fe`: `creative motion asset must be a staged local filename` thrown from
+  `CreativeMotionGraphic`.
+
+The second error is the real answer, not a missing patch. `AdvancedHeroDraft` renders every motion graphic through
+`CreativeMotionGraphic`, whose contract is a boxed illustration inside the declared `x/y/width/height` rectangle, with a
+staged asset for the templates that reveal media. A visual language is not that: `VisualLanguageComposition` paints the
+whole 1080x1920 frame, and the declared box for this direction is 840x400. Rendering it inside the box would need a
+uniform scale of 0.21 to fit 1920 px of composition into 400 px of height, which is unreadable, and rendering it
+full-frame would cover the caption lane the advanced path reserves (its own limit puts graphic bottoms at 1320) and
+contradict the box the direction declares.
+
+So the advanced hero render path's treatment model, a boxed illustration beside captions, cannot express a visual
+language film, and forcing it would either lie about the painted region or cover the captions. The receipt the brief asks
+for cannot be produced through this path without a design decision:
+
+1. Give the visual languages their own render path with their own authorization record, which is what the six delivered
+   films already are; that path would need a receipt type that binds a film rather than a boxed event, and its
+   authorization would have to cover a full-frame treatment.
+2. Or design a boxed variant of each language for the advanced path, sized to live above the caption lane. That is a
+   design task, not a wiring task, and each variant would be a new template with its own geometry rules.
+
+Neither is mine to choose. What is committed is the honest half: the schema admits the template with its component,
+purpose and interval rules (10.4), a real direction exists against a real candidate (10.5), and the render path refuses
+the treatment for a stated structural reason rather than silently shrinking it.

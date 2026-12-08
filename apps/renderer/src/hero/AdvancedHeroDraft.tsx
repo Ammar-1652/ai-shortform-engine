@@ -1073,7 +1073,8 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           graphic.template !== "travel_postcard" &&
           graphic.template !== "business_identity" &&
           graphic.template !== "business_spotlight" &&
-          graphic.template !== "quran_challenge"
+          graphic.template !== "quran_challenge" &&
+          graphic.template !== "visual_language"
         ) {
           throw new Error(`unsupported production motion graphic ${String(graphic.template)}`);
         }
