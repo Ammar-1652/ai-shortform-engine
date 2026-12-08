@@ -153,7 +153,10 @@ export function Pictogram({ scene, beatFrames = 20 }: PictogramProps) {
               position: "absolute",
               left: 96,
               right: 96,
-              top: 1360 + 150,
+              // Below the whole paragraph, not at a fixed offset: a fixed top put the rule between
+              // the second and third lines of a longer caption and read as a strikethrough. Anchored
+              // to the safe bottom it clears the longest caption the layout admits.
+              bottom: 96,
               opacity: reveal,
             }}
           >

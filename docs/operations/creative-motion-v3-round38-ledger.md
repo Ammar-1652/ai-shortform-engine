@@ -2319,3 +2319,16 @@ the layout: the blueprint region's top had been moved to 1570 while its height w
 `FRAME_H - SAFE - 1640`, so the band ended 70 px short of where it claimed to end. The height is now
 derived from the region's own top, the test passes, and the fixture stays in place so the next
 content set cannot be longer than what is covered without failing here first.
+
+## 10.19 Pictogram: the closing rule sat inside the paragraph
+
+The gold rule under the pictogram's caption was pinned at a fixed top, 150 px below the caption's
+top. With a three-line caption that put it between the second and third lines, where it read as a
+strikethrough. The rule is now anchored to the safe bottom, so it sits below the whole paragraph
+with clearance: at frame 175 of the spacing film the paragraph ends at y 1585 and the rule draws at
+y 1810, and with the five-line stress caption the paragraph ends at 1707, still clear. Both films
+re-rendered and re-issued: GPS pictogram `0a7099ce` (sha `73cf0685c17b`), spacing pictogram
+`c3b3c95c` (sha `0a7b7e6aa28f`).
+
+Also added: `scripts/issue_visual_language_receipt.py`, which re-issues one film's receipt with its
+caption report attached, so a re-render does not need a bespoke script each time.
