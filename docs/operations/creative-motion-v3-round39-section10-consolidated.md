@@ -130,3 +130,36 @@ receipts; they are not proved to be good editorial choices for any particular su
 The contact sheets in `docs/operations/assets/round39/` are generated artefacts and are not
 tracked in git: `.gitignore` excludes `*.jpg`, so the sheets exist on disk for review and the
 commit history holds the films, the receipts and the defects they fix, not the sheets.
+
+## 10.10 Reconciliation of the delivered archive: one film and one document were packaged from different times
+
+The owner's independent review of `ClipForge-Round39-Videos.zip` found eleven of twelve MP4 hashes
+matching this document and one mismatch: the archive carried `gps-04-dark-keynote.mp4` at
+`c36a8c6312c2679ee0eff0fa013a5b9aef16590679aea37e6748f17afdc87954`, while the document inside the
+same archive listed `008378073ad027f91573f32e8d1c93b870921f539a66cb7e309db5b8d525926d`.
+
+The canonical artifact is the one in the archive, and the stale copy is the document.
+
+Lineage, from the receipts and the commits rather than from either file:
+
+| film | receipt | direction | sha256 | state |
+| --- | --- | --- | --- | --- |
+| GPS dark-keynote, cards carrying the node's own `value` as the marker | `f69e6ce6` | `direction-film-keynote-final20` | `008378073ad0...` | superseded at 12:16 EET |
+| GPS dark-keynote, marker derived from the laid-out position | `268e77fc` | `direction-film-keynote-final21` | `c36a8c63...` | current, receipt on disk |
+
+Ledger 10.26 records the change: the GPS set's node values run 4, 2, 1, 3, 5, so the footer markers
+read out of sequence, and the marker was moved to the card's position. That fix re-rendered the film
+and re-issued its receipt at 12:16, committed as `7f2498c`; the row in 10.3 was updated at 12:17 in
+`6038b93`. The archive was assembled from a document copy taken at 12:14, three minutes before the row
+was corrected, so the document describes the film it replaced.
+
+What was done about it: this document is reissued from the current head, so 10.3 carries `268e77fc`
+and `c36a8c63...`, and a manifest of the twelve delivered films now exists with their hashes measured
+from the files on disk (`creative-motion-v3-round39-archive-manifest.md` and `.json`). The expected
+hash was not changed to match a packaged file; the film in the archive was already the correct one and
+the document was the artifact that had to move.
+
+The manifest is deliberately careful about what a Round 39 receipt proves. Its authorization column
+records the frame count, width and height that the receipt bound, and says so. It does not claim that
+the authorization caused those bytes. That gap is the first finding in Round 40 section 7 and is being
+closed there, not papered over here.
