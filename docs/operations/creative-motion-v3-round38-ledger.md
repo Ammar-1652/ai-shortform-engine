@@ -2982,3 +2982,14 @@ the leader. Verified on the spacing frame at 18:16: 01 to 05 in order, each legi
 Still open: the chain fills only the middle quarter of the frame and must grow into the band between
 title and caption (steeper spine or shorter step rather than a smaller chain), the right label column,
 and the spacing caption completeness in whiteboard and iso.
+
+## 11.20 - iso chain fills the frame's height band
+
+The chain ran as a single row, so the fit shrank it to fit the width and it occupied the middle quarter
+of a 1080x1920 frame. The spine now steps in y as well as x (STEP_X 2.0, STEP_Y 1.15), so the chain
+descends as it advances and its bounding box uses the band between the title and the caption, with the
+scale still giving way to the 72 px side margin. Verified on the spacing frame at 18:19: blocks run from
+just under the title to just above the caption, station numbers legible on the faces, nothing clipped.
+
+Still open: the label column (labels stack at the top and their leaders converge) and the spacing
+caption completeness in whiteboard and iso.

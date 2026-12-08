@@ -86,9 +86,13 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   const heightFor = (node: SceneNode): number =>
     sharedMetric && node.quantity ? 0.5 + Math.min(3, (node.quantity.value / metricMax) * 3) * 0.55 : 0.9;
 
+  // A steeper spine than a single row: the chain descends as it advances, so the picture uses the
+  // height of the frame instead of a thin band across its middle.
+  const STEP_X = 2.0;
+  const STEP_Y = 1.15;
   const blocks: Block[] = scene.nodes.map((node, index) => ({
-    x: index * 2.4,
-    y: 0,
+    x: index * STEP_X,
+    y: index * STEP_Y,
     size: 1.6,
     height: heightFor(node),
     hue: RAMP[index % RAMP.length] ?? "#3F7F5E",
