@@ -350,6 +350,12 @@ export async function openSeekPage({
       // caption, not a label, and only ever an obstacle, so a title that wrapped to two lines and
       // landed on the first row of cards measured clean. Its own ink is a subject here, against
       // every other obstacle and every label.
+      const headlineZones = Array.from(document.querySelectorAll("[data-headline-zone]"))
+        .filter(isDrawn)
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { id: element.getAttribute("data-headline-zone") || "headline", left: Math.round(rect.left), top: Math.round(rect.top), right: Math.round(rect.right), bottom: Math.round(rect.bottom) };
+        });
       const headlineCollisions = [];
       // A clip reveal is how a masthead is drawn in at least one of these languages: the title
       // slides up behind a mask sized to its own box. The painted letters are then the part inside
@@ -517,6 +523,7 @@ export async function openSeekPage({
         label_collisions: labelCollisions,
         headline_collisions: headlineCollisions,
         headline_boxes: headlineSubjects.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
+        headline_zones: headlineZones,
         numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),

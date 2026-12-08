@@ -261,7 +261,21 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
         </div>
       ) : null}
 
-      {/* Headline and the one accent number. */}
+      {/* Headline and the one accent number. The headline sits in a zone of its own: the height is
+          the tallest headline this language can be asked to paint (two lines at 88 px, whose ink
+          runs to y 352 from a top of 120), so the band below it is the same whichever sentence the
+          title carries. The band top is read from this zone, not from the title's ink. */}
+      <div
+        data-headline-zone="headline"
+        style={{
+          position: "absolute",
+          left: 96,
+          right: 96,
+          top: 120,
+          height: 300,
+          pointerEvents: "none",
+        }}
+      />
       <div
         data-headline="headline"
         style={{

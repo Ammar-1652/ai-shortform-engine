@@ -74,6 +74,7 @@ for (const [propsPath, outPath] of pairs) {
         labels: state.label_collisions ?? [],
         headlines: state.headline_collisions ?? [],
         headline_boxes: state.headline_boxes ?? [],
+        headline_zones: state.headline_zones ?? [],
         numerals: state.numerals ?? [],
         label_boxes: state.label_boxes ?? [],
         obstacle_boxes: state.obstacle_boxes ?? [],
@@ -138,7 +139,12 @@ for (const [propsPath, outPath] of pairs) {
     const headlineTop = (entry.headline_boxes ?? []).reduce((top, box) => Math.min(top, box.top), Number.POSITIVE_INFINITY);
     const sceneTop = entry.union ? entry.union.top : Number.POSITIVE_INFINITY;
     const isMasthead = Number.isFinite(headlineBottom) && headlineTop < sceneTop;
-    const top = isMasthead ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
+    // A declared headline zone is the language's own statement of how much room its masthead needs,
+    // so the band starts below the zone and is the same on both stems.
+    const zoneBottom = (entry.headline_zones ?? []).reduce((bottom, zone) => Math.max(bottom, zone.bottom), Number.NEGATIVE_INFINITY);
+    const top = Number.isFinite(zoneBottom)
+      ? Math.round(zoneBottom)
+      : isMasthead ? Math.round(headlineBottom) : Math.round(composition.height * 0.1);
     const bottom = fallbackBandBottom;
     return { frame: entry.frame, top, bottom, height: Math.max(1, bottom - top) };
   });
