@@ -3,9 +3,10 @@
  *
  * usage: node capture-visual-language-settled.mjs MANIFEST_JSON OUT_DIR [BROWSER]
  *
- * MANIFEST is [{ "props": PROPS_JSON, "out": NAME }]. The frame captured is the last one the film
- * paints, which is the settled frame the gate judges fill and void on; the sheet has to show the
- * frame those numbers describe, not a flattering one from the middle of the entrance.
+ * MANIFEST is [{ "props": PROPS_JSON, "out": NAME, "frame"?: FRAME }]. Without a frame the last one
+ * the film paints is captured, which is the settled frame the gate judges fill and void on. A frame
+ * may be named when the picture has to show something the settled frame no longer holds, such as a
+ * caption: each film holds its last second without one, so the settled frame is silent by design.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -42,10 +43,11 @@ for (const item of manifest) {
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
   const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable });
   try {
-    await page.seek(composition.durationInFrames - 1);
+    const frame = Number.isFinite(item.frame) ? Math.min(item.frame, composition.durationInFrames - 1) : composition.durationInFrames - 1;
+    await page.seek(frame);
     const png = await page.capture();
     writeFileSync(path.join(outDir, `${item.out}.png`), png);
-    console.log(`${item.out} ${composition.durationInFrames - 1} ${png.length}`);
+    console.log(`${item.out} ${frame} ${png.length}`);
   } finally {
     await page.close();
   }
