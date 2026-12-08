@@ -25,7 +25,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
 from tests.test_advanced_hero import _register_asset
-from tests.test_hero_service import CountingAligner, _hero
 from tests.test_advanced_hero_chrome import (
     _audio,
     _lavfi,
@@ -33,6 +32,7 @@ from tests.test_advanced_hero_chrome import (
     _persist_clean_direction,
     _persist_generic_speech_review,
 )
+from tests.test_hero_service import CountingAligner, _hero
 
 from clipforge.hero.advanced_backend import RemotionAdvancedRenderBackend
 from clipforge.hero.advanced_service import (
