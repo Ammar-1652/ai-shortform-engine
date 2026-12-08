@@ -107,6 +107,18 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
 
   // Painter sort: depth is x + y + z, far blocks first.
   const sorted = [...blocks].sort((a, b) => a.x + a.y + a.height - (b.x + b.y + b.height));
+  // The label allowance is the widest label in this scene, measured in the font the text is drawn
+  // in, not a constant: a constant either shrinks the whole picture to leave room nothing uses, or
+  // lets a label run past the margin. The column sits as close to the chain as the gate allows.
+  const LEAD_GAP = 36;
+  const labelWidth = (text: string) => {
+    if (typeof document === "undefined") return text.length * 34 * 0.62;
+    const context = document.createElement("canvas").getContext("2d");
+    if (!context) return text.length * 34 * 0.62;
+    context.font = `34px ${fontFor("iso-infographic", text)}`;
+    return context.measureText(text).width;
+  };
+  const LABEL_ALLOWANCE = LEAD_GAP + Math.max(...blocks.map((block) => labelWidth(block.label))) + 16;
 
   const centre = { x: 220, y: 800 };
   // Fit the diagram inside the frame. The grid is laid out from a fixed centre, so a five-station
@@ -140,19 +152,20 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   // The composition is the blocks *and* their labels: the labels hang off the right of the chain,
   // so a fit around the blocks alone centres the wrong shape and leaves the picture sitting left.
   const LABEL_BAND = 200;
-  const LABEL_ALLOWANCE = 470;
   const fitFor = (k: number) => {
     const blockExtent = extentAt(k);
     const extent = { ...blockExtent, maxX: blockExtent.maxX + LABEL_ALLOWANCE };
     const width = extent.maxX - extent.minX;
-    const height = extent.maxY - extent.minY + LABEL_BAND;
+    const height = extent.maxY - extent.minY;
     return { extent, width, height };
   };
   const natural = fitFor(scale);
-  const fittedScale = Math.min(scale, (scale * bandW) / Math.max(1, natural.width), (scale * bandH) / Math.max(1, natural.height));
+  // Scale up until a real edge is touched: the side margins or the band between the title and the
+  // caption. The base scale used to be a ceiling, which left the drawing small in a large field.
+  const fittedScale = scale * Math.min((bandW * 0.98) / Math.max(1, natural.width), (bandH * 0.98) / Math.max(1, natural.height));
   const fitExtent = fitFor(fittedScale);
   const fitShift = SAFE + Math.max(0, (bandW - fitExtent.width) / 2) - fitExtent.extent.minX - centre.x;
-  const fitShiftY = BAND_TOP + LABEL_BAND + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
+  const fitShiftY = BAND_TOP + Math.max(0, (bandH - fitExtent.height) / 2) - fitExtent.extent.minY - centre.y;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
   // Every label hangs in one column clear of the whole chain. Labels beside their own block cannot
   // work here: the chain is packed, so a label to the right of one station sits on the next
@@ -161,7 +174,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
     const corner = project(block.x + block.size, block.y, block.height, fittedScale);
     return Math.max(right, centre.x + fitShift + corner.x);
   }, Number.NEGATIVE_INFINITY);
-  const labelColumnX = chainRight + 64;
+  const labelColumnX = chainRight + LEAD_GAP;
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
     const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);

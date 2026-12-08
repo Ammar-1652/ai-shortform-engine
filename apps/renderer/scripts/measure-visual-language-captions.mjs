@@ -99,6 +99,14 @@ for (const [propsPath, outPath] of pairs) {
       }
       return lowest;
     }, Number.POSITIVE_INFINITY),
+    min_obstacle_clearance_against: measured.reduce((closest, entry) => {
+      for (const caption of entry.captions) {
+        if (caption.obstacle_clearance !== null && caption.obstacle_clearance !== undefined && caption.obstacle_clearance <= closest.clearance) {
+          closest = { clearance: caption.obstacle_clearance, id: caption.obstacle_nearest ?? "", frame: entry.frame };
+        }
+      }
+      return closest;
+    }, { clearance: Number.POSITIVE_INFINITY, id: "", frame: -1 }),
     complete: measured.length === composition.durationInFrames,
     measured,
     violations,

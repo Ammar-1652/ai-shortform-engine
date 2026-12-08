@@ -246,6 +246,7 @@ export async function openSeekPage({
         const right = rect.left + rect.width;
         const bottom = rect.top + rect.height;
         let hit = null;
+        let nearest = "";
         let clearance = Number.POSITIVE_INFINITY;
         for (const obstacle of obstacles) {
           const dx = Math.max(obstacle.left - right, rect.left - obstacle.right, 0);
@@ -254,8 +255,13 @@ export async function openSeekPage({
             hit = { id: obstacle.id, obstacle: { left: obstacle.left, top: obstacle.top, right: obstacle.right, bottom: obstacle.bottom } };
             break;
           }
-          clearance = Math.min(clearance, Math.max(dx, dy));
+          const distance = Math.max(dx, dy);
+          if (distance < clearance) {
+            clearance = distance;
+            nearest = obstacle.id;
+          }
         }
+        caption.obstacle_nearest = nearest;
         caption.obstacle_hit = hit;
         caption.obstacle_clearance = Number.isFinite(clearance) ? Math.round(clearance * 10) / 10 : null;
         caption.obstacles_measured = obstacles.length;
