@@ -33,7 +33,7 @@ CAPTION_REGIONS = {
     "swiss-motion": [_swiss_row(i) for i in range(3)],
     "whiteboard": [{"left": 84, "top": 1544, "width": 912, "height": FRAME_H - SAFE - 1544}],
     "iso-infographic": [{"left": 84, "top": 1440, "width": 912, "height": FRAME_H - SAFE - 1440}],
-    "dark-keynote": [{"left": 96, "top": 900, "width": 888, "height": FRAME_H - SAFE - 900}],
+    "dark-keynote": [{"left": 96, "top": 1440, "width": 888, "height": FRAME_H - SAFE - 1440}],
     "blueprint": [{"left": 124, "top": 1570, "width": 836, "height": FRAME_H - SAFE - 1570}],
     "pictogram-motion": [{"left": 96, "top": 1320, "width": 888, "height": FRAME_H - SAFE - 1320}],
 }

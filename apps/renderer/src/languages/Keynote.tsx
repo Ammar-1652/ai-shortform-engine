@@ -26,24 +26,30 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
 
   const cards = scene.nodes.slice(0, 6);
   const scattered = [
-    { x: 96, y: 380 },
-    { x: 420, y: 300 },
-    { x: 180, y: 700 },
-    { x: 520, y: 640 },
-    { x: 120, y: 1010 },
-    { x: 470, y: 960 },
+    { x: 96, y: 360 },
+    { x: 430, y: 300 },
+    { x: 180, y: 760 },
+    { x: 540, y: 700 },
+    { x: 120, y: 1120 },
+    { x: 480, y: 1060 },
   ];
-  const tidy = [
-    { x: 96, y: 430 },
-    { x: 400, y: 430 },
-    { x: 704, y: 430 },
-    { x: 96, y: 790 },
-    { x: 400, y: 790 },
-    { x: 704, y: 790 },
-  ];
+  // Centred grid: a last row that is short sits in the middle rather than leaving a hole on the right.
+  const CARD_W = 296;
+  const CARD_H = 420;
+  const PER_ROW = 3;
+  const GUTTER = 8;
+  const tidy = cards.map((_, index) => {
+    const row = Math.floor(index / PER_ROW);
+    const inRow = Math.min(PER_ROW, cards.length - row * PER_ROW);
+    const rowWidth = inRow * CARD_W + (inRow - 1) * GUTTER;
+    return {
+      x: (1080 - rowWidth) / 2 + (index % PER_ROW) * (CARD_W + GUTTER),
+      y: 430 + row * (CARD_H + 30),
+    };
+  });
 
   const cursorFrom = { x: 820, y: 1420 };
-  const cursorTo = { x: 330, y: 640 };
+  const cursorTo = { x: 470, y: 760 };
 
   return (
     <AbsoluteFill style={{ backgroundColor: stage }}>
@@ -111,8 +117,8 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: x,
               top: y,
-              width: 296,
-              height: 250,
+              width: CARD_W,
+              height: CARD_H,
               borderRadius: t.radius,
               backgroundColor: surface,
               border: `1px solid rgba(255,255,255,${0.08})`,
@@ -144,19 +150,71 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
                 {`${node.id}.app`}
               </div>
             </div>
-            <div style={{ padding: 16 }}>
+            <div
+              style={{
+                height: CARD_H - 34,
+                boxSizing: "border-box",
+                display: "flex",
+                flexDirection: "column",
+                padding: 18,
+              }}
+            >
               <div
                 style={{
                   fontFamily: fontFor("dark-keynote", node.label),
                   fontSize: 30,
                   lineHeight: 1.2,
                   color: t.ink,
+                  direction: /[\u0600-\u06FF]/.test(node.label) ? "rtl" : "ltr",
                 }}
               >
                 {node.label}
               </div>
-              <div style={{ marginTop: 14, height: 6, width: "62%", backgroundColor: "rgba(255,255,255,0.10)" }} />
-              <div style={{ marginTop: 8, height: 6, width: "42%", backgroundColor: "rgba(255,255,255,0.07)" }} />
+              {node.note ? (
+                <div
+                  style={{
+                    marginTop: 10,
+                    fontFamily: t.fontLatin,
+                    fontSize: 15,
+                    lineHeight: 1.35,
+                    color: t.quiet,
+                  }}
+                >
+                  {node.note}
+                </div>
+              ) : null}
+              <div style={{ flex: 1 }} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 12,
+                  borderTop: "1px solid rgba(255,255,255,0.08)",
+                  paddingTop: 14,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: t.fontLatin,
+                    fontSize: 46,
+                    lineHeight: 1,
+                    color: isSubject ? accent : t.ink,
+                  }}
+                >
+                  {node.value ?? ""}
+                </div>
+                <div
+                  style={{
+                    fontFamily: t.fontLatin,
+                    fontSize: 12,
+                    letterSpacing: "0.14em",
+                    textTransform: "uppercase",
+                    color: t.quiet,
+                  }}
+                >
+                  {node.role}
+                </div>
+              </div>
             </div>
           </div>
         );
@@ -207,7 +265,7 @@ export function Keynote({ scene, clickFrame = 60 }: KeynoteProps) {
               position: "absolute",
               left: 96,
               right: 96,
-              bottom: 640,
+              bottom: 200,
               opacity: reveal,
               fontFamily: fontFor("dark-keynote", line),
               fontSize: 40,

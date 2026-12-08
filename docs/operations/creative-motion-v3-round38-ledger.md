@@ -2356,3 +2356,19 @@ both content sets, and `tests/test_visual_language_caption_fit.py` passes on the
 
 The region change does not move a pixel: the layouts do not read `captionRegions`, only the
 measurement harness does, and both films hash identically before and after it.
+
+## 10.22 Dark keynote: empty card bodies, a hole in the last row, and the caption floating mid-frame
+
+The windows drew a title bar, a label and two 6 px placeholder bars inside a 250 px card, so the
+lower half of every card was empty, and the caption sat at 640 px from the bottom with 568 px of
+black stage under it. With five nodes the second row also left its third cell empty.
+
+The cards now carry the scene's own data: the label, its `note` line, and a footer rule with the
+node's `value` and `role`. They are 420 px tall, the grid is centred on the frame so a short last
+row sits in the middle, and the caption is anchored at 200 px from the bottom inside a region
+declared 1440..1848 with its height derived from its own top. Both films re-rendered and re-issued:
+GPS keynote `ddaab64e` (sha `6e0abc2ba245`), spacing keynote `1484ebe8` (sha `b2ad84c84950`), 182
+frames each. Caption measurement clean on both content sets, and the stress-set test still passes.
+
+The bodies were checked in pixels, not in code: at frame 175 the lower card region carries 408 to
+657 ink pixels per card (luminance above 60), where the previous render left that band empty.
