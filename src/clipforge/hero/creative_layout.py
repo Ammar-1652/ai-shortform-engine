@@ -276,3 +276,73 @@ __all__ = [
     "resolve_meaningful_box",
     "resolve_sticky_grid_layout",
 ]
+
+
+# ---------------------------------------------------------------------------
+# Text stack envelope.
+#
+# Mirrors `resolveTextStackLayout` in apps/renderer/src/hero/creative-layout.ts. The renderer
+# refuses a stack whose depth and rotation leave no content box; that refusal used to arrive only
+# at render time, after the plan had been authorized. This is the same arithmetic on the declared
+# values, so an unplaceable combination is refused while the direction is still being validated.
+# ---------------------------------------------------------------------------
+
+STACK_MAX_PERSPECTIVE_FRACTION = 0.5
+STACK_ENTRY_TRANSLATE_PX = 28
+
+
+@dataclass(frozen=True)
+class TextStackContentBox:
+    """Room a transformed stack leaves for its text, and what the transform cost."""
+
+    content_width: int
+    content_height: int
+    inset_x: int
+    inset_y: int
+    depth_reserve: int
+
+
+def text_stack_content_box(
+    *,
+    width: int,
+    height: int,
+    depth_px: int,
+    layer_count: int,
+    perspective_permille: int,
+    rotation_x_deg: int,
+    rotation_y_deg: int,
+) -> TextStackContentBox:
+    """Content box the stack keeps after paying for depth and rotation.
+
+    Raises ValueError with the same numbers the renderer reports when nothing is left.
+    """
+    max_offset_px = depth_px * layer_count
+    limit = perspective_permille * STACK_MAX_PERSPECTIVE_FRACTION
+    if max_offset_px > limit:
+        raise ValueError(
+            f"text stack depth cannot fit: {layer_count} layers at {depth_px}px reach {max_offset_px}px "
+            f"into a {perspective_permille}px perspective, which may occupy at most {int(limit)}px"
+        )
+    scale = perspective_permille / (perspective_permille - max_offset_px)
+    rad_x = math.radians(abs(rotation_x_deg))
+    rad_y = math.radians(abs(rotation_y_deg))
+    projected_width = (width * math.cos(rad_y) + height * math.sin(rad_x)) * scale
+    projected_height = (height * math.cos(rad_x) + width * math.sin(rad_y)) * scale
+    inset_x = math.ceil(max(0.0, projected_width - width) / 2)
+    inset_y = math.ceil(max(0.0, projected_height - height) / 2)
+    depth_reserve = math.ceil(max_offset_px * scale)
+    content_width = width - inset_x * 2 - depth_reserve
+    content_height = height - inset_y * 2 - depth_reserve - STACK_ENTRY_TRANSLATE_PX
+    if content_width < 1 or content_height < 1:
+        raise ValueError(
+            f"text stack cannot fit: depth and rotation need {inset_x * 2 + depth_reserve}x"
+            f"{inset_y * 2 + depth_reserve + STACK_ENTRY_TRANSLATE_PX}px of room inside a "
+            f"{width}x{height}px box"
+        )
+    return TextStackContentBox(
+        content_width=content_width,
+        content_height=content_height,
+        inset_x=inset_x,
+        inset_y=inset_y,
+        depth_reserve=depth_reserve,
+    )

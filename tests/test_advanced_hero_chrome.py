@@ -243,11 +243,11 @@ def _persist_clean_direction(
                             if template_key == "kinetic_typography"
                             else MotionGraphicParameters(
                                 parameter_set="text_stack_3d",
-                                depth_px=80 if max_stack else 18,
-                                layer_count=8 if max_stack else 4,
+                                depth_px=30 if max_stack else 18,
+                                layer_count=6 if max_stack else 4,
                                 perspective_permille=1400 if max_stack else 900,
-                                rotation_x_deg=-20 if max_stack else 0,
-                                rotation_y_deg=20 if max_stack else 8,
+                                rotation_x_deg=-13 if max_stack else 0,
+                                rotation_y_deg=13 if max_stack else 8,
                                 duration_frames=12,
                             )
                             if template_key == "text_stack_3d"

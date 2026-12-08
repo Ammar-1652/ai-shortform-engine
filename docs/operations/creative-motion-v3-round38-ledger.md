@@ -1349,3 +1349,30 @@ which has painted-bounds evidence above. Anything above it is refused with numbe
 This is where the brief and the implementation disagree: 4.4 asks to verify the maximum admitted configuration,
 and the schema's maximum is not placeable inside the caption-safe lane at any box height I could find, so it
 cannot be rendered and verified as painted output. That is stated rather than worked around.
+
+### 4.4 Admitted maxima tightened, and the joint check moved before the render
+
+The published maxima were a trap: depth 80 px, 8 layers and rotation ±20 admitted values nothing could place.
+They are now the largest values that survive the planner envelope and the renderer's own measurement together,
+swept one parameter at a time from the reviewed default at the reviewed 984x420 box:
+
+| parameter | published max | largest accepted | refused at |
+| --- | --- | --- | --- |
+| depth_px | 80 | 30 | 31 |
+| layer_count | 8 | 6 | 7 |
+| perspective_permille | 1400 | 1400 | - |
+| rotation_x_deg | 20 | 13 | 14 (single-axis) |
+| rotation_y_deg | 20 | 13 | 14 |
+
+The four interact through the same padding, so each is held at its conservative single-axis value rather than
+pretending a combination of maxima fits: depth 30 with 6 layers, perspective 1400 and rotation ±13 still needs
+433x539 px of room inside a 984x420 px box, which the renderer refuses. rotation_x accepted 20 on its own, but it
+shares the padding with rotation_y, so both are set to 13, the measured y limit.
+
+The refusal itself also moved earlier. `text_stack_content_box` in `clipforge/hero/creative_layout.py` mirrors the
+renderer's arithmetic, and the direction schema now calls it, so an unplaceable combination is refused while the
+direction is validated instead of after authorization. Checked: the same combination that previously passed
+validation and failed in the browser now fails in `prepare` with the renderer's numbers
+("depth and rotation need 433x539px of room inside a 984x420px box"). `tests/test_text_stack_envelope.py` pins
+the reviewed content box (829x127), the combination refusal, each admitted maximum surviving alone, the tightened
+field bounds, and the perspective limit.

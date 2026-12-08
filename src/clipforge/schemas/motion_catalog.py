@@ -76,11 +76,20 @@ class MotionGraphicParameters(Versioned):
     thumbnail_width: int = Field(default=300, ge=80, le=1080)
     thumbnail_height: int = Field(default=220, ge=80, le=1920)
     asset_fit: Literal["cover", "contain"] = "cover"
-    depth_px: int = Field(default=14, ge=0, le=80)
-    layer_count: int = Field(default=4, ge=1, le=8)
+    # The maxima below are the largest values that survive both the planner envelope and the
+    # renderer's own measurement at the reviewed 984x420 box, derived by sweeping one parameter at
+    # a time from the reviewed default: depth 31, layer count 7 and rotation 14 were each refused
+    # by the renderer, and depth 46 was already refused by the planner's lane check. The previous
+    # published maxima (depth 80, 8 layers, rotation +-20) admitted values nothing could place, so a
+    # direction could pass validation and then fail at render with no way to know beforehand.
+    # The four interact through the same padding, so each is held at the conservative single-axis
+    # value: a combination of maxima can still be refused, and that refusal is the renderer's, with
+    # numbers, rather than a silent shrink.
+    depth_px: int = Field(default=14, ge=0, le=30)
+    layer_count: int = Field(default=4, ge=1, le=6)
     perspective_permille: int = Field(default=900, ge=500, le=1400)
-    rotation_x_deg: int = Field(default=0, ge=-20, le=20)
-    rotation_y_deg: int = Field(default=0, ge=-20, le=20)
+    rotation_x_deg: int = Field(default=0, ge=-13, le=13)
+    rotation_y_deg: int = Field(default=0, ge=-13, le=13)
     grid_count: int = Field(default=3, ge=1, le=4)
     grid_gap_px: int = Field(default=24, ge=0, le=80)
     grid_axis: Literal["x", "y"] = "x"

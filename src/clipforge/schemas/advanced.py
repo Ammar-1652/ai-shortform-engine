@@ -443,6 +443,21 @@ class MotionGraphicEvent(Versioned):
                         "text_stack_3d declared type size is below the 48 px body scale: "
                         f"height {self.height} declares {declared_size} px"
                     )
+                # The renderer refuses a stack whose depth and rotation leave no content box.
+                # Check the same arithmetic here so an unplaceable combination is refused while
+                # the direction is validated instead of at render, after authorization.
+                if self.parameters is not None:
+                    from clipforge.hero.creative_layout import text_stack_content_box
+
+                    text_stack_content_box(
+                        width=self.width,
+                        height=self.height,
+                        depth_px=self.parameters.depth_px,
+                        layer_count=self.parameters.layer_count,
+                        perspective_permille=self.parameters.perspective_permille,
+                        rotation_x_deg=self.parameters.rotation_x_deg,
+                        rotation_y_deg=self.parameters.rotation_y_deg,
+                    )
             elif left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
                 raise ValueError(f"{self.template} trajectory crosses the protected graphic region")
         if self.recipe_id is not None and self.geometry_dependency_sha256 is not None:
