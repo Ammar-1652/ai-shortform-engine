@@ -2954,3 +2954,20 @@ bespoke refs (LicenseRef-PublicDomain, LicenseRef-ThirdPartyMarks). Two areas ar
 Still open: whether their drawing engines and geometric utilities beat ours, with file-level
 provenance for anything adopted, and the licence of Opus Motion Library at
 7bde15aa904671fb0a1a06c2d88e7012dbab2069.
+
+## 11.18 - iso framing fits the chain inside the frame
+
+The fit used a fixed scale and only shifted the group when the projected extent was narrower than the
+band, so at 112 px per world unit the fifth block and its glyph ran past the right edge. The scale is
+now reduced when the chain is wider than the 72 px margin allows, and every projection in the file
+(blocks, spine, dot lattice, leaders, top-face glyphs) uses the fitted scale rather than the requested
+one. Checked on pixels: on the spacing frame the outer 60 px bands carry ink 0.0000 left, 0.0001 right,
+0.0000 top and bottom, so nothing touches the frame edge.
+
+Measured after the change, every frame (18:14): iso-infographic GPS 182/182, 111 captions, 0
+violations; spacing 182/182, 111, 0.
+
+Still open from the parent's 18:11 message: the iso label column (labels stack and their leaders
+converge on the right three stations) and caption completeness on the spacing stem in both whiteboard
+and iso (every node accounted for, with both attributions - Ebbinghaus for the curve and the two
+shares, Cepeda 2006 for the 839 and the 20-40% gap).

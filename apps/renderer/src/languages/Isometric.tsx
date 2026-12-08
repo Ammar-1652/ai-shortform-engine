@@ -106,24 +106,32 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
   // journey put the last block's right corner past x 1073 on a 1080-wide frame: measured 1,162
   // pixels within 12 px of the edge, identical in two different content sets. The projected
   // extent is measured here and the whole group is shifted so it sits inside a 48 px margin.
-  const fitExtent = blocks.reduce(
-    (acc, block) => {
-      for (const [dx, dy] of [[0, 0], [block.size, 0], [block.size, block.size], [0, block.size]] as const) {
-        const point = project(block.x + dx, block.y + dy, block.height, scale);
-        acc.min = Math.min(acc.min, point.x);
-        acc.max = Math.max(acc.max, point.x);
-      }
-      return acc;
-    },
-    { min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY },
-  );
+  const extentAt = (k: number) =>
+    blocks.reduce(
+      (acc, block) => {
+        for (const [dx, dy] of [[0, 0], [block.size, 0], [block.size, block.size], [0, block.size]] as const) {
+          const point = project(block.x + dx, block.y + dy, block.height, k);
+          acc.min = Math.min(acc.min, point.x);
+          acc.max = Math.max(acc.max, point.x);
+        }
+        return acc;
+      },
+      { min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY },
+    );
+  // Fit the whole chain inside a 72 px margin at 1080 wide. The extent grows with the scale, so the
+  // scale itself is reduced when the chain is wider than the band it has to live in; without this the
+  // last station ran off the right edge and read as a crop rather than the end of a sequence.
+  const SAFE = 72;
+  const band = 1080 - 2 * SAFE;
+  const natural = extentAt(scale);
+  const fittedScale = Math.min(scale, (scale * band) / Math.max(1, natural.max - natural.min));
+  const fitExtent = extentAt(fittedScale);
   const fitWidth = fitExtent.max - fitExtent.min;
-  // fitExtent is relative to the projection origin, so the centre is subtracted here.
-  const fitShift = 48 + Math.max(0, (984 - fitWidth) / 2) - fitExtent.min - centre.x;
+  const fitShift = SAFE + Math.max(0, (band - fitWidth) / 2) - fitExtent.min - centre.x;
   const camera = -Math.min(1, progress(frame, 0, stepFrames * Math.max(1, blocks.length))) * 60;
   // One label band above the tallest block; labels alternate between two baselines inside it.
   const topOfRow = blocks.reduce((lowest, block) => {
-    const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
+    const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
     return Math.min(lowest, centre.y + point.y);
   }, Number.POSITIVE_INFINITY);
   // A taller label ladder above the tallest block: 96 px put the lowest labels on the block
@@ -137,7 +145,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
         <g fill={t.quiet} opacity={0.35}>
           {Array.from({ length: 22 }, (_, row) =>
             Array.from({ length: 14 }, (_, column) => {
-              const point = project(column * 1.1 - 6, row * 1.1 - 4, 0, scale);
+              const point = project(column * 1.1 - 6, row * 1.1 - 4, 0, fittedScale);
               return (
                 <circle key={`dot-${row}-${column}`} cx={centre.x + point.x} cy={centre.y + point.y} r={1.8} />
               );
@@ -151,8 +159,8 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           if (!nextBlock) return null;
           const draw = progress(frame, 4 + index * 8, 18);
           if (draw <= 0) return null;
-          const a = project(block.x + block.size / 2, block.y + block.size + 0.42, 0, scale);
-          const b = project(nextBlock.x + nextBlock.size / 2, nextBlock.y + nextBlock.size + 0.42, 0, scale);
+          const a = project(block.x + block.size / 2, block.y + block.size + 0.42, 0, fittedScale);
+          const b = project(nextBlock.x + nextBlock.size / 2, nextBlock.y + nextBlock.size + 0.42, 0, fittedScale);
           const ax = centre.x + fitShift + a.x;
           const ay = centre.y + a.y + camera;
           const bx = centre.x + fitShift + b.x;
@@ -184,7 +192,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
           if (draw <= 0) return null;
           const h = block.height * draw;
           const p = (x: number, y: number, z: number) => {
-            const point = project(x, y, z, scale);
+            const point = project(x, y, z, fittedScale);
             return { x: centre.x + fitShift + point.x, y: centre.y + point.y + camera };
           };
           const top = [
@@ -279,10 +287,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30 }: IsometricProp
       {sorted.map((block, index) => {
         const draw = progress(frame, 6 + index * 8, 18);
         if (draw < 0.98) return null;
-        const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, scale);
+        const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height, fittedScale);
         const cx = centre.x + fitShift + point.x;
         const cy = centre.y + point.y + camera;
-        const side = block.size * scale * 0.92;
+        const side = block.size * fittedScale * 0.92;
         // A share draws to its own value, so 0.5 and 0.2 are different lengths on the face.
         const valueScale =
           block.object === "bar" && block.quantity
