@@ -2743,3 +2743,27 @@ The test is `.ts` with `createElement` because this renderer's vitest include pa
 `src/**/*.test.ts` only.
 
 This is the surface the pictogram repair draws on; the pictogram itself is next.
+
+## 11.10 Section 5, pictogram: the fixed cast is gone
+
+Before: `Pictogram.tsx` drew an umbrella, a bus, rain and a sign from hardcoded SVG, on beats that
+had nothing to do with the scene. Whatever content set it was given, it drew those four objects, which
+is the failure the brief names in so many words.
+
+Now the component draws the scene: one pictogram per node, in the vocabulary's `pictogram`
+presentation, placed on a grid derived from the node count, entering on its own beat, with its label
+underneath in the content's language. Edges are drawn between the nodes, dashed where the relation is
+`supports` or `measures` and solid where it is causal. A pictogram entering shows the strongest state
+its archetype actually defines, because the vocabulary refuses a state an archetype does not have
+(`plate` has `rest` and `highlighted`, not `active`) - that refusal caught a real error in the first
+version of this change.
+
+Evidence, 16:45 EET: GPS set rendered to /tmp/film-pg-gps (182 frames, 29.6 s) and measured on every
+frame -> 182/182, 119 caption measurements, 0 violations. Frame inspected as pixels:
+/downloads/pg-gps-150.png shows a unit, an instrument with hands, a plate, a bar and a receiver, all
+labelled from the content, with no umbrella, bus, rain or sign anywhere in the frame.
+
+Open in this unit: the spacing set has not yet been rendered and measured for pictogram, and the
+drawing is still sparse - the pictogram shapes are the archetypes' simplest presentation and several
+of them (unit, plate, receiver) read as plain rectangles at this size. That is presentation work, not
+content work, and it belongs with the other four languages once the two subjects are both measured.
