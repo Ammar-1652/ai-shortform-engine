@@ -1376,3 +1376,14 @@ validation and failed in the browser now fails in `prepare` with the renderer's 
 ("depth and rotation need 433x539px of room inside a 984x420px box"). `tests/test_text_stack_envelope.py` pins
 the reviewed content box (829x127), the combination refusal, each admitted maximum surviving alone, the tightened
 field bounds, and the perspective limit.
+
+### 4.4 Mixed-direction content
+
+Render 786be9e6 (67.8 s, decoded 07:26:28), language `ar` with a line that mixes Arabic and a Latin word,
+declared box 48,600 at 984x420: painted ink bbox (136,724)-(960,884), frames 15-34, nothing at 8-14 or 35+,
+inside the declared rectangle on all four sides.
+
+With this the 4.4 painted-bounds set is complete: English (126,726)-(952,882), Arabic (158,724)-(960,884),
+mixed direction (136,724)-(960,884), and two instances in one composition on their own fixture
+(126,726)-(952,882) and (72,476)-(932,718). Every one sits inside its declared rectangle and paints only inside
+its own interval.
