@@ -51,7 +51,7 @@ QUANTIFIED: frozenset[str] = frozenset({"quantity", "measurement"})
 # The drawable archetypes the renderer's vocabulary defines. Kept in step with
 # apps/renderer/src/vocabulary/objects.ts by tests/test_visual_language_scene_contract.py.
 OBJECT_ARCHETYPES: frozenset[str] = frozenset(
-    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "tally", "link", "plate", "share", "transfer", "position", "rate"}
+    {"unit", "instrument", "signal", "receiver", "curve", "interval", "bar", "tally", "link", "plate", "share", "transfer", "position", "rate", "comparison"}
 )
 
 
@@ -69,6 +69,10 @@ class SceneQuantity(Versioned):
     # A source that states a range ("three-to-five times") is flattened if the quantity carries only
     # its lower bound, and then the label and the annotation disagree inside one frame.
     value_max: float | None = None
+    # A comparison states two values of the same metric against the same whole, and neither is the
+    # range's upper end: 47.3% spaced against 36.7% massed is a comparison, not a span from 36.7 to
+    # 47.3, so it cannot ride on value_max.
+    value_second: float | None = None
 
     @model_validator(mode="after")
     def a_range_has_two_ends(self) -> Self:

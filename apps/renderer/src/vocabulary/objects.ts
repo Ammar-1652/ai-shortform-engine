@@ -234,6 +234,21 @@ export const ARCHETYPES: Record<string, Archetype> = {
     ],
     envelope: { entrance: 10, hold: 40, exit: 0 },
   },
+  comparison: {
+    id: "comparison",
+    semantic_role: "two parts of the same whole, compared",
+    states: ["rest", "active", "highlighted", "measured"],
+    // One frame is the whole, and both values fill it: a card whose label compares 47.3% with 36.7%
+    // drew a single share, so it drew half its own sentence. The two fills share the frame, so the
+    // comparison is the drawing.
+    base: [
+      { shape: "rect", x: 0, y: 14, w: 100, h: 32 },
+      { shape: "rect", x: 0, y: 14, w: 100, h: 32, fill: true },
+      { shape: "rect", x: 0, y: 54, w: 100, h: 32 },
+      { shape: "rect", x: 0, y: 54, w: 100, h: 32, fill: true },
+    ],
+    envelope: { entrance: 10, hold: 40, exit: 0 },
+  },
   share: {
     id: "share",
     semantic_role: "a part of a whole, measured against the whole",
@@ -287,7 +302,7 @@ export function present(
   archetypeId: string,
   style: PresentationStyle,
   state: ObjectState = "rest",
-  options: { fraction?: number; count?: number } = {},
+  options: { fraction?: number; count?: number; fraction2?: number } = {},
 ): Presentation {
   const archetype = ARCHETYPES[archetypeId];
   if (!archetype) throw new Error(`unknown archetype: ${archetypeId}`);
@@ -305,6 +320,8 @@ export function present(
           ? scaleCurve(archetype.base, options.fraction)
           : archetypeId === "share" && options.fraction !== undefined
             ? scaleShare(archetype.base, options.fraction)
+            : archetypeId === "comparison" && options.fraction !== undefined
+              ? scaleComparison(archetype.base, options.fraction, options.fraction2 ?? 0)
             : archetype.base;
   return {
     archetype: archetypeId,
@@ -355,6 +372,20 @@ function scaleCurve(base: Primitive[], fraction: number): Primitive[] {
 }
 
 /** Fill the share's frame to a fraction of its width, keeping the frame itself whole. */
+/** Fill both bars of a comparison to their own fractions, leaving both frames whole. */
+export function scaleComparison(base: Primitive[], first: number, second: number): Primitive[] {
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+  let index = 0;
+  return base.map((primitive) => {
+    if (primitive.shape === "rect" && primitive.fill) {
+      const width = primitive.w * clamp(index === 0 ? first : second);
+      index += 1;
+      return { ...primitive, w: width };
+    }
+    return primitive;
+  });
+}
+
 export function scaleShare(base: Primitive[], fraction: number): Primitive[] {
   const filled = Math.max(0, Math.min(1, fraction));
   return base.map((primitive) =>

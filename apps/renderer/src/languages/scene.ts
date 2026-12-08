@@ -28,6 +28,7 @@ export type SceneQuantity = {
   value: number;
   /** The upper bound when the source states a range. Absent for a point value. */
   value_max?: number;
+  value_second?: number;
   scope: string;
   comparison: string;
 };

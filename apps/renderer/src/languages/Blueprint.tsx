@@ -26,7 +26,7 @@ export type BlueprintProps = {
 // the 12 px gap under the plate.
 const PLATE_LABEL_INK = 124;
 
-type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity };
+type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity; labelBand: number };
 
 /**
  * Lay the scene out from its own structure. Nodes are ordered by walking the edges, so the drawing
@@ -75,7 +75,14 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   // Asked why the plates are that size, the answer is the band, the row count and the gap rule; the
   // fill floor is not part of the derivation.
   const BAND = { top: 192, bottom: 1440 };
-  const LABEL_INK = PLATE_LABEL_INK;
+  // The label band is an output of the longest label in this scene, not a constant: the recall
+  // card's label wraps to four lines at the three-column width and the three-line reserve let the
+  // union run past the band bottom (spacing set, rep266). Arabic sets about 13 px a character at
+  // 26 px type, so the plate's inner width gives the characters a line holds.
+  const plateWidth = cellW - 30;
+  const charsPerLine = Math.max(8, Math.floor((plateWidth - 40) / 13));
+  const lines = order.reduce((most, id) => Math.max(most, Math.ceil((byId.get(id)?.label ?? "").length / charsPerLine)), 1);
+  const LABEL_INK = Math.max(PLATE_LABEL_INK, 12 + 34 * lines);
   // The gap between rows is measured against the void floor, not set to it: the floor is a tenth of
   // the band (125 px), but the label band reserves three lines and a two-line label leaves slack
   // under it, so a gap of exactly a tenth left an empty strip of 162 px (spacing set, rep260). Six
@@ -102,6 +109,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       w: cellW - 30,
       h: PLATE_H,
       quantity: node.quantity,
+      labelBand: LABEL_INK,
     };
   });
 }
@@ -115,9 +123,9 @@ function shareFraction(quantity: { value: number; unit: string }): number {
 
 /** The line drawing of a plate's own object, falling back to the generic plate if the vocabulary
  *  has no rest state for it, so a missing state never breaks a render. */
-function drawingFor(object: string | undefined, fraction?: number, count?: number) {
+function drawingFor(object: string | undefined, fraction?: number, count?: number, fraction2?: number) {
   try {
-    return present(object ?? "plate", "line", "rest", { fraction, count }).primitives;
+    return present(object ?? "plate", "line", "rest", { fraction, count, fraction2 }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -233,7 +241,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             // rep241). The run takes its y from the row the plate is in, so a middle-row plate
             // drops below its callout and a last-row plate goes up through the gap above its row.
             const bandBottom = sheet.top + 72 + sheet.height - 82;
-            const idealCross = fromPlate.y + fromPlate.h + PLATE_LABEL_INK + 20;
+            const idealCross = fromPlate.y + fromPlate.h + fromPlate.labelBand + 20;
             const crossY = idealCross > bandBottom - 40 ? fromPlate.y - 60 : idealCross;
             const sameColumn = Math.abs(fromPlate.x - toPlate.x) < 2;
             const goesRight = sameColumn ? true : toPlate.x > fromPlate.x;
@@ -322,11 +330,17 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                 // so a plate does not appear with a finished glyph.
                 item.object === "share" && item.quantity
                   ? Math.min(1, Math.max(0, shareFraction(item.quantity))) * scale
+                  : item.object === "comparison" && item.quantity
+                    ? Math.min(1, Math.max(0, shareFraction(item.quantity))) * scale
                   : item.object === "curve" && item.quantity
                     ? Math.max(0.15, item.quantity.value / Math.max(1e-6, metrics.get(item.quantity.metric) ?? item.quantity.value)) * scale
                     : scale,
                 // A count is counted: four is four strokes.
                 item.object === "tally" && item.quantity ? item.quantity.value : undefined,
+                // A comparison draws its second value in the same frame, against the same whole.
+                item.object === "comparison" && item.quantity && item.quantity.value_second !== undefined && item.quantity.value_second !== null
+                  ? Math.min(1, Math.max(0, shareFraction({ value: item.quantity.value_second, unit: item.quantity.unit }))) * scale
+                  : undefined,
               )}
               left={0}
               top={0}

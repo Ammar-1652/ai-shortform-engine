@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "3bef63b2df94da61297c5e9a1b3630edf97658a5f655caa1130b6d7ed808d041";
+export const SPACING_SCENE_SHA256 = "d29223245ce66b007d178e6742761820ac88466f12364f3db313883fe377a90c";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -48,7 +48,8 @@ export const SPACING_SCENE: Scene = {
         "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
         "comparison": "approximate",
         "unit_ar": "من الأصل",
-        "value_max": null
+        "value_max": null,
+        "value_second": null
       }
     },
     {
@@ -71,7 +72,8 @@ export const SPACING_SCENE: Scene = {
         "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
         "comparison": "approximate",
         "unit_ar": "من الأصل",
-        "value_max": null
+        "value_max": null,
+        "value_second": null
       }
     },
     {
@@ -80,7 +82,7 @@ export const SPACING_SCENE: Scene = {
       "kind": "measurement",
       "semantic_role": "recall after spaced versus massed study",
       "style": "number",
-      "object": "share",
+      "object": "comparison",
       "role": "quantity",
       "evidence": [
         1
@@ -94,7 +96,8 @@ export const SPACING_SCENE: Scene = {
         "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
         "comparison": "spaced versus massed",
         "unit_ar": "بالمئة تذكر",
-        "value_max": null
+        "value_max": null,
+        "value_second": 36.7
       }
     },
     {
@@ -117,7 +120,8 @@ export const SPACING_SCENE: Scene = {
         "scope": "1,354 participants; about 20-40% of a one-week delay, 5-10% of a one-year delay",
         "comparison": "range 20-40%",
         "unit_ar": "بالمئة من مدة التأجيل",
-        "value_max": 40.0
+        "value_max": 40.0,
+        "value_second": null
       }
     }
   ],
