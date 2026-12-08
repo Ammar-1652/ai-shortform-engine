@@ -1,0 +1,3781 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "scripts/build_capability_overlap.py",
+  "sources": {
+    "clipforge_revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+    "lemo_opuscar": {
+      "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "styles": 99,
+      "inventory": "docs/third_party/lemo-opuscar.lock.json"
+    },
+    "motionforge": {
+      "revision": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+      "license": "MIT",
+      "lock": "docs/third_party/motionforge.lock.json"
+    },
+    "opus_motion_library": {
+      "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+      "catalog_loaded": true,
+      "review": "docs/third_party/opus-motion-library-review.md"
+    }
+  },
+  "mechanisms": [
+    {
+      "mechanism": "font_asset",
+      "declared_by_styles": 99,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "40",
+        "44",
+        "78",
+        "87",
+        "01",
+        "53",
+        "16",
+        "73",
+        "04",
+        "13",
+        "56",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "31",
+        "74",
+        "41",
+        "75",
+        "61",
+        "27",
+        "82",
+        "29",
+        "47",
+        "59",
+        "69",
+        "11",
+        "21",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "68",
+        "81",
+        "57",
+        "98",
+        "20",
+        "83",
+        "60",
+        "89",
+        "55",
+        "77",
+        "08",
+        "02",
+        "72",
+        "14",
+        "76",
+        "25",
+        "79",
+        "24",
+        "50",
+        "39",
+        "99",
+        "58",
+        "34",
+        "48",
+        "33",
+        "28",
+        "52",
+        "86",
+        "54",
+        "65",
+        "91",
+        "22",
+        "63",
+        "43",
+        "32",
+        "17",
+        "71",
+        "37",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "42",
+        "93",
+        "80",
+        "97",
+        "23",
+        "12",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "glyph"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "glyph"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "glyph"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.ts",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/emoji-glyphs.ts",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "type"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/types.ts",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 99 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 99 style(s): 90, 38, 62, 51, 64, 40, 44, 78"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "book-open-3d",
+              "jelly-type-drop",
+              "particle-shape-morph",
+              "3d-text-extrude-spin",
+              "chip-stack-bars"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 120 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: book-open-3d, jelly-type-drop, particle-shape-morph, 3d-text-extrude-spin, chip-stack-bars"
+        },
+        {
+          "source": "established library (declared dependency of apps/renderer)",
+          "match_evidence": {
+            "dependency_name": [
+              "@types/node",
+              "@types/react",
+              "@types/react-dom",
+              "typescript",
+              "typescript-eslint"
+            ]
+          },
+          "revision": "pinned in apps/renderer/pnpm-lock.yaml",
+          "source_path": "@types/node, @types/react, @types/react-dom, typescript, typescript-eslint",
+          "license": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared dependency whose name matches the mechanism"
+        }
+      ],
+      "candidate_count": 7,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "font",
+            "type",
+            "glyph",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "type"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "font",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "font",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "font",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "font",
+            "type",
+            "glyph",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "type"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "font",
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motion.ts",
+          "keywords": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRegistry.ts",
+          "keywords": [
+            "type"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "type",
+            "text"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "three_spatial",
+      "declared_by_styles": 96,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "40",
+        "44",
+        "78",
+        "87",
+        "01",
+        "53",
+        "16",
+        "73",
+        "04",
+        "13",
+        "56",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "31",
+        "74",
+        "41",
+        "75",
+        "61",
+        "27",
+        "82",
+        "29",
+        "47",
+        "59",
+        "69",
+        "21",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "68",
+        "81",
+        "57",
+        "98",
+        "20",
+        "83",
+        "60",
+        "89",
+        "55",
+        "77",
+        "08",
+        "02",
+        "72",
+        "14",
+        "76",
+        "25",
+        "79",
+        "24",
+        "50",
+        "39",
+        "99",
+        "58",
+        "34",
+        "48",
+        "33",
+        "28",
+        "86",
+        "54",
+        "65",
+        "91",
+        "22",
+        "63",
+        "43",
+        "32",
+        "17",
+        "71",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "42",
+        "93",
+        "80",
+        "97",
+        "23",
+        "12",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 96 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 96 style(s): 90, 38, 62, 51, 64, 40, 44, 78"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "accum-render-3d",
+              "book-open-3d",
+              "brick-collapse-physics",
+              "brick-fx-fire-smoke",
+              "brick-rebuild-morph"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 142 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: accum-render-3d, book-open-3d, brick-collapse-physics, brick-fx-fire-smoke, brick-rebuild-morph"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "camera"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "3d"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "3d",
+            "depth",
+            "perspective"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "3d",
+            "depth",
+            "perspective"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "3d",
+            "depth",
+            "perspective"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
+          "keywords": [
+            "3d"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "3d"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_build.py",
+          "keywords": [
+            "camera"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/direction_lint.py",
+          "keywords": [
+            "three",
+            "camera"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/editorial_arc.py",
+          "keywords": [
+            "camera"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/frame_palette.py",
+          "keywords": [
+            "three"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/motion_style.py",
+          "keywords": [
+            "3d"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "image_asset",
+      "declared_by_styles": 85,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "40",
+        "44",
+        "87",
+        "01",
+        "16",
+        "73",
+        "04",
+        "13",
+        "56",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "70",
+        "66",
+        "74",
+        "41",
+        "75",
+        "61",
+        "27",
+        "29",
+        "47",
+        "59",
+        "69",
+        "11",
+        "21",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "81",
+        "57",
+        "98",
+        "20",
+        "83",
+        "89",
+        "55",
+        "77",
+        "08",
+        "72",
+        "14",
+        "76",
+        "25",
+        "24",
+        "50",
+        "39",
+        "99",
+        "58",
+        "34",
+        "48",
+        "33",
+        "28",
+        "86",
+        "54",
+        "65",
+        "91",
+        "22",
+        "63",
+        "43",
+        "71",
+        "26",
+        "18",
+        "46",
+        "07",
+        "42",
+        "93",
+        "80",
+        "97",
+        "23",
+        "12",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "asset"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "src/clipforge/hero/advanced_assets.py",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "asset"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "src/clipforge/hero/treatment_assets.py",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "src/clipforge/hero/treatment_assets.py",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 85 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 85 style(s): 90, 38, 62, 51, 64, 40, 44, 87"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "floating-devices-stack",
+              "liminal-corridor-3d",
+              "pointcloud-orbit",
+              "product-turntable-3d",
+              "orbit-parallax"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 108 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: floating-devices-stack, liminal-corridor-3d, pointcloud-orbit, product-turntable-3d, orbit-parallax"
+        },
+        {
+          "source": "MotionForge",
+          "match_evidence": {
+            "selected_path": [
+              "packages/motionforge/src/components/animations/FlipImageReveal.tsx"
+            ]
+          },
+          "revision": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+          "source_path": "packages/motionforge/src/components/animations/FlipImageReveal.tsx",
+          "license": "MIT",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on the selected path list in motionforge.lock.json"
+        }
+      ],
+      "candidate_count": 5,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "img",
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "image",
+            "img",
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "picture"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "image",
+            "picture",
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "picture",
+            "asset"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "image"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_build.py",
+          "keywords": [
+            "asset"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_service.py",
+          "keywords": [
+            "asset"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/caption_evidence.py",
+          "keywords": [
+            "asset"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/captions.py",
+          "keywords": [
+            "picture"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "audio_asset",
+      "declared_by_styles": 84,
+      "style_numbers": [
+        "90",
+        "51",
+        "40",
+        "44",
+        "78",
+        "87",
+        "01",
+        "53",
+        "16",
+        "73",
+        "04",
+        "13",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "31",
+        "74",
+        "41",
+        "75",
+        "61",
+        "27",
+        "82",
+        "29",
+        "47",
+        "59",
+        "69",
+        "11",
+        "21",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "81",
+        "57",
+        "98",
+        "20",
+        "60",
+        "89",
+        "55",
+        "77",
+        "08",
+        "02",
+        "72",
+        "14",
+        "76",
+        "25",
+        "79",
+        "24",
+        "50",
+        "99",
+        "58",
+        "34",
+        "33",
+        "52",
+        "86",
+        "54",
+        "65",
+        "91",
+        "22",
+        "43",
+        "32",
+        "17",
+        "71",
+        "37",
+        "26",
+        "18",
+        "46",
+        "07",
+        "42",
+        "93",
+        "80",
+        "97",
+        "23",
+        "12",
+        "05",
+        "95"
+      ],
+      "candidates": [
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "gain"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/gain.ts",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/gain.ts",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 84 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 84 style(s): 90, 51, 40, 44, 78, 87, 01, 53"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "grid-score",
+              "lava-lamp-blobs",
+              "outrun-grid",
+              "beat-punch-zoom",
+              "data-view-flash"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 46 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: grid-score, lava-lamp-blobs, outrun-grid, beat-punch-zoom, data-view-flash"
+        }
+      ],
+      "candidate_count": 3,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "audio",
+            "sfx",
+            "gain"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "mix"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "audio"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "audio",
+            "sfx"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "gain"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "keywords": [
+            "audio"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/validation.ts",
+          "keywords": [
+            "audio"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "keywords": [
+            "audio",
+            "sfx"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_backend.py",
+          "keywords": [
+            "audio",
+            "sfx",
+            "music"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_build.py",
+          "keywords": [
+            "audio",
+            "sfx",
+            "music",
+            "mix"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_service.py",
+          "keywords": [
+            "audio"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/align_worker.py",
+          "keywords": [
+            "audio"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "voice_asset",
+      "declared_by_styles": 81,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "40",
+        "44",
+        "78",
+        "87",
+        "01",
+        "53",
+        "16",
+        "73",
+        "13",
+        "56",
+        "09",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "31",
+        "74",
+        "41",
+        "61",
+        "27",
+        "82",
+        "29",
+        "47",
+        "59",
+        "69",
+        "21",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "68",
+        "81",
+        "98",
+        "20",
+        "83",
+        "60",
+        "89",
+        "55",
+        "08",
+        "02",
+        "14",
+        "76",
+        "25",
+        "79",
+        "24",
+        "99",
+        "58",
+        "34",
+        "48",
+        "33",
+        "28",
+        "52",
+        "86",
+        "54",
+        "65",
+        "91",
+        "22",
+        "32",
+        "17",
+        "71",
+        "37",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "80",
+        "23",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 81 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 81 style(s): 90, 38, 62, 51, 64, 40, 44, 78"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "receipt-print",
+              "hud-chrome",
+              "mascot-wave-hello",
+              "podcast-audiogram",
+              "order-confirmation"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 9 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: receipt-print, hud-chrome, mascot-wave-hello, podcast-audiogram, order-confirmation"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_service.py",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/caption_evidence.py",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/doctor.py",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/render_authorization.py",
+          "keywords": [
+            "speech"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/render_checkpoint.py",
+          "keywords": [
+            "speech"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "geospatial_data",
+      "declared_by_styles": 81,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "44",
+        "78",
+        "87",
+        "01",
+        "16",
+        "73",
+        "04",
+        "56",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "31",
+        "74",
+        "41",
+        "75",
+        "61",
+        "27",
+        "82",
+        "29",
+        "59",
+        "69",
+        "11",
+        "49",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "81",
+        "98",
+        "20",
+        "83",
+        "60",
+        "55",
+        "08",
+        "02",
+        "72",
+        "14",
+        "25",
+        "79",
+        "24",
+        "50",
+        "39",
+        "99",
+        "58",
+        "48",
+        "33",
+        "28",
+        "52",
+        "86",
+        "65",
+        "22",
+        "63",
+        "32",
+        "17",
+        "71",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "93",
+        "80",
+        "97",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 81 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 81 style(s): 90, 38, 62, 51, 64, 44, 78, 87"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "globe-3d",
+              "holo-globe",
+              "lidar-canopy-peel",
+              "low-poly-terrain-flyover",
+              "orbiting-icons-sphere"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 45 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: globe-3d, holo-globe, lidar-canopy-peel, low-poly-terrain-flyover, orbiting-icons-sphere"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motion.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/validation.ts",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_backend.py",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_build.py",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_service.py",
+          "keywords": [
+            "map"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/align_worker.py",
+          "keywords": [
+            "map"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "canvas_drawing",
+      "declared_by_styles": 77,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "64",
+        "40",
+        "44",
+        "53",
+        "16",
+        "73",
+        "13",
+        "56",
+        "03",
+        "09",
+        "85",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "66",
+        "61",
+        "27",
+        "82",
+        "29",
+        "59",
+        "11",
+        "21",
+        "19",
+        "45",
+        "84",
+        "06",
+        "88",
+        "81",
+        "57",
+        "20",
+        "83",
+        "60",
+        "89",
+        "55",
+        "77",
+        "72",
+        "14",
+        "25",
+        "79",
+        "24",
+        "50",
+        "39",
+        "99",
+        "34",
+        "33",
+        "28",
+        "52",
+        "86",
+        "65",
+        "91",
+        "22",
+        "63",
+        "43",
+        "32",
+        "17",
+        "71",
+        "37",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "42",
+        "97",
+        "23",
+        "12",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 77 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 77 style(s): 90, 38, 62, 64, 40, 44, 53, 16"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "book-open-3d",
+              "board-camera",
+              "canvas-flythrough",
+              "character-rig-2d",
+              "flame-sprite"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 75 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: book-open-3d, board-camera, canvas-flythrough, character-rig-2d, flame-sprite"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "canvas"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "canvas",
+            "draw",
+            "paint",
+            "ink"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "paint"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "keywords": [
+            "draw"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.ts",
+          "keywords": [
+            "paint"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "keywords": [
+            "ink"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/align_worker.py",
+          "keywords": [
+            "ink"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/caption_geometry.py",
+          "keywords": [
+            "draw",
+            "paint"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/captions.py",
+          "keywords": [
+            "ink"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/creative_layout.py",
+          "keywords": [
+            "draw",
+            "paint"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/editorial_arc.py",
+          "keywords": [
+            "ink"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/integrity.py",
+          "keywords": [
+            "ink"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "source_data",
+      "declared_by_styles": 65,
+      "style_numbers": [
+        "90",
+        "38",
+        "62",
+        "51",
+        "64",
+        "40",
+        "87",
+        "01",
+        "53",
+        "16",
+        "73",
+        "04",
+        "56",
+        "03",
+        "92",
+        "67",
+        "96",
+        "94",
+        "70",
+        "41",
+        "75",
+        "82",
+        "29",
+        "47",
+        "59",
+        "69",
+        "11",
+        "49",
+        "19",
+        "45",
+        "06",
+        "88",
+        "68",
+        "81",
+        "98",
+        "83",
+        "89",
+        "55",
+        "08",
+        "02",
+        "14",
+        "76",
+        "79",
+        "50",
+        "39",
+        "99",
+        "34",
+        "48",
+        "28",
+        "86",
+        "17",
+        "71",
+        "26",
+        "18",
+        "36",
+        "46",
+        "07",
+        "93",
+        "97",
+        "12",
+        "35",
+        "05",
+        "10",
+        "95",
+        "15"
+      ],
+      "candidates": [
+        {
+          "source": "ClipForge",
+          "match_evidence": {
+            "file_name": [
+              "graph"
+            ],
+            "strength": "file name"
+          },
+          "revision": "cab839744ac45dae4f0c1ba8bff3c1514c019afb",
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "license": "proprietary (this repository)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on file name or identifiers only; the module has not been read for this mechanism"
+        },
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 65 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 65 style(s): 90, 38, 62, 51, 64, 40, 87, 01"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "chart-to-installation",
+              "faceted-sea",
+              "hex-island-grow",
+              "holo-globe",
+              "iso-blocks-3d"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 166 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: chart-to-installation, faceted-sea, hex-island-grow, holo-globe, iso-blocks-3d"
+        },
+        {
+          "source": "MotionForge",
+          "match_evidence": {
+            "selected_path": [
+              "packages/motionforge/src/components/animations/KineticTypography.tsx"
+            ]
+          },
+          "revision": "5825a21d4abb99cb80aaa6344a50af2f61074e33",
+          "source_path": "packages/motionforge/src/components/animations/KineticTypography.tsx",
+          "license": "MIT",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "keyword match on the selected path list in motionforge.lock.json"
+        }
+      ],
+      "candidate_count": 4,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "data",
+            "graph",
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "graph",
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "data",
+            "graph"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "graph",
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "data",
+            "graph",
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "keywords": [
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/gain.ts",
+          "keywords": [
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motion.ts",
+          "keywords": [
+            "number"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "data",
+            "graph"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/portrait-transform.ts",
+          "keywords": [
+            "number"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "source_media",
+      "declared_by_styles": 42,
+      "style_numbers": [
+        "90",
+        "64",
+        "01",
+        "16",
+        "73",
+        "04",
+        "13",
+        "03",
+        "85",
+        "92",
+        "74",
+        "75",
+        "27",
+        "47",
+        "19",
+        "84",
+        "06",
+        "88",
+        "68",
+        "20",
+        "83",
+        "89",
+        "08",
+        "02",
+        "25",
+        "24",
+        "50",
+        "33",
+        "86",
+        "65",
+        "63",
+        "43",
+        "71",
+        "18",
+        "46",
+        "07",
+        "93",
+        "80",
+        "97",
+        "05",
+        "95",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 42 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 42 style(s): 90, 64, 01, 16, 73, 04, 13, 03"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "accum-render-3d",
+              "liminal-corridor-3d",
+              "ocean-surface-3d",
+              "frame-breakout",
+              "theatre-gate"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 30 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: accum-render-3d, liminal-corridor-3d, ocean-surface-3d, frame-breakout, theatre-gate"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "video",
+            "broll"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "clip"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "video",
+            "media"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "video",
+            "media"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "video",
+            "media"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "video",
+            "media",
+            "broll"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "clip",
+            "media"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "video"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "video"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "keywords": [
+            "video",
+            "media"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/validation.ts",
+          "keywords": [
+            "video",
+            "media"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "keywords": [
+            "video",
+            "clip",
+            "media"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "gpu_or_shader",
+      "declared_by_styles": 37,
+      "style_numbers": [
+        "90",
+        "62",
+        "44",
+        "53",
+        "16",
+        "09",
+        "85",
+        "92",
+        "96",
+        "66",
+        "75",
+        "27",
+        "82",
+        "11",
+        "21",
+        "88",
+        "81",
+        "60",
+        "77",
+        "72",
+        "25",
+        "79",
+        "50",
+        "34",
+        "28",
+        "86",
+        "91",
+        "22",
+        "63",
+        "43",
+        "26",
+        "46",
+        "93",
+        "97",
+        "12",
+        "95",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 37 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 37 style(s): 90, 62, 44, 53, 16, 09, 85, 92"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "accum-render-3d",
+              "ocean-surface-3d",
+              "rack-focus",
+              "whip-pan",
+              "mugshot-height-chart"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 31 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: accum-render-3d, ocean-surface-3d, rack-focus, whip-pan, mugshot-height-chart"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "blur"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "blur",
+            "filter"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "blur",
+            "filter"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "filter"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "blur"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "blur"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_backend.py",
+          "keywords": [
+            "filter"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_service.py",
+          "keywords": [
+            "filter"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/creative_layout.py",
+          "keywords": [
+            "blur"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/viewer_evidence.py",
+          "keywords": [
+            "filter"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "procedural_particles",
+      "declared_by_styles": 16,
+      "style_numbers": [
+        "62",
+        "78",
+        "13",
+        "74",
+        "41",
+        "75",
+        "59",
+        "19",
+        "84",
+        "83",
+        "76",
+        "79",
+        "65",
+        "22",
+        "36",
+        "30"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 16 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 16 style(s): 62, 78, 13, 74, 41, 75, 59, 19"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "brick-fx-fire-smoke",
+              "hex-island-grow",
+              "light-beam-ribbon",
+              "particle-shape-morph",
+              "pointcloud-orbit"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 62 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: brick-fx-fire-smoke, hex-island-grow, light-beam-ribbon, particle-shape-morph, pointcloud-orbit"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/creative-layout.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motion.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/program-frames.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/types.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/validation.ts",
+          "keywords": [
+            "star"
+          ]
+        },
+        {
+          "source_path": "src/clipforge/hero/advanced_assets.py",
+          "keywords": [
+            "star"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    },
+    {
+      "mechanism": "svg_vector",
+      "declared_by_styles": 13,
+      "style_numbers": [
+        "51",
+        "16",
+        "66",
+        "31",
+        "41",
+        "61",
+        "29",
+        "68",
+        "14",
+        "76",
+        "50",
+        "48",
+        "15"
+      ],
+      "candidates": [
+        {
+          "source": "Lemo-Opuscar",
+          "match_evidence": {
+            "inventory_field": "required_capabilities"
+          },
+          "revision": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+          "source_path": "styles/<style>/ (engine files; 13 styles declare this capability)",
+          "license": "file-specific: code MIT, Markdown and image-generation prompts CC BY-NC 4.0, stills CC BY 4.0 (REUSE.toml at the pinned revision)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "declared by 13 style(s): 51, 16, 66, 31, 41, 61, 29, 68"
+        },
+        {
+          "source": "Opus Motion Library",
+          "match_evidence": {
+            "catalog_fields": [
+              "id",
+              "title",
+              "category",
+              "tags",
+              "mood"
+            ],
+            "examples": [
+              "colour-ignition-wave",
+              "exploded-stack",
+              "exploded-view-3d",
+              "holo-globe",
+              "particle-shape-morph"
+            ]
+          },
+          "revision": "7bde15aa904671fb0a1a06c2d88e7012dbab2069",
+          "source_path": "src/motions/<category>/ (motions matching the mechanism; 158 of 617 catalog entries)",
+          "license": "library root MIT; per-file header may cite third-party code, and anything adapted from Lemo docs or prompts is CC BY-NC 4.0 (see opus-motion-library-review.md)",
+          "dependency_closure": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "actual_parameterization": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "semantic_input_compatibility": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "timing_semantics": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "portrait_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "language_behavior": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "determinism": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "resource_requirements": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "existing_clipforge_overlap": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "adaptation_cost": {
+            "value": null,
+            "reason": "not established by a machine: needs a per-candidate read of the source and a rendered check"
+          },
+          "reason": "examples: colour-ignition-wave, exploded-stack, exploded-view-3d, holo-globe, particle-shape-morph"
+        }
+      ],
+      "candidate_count": 2,
+      "body_only_mentions": [
+        {
+          "source_path": "apps/renderer/src/hero/AdvancedHeroDraft.tsx",
+          "keywords": [
+            "path",
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/ConcatMotion.tsx",
+          "keywords": [
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/CreativeMotion.tsx",
+          "keywords": [
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/HeroDraft.tsx",
+          "keywords": [
+            "path"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/MotionGraphic.tsx",
+          "keywords": [
+            "svg",
+            "shape",
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/Root.tsx",
+          "keywords": [
+            "path"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/crop.ts",
+          "keywords": [
+            "path"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/determinism-entry.tsx",
+          "keywords": [
+            "shape",
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyph-element.ts",
+          "keywords": [
+            "svg"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/emoji-glyphs.generated.ts",
+          "keywords": [
+            "svg",
+            "path",
+            "stroke"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/gain.ts",
+          "keywords": [
+            "line"
+          ]
+        },
+        {
+          "source_path": "apps/renderer/src/hero/motionRecipeRoutes.generated.ts",
+          "keywords": [
+            "line"
+          ]
+        }
+      ],
+      "reviewed": false,
+      "review_note": "candidates are keyword matches; none has been read or rendered for this mechanism"
+    }
+  ],
+  "unmapped_capabilities": [],
+  "fields_never_filled_by_this_script": [
+    "dependency_closure",
+    "actual_parameterization",
+    "semantic_input_compatibility",
+    "timing_semantics",
+    "portrait_behavior",
+    "language_behavior",
+    "determinism",
+    "resource_requirements",
+    "adaptation_cost"
+  ],
+  "note": "A generated map is not a review. Every unset field carries its reason; a mechanism is reviewed only when a person has read the candidate and recorded the judgement fields."
+}

@@ -1530,3 +1530,22 @@ explicit `.md` documents, 63 bare style directories that name neither. No lemo r
 repository, so its MIT claim is defensible only for a pre-2.0.0 snapshot and nothing shows one was used. Any file
 adapted from lemo documentation or prompts therefore needs the film-scoped permission or a commercial licence before
 commercial use, and that check is per file, against the pinned `REUSE.toml`.
+
+## 6. Unified capability overlap map generated
+
+`scripts/build_capability_overlap.py` generates `docs/third_party/capability-overlap.json`, with
+`docs/third_party/capability-overlap.md` as a reading of it. The mechanism axis is the capability vocabulary the
+pinned Lemo inventory already records (12 values), so the map cannot drift from the style inventory. Each mechanism
+is searched in ClipForge, the pinned Lemo source, the pinned Opus Motion Library, MotionForge and the renderer's
+declared libraries, and every candidate carries the match evidence that put it there.
+
+What it found: eight of the twelve mechanisms have no ClipForge module named for them, including the three that
+almost every style demands, `three_spatial` (96 of 99 styles), `geospatial_data` (81) and `canvas_drawing` (77). The
+Opus library has 142, 45 and 75 catalog matches for those three. `font_asset` (99 styles) is the mechanism ClipForge
+already names modules for.
+
+Five of the fourteen fields are machine-filled (source, revision, path, license where stated, match evidence) and
+nine are written as unset with their reason, because they are judgements about how a candidate behaves. A keyword
+match is a place to look, not a finding, and a missing candidate does not prove a missing capability. Section 6 is
+therefore not finished: the judgement fields still have to be recorded per candidate, starting with the shortlist of
+mechanisms that block the most styles.
