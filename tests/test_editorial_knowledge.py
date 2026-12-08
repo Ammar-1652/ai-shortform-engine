@@ -27,7 +27,7 @@ runner = CliRunner()
 
 def test_builtin_library_is_cross_reference_valid_and_selects_relevant_guidance() -> None:
     library = KnowledgeLibrary.load()
-    assert library.active_release().release_id == "knowledge-release-creative-motion-v2"
+    assert library.active_release().release_id == "knowledge-release-creative-motion-v3"
     cards = library.matching_guidance(
         language="ar",
         platform="tiktok",

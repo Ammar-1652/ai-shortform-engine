@@ -74,13 +74,16 @@ def _event(**overrides: object) -> MotionGraphicEvent:
 
 def test_motionforge_recipes_are_admitted_and_bound_to_local_components() -> None:
     catalog = MotionCatalog.load()
-    assert len(catalog.document.recipes) == 26
+    assert len(catalog.document.recipes) == 27
     assert catalog.find("motion-kinetic-typography-v1").component_id == "motion-kinetic-typography-v1"
     assert catalog.find("motion-image-expansion-reveal-v1").fallback_component_id == (
         "motion-geometric-mask-reveal-v1"
     )
     assert catalog.find("motion-geometric-mask-reveal-v1").supports_rtl is True
     assert catalog.find("motion-text-stack-3d-v1").component_id == "motion-text-stack-3d-v1"
+    visual_language = catalog.find("motion-visual-language-swiss-v1")
+    assert visual_language.component_id == "motion-visual-language-swiss-v1"
+    assert visual_language.purposes == ["concept"]
     assert catalog.find("motion-sticky-grid-v1").required_inputs == [
         "source_evidence_ids",
         "output_interval",

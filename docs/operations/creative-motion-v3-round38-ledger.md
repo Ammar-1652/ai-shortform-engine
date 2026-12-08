@@ -1885,3 +1885,47 @@ carries measured counts.
 Section 10 as written remains open: knowledge retrieval, visual-language selection, executable capability binding,
 treatment decisions, geometry validation and authorization per language, plus one shared factual content set across all
 six. What exists is the language layer and its rendering.
+
+### 10.1 Binding swiss-motion: a recipe and a release, no authorization yet
+
+On 2026-12-08 between 09:28 and 09:33 EET `motion-visual-language-swiss-v1` became a recipe rather than only a
+renderer component:
+
+- `configs/editorial/motion-recipes.json` now holds 27 recipes. The new one uses component `motion-visual-language-swiss-v1`,
+  template `visual_language` with parameters `visual_language` and `beat_frames`, and purposes `["concept"]`.
+- `apps/renderer/src/hero/MotionGraphic.tsx` renders that template through `VisualLanguageComposition`, taking its scene
+  from `apps/renderer/src/languages/demo-scene.generated.ts`, which `scripts/generate_visual_language_scene.py` builds
+  from `configs/editorial/visual-language-demo-gps-v1.json`.
+- `src/clipforge/editorial/motion_catalog.py` gained the component id and the eleven language source files in
+  `REFERENCE_SOURCE_PATHS["motion-ref-native"]`.
+
+Digest order matters and cost three failed loads. The reference digest covers the generated route file, and that file's
+bytes contain the recipe digests, so the only order that verifies is: recipe digests, then regenerate routes, then the
+reference digest, then regenerate routes again. The recipe digest has to be computed from the validated model rather than
+the raw JSON, because the model fills defaults the raw record does not carry; a raw-dict digest fails verification with
+"stale recipe hash". `MotionCatalog.load()` now verifies with 27 approved recipes and native reference digest
+`a8f44293323e…`.
+
+The active release could not be edited. `knowledge-release-creative-motion-v2`'s own membership rule says a recipe added
+later is admitted by cutting a new release, never by editing that one. `knowledge-release-creative-motion-v3` was cut at
+09:32 EET naming all 27 approved recipes and is now active; v2 is retired with its manifest re-digested.
+
+Evidence run at 09:33 EET: `pytest tests/test_editorial_knowledge.py tests/test_creative_motion_engine.py -q` → 39 passed;
+`pytest tests/test_direction.py -q` → 18 passed; `npx tsc --noEmit` in `apps/renderer` → clean.
+`tests/test_advanced_hero_chrome.py` did not finish inside the 110 s cap in this environment (timeout, exit 124), so its
+state is unverified here rather than passing; in a combined run it reported four failures before the cap, which I cannot
+name without a full run.
+
+The five binding steps for swiss-motion, as they stand:
+
+1. Knowledge retrieval and selection: release membership only. No code path I found selects a motion recipe for a language
+   from a brief; the content set is fixed.
+2. Executable capability binding: present. Catalog recipe → component id → generated route → `MotionGraphic` template.
+3. Treatment decision: absent. No path chooses the language as a treatment.
+4. Geometry validation: absent for this route. `motion_graphic_geometry_digest` covers hero motion events; the
+   visual-language route is not validated that way.
+5. Authorization: absent. `clipforge hero direction plan` requires an ingested source asset, an approved Hero candidate,
+   and a hash-bound knowledge context with its decision trace. The demo content has none of the three, so no direction can
+   be authorized for it yet.
+
+swiss-motion is admitted but not bound end to end, and the other five languages still have neither a recipe nor a release.

@@ -1,9 +1,12 @@
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { frameAtOrAfter } from "./program-frames.js";
+import { VisualLanguage } from "../languages/VisualLanguageComposition.js";
+import { DEMO_SCENE } from "../languages/demo-scene.generated.js";
+import type { LanguageId } from "../languages/tokens.js";
 
 export type MotionGraphic = {
   event_id?: string;
-  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
+  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid" | "visual_language";
   recipe_id?: string;
   recipe_version?: string;
   recipe_sha256?: string;
@@ -18,7 +21,10 @@ export type MotionGraphic = {
   asset_duration_us?: number;
   asset_loop?: boolean;
   parameters?: {
-    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
+    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid" | "visual_language";
+    /** Which admitted visual language this card renders; the scene comes from the shared content set. */
+    visual_language?: LanguageId;
+    beat_frames?: number;
     accent_color?: string;
     variant?: "velocity" | "reveal" | "stretching";
     entry_direction?: "up" | "down" | "left" | "right" | "scale";
@@ -126,6 +132,15 @@ export function MotionGraphicCard({ graphic, accent, fontFamily, showLabel = tru
     filter: "drop-shadow(0 18px 22px rgba(0,0,0,0.34))",
     pointerEvents: "none" as const,
   };
+  if (graphic.template === "visual_language") {
+    const language = graphic.parameters?.visual_language ?? "swiss-motion";
+    const beatFrames = graphic.parameters?.beat_frames ?? 24;
+    return (
+      <AbsoluteFill>
+        <VisualLanguage language={language} scene={DEMO_SCENE} beatFrames={beatFrames} />
+      </AbsoluteFill>
+    );
+  }
   if (graphic.template === "credit_card") {
     return <CreditCard graphic={graphic} accent={accent} fontFamily={fontFamily} text={text} style={base} local={local} showLabel={showLabel} />;
   }

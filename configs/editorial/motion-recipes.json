@@ -9,7 +9,7 @@
       "permission": "reuse_allowed",
       "license_id": "Clipforge-project",
       "attribution": "Clipforge native renderer components",
-      "content_sha256": "ff0b9c66996786ba7c712c26059c01f26d7c47615353d859a5bacfc08c4d871d",
+      "content_sha256": "a8f44293323ebcda07f070d2abf77d224f1f259a150bc8a377438b800c0877fd",
       "captured_at": "2026-10-24T00:00:00Z",
       "notes": "Typed components already shipped in the Remotion renderer."
     },
@@ -1522,6 +1522,66 @@
         "Frame-driven card choreography with bounded item count and existing asset rights binding."
       ],
       "recipe_sha256": "33ff9d4be0a571ac0015330d278a6031217b2ebe68e96f8009a9bd45cad664fd"
+    },
+    {
+      "recipe_id": "motion-visual-language-swiss-v1",
+      "reference_id": "motion-ref-native",
+      "recipe_version": "1.0.0",
+      "state": "approved",
+      "scene_intents": [
+        "hook",
+        "key phrase",
+        "payoff emphasis"
+      ],
+      "purposes": [
+        "concept"
+      ],
+      "component_id": "motion-visual-language-swiss-v1",
+      "fallback_component_id": "context-line-v1",
+      "duration_min_us": 1000000,
+      "duration_max_us": 8000000,
+      "attention_cost": "medium",
+      "readability_risk": "low",
+      "supports_rtl": true,
+      "supports_captions": true,
+      "compatible_languages": [
+        "ar",
+        "en-US"
+      ],
+      "compatible_profiles": [
+        "kinetic-caption-v1",
+        "editorial-clean-v1",
+        "premium-minimal-v1"
+      ],
+      "required_inputs": [
+        "display_text",
+        "source_evidence_ids",
+        "output_interval"
+      ],
+      "optional_inputs": [
+        "parameters",
+        "accent"
+      ],
+      "parameters": [
+        {
+          "name": "visual_language",
+          "value_type": "string",
+          "default_value": "swiss-motion"
+        },
+        {
+          "name": "beat_frames",
+          "value_type": "integer",
+          "default_value": "24",
+          "minimum": 6,
+          "maximum": 60
+        }
+      ],
+      "overuse_warning": "Use for one source-grounded phrase or payoff; animate whole words or lines and never replace authoritative captions.",
+      "local_modifications": [
+        "Word/line-level animation preserves Arabic joining and existing caption evidence.",
+        "Frame-driven Remotion implementation with bounded parameters."
+      ],
+      "recipe_sha256": "976ccc88e427127b2008652312b153e6324937c7af01d08815e7fc77e262d060"
     }
   ]
 }
