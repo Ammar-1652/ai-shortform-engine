@@ -2174,3 +2174,31 @@ The other five films were measured with a coarse edge test, which is only meanin
 pictogram-motion have no dark pixel within 6 px of any frame edge; iso-infographic has 29 and its dark bbox reaches
 x 1079, which needs a per-layout look rather than a coarse count; dark-keynote and blueprint are dark-background films
 where that test measures the background, so each needs its own text-box-versus-region check.
+
+## 10.11 The isometric film clipped its own label, and the fix was measured
+
+The swiss headline fix (10.10) raised the question of whether the same defect existed
+elsewhere. A dark-pixel scan of frame 120 of every film put 29 dark pixels at
+x 1074-1079, y 573-584 in iso-infographic, hard against the right edge of a 1080-wide
+frame. A 2x crop of that region showed the Arabic word ending the label band running off
+the picture: the last letter was cut by the frame, not by any drawn box. The defect was
+in the label band, not the headline: block labels are SVG `text` with `textAnchor="middle"`
+placed at the projected centre of a block, and a block near the right edge pushes its
+centred label past the frame.
+
+Fix: each label's anchor is clamped into a safe band using a width estimate
+(`length * 34 * 0.52 / 2`, capped at 240 px), and the leader line ends at the clamped
+anchor so the label still points at its block. The estimate is not trusted on its own:
+the film was re-rendered and re-measured. After the fix, frame 120 has zero dark pixels
+inside the 6 px edge band, and the label band's ink runs x 98-1014, leaving a 65 px
+margin on the right (1080 - 1 - 1014). The receipt was re-issued for the new render:
+`8ccbd400` at 182 measured frames, MP4 sha256 `870648065b1e...`.
+
+The other four films were checked the same way at frames 60, 120 and 180, with the
+background sampled per layout rather than assumed, since dark-keynote and blueprint are
+dark and a dark-pixel test says nothing there: whiteboard (bg 252,252,250), dark-keynote
+(bg 4,5,9), blueprint (bg 22,68,125) and pictogram (bg 255,245,231) all have no ink
+within 48 px of any frame edge at those frames. Limit, stated plainly: a frame-edge band
+test proves no glyph touches the picture. It does not prove each text block sits inside
+its own declared region, which is a per-block measurement against each layout's
+container geometry and is still outstanding for these four.

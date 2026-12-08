@@ -157,6 +157,13 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
           const leaderFrom = anchor.y;
           const leaderTo = labelY + 16;
           const rtl = /[\u0600-\u06FF]/.test(block.label);
+          // A centred label on a block near the frame edge runs past the picture: the first
+          // render put a final Arabic letter at x 1074-1079 on a 1080-wide frame. The label is
+          // clamped into the safe band using a width estimate, and the leader line follows it so
+          // the label still points at its block. The estimate is checked against measured pixels
+          // after the render rather than trusted.
+          const estimatedHalfWidth = Math.min(240, (block.label.length * 34 * 0.52) / 2);
+          const labelX = Math.min(Math.max(anchor.x, 48 + estimatedHalfWidth), 1080 - 48 - estimatedHalfWidth);
           return (
             <g key={`block-${index}`}>
               <polygon points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
@@ -166,7 +173,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
               <line
                 x1={anchor.x}
                 y1={leaderFrom}
-                x2={anchor.x}
+                x2={labelX}
                 y2={leaderTo}
                 stroke={t.ink}
                 strokeWidth={t.stroke.rule}
@@ -184,7 +191,7 @@ export function Isometric({ scene, scale = 88, stepFrames = 30 }: IsometricProps
                 {String(index + 1).padStart(2, "0")}
               </text>
               <text
-                x={anchor.x}
+                x={labelX}
                 y={labelY}
                 textAnchor="middle"
                 fontFamily={fontFor("iso-infographic", block.label)}
