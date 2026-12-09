@@ -41,6 +41,7 @@ from clipforge.hero.treatment import treatment_fingerprint
 from clipforge.media.hashing import sha256_file
 from clipforge.media.workspace import SourceWorkspace
 from clipforge.schemas.advanced import (
+    CollisionVerdict,
     AdvancedHeroPlanDocument,
     AdvancedHeroProfile,
     AssetBinding,
@@ -833,8 +834,11 @@ def _resolve_diagram_collisions(
                 f"diagram {diagram.event_id} cannot be placed without covering the caption lane "
                 f"at y {lane.top}-{lane.bottom}: {reason} ({verdict.describe()})"
             )
+        recorded = {
+            "collision_verdict": CollisionVerdict(state=verdict.status, modelled_ids=list(verdict.modelled_ids)),
+        }
         if moved == box:
-            resolved.append(diagram)
+            resolved.append(diagram.model_copy(update=recorded))
         else:
             resolved.append(
                 diagram.model_copy(
@@ -843,6 +847,7 @@ def _resolve_diagram_collisions(
                         "y": moved.top,
                         "width": moved.width,
                         "height": moved.height,
+                        **recorded,
                     }
                 )
             )

@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, Protocol, Self
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
 from clipforge.schemas.campaign import CampaignOverlaySpec
@@ -189,6 +189,19 @@ class DiagramPayload(Versioned):
         return self
 
 
+class CollisionVerdict(BaseModel):
+    """What a diagram's placement was certified against.
+
+    A placement checked against caption boxes the renderer drew is verified. A placement checked
+    against the plate model is not: the model may be right, but nothing in it was measured. The
+    verdict travels with the event rather than in a plan-level list, because a list of warnings does
+    not say which placement it belongs to, and any count is derived from the events.
+    """
+
+    state: Literal["verified", "collision_unverified", "no_captions"]
+    modelled_ids: list[str] = Field(default_factory=list)
+
+
 class DiagramEvent(Versioned):
     """A local diagram. Geometry is numbers, not an SVG or HTML string."""
 
@@ -201,6 +214,7 @@ class DiagramEvent(Versioned):
     y: int = Field(ge=_SAFE_Y)
     width: int = Field(ge=80, le=900)
     height: int = Field(ge=80, le=600)
+    collision_verdict: CollisionVerdict | None = None
 
     @model_validator(mode="after")
     def box_stays_in_safe_area(self) -> Self:

@@ -25,3 +25,17 @@ def test_no_captions_is_its_own_state_not_a_silent_pass() -> None:
     verdict = caption_lane_verdict([])
     assert verdict.status == "no_captions"
     assert verdict.box is None
+
+
+def test_the_diagram_event_carries_the_verdict_it_was_placed_under() -> None:
+    """The verdict travels with the placement, so a count is derived from events and not stored."""
+    from clipforge.schemas.advanced import CollisionVerdict
+
+    unverified = CollisionVerdict(state="collision_unverified", modelled_ids=["caption-01"])
+    assert unverified.state == "collision_unverified"
+    assert unverified.modelled_ids == ["caption-01"]
+    # Default is absent rather than a fabricated "verified": an event built before this field
+    # existed must not claim a certification it never had.
+    from clipforge.schemas.advanced import DiagramEvent
+
+    assert DiagramEvent.model_fields["collision_verdict"].default is None
