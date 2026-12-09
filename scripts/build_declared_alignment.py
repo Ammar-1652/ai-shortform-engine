@@ -34,7 +34,13 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def build(fixture_path: Path, out_dir: Path, project_id: str, created_at: str) -> tuple[DeclaredAlignmentDocument, list[str]]:
+def build(
+    fixture_path: Path,
+    out_dir: Path,
+    project_id: str,
+    created_at: str,
+    direction_path: Path | None = None,
+) -> tuple[DeclaredAlignmentDocument, list[str]]:
     raw = fixture_path.read_bytes()
     fixture = json.loads(raw.decode("utf-8"))
     problems: list[str] = []
@@ -65,6 +71,14 @@ def build(fixture_path: Path, out_dir: Path, project_id: str, created_at: str) -
         "max_abs_delta_us": max(deltas) if deltas else None,
     }
     report_sha = hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+    if direction_path is not None:
+        from clipforge.hero.fixture_direction import FixtureDirection, check_quiet_is_silent
+
+        direction = FixtureDirection.model_validate(json.loads(direction_path.read_text(encoding="utf-8")))
+        problems.extend(check_quiet_is_silent(direction, detected))
+        if problems:
+            return None, problems  # type: ignore[return-value]
 
     document = DeclaredAlignmentDocument(
         alignment_id=f"declared-{fixture['fixture_id']}",
@@ -121,11 +135,18 @@ def main() -> int:
     parser.add_argument("--out-dir", default=None, help="directory holding the wav; defaults to the fixture's own")
     parser.add_argument("--project-id", default="round41-heatpump")
     parser.add_argument("--created-at", default=None)
+    parser.add_argument("--direction", default=None, help="a fixture direction whose quiet intervals must be real silence")
     arguments = parser.parse_args()
     fixture_path = Path(arguments.fixture)
     out_dir = Path(arguments.out_dir) if arguments.out_dir else fixture_path.parent
     created_at = arguments.created_at or datetime.now(UTC).isoformat().replace("+00:00", "Z")
-    document, report = build(fixture_path, out_dir, arguments.project_id, created_at)
+    document, report = build(
+        fixture_path,
+        out_dir,
+        arguments.project_id,
+        created_at,
+        Path(arguments.direction) if arguments.direction else None,
+    )
     if document is None:
         for problem in report:
             print("REFUSED:", problem)

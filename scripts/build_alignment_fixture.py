@@ -52,8 +52,13 @@ def build(spec: dict, out_dir: Path) -> dict:
     cursor = 0
     for beat_index, beat in enumerate(spec["beats"]):
         if beat_index:
-            audio.extend(array.array("h", bytes(2 * beat_gap)))
-            cursor += beat_gap
+            # A beat may ask for a longer silence than the default: an editorial quiet is a fact of the
+            # audio, not a spacing in a document. The gap is written as real silence and verify() later
+            # proves no burst sits inside it.
+            previous = spec["beats"][beat_index - 1]["beat_id"]
+            gap = int(rate * spec.get("gap_after_ms", {}).get(previous, spec["beat_gap_ms"]) / 1000)
+            audio.extend(array.array("h", bytes(2 * gap)))
+            cursor += gap
         for word_index, text in enumerate(beat["text"].split()):
             if word_index:
                 audio.extend(array.array("h", bytes(2 * gap_samples)))
