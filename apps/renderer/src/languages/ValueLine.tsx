@@ -120,6 +120,12 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
   const line = valueLine(quantity);
   const ink = quantityInk(language);
   const alignItems = crossAxisAlign(align, rtl);
+  // The gap between the number, its unit and its label is the separation floor for the smallest of
+  // the three, which is the note-size cap height, not a fraction of the value's size. At 96 px with a
+  // 26 px note the old 0.18 em gap drew 17.3 px between the number and its unit and 17.2 px between
+  // the unit and the label, under a 19 px floor twice inside one line, and the suite said nothing
+  // because the line's children were not obstacles and so were never a pair. They are obstacles now.
+  const innerGap = Math.max(size * 0.18, unitSize * 0.75);
   return (
     <div
       data-value-line={quantity.metric}
@@ -139,17 +145,24 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
         <div
           key={`value-${index}`}
           data-value-row={`${row.number}${row.side ? ` ${row.side}` : ""}`}
-          style={{ display: "flex", alignItems: "baseline", gap: size * 0.18 }}
+          style={{ display: "flex", alignItems: "baseline", gap: innerGap }}
         >
-          <span style={{ fontSize: size, lineHeight: 1.08, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+          <span
+            data-obstacle={`value-number-${index}`}
+            style={{ fontSize: size, lineHeight: 1.08, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+          >
             {row.number}
           </span>
           {line.unit ? (
-            <span data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08 }}>
+            <span data-obstacle={`value-unit-${index}`} data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08 }}>
               {line.unit}
             </span>
           ) : null}
-          {row.side ? <span style={{ fontSize: unitSize, lineHeight: 1.08 }}>{row.side}</span> : null}
+          {row.side ? (
+            <span data-obstacle={`value-side-${index}`} style={{ fontSize: unitSize, lineHeight: 1.08 }}>
+              {row.side}
+            </span>
+          ) : null}
         </div>
       ))}
     </div>
