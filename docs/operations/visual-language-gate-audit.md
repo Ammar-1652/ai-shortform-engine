@@ -22,7 +22,8 @@ to a band fills that band by construction. It reported 0.939 on a frame with 532
 | `no_union`, `no_leaders`, `no_captions` | the composition reports nothing to measure: an empty render, a crashed component, a language that paints no subject | yes - all three at once on `bbba1f0`, when a throw during the entrance killed the render and the report came back with no drawn scene |
 | `union_overflow` | artwork outside the band it was fitted to, usually by a stroke | yes - 9 px, then 2 px, on the last block's face at `2d9d7c7`, until the band was fitted 20 px short of its foot |
 | `unequal_leaders` | leaders of different lengths, so the eye cannot read them as one set | no |
-| `obstacle_clearance` (new) | a caption closer than 72 px to a block, a leader or a glyph | yes - swiss at 27.6 / 29 / 29 px, measured today, previously reported and unjudged |
+| `obstacle_clearance` | a caption closer to a distinct element than the cap height of the smaller of the two types, hard minimum 20 px | yes - swiss at 27.6 / 29 / 29 px against a 32 px cap height, fixed by moving its band top to 894 and its row padding to 37; now 34 / 34 / 34 |
+| `frame_margin` (new) | a text box inside 72 px of a frame edge, margin furniture excluded | **logic-proven, film-unproven.** `frame-margin.test.mjs` shows a 40 px right edge producing exactly one violation naming its frame (312) and 72.0 exactly passing. The film plant has not run: this box cannot launch a browser (15516 zombies against a 15672 process limit) |
 | `void_band` | an empty band inside the drawing taller than 10 percent of the band | not for an artwork language - the iso frame held a 60 percent empty bottom third for hours and this never fired, because the band ends where the caption region begins |
 | `swiss_column`, `swiss_no_column` | statement rows not sharing one column | no |
 | `swiss_row_crossing` | statement ink crossing its own rule or the next one | no |
@@ -48,8 +49,56 @@ to a band fills that band by construction. It reported 0.939 on a frame with 532
 2. A screenshot ink measure over the whole 1080 x 1920 frame, at a frame that carries a caption,
    replaces it as the coverage claim: lowest inked row, and the share of the bottom third that
    carries ink. That is the measure that would have failed the iso frame with 532 empty rows.
-3. The 72 px clearance floor is judged for every language.
+3. Clearance is judged in two tiers, and the tiers are derived rather than chosen. The first floor
+   was 72 px everywhere, which is the frame margin applied to a gap inside the page: a category
+   error, and it made a 306 px swiss row impossible to compose (three rows would have needed 1051 px
+   in a 918 px band). The frame margin stays 72 px and structural; the separation between two
+   distinct elements is the cap height of the smaller of the two types, with a 20 px hard minimum.
 
 The rest of the list stays as it is: each row above names a frame that would fail it, and the ones
 that have not failed yet are the ones whose failure needs a language that does not exist in the set
 today (a masthead with no zone, a reversed range), or a layout that has not been attempted.
+
+## The two clearance tiers, as they stand after 9 December
+
+**Frame margin: 72 px, every language, structural.** Read from the text boxes (caption ink rects and
+label boxes), per frame, worst value per edge, with declared margin furniture excluded. The swiss
+counter column is furniture by the component's own words, "The one signal-colour element: a counter
+column in the right margin", so it is a documented exception carried on
+`data-margin-furniture="counter"` rather than a violation. Tightest text-box edge per language,
+left / top / right / bottom: iso 86.3 / 227.4 / 84 / 140.8; blueprint 141 / 654.5 / 120 / 235.2;
+swiss 72 / 915 / 72 / 153.8; dark-keynote 106.2 / 1502 / 96 / 183; pictogram 114.7 / 442 / 96 /
+99.5; whiteboard 93.2 / 548 / 84 / 95.2. A layout that ends on its margin is compliant: 72.0 is the
+declared margin, not a violation.
+
+**Separation between two distinct elements: the cap height of the smaller of the two types**, read
+from the type the language actually draws (canvas ascent of H, or of alif in Arabic, at the
+element's computed font), with a hard minimum of 20 px so a language with tiny type cannot argue its
+way to zero. A hairline or a glyph box draws no type and contributes no cap height; reading an
+inherited font-size on a textless div as one put a 12 px floor on a 32 px caption and passed a film
+that should have failed.
+
+**A meta line may not set the floor going forward.** The pair is the structural neighbour; where that
+neighbour is the caption, the caption's cap height is the floor. The two rows measured before this
+rule keep their verdicts and are recorded with the caption pairing beside the meta floor, so the pass
+visibly does not rest on a meta line:
+
+| language | pair measured | floor | clearance | against the caption's own cap height |
+| --- | --- | --- | --- | --- |
+| blueprint | statement vs label-meta | 20 px (meta cap 20) | 52.8 px | 23.8 px daylight against 29 |
+| dark-keynote | statement vs card-meta | 20 px (meta cap 12) | 81 px | 52 px daylight against 29 |
+
+## Recorded rejections
+
+**One quantity hex for all six languages.** `#CC6A22` topped out at 3.06:1 (swiss 3.06, blueprint
+3.07), the large-text threshold, and it survives only if every language is then forced to draw the
+value at display size: a composition rule invented to rescue a colour. Rejected in favour of one hue
+at two lightnesses, `#602D0B` on light grounds (9.21:1 at worst, 37 deltaE from every light-ground
+ink and signal) and `#EBAD84` on dark grounds (blueprint 5.88, 32.8 deltaE from blueprint's gold
+signal). `tokens.test.ts` holds the hue, both floors, the distinctness, and the rejected hex as a
+failing fact so it cannot return as a simplification.
+
+**The single quantity ink also collided with a language accent.** The first light ink, `#A2511A`,
+sat 15 deltaE from iso's signal `#C4661F`, so a value drawn in the quantity ink on iso would have
+read as iso's own accent, which is what the two-ink decision exists to prevent. The distinctness
+test caught it before any film used the colour.
