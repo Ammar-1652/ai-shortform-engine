@@ -106,8 +106,8 @@ def build(spec: dict, out_dir: Path) -> dict:
     }
 
 
-def verify(fixture: dict, out_dir: Path) -> list[str]:
-    """Re-derive every word interval from the audio and compare it with the declared table."""
+def detect_bursts(fixture: dict, out_dir: Path) -> list[tuple[int, int]]:
+    """Measure every loud region in the encoded audio, in microseconds."""
     rate = fixture["audio"]["sample_rate"]
     path = out_dir / fixture["audio"]["filename"]
     with wave.open(str(path), "rb") as handle:
@@ -129,7 +129,12 @@ def verify(fixture: dict, out_dir: Path) -> list[str]:
             start = None
     if start is not None:
         regions.append((start, len(loud)))
-    detected = [(int(round(a * window / rate * 1_000_000)), int(round(b * window / rate * 1_000_000))) for a, b in regions]
+    return [(int(round(a * window / rate * 1_000_000)), int(round(b * window / rate * 1_000_000))) for a, b in regions]
+
+
+def verify(fixture: dict, out_dir: Path) -> list[str]:
+    """Re-derive every word interval from the audio and compare it with the declared table."""
+    detected = detect_bursts(fixture, out_dir)
     problems: list[str] = []
     if len(detected) != len(fixture["words"]):
         problems.append(f"the audio holds {len(detected)} bursts, the table declares {len(fixture['words'])} words")

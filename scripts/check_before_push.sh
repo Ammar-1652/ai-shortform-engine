@@ -17,6 +17,7 @@ echo "== pytest =="
 #     measures captions in a browser; this box cannot launch one (process table full since 01:57).
 echo "== deselected: 1 visual-language test, see the comment above =="
 PYTHONPATH=src .venv/bin/python3 -m pytest \
+  tests/test_alignment_fixture.py tests/test_declared_alignment.py \
   tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py \
   tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py \
   tests/test_visual_language_render.py tests/test_visual_language_render_guard.py \
