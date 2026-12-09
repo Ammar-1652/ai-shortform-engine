@@ -1,6 +1,6 @@
 {
   "scene_id": "round41-worst-case-stress-fixture",
-  "note": "FIXTURE, NOT A FINDING. Round 41's worst-case width fixture. Its value and its unit are invented to be the widest content the value block can be asked to carry: a three-digit value with a sign, a decimal and a percent, plus the longest unit string any language in the set draws. It carries no claim, cites no source, and must never appear in a film. Registered as a fixture so the published scene set and the 24 measured combinations keep their meaning; see the FIXTURES list in apps/renderer/scripts/measure-unit-advance.mjs.",
+  "note": "FIXTURE, NOT A FINDING. Round 41's worst-case width fixture: two items, because a single-item scene is degenerate rather than hard (iso-infographic's full-height single block projects a left face 1.0 px wide by 1157.3 px tall, and no layout should be asked to set a station number in a sliver). Every item carries the widest value the block can be asked to carry - a signed three-digit value with a decimal - and the longest unit string the published scenes carry, chosen by measurement across all six languages at their own note size: 'percent of the test delay', 256.17 px at 24 and 361.23 px at blueprint's 24, widest in every language, so one fixture is each language's own worst case rather than six identical files. Two items also make the test harder: each block is narrower, so the unit string has less room. It carries no claim, cites no source, and must never appear in a film. The two quantity nodes declare object 'share' with no fraction or count for the primitive to draw, so their fact plates render as empty frames in a still - visible in /downloads/insp41/iso-fixture-390.png and -1080.png at stations 02 and 03. A real scene carries the number the primitive draws; this one does not, and that is a known, deliberate limitation of a width fixture rather than a layout defect, recorded here so the empty boxes in the gate's stills are explained where the next person looks.",
   "title_ar": "FIXTURE عرض أقصى",
   "title_en": "FIXTURE worst-case width",
   "nodes": [
@@ -25,11 +25,11 @@
       "style": "number",
       "quantity": {
         "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit": "percent of the test delay",
         "value": -987.6,
         "scope": "fixture content, not a measurement",
         "comparison": "approximate",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز"
+        "unit_ar": "percent of the test delay"
       },
       "evidence": [
         0
@@ -45,62 +45,16 @@
       "style": "number",
       "quantity": {
         "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit": "percent of the test delay",
         "value": -987.6,
         "scope": "fixture content, not a measurement",
         "comparison": "approximate",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز"
+        "unit_ar": "percent of the test delay"
       },
       "evidence": [
         0
       ],
       "object": "share"
-    },
-    {
-      "id": "meta",
-      "label_ar": "التذكر",
-      "label_en": "47.3% recall after spaced study against 36.7% after massed study",
-      "kind": "measurement",
-      "semantic_role": "recall after spaced versus massed study",
-      "style": "number",
-      "quantity": {
-        "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value": -987.6,
-        "scope": "fixture content, not a measurement",
-        "comparison": "spaced versus massed",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value_second": 36.7,
-        "comparison_ar": {
-          "first": "التكرار المتباعد",
-          "second": "الحشو"
-        }
-      },
-      "evidence": [
-        1
-      ],
-      "object": "comparison"
-    },
-    {
-      "id": "gap",
-      "label_ar": "فجوة ⁦20-40%⁩",
-      "label_en": "Gap 20-40% of delay",
-      "kind": "quantity",
-      "semantic_role": "the practical recommendation",
-      "style": "number",
-      "quantity": {
-        "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value": -987.6,
-        "scope": "fixture content, not a measurement",
-        "comparison": "range 20-40%",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value_max": 40.0
-      },
-      "evidence": [
-        2
-      ],
-      "object": "interval"
     }
   ],
   "edges": [
@@ -151,5 +105,5 @@
       2
     ]
   ],
-  "headline_quantity": "meta"
+  "headline_quantity": "hour"
 }

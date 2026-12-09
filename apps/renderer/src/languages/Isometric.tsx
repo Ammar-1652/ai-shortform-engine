@@ -135,8 +135,16 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   const quantified = scene.nodes.flatMap((node) => (node.quantity ? [node.quantity] : []));
   const sharedMetric = quantified.length > 0 && new Set(quantified.map((q) => q.metric)).size === 1;
   const metricMax = Math.max(1, ...quantified.map((q) => q.value));
+  // The ratio is clamped at zero at the bottom as well as at three at the top. Without the lower
+  // clamp a signed value drove the height negative - a value of -987.6 against a metric maximum of 1
+  // gave a block height of -1629 world units - and the fit then shrank the whole chain until every
+  // projected side face was about a pixel wide, which is a diagram of slivers with no room for its
+  // station numbers. A negative quantity is a low block, not an upside-down one; the clamp changes
+  // nothing for a scene whose values are all positive.
   const heightFor = (node: SceneNode): number =>
-    sharedMetric && node.quantity ? 0.5 + Math.min(3, (node.quantity.value / metricMax) * 3) * 0.55 : 0.9;
+    sharedMetric && node.quantity
+      ? 0.5 + Math.max(0, Math.min(3, (node.quantity.value / metricMax) * 3)) * 0.55
+      : 0.9;
 
   // A steeper spine than a single row: the chain descends as it advances, so the picture uses the
   // height of the frame instead of a thin band across its middle.

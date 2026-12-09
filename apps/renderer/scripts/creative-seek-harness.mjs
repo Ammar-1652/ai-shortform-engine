@@ -16,19 +16,32 @@
 import { openBrowser } from "@remotion/renderer";
 
 const READY_TIMEOUT_MS = 90_000;
+// A page that never settles is worse than one that throws: it burns the window silently and reports
+// nothing. So the wait is bounded by a budget of its own, and when it runs out the error names the
+// page, what it was drawing and the last state it reported, because "never became ready" with no page
+// in it sends the next person to the wrong file.
+const SETTLE_BUDGET_MS = Number(process.env.CLIPFORGE_PAGE_SETTLE_MS ?? 20_000);
 
-async function waitForReady(page) {
-  const deadline = Date.now() + READY_TIMEOUT_MS;
+async function waitForReady(page, label = "page", budgetMs = SETTLE_BUDGET_MS) {
+  const deadline = Date.now() + Math.min(budgetMs, READY_TIMEOUT_MS);
+  let last = { ready: false, cancelled: null, error: null };
   for (;;) {
-    const state = await page.evaluate(() => ({
+    last = await page.evaluate(() => ({
       ready: window.remotion_renderReady === true,
       cancelled: typeof window.remotion_cancelledError === "string" ? window.remotion_cancelledError : null,
+      error: typeof window.__clipforgePageError === "string" ? window.__clipforgePageError : null,
     }));
-    if (state.cancelled) {
-      throw new Error(`determinism: page cancelled the render: ${state.cancelled.split("\n")[0]}`);
+    if (last.cancelled) {
+      throw new Error(`determinism: page cancelled the render (${label}): ${last.cancelled.split("\n")[0]}`);
     }
-    if (state.ready) return;
-    if (Date.now() > deadline) throw new Error("determinism: page never became render-ready");
+    if (last.ready) return;
+    if (Date.now() > deadline) {
+      throw new Error(
+        `determinism: page never became render-ready within ${Math.round(Math.min(budgetMs, READY_TIMEOUT_MS) / 1000)}s (${label}); ` +
+          `last state ready=${String(last.ready)} error=${last.error ?? "none"}. ` +
+          "A page that hangs has told you nothing: raise CLIPFORGE_PAGE_SETTLE_MS only after finding what it is waiting for.",
+      );
+    }
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }
@@ -120,7 +133,7 @@ export async function openSeekPage({
     composition,
     serializedProps,
   );
-  await waitForReady(page);
+  await waitForReady(page, `${composition.id} ${JSON.stringify(inputProps ?? {})}`.slice(0, 160));
   // The composition installs `window.remotion_setFrame` when it mounts, so the
   // request log is installed after the first ready state, not before it.
   await page.evaluate(() => {

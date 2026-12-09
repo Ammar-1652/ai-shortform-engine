@@ -1,7 +1,13 @@
 /**
  * Render one visual language to MP4.
  *
- * usage: node render-visual-language-video.mjs PROPS_JSON OUT_DIR BROWSER_EXECUTABLE [AUTHORIZATION_JSON]
+ * usage: node render-visual-language-video.mjs PROPS_JSON OUT_DIR BROWSER_EXECUTABLE [AUTHORIZATION_JSON] [--width N]
+ *
+ * --width renders the composition scaled to N pixels wide. A film for a phone is the same film at a
+ * smaller size, and the alternative - render at 1080 and shrink the MP4 afterwards - is a different
+ * file made by a different tool, so a film that went to a person would not be this path's own output.
+ * The scale is recorded in the render report, and the composition's own frame count, fps and design
+ * size are unchanged.
  *
  * With an authorization file the render is a production render: the props must hash to the value the
  * authorization names, the composition must be the frame count it expects, and the renderer writes an
@@ -15,7 +21,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [propsPath, outDir, browserExecutable, authorizationPath] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const widthAt = argv.indexOf("--width");
+const widthFlag = widthAt === -1 ? null : Number(argv[widthAt + 1]);
+if (widthAt !== -1) argv.splice(widthAt, 2);
+const [propsPath, outDir, browserExecutable, authorizationPath] = argv;
+if (widthFlag !== null && (!Number.isFinite(widthFlag) || widthFlag < 64)) {
+  throw new Error(`--width needs a pixel count, got ${String(widthFlag)}`);
+}
 if (!propsPath || !outDir || !browserExecutable) {
   throw new Error("usage: node render-visual-language-video.mjs PROPS_JSON OUT_DIR BROWSER_EXECUTABLE");
 }
@@ -94,7 +107,11 @@ if (authorization && composition.durationInFrames !== authorization.expected_fra
     `composition renders ${composition.durationInFrames} frames, the authorization expects ${authorization.expected_frames}`,
   );
 }
-const output = path.join(outDir, `${inputProps.language}.mp4`);
+const scale = widthFlag === null ? 1 : widthFlag / composition.width;
+const output = path.join(
+  outDir,
+  widthFlag === null ? `${inputProps.language}.mp4` : `${inputProps.language}-${widthFlag}.mp4`,
+);
 await renderMedia({
   composition,
   serveUrl,
@@ -104,14 +121,19 @@ await renderMedia({
   browserExecutable,
   overwrite: true,
   muted: true,
+  ...(widthFlag === null ? {} : { scale }),
 });
 const report = {
   language: inputProps.language,
   output,
   durationInFrames: composition.durationInFrames,
   fps: composition.fps,
-  width: composition.width,
-  height: composition.height,
+  width: widthFlag ?? composition.width,
+  // The encoder rounds a scaled height its own way (390 wide gives 692 from a 1920 design), so this is
+  // the design height times the scale, not a measurement of the file. The file is the authority.
+  height: Math.round(composition.height * scale),
+  ...(widthFlag === null ? {} : { height_note: "scaled height as computed; the encoder rounds it, read the file" }),
+  scale,
   seconds: (Date.now() - started) / 1000,
 };
 writeFileSync(path.join(outDir, `${inputProps.language}.render.json`), JSON.stringify(report, null, 2));

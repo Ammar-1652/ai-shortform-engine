@@ -19,10 +19,18 @@ BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 REMOTE="git@github.com:Ammar-1652/ai-shortform-engine.git"
 TARGET="round-38-v3-lemo-handoff"
 echo "== gate =="
-./scripts/check_before_push.sh
+RECORD="${CLIPFORGE_GATE_RECORD:-/tmp/clipforge-gate-record.json}"
+./scripts/check_before_push.sh "$RECORD"
 echo "== commit =="
 git add -A
-git commit -F "$MESSAGE_FILE"
+if git diff --cached --quiet; then
+  # The tree the gate judged is already committed. That is not a failure: the guard above has already
+  # established that HEAD carries the tree the gate ran against and that the working tree is clean, so
+  # there is nothing to commit and pushing HEAD is exactly right.
+  echo "nothing to commit: HEAD already carries the tree the gate judged"
+else
+  git commit -F "$MESSAGE_FILE"
+fi
 LOCAL="$(git rev-parse HEAD)"
 echo "== remote before =="
 BEFORE="$(git ls-remote "$REMOTE" "refs/heads/$TARGET" | cut -f1)"

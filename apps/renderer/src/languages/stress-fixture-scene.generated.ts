@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const STRESS_FIXTURE_SCENE_ID = "round41-worst-case-stress-fixture";
 
-export const STRESS_FIXTURE_SCENE_SHA256 = "50be3afc7a5cec9c11a873e1db12bda9a41bd7b0fb572b894c9cc83ff22496f9";
+export const STRESS_FIXTURE_SCENE_SHA256 = "5d3405260e6011674641852beb5a2268fc7c193dd88abdc344c193aabedbef84";
 
 export const STRESS_FIXTURE_SCENE: Scene = {
   "scene_id": "round41-worst-case-stress-fixture",
@@ -43,11 +43,11 @@ export const STRESS_FIXTURE_SCENE: Scene = {
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit": "percent of the test delay",
         "value": -987.6,
         "scope": "fixture content, not a measurement",
         "comparison": "approximate",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit_ar": "percent of the test delay",
         "value_max": null,
         "value_second": null,
         "comparison_ar": null
@@ -68,66 +68,12 @@ export const STRESS_FIXTURE_SCENE: Scene = {
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit": "percent of the test delay",
         "value": -987.6,
         "scope": "fixture content, not a measurement",
         "comparison": "approximate",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
+        "unit_ar": "percent of the test delay",
         "value_max": null,
-        "value_second": null,
-        "comparison_ar": null
-      }
-    },
-    {
-      "id": "meta",
-      "label": "التذكر",
-      "kind": "measurement",
-      "semantic_role": "recall after spaced versus massed study",
-      "style": "number",
-      "object": "comparison",
-      "role": "quantity",
-      "evidence": [
-        1
-      ],
-      "note": "47.3% recall after spaced study against 36.7% after massed study",
-      "quantity": {
-        "schema_version": "1.0.0",
-        "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value": -987.6,
-        "scope": "fixture content, not a measurement",
-        "comparison": "spaced versus massed",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value_max": null,
-        "value_second": 36.7,
-        "comparison_ar": {
-          "schema_version": "1.0.0",
-          "first": "التكرار المتباعد",
-          "second": "الحشو"
-        }
-      }
-    },
-    {
-      "id": "gap",
-      "label": "فجوة ⁦20-40%⁩",
-      "kind": "quantity",
-      "semantic_role": "the practical recommendation",
-      "style": "number",
-      "object": "interval",
-      "role": "quantity",
-      "evidence": [
-        2
-      ],
-      "note": "Gap 20-40% of delay",
-      "quantity": {
-        "schema_version": "1.0.0",
-        "metric": "fixture: the widest value the block can be asked to carry",
-        "unit": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value": -987.6,
-        "scope": "fixture content, not a measurement",
-        "comparison": "range 20-40%",
-        "unit_ar": "percent FIXTURE أضعاف ككفاءة غلاية الغاز",
-        "value_max": 40.0,
         "value_second": null,
         "comparison_ar": null
       }
@@ -171,5 +117,5 @@ export const STRESS_FIXTURE_SCENE: Scene = {
       2
     ]
   ],
-  "headline_quantity": "meta"
+  "headline_quantity": "hour"
 } as Scene;

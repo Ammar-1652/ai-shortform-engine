@@ -67,6 +67,11 @@
       "name": "worst-case-width",
       "file": "apps/renderer/scripts/check_worst_case_width.mjs",
       "command": "cd apps/renderer && node scripts/check_worst_case_width.mjs"
+    },
+    {
+      "name": "advance-provenance",
+      "file": "apps/renderer/scripts/check_advance_provenance.mjs",
+      "command": "cd apps/renderer && node scripts/check_advance_provenance.mjs"
     }
   ],
   "generators": {
@@ -83,7 +88,9 @@
     "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
     "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs",
     "apps/renderer/src/languages/stress-fixture-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py"
+    "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/unit-advance.provenance.generated.json": "apps/renderer/scripts/measure-unit-advance.mjs",
+    "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs"
   },
   "generated_without_generator": [],
   "generated_inputs_missing": [
