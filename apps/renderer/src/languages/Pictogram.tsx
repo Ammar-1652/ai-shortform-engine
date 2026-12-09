@@ -49,7 +49,6 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
   // The band's foot is the caption zone's top, 1320. The rows are no longer fitted to it (see the
   // pitch below): they are placed from the clearance under the lowest label, which leaves a strip
   // at that foot.
-  const ROW_INSET = 6;
   // Up to three rows: with five pictograms a 3x2 grid cannot fill this band without opening a gap
   // wider than the band's own void floor, which is the arithmetic that produced the 313 px strip.
   const rows = Math.max(1, Math.min(3, Math.ceil(scene.nodes.length / 2)));
@@ -71,18 +70,30 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
     : undefined;
   const headline = headlineNode?.quantity;
   const VALUE_LINE_H = t.type.body * 1.08;
-  const LABEL_INK_BELOW_CENTRE = 199 + (headline ? VALUE_LINE_H + 12 : 0);
   const CAPTION_INK_TOP = 1360;
   const CLEARANCE_FLOOR = 72;
-  const lastRowCy = CAPTION_INK_TOP - CLEARANCE_FLOOR - LABEL_INK_BELOW_CENTRE;
-  const rowPitch = rows > 1 ? (lastRowCy - (BAND_TOP + ROW_INSET + GLYPH / 2)) / (rows - 1) : 0;
+  // The rows are packed at their natural pitch and the block is centred in the band. Spreading the
+  // rows to the band's top and the clearance foot put two rows at cy 323 and cy 1029.5 and left a
+  // 305 px strip between row one's label ink (599) and row two's glyph top (904.5), which the void
+  // gate read as an empty band over its 113 px floor. The strip was the pitch, not a missing
+  // drawing: at a 250 px glyph there is no pitch that both fills the band and leaves a gap under
+  // 113 px, because closing the strip by spreading needs a 466 px glyph. So the pitch comes from
+  // the label ink each row actually carries plus the clearance floor, and the space the rows give
+  // up goes to the band's edges, which the void measure does not count.
+  const BAND_BOTTOM = 1320;
+  const headlineRow = headlineNode ? Math.floor(scene.nodes.indexOf(headlineNode) / columns) : -1;
+  const inkBelow = (row: number) => 199 + (row === headlineRow && headline ? VALUE_LINE_H + 12 : 0);
+  const pitches = Array.from({ length: Math.max(0, rows - 1) }, (_, index) => inkBelow(index) + CLEARANCE_FLOOR + GLYPH / 2);
+  const blockH = pitches.reduce((sum, pitch) => sum + pitch, 0) + GLYPH / 2 + inkBelow(rows - 1);
+  const blockTop = BAND_TOP + Math.max(0, (BAND_BOTTOM - BAND_TOP - blockH) / 2);
+  const cyOf = (row: number) => blockTop + GLYPH / 2 + pitches.slice(0, row).reduce((sum, pitch) => sum + pitch, 0);
 
   const slots = new Map<string, { cx: number; cy: number }>();
   scene.nodes.forEach((node, index) => {
     const column = index % columns;
     const row = Math.floor(index / columns);
     const cellW = 960 / columns;
-    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: BAND_TOP + ROW_INSET + GLYPH / 2 + row * rowPitch });
+    slots.set(node.id, { cx: 60 + cellW * column + cellW / 2, cy: cyOf(row) });
   });
   const slot = (id: string) => slots.get(id);
   // A bar drawn at a fixed height for every value would assert that 0.5 and 0.2 are the same size.
