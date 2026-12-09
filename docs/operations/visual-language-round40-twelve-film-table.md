@@ -48,18 +48,25 @@ Each film carries all three of its statements, each for at least the time its ow
 
 | language | stem | statements on screen | under | tightest margin |
 |---|---|---|---|---|
-| dark-keynote | GPS | 3 | 0 | 0.57 s |
+| dark-keynote | GPS * | 3 | 0 | 0.57 s |
 | dark-keynote | spacing | 3 | 0 | 0.56 s |
 | blueprint | GPS | 3 | 0 | 0.70 s |
 | blueprint | spacing | 3 | 0 | 0.70 s |
-| iso-infographic | GPS | 3 | 0 | 0.63 s |
+| iso-infographic | GPS * | 3 | 0 | 0.63 s |
 | iso-infographic | spacing | 3 | 0 | 0.63 s |
-| pictogram-motion | GPS | 3 | 0 | 0.43 s |
+| pictogram-motion | GPS * | 3 | 0 | 0.43 s |
 | pictogram-motion | spacing | 3 | 0 | 0.43 s |
-| whiteboard | GPS | 3 | 0 | 0.60 s |
+| whiteboard | GPS * | 3 | 0 | 0.60 s |
 | whiteboard | spacing | 3 | 0 | 0.60 s |
-| swiss-motion | GPS | 3 | 0 | 14.1 s |
+| swiss-motion | GPS * | 3 | 0 | 14.1 s |
 | swiss-motion | spacing | 3 | 0 | 22.0 s |
+
+Rows marked `*` are historical and cannot be re-run from this commit. Their extract's props no
+longer rebuild from the tree: the generated GPS scene artifact changed after they were measured
+(the extracts record `scene_sha256` 42f49249…, today's build produces 49eeb774…). The figures are
+what the films measured; they are not reproducible evidence at HEAD, and each of those
+`round40-gps-*.json` extracts carries `props_command_reproduces_props: false` with that reason.
+Blueprint's GPS row reproduces and is unmarked, and all six spacing rows reproduce.
 
 ## A defect these rows were hiding until 23:09
 

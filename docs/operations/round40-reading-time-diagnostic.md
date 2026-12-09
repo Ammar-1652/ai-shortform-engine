@@ -81,6 +81,12 @@ They measure different films: the first twelve are the fixed-length films the di
 about, the second eighteen are the schedule-length films section 11 now produces. Neither replaces
 the other, so both stay.
 
-One defect in the eighteen, recorded rather than fixed here: their `command` field is empty, so the
-number in each cannot be re-run from the file alone. The twelve carry theirs. Backfilling the
-eighteen is outstanding work.
+The eighteen carried an empty `command` field, so the number in each could not be re-run from the
+file alone. That is backfilled: every file now records the props build and the measure run that
+produced it, and the props command was verified by rebuilding it and comparing the result with the
+file the extract measured. Eight of the eighteen reproduce exactly (all six spacing extracts,
+blueprint-gps and blueprint-hp). The other ten do not: the generated scene artifact changed after
+they were measured (their `scene_sha256` is 42f49249…, today's build produces 49eeb774…), so those
+ten carry `props_command_reproduces_props: false` and a note that their numbers are historical.
+Any figure taken from them, here or in the twelve-film table, is labelled at the point of
+citation rather than only in the extract.
