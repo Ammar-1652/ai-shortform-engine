@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { anchoringViolations, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
+import { anchoredSide, anchoringViolations, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
 import { tokens } from "./tokens.js";
 
 const LANGUAGES = [
@@ -107,5 +107,29 @@ describe("the value block hangs off the edge its composition hangs from", () => 
       blockRight: 780,
     });
     expect(violations.join(" | ")).toMatch(/void on the right side/);
+  });
+});
+
+describe("the side a value line hangs from is derived from the alignment it is drawn with", () => {
+  // Planted in both directions. A derivation that answers "left" for every film is the bug that
+  // shipped; a derivation that answers "right" for every film would be the same bug wearing the
+  // fix. Each direction is asserted against the alignment the component actually applies, so the
+  // pair cannot agree with itself and be wrong together.
+  it("derives right for an rtl row whose block is drawn at the right", () => {
+    // align="right" draws with alignItems flex-start, and flex-start on the cross axis of a column
+    // flex with direction rtl is the physical right.
+    expect(crossAxisAlign("right", true)).toBe("flex-start");
+    expect(anchoredSide("right", true)).toBe("right");
+  });
+
+  it("derives left for an ltr row whose block is drawn at the left", () => {
+    expect(crossAxisAlign("left", false)).toBe("flex-start");
+    expect(anchoredSide("left", false)).toBe("left");
+  });
+
+  it("does not answer the same side for opposite alignments", () => {
+    expect(anchoredSide("right", true)).not.toBe(anchoredSide("left", true));
+    expect(anchoredSide("left", false)).not.toBe(anchoredSide("right", false));
+    expect(anchoredSide("center", true)).toBe("centre");
   });
 });

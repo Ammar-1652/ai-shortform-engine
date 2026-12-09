@@ -59,7 +59,14 @@ export const VALUE_ANCHOR: Record<LanguageId, ValueAnchor> = {
 export function anchoredSide(align: "left" | "right" | "center", rtl: boolean): "left" | "right" | "centre" {
   const alignItems = crossAxisAlign(align, rtl);
   if (alignItems === "center") return "centre";
-  return alignItems === "flex-end" ? "right" : "left";
+  // flex-start is the reading edge: the physical right in an RTL row, the physical left in an LTR
+  // one. Reading it back as "left" without inverting is how every Arabic film in the eighteen-film
+  // pass reported a block drawn at the right as hanging from the left: nine films, one violation
+  // each, all of them the derivation and none of them the composition. Planted in both directions
+  // in valueLine.test.ts, because a derivation that answers "right" for everything would be the
+  // same bug wearing the fix.
+  if (alignItems === "flex-start") return rtl ? "right" : "left";
+  return rtl ? "left" : "right";
 }
 
 /** A value line may only be drawn at a size the language already declares.
