@@ -146,6 +146,26 @@ const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
  *  An earlier probe of this function keyed the measured table by metric and matched blueprint's
  *  demo-gps unit against the English one, which is how a table keyed by anything but the string
  *  itself tells you 86.4 px for a line that draws 43. */
+/** The width the value line's row needs, predicted from the strings it is about to draw.
+ *
+ *  A row narrower than its own content does not shrink the content: the block overflows it, which on
+ *  dark-keynote spacing put the ink 4.9 px left of a row that starts at 561. The container is the
+ *  donor, so the caller asks for this width and takes it out of its own padding. Same table and the
+ *  same gap as the height, so the two cannot disagree about what a line costs. */
+export function valueLineWidth(language: LanguageId, line: ValueLineData, size: number, unitSize: number): number {
+  const advances = UNIT_ADVANCE[language]?.widths ?? {};
+  const gap = Math.max(size * 0.18, separationFloor(unitSize));
+  return Math.max(
+    ...line.rows.map((row) => {
+      const number = advances[row.number] ?? 0;
+      const unit = line.unit ? (advances[line.unit] ?? 0) : 0;
+      const side = row.side ? (advances[row.side] ?? 0) : 0;
+      return number + (unit ? gap + unit : 0) + (side ? gap + side : 0);
+    }),
+    0,
+  );
+}
+
 export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWidth: number, size: number, unitSize: number): number {
   const unit = line.unit ?? "";
   const bodyBox = size * 1.08;

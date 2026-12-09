@@ -6,8 +6,8 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
-import { ValueLine } from "./ValueLine.js";
-import { progress, snap, type Scene } from "./scene.js";
+import { ValueLine, valueLineWidth } from "./ValueLine.js";
+import { progress, snap, valueLine, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type KeynoteProps = {
@@ -131,6 +131,13 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
         const reveal = progress(frame, 8 + index * 6, 16);
         const isSubject = index === 0;
         const isHeadlineNode = scene.headline_quantity === node.id;
+        // The padding is the donor when the value line's row cannot hold its own block: 20 px a side
+        // left a 254 px row for a 258.9 px block on the spacing film and the block ran 4.9 px past
+        // it. The row asks for the width its own strings need and the air gives it, down to a 12 px
+        // floor; below that the block would have to shrink, which is refused rather than done.
+        const cardPadding = isHeadlineNode && node.quantity
+          ? Math.max(12, Math.min(20, Math.floor(((CARD_W - valueLineWidth("dark-keynote", valueLine(node.quantity), t.type.body, t.type.note)) / 2) * 10) / 10))
+          : 20;
         // The subject card states the number and the supporting cards carry notes. The headline
         // node's note is the value line's own fact in another language, so it comes out there and
         // stays everywhere else: the inconsistency is the hierarchy, not a defect.
@@ -182,7 +189,11 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
                 boxSizing: "border-box",
                 display: "flex",
                 flexDirection: "column",
-                padding: 20,
+                // The padding is the donor when the value line's row cannot hold its own block: 20 px
+                // a side left a 254 px row for a 258.9 px block on the spacing film, and the block ran
+                // 4.9 px past it. The row asks for the width its strings need and the air gives it,
+                // down to a 12 px floor; below that the block would have to shrink, which is refused.
+                padding: cardPadding,
               }}
             >
               {/* The claim sits in the middle of the card, so the card reads as content rather than
