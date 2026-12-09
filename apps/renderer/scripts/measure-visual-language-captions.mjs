@@ -495,10 +495,15 @@ for (const [propsPath, outPath] of pairs) {
   for (const entry of measured) {
     for (const label of entry.label_boxes ?? []) {
       if (!label.declared || !label.box) continue;
+      // The box compared is the one the language declared, anchored at the box's own top. Reading
+      // the element's rendered rect instead made the gate agree with itself: the rect's height is
+      // whatever the style sets, so a language that declared a height and then let the ink run past
+      // it passed, and a plant that declared 20 px less changed nothing at all. That is exactly the
+      // self-agreeing comparison the label's `declared` field exists to avoid.
       const found = inkOverflowViolations({
         name: label.id,
         boxTop: label.box.top,
-        boxBottom: label.box.bottom,
+        boxBottom: label.box.top + label.declared.height,
         inkTop: label.top,
         inkBottom: label.bottom,
       });

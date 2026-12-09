@@ -7,7 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
-import { ValueLine, separationFloor } from "./ValueLine.js";
+import { ValueLine, separationFloor, valueLineHeight } from "./ValueLine.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
@@ -50,8 +50,20 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
   // derived from the type rather than declared as a fraction of the card, because the fraction is
   // what made it 145.2 px for 158.22 px of content. The drawing pays the difference, and the crop of
   // its box to the ink's own band is what makes that affordable.
-  const LABEL_PADDING = 8;
-  const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + t.type.body * 1.08 + 2 * LABEL_PADDING;
+  // The value line is the part the old reservation got wrong: `body * 1.08` is one row of prose,
+  // and the line the card actually draws is two rows on every card that carries a comparison, which
+  // measured 126.14 px against the 49.68 the box reserved. The shortfall put the lettering box over
+  // the glyph at every frame. The height now comes from the same function that lays the line out,
+  // for the widest case in the scene, and the 8% zone above the lettering is gone because it held
+  // nothing: the drawing's union top measured 315.59 against a band top of 192, so 123.59 px of that
+  // band was empty air. The padding gives 0.8 px back because it is air, not type.
+  const LABEL_PADDING = 7.6;
+  const labelRowWidth = boxWidth - 2 * LABEL_PADDING;
+  const worstValueLine = scene.nodes.reduce((tallest, node) => {
+    if (!node.quantity) return tallest;
+    return Math.max(tallest, valueLineHeight("whiteboard", node.quantity, labelRowWidth, t.type.body, t.type.note));
+  }, 0);
+  const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + worstValueLine + 2 * LABEL_PADDING;
   const boxAt = (index: number) => {
     // With an odd number of nodes the last row holds one box, and left-aligned it left the right
     // half of that row empty: the composition read as unfinished. The odd node out is centred in
@@ -244,19 +256,30 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const band = inkBand(primitives);
         const bandHeight = band.bottom - band.top;
         const glyphHeight = glyphWidth * (bandHeight / 100);
-        const zoneTop = box.y + box.height * 0.08;
+        // The zone starts at the card's top edge: the 8% inset reserved air the drawing never used.
+        const zoneTop = box.y;
         const zoneBottom = box.y + box.height - LABEL_BOX_H;
-        const glyphTop = zoneTop + Math.max(0, (zoneBottom - zoneTop - glyphHeight) / 2);
+        // The drawing is what gives when the lettering box needs the room, never the type size. The
+        // glyph is fitted to the zone by its rotated bounding box, because the box is turned 1.2
+        // degrees and its bounding rect reads taller than its height: at the old reservation the
+        // glyph's foot sat 4 px inside the lettering box on every frame.
+        const theta = (1.2 * Math.PI) / 180;
+        const zoneH = Math.max(0, zoneBottom - zoneTop);
+        const rotatedH = glyphHeight * Math.cos(theta) + glyphWidth * Math.sin(theta);
+        const fit = rotatedH > zoneH ? zoneH / rotatedH : 1;
+        const fittedWidth = glyphWidth * fit;
+        const fittedHeight = glyphHeight * fit;
+        const glyphTop = zoneTop + Math.max(0, (zoneH - fittedHeight) / 2);
         return (
           <div
             key={`drawing-${node.id}`}
             data-obstacle={`glyph-${node.id}`}
             style={{
               position: "absolute",
-              left: box.x + (box.width - glyphWidth) / 2,
+              left: box.x + (box.width - fittedWidth) / 2,
               top: glyphTop,
-              width: glyphWidth,
-              height: glyphHeight,
+              width: fittedWidth,
+              height: fittedHeight,
               transform: "rotate(-1.2deg)",
             }}
           >

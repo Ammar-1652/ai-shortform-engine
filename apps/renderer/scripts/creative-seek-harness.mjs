@@ -335,7 +335,16 @@ export async function openSeekPage({
           id: element.getAttribute("data-obstacle") || "",
           width: Math.round(element.offsetWidth * 10) / 10,
           height: Math.round(element.offsetHeight * 10) / 10,
+          // Two boxes, two questions. The allocation is what the layout handed out, untransformed,
+          // and it is what the ink band's height is derived from, so the reserve gate compares that.
+          // The footprint is what the eye sees and what can cross into a neighbour, so containment
+          // and collision compare that. Mixing them was how a 1.2 degree tilt manufactured 2.2 px of
+          // phantom reserve on a glyph whose height is exact.
           // The ink band is what the glyph's own units say it draws; the box is what it was given.
+          footprint: (() => {
+            const rect = element.getBoundingClientRect();
+            return { width: Math.round(rect.width * 10) / 10, height: Math.round(rect.height * 10) / 10 };
+          })(),
           bandHeight: viewBox.length === 4 && Number.isFinite(viewBox[3]) ? viewBox[3] : null,
           viewBox: svg ? svg.getAttribute("viewBox") : null,
         };
@@ -403,7 +412,10 @@ export async function openSeekPage({
           if (obstacle.id === label.id) continue;
           // The same rule the captions get: a label inside a marked box is not colliding with it.
           if (label.owners && label.owners.includes(obstacle.id)) continue;
-          if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element))) continue;
+          // Collision is between two things, so a box and its own content are never a pair: an
+          // element that contains the label, or one the label contains, is the label's own inside.
+          // Whether a container's content fits the box it was given is the ink gate's question.
+          if (label.element && obstacle.element && (obstacle.element === label.element || obstacle.element.contains(label.element) || label.element.contains(obstacle.element))) continue;
           const drawnHit = pathHits(obstacle, label);
           if (drawnHit || (obstacle.points ? false : intersects(label, obstacle))) {
             labelCollisions.push({
@@ -418,6 +430,10 @@ export async function openSeekPage({
         }
         for (const other of labels) {
           if (other.id === label.id) continue;
+          // Same rule between two labels: whiteboard's lettering box holds its own value line's
+          // number, unit and side phrase, so every one of those pairs was reported as a collision
+          // while the box was doing exactly what it was laid out to do.
+          if (label.element && other.element && (label.element.contains(other.element) || other.element.contains(label.element))) continue;
           if (intersects(label, other)) {
             labelCollisions.push({ label: label.id, against: other.id, kind: "label" });
           }
