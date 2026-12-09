@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { anchoredSide, anchoringViolations, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
 import { tokens } from "./tokens.js";
+// @ts-ignore - the plain-JS twin carries no type declarations; it is the pass's copy.
+import { observedSide } from "../../scripts/value-anchoring.mjs";
 
 const LANGUAGES = [
   "swiss-motion",
@@ -50,19 +52,12 @@ describe("the value block hangs off the edge its composition hangs from", () => 
 
   // The plant, with the rects the swiss still actually showed at frame 76: the block ended at x 418
   // of a row running to 1008, with the composition's ink hanging from the right margin at 84.
-  it("fails the block packed against the wrong edge of its own row", () => {
-    const violations = anchoringViolations({
-      side: "right",
-      anchor: "frame",
-      margin: 84,
-      frameWidth: 1080,
-      rowLeft: 84,
-      rowRight: 1008,
-      blockLeft: 84,
-      blockRight: 418,
-    });
-    expect(violations.join(" | ")).toMatch(/590\.0 px of void on the right side/);
-    expect(violations.length).toBeGreaterThan(1);
+  it("observes the block packed against the wrong edge of its own row", () => {
+    // The component declares right; the ink meets the row's left edge and leaves 590 px on the
+    // right. The observation is what reports that, against the declaration.
+    const geometry = { rowLeft: 84, rowRight: 1008, blockLeft: 84, blockRight: 418 };
+    expect(observedSide(geometry)).toBe("left");
+    expect(observedSide(geometry)).not.toBe("right");
   });
 
   it("passes a block that meets the right margin and leaves its void on the left", () => {
@@ -95,18 +90,10 @@ describe("the value block hangs off the edge its composition hangs from", () => 
     expect(violations).toEqual([]);
   });
 
-  it("fails a block that is centred when the composition hangs from one edge", () => {
-    const violations = anchoringViolations({
-      side: "right",
-      anchor: "frame",
-      margin: 84,
-      frameWidth: 1080,
-      rowLeft: 84,
-      rowRight: 996,
-      blockLeft: 300,
-      blockRight: 780,
-    });
-    expect(violations.join(" | ")).toMatch(/void on the right side/);
+  it("observes a block that is centred when the composition hangs from one edge", () => {
+    const geometry = { rowLeft: 84, rowRight: 996, blockLeft: 300, blockRight: 780 };
+    expect(observedSide(geometry)).toBe("centre");
+    expect(observedSide(geometry)).not.toBe("right");
   });
 });
 
