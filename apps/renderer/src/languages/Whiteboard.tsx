@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
+import { ValueLine } from "./ValueLine.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
@@ -260,6 +261,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const reveal = progress(frame, 10 + index * stepFrames + 8, stepFrames * 0.5);
         if (reveal <= 0) return null;
         const rtl = /[\u0600-\u06FF]/.test(node.label);
+        const isHeadlineNode = scene.headline_quantity === node.id;
         return (
           <div
             key={`label-${node.id}`}
@@ -273,21 +275,42 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
               width: box.width,
               height: box.height * 0.44,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
+              gap: 12,
               opacity: reveal,
-              fontFamily: fontFor("whiteboard", node.label),
-              fontSize: 38,
-              lineHeight: 1.2,
               color: ink,
-              direction: rtl ? "rtl" : "ltr",
-              textAlign: "center",
-              padding: 20,
-              wordBreak: "break-word",
-              hyphens: "auto",
+              // The padding comes down from 20 to 8 so the card can hold a one-line label and the
+              // value line without shrinking either: 145.2 px of box less 16 px of padding is 129.2
+              // usable, against 45.6 px of label, a 12 px gap and 47.52 px of value line, 105.12,
+              // leaving 24.08. The padding is air; the type sizes are untouched.
+              padding: 8,
             }}
           >
-            {node.label}
+            <div
+              style={{
+                fontFamily: fontFor("whiteboard", node.label),
+                fontSize: 38,
+                lineHeight: 1.2,
+                direction: rtl ? "rtl" : "ltr",
+                textAlign: "center",
+                wordBreak: "break-word",
+                hyphens: "auto",
+              }}
+            >
+              {node.label}
+            </div>
+            {isHeadlineNode && node.quantity ? (
+              <ValueLine
+                language="whiteboard"
+                quantity={node.quantity}
+                size={t.type.body}
+                unitSize={t.type.note}
+                align="center"
+                rtl={/[\u0600-\u06FF]/.test(node.quantity.unit_ar ?? "")}
+              />
+            ) : null}
           </div>
         );
       })}
