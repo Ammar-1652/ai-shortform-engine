@@ -23,7 +23,7 @@ to a band fills that band by construction. It reported 0.939 on a frame with 532
 | `union_overflow` | artwork outside the band it was fitted to, usually by a stroke | yes - 9 px, then 2 px, on the last block's face at `2d9d7c7`, until the band was fitted 20 px short of its foot |
 | `unequal_leaders` | leaders of different lengths, so the eye cannot read them as one set | no |
 | `obstacle_clearance` | a caption closer to a distinct element than the cap height of the smaller of the two types, hard minimum 20 px | yes - swiss at 27.6 / 29 / 29 px against a 32 px cap height, fixed by moving its band top to 894 and its row padding to 37; now 34 / 34 / 34 |
-| `frame_margin` (new) | a text box inside 72 px of a frame edge, margin furniture excluded | **logic-proven, film-unproven.** `frame-margin.test.mjs` shows a 40 px right edge producing exactly one violation naming its frame (312) and 72.0 exactly passing. The film plant has not run: this box cannot launch a browser (15516 zombies against a 15672 process limit) |
+| `frame_margin` (new) | a text box inside 72 px of a frame edge, margin furniture excluded | **proven on a film at frame 63.** The plant (pictogram caption column right 96 to 40) produced exactly one violation of this kind: "frame 63, id text-right, a text box sits 40 px from the right frame edge, inside the 72 px frame margin". The other 858 violations in that run were `region`, the statement overflowing its declared region by 56 px on the right, which is the edit's expected side effect and also shows the region gate is live. Reverted, same run: 0 violations, edges 114.7 / 442 / 96 / 99.5, floor 21, clearance 72. Until that run it sat **logic-proven, film-unproven** through a whole night of green reports: `frame-margin.test.mjs` showed a 40 px right edge producing one violation naming its frame (312) and 72.0 exactly passing, while this box could not launch a browser (15516 zombies against a 15672 process limit). The history line stays because the useful part of the record is how long it stood unproven while everything else was green |
 | `void_band` | an empty band inside the drawing taller than 10 percent of the band | not for an artwork language - the iso frame held a 60 percent empty bottom third for hours and this never fired, because the band ends where the caption region begins |
 | `swiss_column`, `swiss_no_column` | statement rows not sharing one column | no |
 | `swiss_row_crossing` | statement ink crossing its own rule or the next one | no |
@@ -87,6 +87,23 @@ visibly does not rest on a meta line:
 | --- | --- | --- | --- | --- |
 | blueprint | statement vs label-meta | 20 px (meta cap 20) | 52.8 px | 23.8 px daylight against 29 |
 | dark-keynote | statement vs card-meta | 20 px (meta cap 12) | 81 px | 52 px daylight against 29 |
+
+## The film measurements of 9 December
+
+**Swiss, re-measured against the corrected declaration.** 0 violations; clearances 34 / 34 / 34
+against floors 32 / 31 / 31. The `frame_ink` probe used band top 894 and height 318, which is
+`captionRegions[0]` from the 294 declaration, so the `11e8b71` props fix measures the band the film
+draws rather than a band it declares on its own. DOM text edges left 72.0, top 915, right 72.0,
+bottom 153.8; `bottom_third_share` 0.764; `caption_band_share` 0.86.
+
+**Both figures were measured at `4b3d922`.** Between that commit and this one the render path did
+not change: no language component, no props builder and no renderer script was touched, and the two
+files that were, `tokens.ts` and `scene.ts`, gained `quantityInk` and `quantityText` as exports with
+no call site, so the drawn output is identical. Checked with `git diff --stat 4b3d922..HEAD --
+apps/renderer/src/languages scripts/build_visual_language_props.py apps/renderer/scripts`, which
+lists only the two test files, those two additive exports and the frame-margin test conversion. They
+are therefore recorded against `4b3d922` with the render path unchanged since, not presented as
+measurements of this commit.
 
 ## Recorded rejections
 
