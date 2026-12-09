@@ -47,12 +47,23 @@ def reap(keep: int | None = None) -> None:
             return
 
 
+def _stop(signum, _frame):
+    """A timeout kill lands here first, so the tree is still torn down before this process exits.
+
+    A SIGKILL to the wrapper cannot be handled by anything; that one case leaves its orphans to
+    PID 1, which is why the harness should ask with SIGTERM and only escalate if this does not go.
+    """
+    raise SystemExit(128 + signum)
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print("usage: run-render-isolated.py <command> [args...]", file=sys.stderr)
         return 2
     if not become_subreaper():
         print("warning: could not become a child subreaper; orphans may outlive this run", file=sys.stderr)
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
 
     pid = os.fork()
     if pid == 0:
@@ -75,27 +86,29 @@ def main(argv: list[str]) -> int:
         pass
 
     status = 0
-    while True:
-        try:
-            done, raw = os.waitpid(-1, 0)
-        except ChildProcessError:
-            break
-        if done == pid:
-            status = raw
-            # The render is over. Anything it left behind is killed and then reaped, in that order:
-            # a zombie needs a wait, a live orphan needs a signal first.
+    try:
+        while True:
             try:
-                os.killpg(pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            reap()
-            break
-        # Any other child that died while the render ran is reaped here, so the table does not grow.
-    while True:
+                done, raw = os.waitpid(-1, 0)
+            except ChildProcessError:
+                break
+            if done == pid:
+                status = raw
+                break
+            # Any other child that died while the render ran is reaped here, so the table does not
+            # grow while the render is still going.
+    finally:
+        # Whether the render finished, died, or this wrapper was told to stop, the tree goes first and
+        # then the dead are collected: a zombie needs a wait, a live orphan needs a signal.
         try:
-            os.waitpid(-1, 0)
-        except ChildProcessError:
-            break
+            os.killpg(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        while True:
+            try:
+                os.waitpid(-1, 0)
+            except ChildProcessError:
+                break
     if not status:
         return 0
     code = os.waitstatus_to_exitcode(status)

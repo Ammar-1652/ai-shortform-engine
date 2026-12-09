@@ -72,3 +72,21 @@ def test_the_wrapper_kills_a_tree_that_would_outlive_it() -> None:
     assert completed.returncode == 0
     left = subprocess.run(["pgrep", "-fc", "^sleep 30$"], capture_output=True, text=True)
     assert left.stdout.strip() in ("", "0"), f"the wrapper left {left.stdout.strip()} children running"
+
+
+def test_a_timeout_kill_tears_the_tree_down(tmp_path: Path) -> None:
+    """The harness stops a slow render with SIGTERM before it escalates, and that must not leak."""
+    pidfile = tmp_path / "pid"
+    wrapper = subprocess.Popen(
+        [sys.executable, str(WRAPPER), "sh", "-c", f"sleep 30 & echo $! > {pidfile}; sleep 30"],
+    )
+    for _ in range(50):
+        if pidfile.exists() and pidfile.read_text().strip():
+            break
+        time.sleep(0.1)
+    pid = int(pidfile.read_text().strip())
+    assert _alive(pid)
+    wrapper.terminate()
+    assert wrapper.wait(timeout=30) == 128 + signal.SIGTERM
+    time.sleep(0.2)
+    assert not _alive(pid), "the wrapper was stopped but its children kept running"
