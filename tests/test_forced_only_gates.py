@@ -20,15 +20,16 @@ from clipforge.schemas.hero import AlignedWord, ForcedAlignmentDocument
 ROOT = Path(__file__).resolve().parents[1]
 # Every place in the package that decides whether a timing may be used, by file and line.
 SITES = {
-    # 490: one import line added above it when the caption lane gained its verdict, and one more
-    # when the diagram event gained the verdict field. This pin is by line number, so an import
-    # above it moves it; the site itself is unchanged.
-    ("src/clipforge/hero/advanced_build.py", 490),
-    ("src/clipforge/hero/advanced_service.py", 987),
-    ("src/clipforge/hero/service.py", 929),
-    ("src/clipforge/hero/integrity.py", 267),
-    ("src/clipforge/hero/captions.py", 40),
-    ("src/clipforge/hero/captions.py", 110),
+    # Pinned by the text of the site, not by its line number. Two commits today moved a line
+    # number by adding an import above it, and a pin that fails for a reason unrelated to the
+    # change teaches the next person to bump the number without reading it - which is the same
+    # silence this file exists to prevent, one level up.
+    ("src/clipforge/hero/advanced_build.py", 'if any(word.alignment_quality != "forced" for word in alignment.words):'),
+    ("src/clipforge/hero/advanced_service.py", 'if any(word.alignment_quality != "forced" for word in alignment.words):'),
+    ("src/clipforge/hero/service.py", 'if any(word.alignment_quality != "forced" for word in alignment.words):'),
+    ("src/clipforge/hero/integrity.py", 'if any(word.alignment_quality != "forced" for word in alignment.words):'),
+    ("src/clipforge/hero/captions.py", 'if any(word.alignment_quality != "forced" for word in expected):'),
+    ("src/clipforge/hero/captions.py", 'if any(word.alignment_quality != "forced" for word in words):'),
 }
 
 
@@ -162,9 +163,10 @@ def test_no_refusing_site_admits_a_declared_timing():
 def test_the_six_sites_the_table_names_are_all_refusing_sites():
     named = {(path, line) for (path, line), category in READERS.items() if category == "refuse"}
     assert len(named) >= len(SITES)
-    for path, line in SITES:
-        text = (ROOT / path).read_text(encoding="utf-8").splitlines()[line - 1].strip()
-        assert (path, text) in named, f"{path}:{line} is no longer a refusing site"
+    for path, text in SITES:
+        lines = [line.strip() for line in (ROOT / path).read_text(encoding="utf-8").splitlines()]
+        assert text in lines, f"{path}: no line reads {text!r} any more, so the site has moved or changed"
+        assert (path, text) in named, f"{path}: {text!r} is no longer a refusing site"
 
 
 def test_a_forced_alignment_document_still_parses():
