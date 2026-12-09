@@ -37,6 +37,21 @@ _STOPWORDS = {
     "the", "and", "of", "in", "to", "a", "an", "is", "are", "that", "with", "for",
 }
 
+# A prescription is not an assertion, and two rows that share a number are not stating the same fact
+# when one of them tells the viewer what to do and the other reports what a study found. The markers
+# below are explicit ones only: Arabic imperatives are recognised by these words, not by verb shape,
+# so the classifier stays silent rather than guessing when a row is a plain report.
+_DIRECTIVE_MARKERS = {
+    # Arabic: explicit imperatives and deontic markers.
+    "استخدم", "استعملي", "وزع", "وزّع", "وزعي", "وزّعي", "احفظ", "احفظي", "راجع", "راجعي",
+    "ابدأ", "ابدئي", "اختر", "اختاري", "اجعل", "اجعلي", "خطط", "خطّط", "خصص", "خصّص",
+    "طبق", "طبّق", "قسم", "قسّم", "كرر", "كرّر", "ذكر", "ذكّر", "حاول", "لا", "تجنب", "تجنّب",
+    "يجب", "ينبغي", "الأفضل أن",
+    # English: base-form openers and deontic markers.
+    "use", "space", "review", "keep", "try", "add", "avoid", "start", "choose", "make",
+    "should", "must", "don't", "do",
+}
+
 
 def numbers_in(text: str) -> set[str]:
     """The numbers a statement states, normalised, so 1,354 and 1354 are one number."""
@@ -44,10 +59,10 @@ def numbers_in(text: str) -> set[str]:
     found: set[str] = set()
     for raw in _NUMBER.findall(normalised):
         cleaned = raw.replace(",", "")
-        # A range states both ends: "20-40" is 20 and 40, not the string "20-40".
         if "." in cleaned:
-            cleaned = cleaned.rstrip("0").rstrip(".") if "." in cleaned else cleaned
+            cleaned = cleaned.rstrip("0").rstrip(".")
         found.add(cleaned)
+    # A range states both ends: "20-40" is 20 and 40, not the string "20-40".
     for low, high in re.findall(r"(\d+)\s*-\s*(\d+)", normalised):
         found.update({low, high})
     return found
@@ -56,6 +71,28 @@ def numbers_in(text: str) -> set[str]:
 def words_in(text: str) -> set[str]:
     words = {word.strip("،.:;()[]«»\"'") for word in text.split()}
     return {word for word in words if word and word not in _STOPWORDS and not _NUMBER.fullmatch(word)}
+
+
+# A row that cites something reports what that thing found. That is a weaker signal than a marker, so
+# it only ever yields "assertion"; without either signal the kind stays unknown.
+_ATTRIBUTION = {"تحليل", "دراسة", "وجد", "وجدت", "قاس", "قاست", "أظهر", "أظهرت", "بيانات", "study", "analysis", "found", "measured", "reported"}
+_YEAR = re.compile(r"\b(1[89]\d{2}|20\d{2})\b")
+
+
+def statement_kind(text: str) -> Literal["assertion", "directive", "unknown"]:
+    """Whether a statement reports something or tells the viewer to do something.
+
+    "unknown" is the honest answer for a row with neither an imperative nor an attribution marker: the
+    check would rather not classify than call a report a prescription, because that mistake either
+    invents a duplicate or hides one.
+    """
+    tokens = {word.strip("،.:;()[]«»\"'") for word in text.split()}
+    if tokens & _DIRECTIVE_MARKERS:
+        return "directive"
+    normalised = text.translate(_ARABIC_INDIC)
+    if tokens & _ATTRIBUTION or _YEAR.search(normalised):
+        return "assertion"
+    return "unknown"
 
 
 @dataclass(frozen=True)
@@ -90,6 +127,10 @@ class Statement:
     beat_id: str | None = None
 
     @property
+    def kind(self) -> Literal["assertion", "directive", "unknown"]:
+        return statement_kind(self.text)
+
+    @property
     def label(self) -> str:
         return f"{self.source}[{self.index}]" + (f" {self.beat_id}" if self.beat_id else "")
 
@@ -100,6 +141,8 @@ class Finding:
         "distinct_required_claims",
         "intended_order",
         "unintended_duplicate",
+        "possible_duplicate",
+        "assertion_and_directive",
         "declared_repetition",
         "missing_required_claim",
     ]
@@ -127,6 +170,7 @@ def coverage(required: RequiredClaims, statements: Iterable[Statement]) -> list[
     # Duplicates first: this is the finding the spacing film had to produce, and it is decided on what
     # the output says rather than on what the direction promised.
     declared = {repetition.claim_id for repetition in required.repetitions}
+    by_id = {claim.claim_id: claim for claim in required.claims}
     seen_pairs: set[tuple[int, int]] = set()
     for i, first in enumerate(rows):
         for j in range(i + 1, len(rows)):
@@ -135,15 +179,30 @@ def coverage(required: RequiredClaims, statements: Iterable[Statement]) -> list[
             if not same or (i, j) in seen_pairs:
                 continue
             seen_pairs.add((i, j))
-            # A declared repetition names the claim it repeats; the claim's own numbers have to be the
-            # numbers these two rows share, or the record is about a different fact.
-            by_id = {claim.claim_id: claim for claim in required.claims}
+
+            # An assertion and its prescription are not one fact stated twice. Reporting that pair as a
+            # duplicate would force a correct scene to be damaged to satisfy the check.
+            if (first.kind == "directive") != (second.kind == "directive"):
+                findings.append(
+                    Finding(
+                        kind="assertion_and_directive",
+                        detail=(
+                            f"{first.label} is {first.kind} and {second.label} is {second.kind}; they share "
+                            f"the numbers {', '.join(shared)}, but a finding and the instruction drawn from it are "
+                            f"not the same fact stated twice"
+                        ),
+                        statements=(first.label, second.label),
+                        numbers=shared,
+                    )
+                )
+                continue
+
             declared_here = [
                 repetition
                 for repetition in required.repetitions
-                if set(shared) == set(by_id[repetition.claim_id].numbers)
+                if repetition.claim_id in by_id
                 and repetition.claim_id in declared
-                and repetition.claim_id in by_id
+                and set(shared) == set(by_id[repetition.claim_id].numbers)
             ]
             if declared_here:
                 findings.append(
@@ -157,13 +216,37 @@ def coverage(required: RequiredClaims, statements: Iterable[Statement]) -> list[
                         numbers=shared,
                     )
                 )
-            else:
+                continue
+
+            first_numbers, second_numbers = numbers_in(first.text), numbers_in(second.text)
+            only_first = first_numbers - second_numbers
+            only_second = second_numbers - first_numbers
+            if not only_first or not only_second:
+                # One row states nothing the other does not: the shorter row is a restatement of part of
+                # the longer one, in the same graphic, adjacent. That is the defect, reported plainly.
                 findings.append(
                     Finding(
                         kind="unintended_duplicate",
                         detail=(
                             f"{first.label} and {second.label} assert the same fact; they share the numbers "
                             f"{', '.join(shared)} and no repetition is declared for it"
+                        ),
+                        statements=(first.label, second.label),
+                        numbers=shared,
+                    )
+                )
+            else:
+                # Each row states something the other does not, so the check cannot settle whether the
+                # shared numbers are one fact twice or two facts that happen to share a figure. It says so
+                # with its reasoning instead of failing the film on a guess.
+                findings.append(
+                    Finding(
+                        kind="possible_duplicate",
+                        detail=(
+                            f"{first.label} and {second.label} share the numbers {', '.join(shared)}; "
+                            f"{first.label} alone states {', '.join(sorted(only_first))}, {second.label} alone "
+                            f"states {', '.join(sorted(only_second))}, so this may be one fact stated twice or two "
+                            f"facts that share a figure - a person has to read the words to settle it"
                         ),
                         statements=(first.label, second.label),
                         numbers=shared,

@@ -30,8 +30,19 @@ from clipforge.hero.claim_coverage import (
 )
 
 
-def _scene_statements(scene: dict) -> list[Statement]:
-    return [Statement(source="scene", index=index, text=text) for index, text in enumerate(scene.get("statements") or [])]
+def _scene_statements(scene: dict, props: dict | None = None) -> list[Statement]:
+    # The id a statement is drawn under comes from the compiled props' caption regions, not from a
+    # numbering this script invents: statement-0 is the region the renderer actually places the row in.
+    region_ids = [region.get("id") for region in (props or {}).get("captionRegions", [])]
+    return [
+        Statement(
+            source="scene",
+            index=index,
+            text=text,
+            beat_id=region_ids[index] if index < len(region_ids) else None,
+        )
+        for index, text in enumerate(scene.get("statements") or [])
+    ]
 
 
 def _beat_statements(direction: dict) -> list[Statement]:
@@ -70,12 +81,14 @@ def main() -> int:
     parser.add_argument("--scene", type=Path, required=True)
     parser.add_argument("--direction", type=Path)
     parser.add_argument("--claims", type=Path)
+    parser.add_argument("--props", type=Path, help="compiled props, for the caption region id each statement is drawn under")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
     scene_payload = json.loads(args.scene.read_text(encoding="utf-8"))
     scene = scene_payload.get("scene", scene_payload)
-    statements = _scene_statements(scene)
+    props = json.loads(args.props.read_text(encoding="utf-8")) if args.props else None
+    statements = _scene_statements(scene, props)
     if args.direction:
         statements += _beat_statements(json.loads(args.direction.read_text(encoding="utf-8")))
 
@@ -94,6 +107,8 @@ def main() -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(f"{payload['scene_id']}: {len(statements)} statement(s) read")
+        for statement in statements:
+            print(f"  {statement.label:22} [{statement.kind}] {statement.text}")
         for finding in findings:
             print(f"  {finding.kind:24} {finding.detail}")
         print(f"  counts: {counts}")

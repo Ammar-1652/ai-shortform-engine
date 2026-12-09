@@ -28,10 +28,26 @@ def test_the_spacing_scene_states_the_meta_analysis_fact_twice() -> None:
     assert "no repetition is declared" in reported.detail
 
 
-def test_the_gap_recommendation_is_also_stated_twice() -> None:
+def test_the_gap_figure_shared_by_two_studies_is_reported_as_possible_not_certain() -> None:
+    # scene[0] and scene[2] share 20 and 40 but each states figures the other does not (1885 against 2008,
+    # 1354, 5, 10), so the check says a person has to read the words rather than failing the film.
     findings = coverage(RequiredClaims(claims=(), order=()), _statements())
-    duplicates = {finding.statements for finding in findings if finding.kind == "unintended_duplicate"}
-    assert ("scene[0]", "scene[2]") in duplicates
+    possible = [finding for finding in findings if finding.kind == "possible_duplicate"]
+    pair = next(finding for finding in possible if finding.statements == ("scene[0]", "scene[2]"))
+    assert "a person has to read the words" in pair.detail
+    assert "1354" in pair.detail
+    assert not [finding for finding in findings if finding.statements == ("scene[0]", "scene[2]") and finding.kind == "unintended_duplicate"]
+
+
+def test_a_prescription_is_not_a_duplicate_of_the_finding_it_draws_on() -> None:
+    rows = [
+        Statement(source="scene", index=0, text="وجد Cepeda أن الفجوة المثلى 20-40% من مدة التأجيل"),
+        Statement(source="scene", index=1, text="وزّع المراجعات على 20-40% من مدة التأجيل"),
+    ]
+    findings = coverage(RequiredClaims(claims=(), order=()), rows)
+    kinds = [finding.kind for finding in findings]
+    assert kinds == ["assertion_and_directive"]
+    assert "not the same fact stated twice" in findings[0].detail
 
 
 def test_a_declared_repetition_is_not_a_defect() -> None:
