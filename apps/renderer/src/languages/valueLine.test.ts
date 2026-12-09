@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+import { anchoringViolations, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
+import { tokens } from "./tokens.js";
+
+const LANGUAGES = [
+  "swiss-motion",
+  "iso-infographic",
+  "blueprint",
+  "pictogram-motion",
+  "whiteboard",
+  "dark-keynote",
+] as const;
+
+describe("the value line may only be drawn at a declared type size", () => {
+  it("accepts every size in each language's own scale", () => {
+    for (const language of LANGUAGES) {
+      const scale = tokens(language).type;
+      for (const size of [scale.display, scale.headline, scale.body, scale.note]) {
+        expect(() => assertDeclaredSize(language, size, scale.note)).not.toThrow();
+      }
+    }
+  });
+
+  // The plant. Without it the guard would pass against a function that did nothing, and a shrunken
+  // value line is the exact defect the rule exists to stop: it renders, it reads, nobody sees it.
+  it("refuses a size the language never declares, and names the scale", () => {
+    expect(() => assertDeclaredSize("swiss-motion", 72, 26)).toThrow(/72 px is not in the type scale/);
+    expect(() => assertDeclaredSize("swiss-motion", 96, 22)).toThrow(/unitSize 22 px/);
+    expect(() => assertDeclaredSize("whiteboard", 40, 26)).toThrow(/whiteboard/);
+  });
+
+  it("refuses a size that belongs to another language's scale", () => {
+    // 96 is swiss's headline and nothing in whiteboard's scale, so a caller that reaches for the
+    // number that worked in one language cannot land it in another.
+    expect(() => assertDeclaredSize("whiteboard", 96, 26)).toThrow(/not in the type scale/);
+  });
+});
+
+describe("the value block hangs off the edge its composition hangs from", () => {
+  it("maps the requested alignment through the writing direction", () => {
+    // flex-start and flex-end are direction-relative. An RTL row that asks for right alignment has
+    // to be given flex-start, or it is packed against the left edge while its call site says right.
+    expect(crossAxisAlign("right", true)).toBe("flex-start");
+    expect(crossAxisAlign("left", true)).toBe("flex-end");
+    expect(crossAxisAlign("right", false)).toBe("flex-end");
+    expect(crossAxisAlign("left", false)).toBe("flex-start");
+    expect(crossAxisAlign("center", true)).toBe("center");
+  });
+
+  // The plant, with the rects the swiss still actually showed at frame 76: the block ended at x 418
+  // of a row running to 1008, with the composition's ink hanging from the right margin at 84.
+  it("fails the block packed against the wrong edge of its own row", () => {
+    const violations = anchoringViolations({
+      side: "right",
+      margin: 84,
+      frameWidth: 1080,
+      rowLeft: 84,
+      rowRight: 1008,
+      blockLeft: 84,
+      blockRight: 418,
+    });
+    expect(violations.join(" | ")).toMatch(/590\.0 px of void on the right side/);
+    expect(violations.length).toBeGreaterThan(1);
+  });
+
+  it("passes a block that meets the right margin and leaves its void on the left", () => {
+    const violations = anchoringViolations({
+      side: "right",
+      margin: 84,
+      frameWidth: 1080,
+      rowLeft: 84,
+      rowRight: 996,
+      blockLeft: 662,
+      blockRight: 996,
+    });
+    expect(violations).toEqual([]);
+  });
+
+  it("fails a block that is centred when the composition hangs from one edge", () => {
+    const violations = anchoringViolations({
+      side: "right",
+      margin: 84,
+      frameWidth: 1080,
+      rowLeft: 84,
+      rowRight: 996,
+      blockLeft: 300,
+      blockRight: 780,
+    });
+    expect(violations.join(" | ")).toMatch(/void on the right side/);
+  });
+});
