@@ -1,0 +1,284 @@
+{
+  "document_kind": "fixture_direction",
+  "direction_id": "round41-heatpump-direction-v1-b2-sentence",
+  "fixture_id": "round41-heatpump-synthetic-v1",
+  "alignment_id": "declared-round41-heatpump-synthetic-v1",
+  "content_set_id": "visual-language-heatpump-v1",
+  "content_set_sha256": "651c2c51a6c32414151180bf6d68d9b5b6abebd1cd0e31035c3dc4854fefb285",
+  "language": "swiss-motion",
+  "claim": "A heat pump is not a better boiler. It is a different machine: a boiler generates heat, a heat pump moves it. Every number follows from that, including the supposed cold-climate objection, because the coldest market in the data is the most equipped. The constraint is deployment, not physics.",
+  "beats": [
+    {
+      "beat_id": "B1",
+      "evidence_ids": [
+        "s3"
+      ],
+      "relation_ids": [],
+      "relation_role": "as_recorded",
+      "claim_word": "تنقلها",
+      "draws": "the transfer itself: two regions with a quantity crossing between them, on the word تنقلها",
+      "must_not_draw": [
+        "a heat pump",
+        "a building",
+        "a boiler"
+      ],
+      "graphic": {
+        "graphic_id": "g-b1-transfer",
+        "beat_id": "B1",
+        "shows": "a quantity crossing from outside to inside, no device in frame",
+        "start_us": 2800000,
+        "end_us": 5520000,
+        "start_word_id": "b1-w07",
+        "drawn_as": "transfer"
+      },
+      "relation_note": "",
+      "display_mode": "none",
+      "display_number": "",
+      "comparison": "pair"
+    },
+    {
+      "beat_id": "B2",
+      "evidence_ids": [
+        "s0",
+        "s3"
+      ],
+      "relation_ids": [
+        "efficiency.pump:measures"
+      ],
+      "relation_role": "as_recorded",
+      "claim_word": "بثلاث",
+      "draws": "the ratio as a range, with the gas boiler normalised to 1 and labelled as the baseline",
+      "must_not_draw": [
+        "a single point",
+        "a COP figure"
+      ],
+      "graphic": {
+        "graphic_id": "g-b2-range",
+        "beat_id": "B2",
+        "shows": "gas boiler at 1, heat pump spanning 3 to 5, the baseline labelled",
+        "start_us": 9120000,
+        "end_us": 13040000,
+        "start_word_id": "b2-w08",
+        "drawn_as": "range"
+      },
+      "display_mode": "sentence",
+      "display_number": "",
+      "comparison": "pair"
+    },
+    {
+      "beat_id": "B3",
+      "evidence_ids": [
+        "s2"
+      ],
+      "relation_ids": [
+        "norway.share:supports"
+      ],
+      "relation_role": "counters_objection",
+      "relation_note": "The content set files Norway as a supporting example for a global statistic, which is too weak. Norway is not an example of the global number, it is the counter-example that kills the cold-climate objection: the coldest market in the data is the most equipped. The film therefore draws Norway alone, against nothing, and the relation it asserts is counter-example, not support.",
+      "claim_word": "60%",
+      "draws": "Norway at 60% alone with nothing competing on screen",
+      "must_not_draw": [
+        "Sweden",
+        "Finland",
+        "a comparison bar"
+      ],
+      "graphic": {
+        "graphic_id": "g-b3-share",
+        "beat_id": "B3",
+        "shows": "one bar at 60%, no second bar",
+        "start_us": 14240000,
+        "end_us": 16560000,
+        "start_word_id": "b3-w02",
+        "drawn_as": "share_bar"
+      },
+      "display_mode": "number_only",
+      "display_number": "60%",
+      "comparison": "none"
+    },
+    {
+      "beat_id": "B4",
+      "evidence_ids": [
+        "s1"
+      ],
+      "relation_ids": [
+        "share.pump:measures"
+      ],
+      "relation_role": "as_recorded",
+      "claim_word": "10%",
+      "draws": "10% against more than 40% gas, so the denominator carries the meaning",
+      "must_not_draw": [
+        "a pie chart",
+        "a percentage of a percentage"
+      ],
+      "graphic": {
+        "graphic_id": "g-b4-pair",
+        "beat_id": "B4",
+        "shows": "10% and more than 40% gas as a pair, same scale, both labelled",
+        "start_us": 20160000,
+        "end_us": 24880000,
+        "start_word_id": "b4-w06",
+        "drawn_as": "share_pair"
+      },
+      "display_mode": "number_only",
+      "display_number": "10% مقابل أكثر من 40% غاز",
+      "comparison": "pair"
+    },
+    {
+      "beat_id": "B5",
+      "evidence_ids": [
+        "s1",
+        "s2"
+      ],
+      "relation_ids": [
+        "share.pump:measures"
+      ],
+      "relation_role": "independent_evidence",
+      "relation_note": "The punch states the reading of the two shares together: the physics is settled and what remains is diffusion. The sources state the shares, not this conclusion, so the beat declares that it is the direction's reading rather than a quoted claim.",
+      "claim_word": "محسومة",
+      "draws": "text only, no graphic",
+      "must_not_draw": [
+        "any graphic"
+      ],
+      "graphic": null,
+      "display_mode": "sentence",
+      "display_number": "",
+      "comparison": "pair"
+    }
+  ],
+  "quiet_intervals": [
+    {
+      "quiet_id": "q-b3",
+      "beat_id": "B3",
+      "start_us": 16560000,
+      "end_us": 17760000,
+      "reason": "a declared 1.2 s of silence after the hardest number, before the denominator arrives, so B3 lands and is not read as one item in a list"
+    }
+  ],
+  "evidence_gaps": [],
+  "omissions": [
+    {
+      "omission_id": "O1",
+      "evidence_id": "s2",
+      "dropped": "Sweden at over 40% and Finland at over 40%",
+      "reason": "two more countries turn the hardest number into a list",
+      "decided_by": "codex",
+      "quote_span_id": "sp2"
+    },
+    {
+      "omission_id": "O4",
+      "evidence_id": "s3",
+      "dropped": "\"can be cheaper to run\"",
+      "reason": "an unverified cost claim",
+      "decided_by": "codex",
+      "quote_span_id": "sp3"
+    }
+  ],
+  "refusals": [
+    "no static hold longer than 1.5 s except a declared quiet interval",
+    "no drawing of a heat pump, a building or a boiler anywhere in the film",
+    "no number outside the three sourced figures",
+    "no conclusion the source does not state",
+    "no graphic before the word that makes its claim"
+  ],
+  "authored_by": "codex, transcribed from the 14:08 direction",
+  "provenance_note": "The editorial decisions are Codex's. This document transcribes them into the fixture contract: no beat, omission, interval or relation was added, and B1 and the B3 quiet are recorded as problems rather than smoothed over.",
+  "quotes": [
+    {
+      "evidence_id": "s0",
+      "quoted_text": "are three-to-five times more energy efficient than natural gas boilers",
+      "locator": "IEA (2022), The Future of Heat Pumps, Executive Summary, https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "spans": [
+        {
+          "span_id": "sp1",
+          "start_char": 0,
+          "end_char": 70,
+          "cited_by_beat": "B2"
+        }
+      ]
+    },
+    {
+      "evidence_id": "s1",
+      "quoted_text": "Around 10% of space heating needs globally were met by heat pumps in 2021",
+      "locator": "IEA (2022), The Future of Heat Pumps, Executive Summary, https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "spans": [
+        {
+          "span_id": "sp1",
+          "start_char": 0,
+          "end_char": 73,
+          "cited_by_beat": "B4"
+        }
+      ]
+    },
+    {
+      "evidence_id": "s2",
+      "quoted_text": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%",
+      "locator": "IEA (2022), The Future of Heat Pumps, Executive Summary, https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary",
+      "spans": [
+        {
+          "span_id": "sp1",
+          "start_char": 0,
+          "end_char": 56,
+          "cited_by_beat": "B3"
+        },
+        {
+          "span_id": "sp2",
+          "start_char": 56,
+          "end_char": 93,
+          "omitted_by": "O1"
+        }
+      ]
+    },
+    {
+      "evidence_id": "s3",
+      "quoted_text": "Because most of the heat is transferred rather than generated, heat pumps are far more efficient than conventional heating technologies such as boilers or electric heaters and can be cheaper to run",
+      "locator": "IEA (2022), The Future of Heat Pumps, How a heat pump works, section 1.1, https://www.iea.org/reports/the-future-of-heat-pumps/how-a-heat-pump-works",
+      "spans": [
+        {
+          "span_id": "sp1",
+          "start_char": 0,
+          "end_char": 61,
+          "cited_by_beat": "B1"
+        },
+        {
+          "span_id": "sp2",
+          "start_char": 61,
+          "end_char": 171,
+          "cited_by_beat": "B2"
+        },
+        {
+          "span_id": "sp3",
+          "start_char": 171,
+          "end_char": 197,
+          "omitted_by": "O4"
+        }
+      ]
+    }
+  ],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "O2",
+      "evidence_id": "s2",
+      "not_said": "the clause \"undercutting the argument that heat pumps are unsuitable for cold climates\"",
+      "reason": "we show the fact and refuse the source's conclusion; quoting it would make the film argue rather than state. The content set stores this source only up to \"at over 40%\", so the clause is outside the quoted evidence and this record does not claim to prove it.",
+      "decided_by": "codex"
+    },
+    {
+      "exclusion_id": "O3",
+      "evidence_id": "s3",
+      "not_said": "a coefficient of performance of about 4",
+      "reason": "a second ratio for the same idea; the film does not use the figure and the sentence quoted here does not contain it",
+      "decided_by": "codex"
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "c-norway-alone",
+      "rule": "no_comparator_without_a_declared_pair",
+      "applies_to_beats": [
+        "B3"
+      ],
+      "reason": "Norway is the counter-example, not one item in a list, so nothing may be drawn against it",
+      "decided_by": "codex"
+    }
+  ]
+}

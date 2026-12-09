@@ -115,6 +115,21 @@ class EvidenceQuote(Versioned):
         return self
 
 
+class DirectionConstraint(Versioned):
+    """A rule this direction declares about its own film.
+
+    A refusal hardcoded in the compiler is a universal law nobody voted for; a constraint declared
+    here is a creative decision that can be inspected, attributed and dropped by a different
+    direction. The compiler enforces what the direction declares and nothing else.
+    """
+
+    constraint_id: EntityId
+    rule: Literal["display_must_not_reproduce_spoken_line", "no_comparator_without_a_declared_pair"]
+    applies_to_beats: list[EntityId] = Field(default_factory=list)
+    reason: str = Field(min_length=1, max_length=300)
+    decided_by: str = Field(min_length=1, max_length=120)
+
+
 class EvidenceGap(Versioned):
     """A beat that no evidence in the content set supports. Named here rather than left empty."""
 
@@ -161,6 +176,7 @@ class DirectionBeatSpec(Versioned):
     claim_word: str = Field(min_length=1, max_length=80)
     display_mode: Literal["number_only", "sentence", "none"] = "number_only"
     display_number: str = ""
+    comparison: Literal["none", "pair"] = "pair"
     draws: str = Field(min_length=1, max_length=300)
     must_not_draw: list[str] = Field(default_factory=list)
     graphic: DirectionGraphic | None = None
@@ -202,6 +218,7 @@ class FixtureDirection(Versioned):
     omissions: list[DirectionOmission] = Field(default_factory=list)
     editorial_exclusions: list[EditorialExclusion] = Field(default_factory=list)
     refusals: list[str] = Field(min_length=1)
+    constraints: list[DirectionConstraint] = Field(default_factory=list)
     authored_by: str = Field(min_length=1, max_length=120)
     provenance_note: str = Field(min_length=1, max_length=300)
 

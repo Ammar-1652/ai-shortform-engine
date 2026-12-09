@@ -33,7 +33,8 @@
       },
       "relation_note": "",
       "display_mode": "none",
-      "display_number": ""
+      "display_number": "",
+      "comparison": "pair"
     },
     {
       "beat_id": "B2",
@@ -61,7 +62,8 @@
         "drawn_as": "range"
       },
       "display_mode": "number_only",
-      "display_number": "3-5"
+      "display_number": "3-5",
+      "comparison": "pair"
     },
     {
       "beat_id": "B3",
@@ -90,7 +92,8 @@
         "drawn_as": "share_bar"
       },
       "display_mode": "number_only",
-      "display_number": "60%"
+      "display_number": "60%",
+      "comparison": "none"
     },
     {
       "beat_id": "B4",
@@ -117,7 +120,8 @@
         "drawn_as": "share_pair"
       },
       "display_mode": "number_only",
-      "display_number": "10% مقابل أكثر من 40% غاز"
+      "display_number": "10% مقابل أكثر من 40% غاز",
+      "comparison": "pair"
     },
     {
       "beat_id": "B5",
@@ -137,7 +141,8 @@
       ],
       "graphic": null,
       "display_mode": "sentence",
-      "display_number": ""
+      "display_number": "",
+      "comparison": "pair"
     }
   ],
   "quiet_intervals": [
@@ -262,6 +267,24 @@
       "evidence_id": "s3",
       "not_said": "a coefficient of performance of about 4",
       "reason": "a second ratio for the same idea; the film does not use the figure and the sentence quoted here does not contain it",
+      "decided_by": "codex"
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_id": "c-display-not-sentence",
+      "rule": "display_must_not_reproduce_spoken_line",
+      "applies_to_beats": [],
+      "reason": "the sentence is heard and the screen shows the number; a sentence drawn over the line that speaks it is the slide this film exists to break",
+      "decided_by": "codex"
+    },
+    {
+      "constraint_id": "c-norway-alone",
+      "rule": "no_comparator_without_a_declared_pair",
+      "applies_to_beats": [
+        "B3"
+      ],
+      "reason": "Norway is the counter-example, not one item in a list, so nothing may be drawn against it",
       "decided_by": "codex"
     }
   ]

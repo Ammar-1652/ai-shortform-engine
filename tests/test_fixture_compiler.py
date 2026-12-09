@@ -78,7 +78,36 @@ def test_flipping_a_beat_to_its_sentence_is_refused_as_the_slide(pieces):
             beat["display_number"] = ""
     props, problems = _compile(direction, alignment, base)
     assert props is None
-    assert any("reproduces the spoken sentence" in problem for problem in problems)
+    assert any("c-display-not-sentence" in problem for problem in problems)
+
+
+def test_the_same_change_compiles_when_the_direction_does_not_declare_the_constraint(pieces):
+    """The rule belongs to the direction, so a direction without it may put its sentence on screen."""
+    direction, alignment, base = pieces
+    direction["constraints"] = [c for c in direction["constraints"] if c["constraint_id"] != "c-display-not-sentence"]
+    for beat in direction["beats"]:
+        if beat["beat_id"] == "B2":
+            beat["display_mode"] = "sentence"
+            beat["display_number"] = ""
+    props, problems = _compile(direction, alignment, base)
+    assert problems == []
+    assert props.scene["statements"][0].startswith("والمضخات المتاحة اليوم")
+
+
+def test_norway_is_drawn_alone_as_a_value_not_a_missing_node(pieces):
+    direction, alignment, base = pieces
+    content = json.loads((ROOT / "configs/editorial/visual-language-heatpump-v1.json").read_text())
+    props, _ = compile_fixture_props(
+        FixtureDirection.model_validate(direction), alignment, base, content["edges"]
+    )
+    norway = next(beat for beat in props.beats if beat.beat_id == "B3")
+    assert norway.comparison == "none"
+    assert norway.node_ids == ["norway"]
+    assert norway.edge_ids == []
+    pair = next(beat for beat in props.beats if beat.beat_id == "B4")
+    assert pair.comparison == "pair"
+    assert pair.node_ids == ["share", "pump"]
+    assert pair.edge_ids == ["share.pump:measures"]
 
 
 def test_a_permitted_change_to_one_beat_moves_only_that_beat(pieces):

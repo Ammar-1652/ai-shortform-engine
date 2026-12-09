@@ -48,6 +48,9 @@ class CompiledBeat(Versioned):
     end_frame_exclusive: int = Field(gt=0)
     display_mode: Literal["number_only", "sentence", "none"]
     display_text: str = ""
+    comparison: Literal["none", "pair"] = "pair"
+    node_ids: list[str] = Field(default_factory=list)
+    edge_ids: list[str] = Field(default_factory=list)
     graphic_id: EntityId | None = None
     graphic_start_us: int | None = None
     graphic_end_us: int | None = None
@@ -90,14 +93,32 @@ class FixtureProps(Versioned):
         return hashlib.sha256(raw).hexdigest()
 
 
+def _drawn_graph(beat, content_edges: list[dict]) -> tuple[list[str], list[str]]:
+    """The nodes and edges one beat's cited relations require, and nothing else."""
+    nodes: list[str] = []
+    edges: list[str] = []
+    for relation_id in beat.relation_ids:
+        for edge in content_edges:
+            if f"{edge['from']}.{edge['to']}:{edge['relation']}" != relation_id:
+                continue
+            for node in (edge["from"], edge["to"]):
+                if node not in nodes:
+                    nodes.append(node)
+            if relation_id not in edges:
+                edges.append(relation_id)
+    return nodes, edges
+
+
 def compile_fixture_props(
     direction: FixtureDirection,
     alignment,
     base_scene: dict,
+    content_edges: list[dict] | None = None,
     slate_label: str = "TEST FIXTURE - NOT SPEECH",
 ) -> tuple[FixtureProps | None, list[str]]:
     """Compile, or refuse with every problem found rather than the first."""
     problems: list[str] = []
+    content_edges = content_edges or []
     words_by_beat: dict[str, list] = {}
     for word in alignment.words:
         words_by_beat.setdefault(word.beat_id, []).append(word)
@@ -118,13 +139,24 @@ def compile_fixture_props(
             display = spoken
         else:
             display = ""
-        # The rule bites on the graphic's display text, which is the thing that made the film read as a
-        # slide. A punch beat that shows its own sentence and draws nothing is a different object.
-        if beat.graphic is not None and display and _normalise(display) == _normalise(spoken):
-            problems.append(
-                f"{beat.beat_id}: the display text reproduces the spoken sentence; the sentence is heard, "
-                "the screen shows the number"
-            )
+        # Enforced only where this direction declares it. The rule is the parent's creative decision
+        # for this film, not a law of the compiler, so a direction without the constraint may put its
+        # own sentence on screen and the compiler will draw it.
+        for constraint in direction.constraints:
+            if constraint.rule != "display_must_not_reproduce_spoken_line":
+                continue
+            if constraint.applies_to_beats and beat.beat_id not in constraint.applies_to_beats:
+                continue
+            if beat.graphic is not None and display and _normalise(display) == _normalise(spoken):
+                problems.append(
+                    f"{beat.beat_id}: constraint {constraint.constraint_id} refuses display text that "
+                    "reproduces the spoken sentence; the sentence is heard, the screen shows the number"
+                )
+        nodes, edges = _drawn_graph(beat, content_edges)
+        if beat.comparison == "none" and len(nodes) > 1:
+            # "Drawn alone" is a value, not an omission: the comparator is removed on purpose and the
+            # props say so, so a missing node cannot be read as a node someone forgot.
+            nodes, edges = nodes[:1], []
         beats.append(
             CompiledBeat(
                 beat_id=beat.beat_id,
@@ -137,6 +169,9 @@ def compile_fixture_props(
                 graphic_id=beat.graphic.graphic_id if beat.graphic else None,
                 graphic_start_us=beat.graphic.start_us if beat.graphic else None,
                 graphic_end_us=beat.graphic.end_us if beat.graphic else None,
+                comparison=beat.comparison,
+                node_ids=nodes,
+                edge_ids=edges,
             )
         )
         derivation.append(
