@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameMarginViolations } from "./frame-margin.mjs";
 import { anchoringViolations } from "./value-anchoring.mjs";
+import { inkOverflowViolations, glyphBoxViolations } from "./text-ink.mjs";
 import { openSeekPage } from "./creative-seek-harness.mjs";
 
 const args = process.argv.slice(2);
@@ -94,6 +95,7 @@ for (const [propsPath, outPath] of pairs) {
         card_styles: state.card_styles ?? [],
         numerals: state.numerals ?? [],
         label_boxes: state.label_boxes ?? [],
+        glyphs: state.glyphs ?? [],
         obstacle_boxes: state.obstacle_boxes ?? [],
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
@@ -484,6 +486,46 @@ for (const [propsPath, outPath] of pairs) {
   }
   if (sceneIsArtwork && unionOverflow.over > 0) {
     violations.push({ frame: unionOverflow.frame, id: unionOverflow.id || "union", kind: "union_overflow", detail: `${unionOverflow.id} runs ${unionOverflow.over} px outside the band (${unionOverflow.top}-${unionOverflow.bottom} against band ${unionOverflow.band})` });
+  }
+  // Ink against the box that declares it. A label given a height and drawing past it is the defect
+  // that passed every gate in round 39 because no gate read the two numbers together: the box was
+  // published, the ink was drawn, and nothing compared them. Read every frame, because a wrap is
+  // something that happens to a frame, not a property of the settled composition.
+  let inkWorst = { over: 0, frame: -1, id: "", detail: "" };
+  for (const entry of measured) {
+    for (const label of entry.label_boxes ?? []) {
+      if (!label.declared || !label.box) continue;
+      const found = inkOverflowViolations({
+        name: label.id,
+        boxTop: label.box.top,
+        boxBottom: label.box.bottom,
+        inkTop: label.top,
+        inkBottom: label.bottom,
+      });
+      for (const detail of found) {
+        const over = Math.max(label.top - label.box.top, label.bottom - label.box.bottom);
+        if (over > inkWorst.over) inkWorst = { over, frame: entry.frame, id: label.id, detail };
+      }
+    }
+  }
+  if (inkWorst.over > 0) {
+    violations.push({ frame: inkWorst.frame, id: inkWorst.id, kind: "ink_overflow", detail: inkWorst.detail });
+  }
+  // A glyph box taller than the band its ink draws reserves height that encodes nothing. Read on
+  // every frame for the same reason as the ink: the box is what the frame was given.
+  let glyphWorst = { spare: 0, frame: -1, id: "", detail: "" };
+  for (const entry of measured) {
+    for (const glyph of entry.glyphs ?? []) {
+      if (!Number.isFinite(glyph.bandHeight) || glyph.width <= 0) continue;
+      const found = glyphBoxViolations({ name: glyph.id, boxWidth: glyph.width, boxHeight: glyph.height, bandHeight: glyph.bandHeight });
+      for (const detail of found) {
+        const spare = Math.abs(glyph.height - (glyph.width * glyph.bandHeight) / 100);
+        if (spare > glyphWorst.spare) glyphWorst = { spare, frame: entry.frame, id: glyph.id, detail };
+      }
+    }
+  }
+  if (glyphWorst.spare > 0) {
+    violations.push({ frame: glyphWorst.frame, id: glyphWorst.id, kind: "glyph_box", detail: glyphWorst.detail });
   }
   // A hole in the picture is a defect a fill ratio cannot see. The floor is a share of the band: an
   // empty horizontal strip taller than this is the composition giving up its middle.

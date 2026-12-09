@@ -287,6 +287,11 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
             data-obstacle={`label-${node.id}`}
             data-label={`label-${node.id}`}
             data-label-owner={`card-${node.id}`}
+            // The box this lettering was given, declared so a gate can compare it to the ink that
+            // landed in it. The height is the layout's own figure, not the rendered rect: a rect
+            // measured after the fact agrees with the ink by definition and could never fail.
+            data-label-box-width={Math.round(box.width * 10) / 10}
+            data-label-box-height={Math.round(LABEL_BOX_H * 10) / 10}
             style={{
               position: "absolute",
               left: box.x,

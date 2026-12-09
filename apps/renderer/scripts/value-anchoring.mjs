@@ -13,6 +13,25 @@ export function anchoringViolations(input) {
   const anchor = input.anchor ?? "frame";
   const violations = [];
   const side = input.side;
+  // A centred block has void on both sides on purpose, so the two one-sided checks say nothing about
+  // it. What it can still do wrong is sit off centre or run out of its row.
+  if (side === "centre") {
+    const leftVoid = input.blockLeft - input.rowLeft;
+    const rightVoid = input.rowRight - input.blockRight;
+    if (leftVoid < -tolerance) {
+      violations.push(`the block runs ${Math.abs(leftVoid).toFixed(1)} px past the left end of its row`);
+    }
+    if (rightVoid < -tolerance) {
+      violations.push(`the block runs ${Math.abs(rightVoid).toFixed(1)} px past the right end of its row`);
+    }
+    if (Math.abs(leftVoid - rightVoid) > tolerance) {
+      violations.push(
+        `the block is not centred in its row: ${leftVoid.toFixed(1)} px of void on the left and ` +
+          `${rightVoid.toFixed(1)} on the right`,
+      );
+    }
+    return violations;
+  }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
   const farEdge = side === "right" ? input.blockLeft : input.blockRight;

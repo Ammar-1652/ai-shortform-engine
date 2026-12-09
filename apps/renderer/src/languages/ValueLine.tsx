@@ -35,19 +35,31 @@ export type ValueLineProps = {
  *  them. */
 export type ValueAnchor = {
   mode: "frame" | "row";
-  side: "left" | "right";
   /** The composition's margin, for a frame-anchored line. Unused when the mode is "row". */
   margin?: number;
 };
 
 export const VALUE_ANCHOR: Record<LanguageId, ValueAnchor> = {
-  "swiss-motion": { mode: "frame", side: "right", margin: 72 },
-  "iso-infographic": { mode: "frame", side: "right", margin: 84 },
-  "dark-keynote": { mode: "row", side: "right" },
-  "pictogram-motion": { mode: "row", side: "right" },
-  blueprint: { mode: "row", side: "right" },
-  whiteboard: { mode: "row", side: "right" },
+  "swiss-motion": { mode: "frame", margin: 72 },
+  "iso-infographic": { mode: "frame", margin: 84 },
+  "dark-keynote": { mode: "row" },
+  "pictogram-motion": { mode: "row" },
+  blueprint: { mode: "row" },
+  whiteboard: { mode: "row" },
 };
+
+/** The side a line hangs from, read from the alignment it is actually drawn with.
+ *
+ *  This was a hand-written `side: "right"` per language until the whiteboard film proved it wrong:
+ *  its line is centred in its row, so it has equal void on both sides by design, and a declaration
+ *  that called it right-anchored reported 28.1 px of void on the right of a correct block. The
+ *  declaration that cannot go stale is the one the layout performs: the resolved cross-axis
+ *  alignment, inverted for RTL exactly as the box itself is. */
+export function anchoredSide(align: "left" | "right" | "center", rtl: boolean): "left" | "right" | "centre" {
+  const alignItems = crossAxisAlign(align, rtl);
+  if (alignItems === "center") return "centre";
+  return alignItems === "flex-end" ? "right" : "left";
+}
 
 /** A value line may only be drawn at a size the language already declares.
  *
@@ -148,8 +160,8 @@ export function crossAxisAlign(align: "left" | "right" | "center", rtl: boolean)
 }
 
 export type AnchoringInput = {
-  /** The side the composition's ink hangs from. */
-  side: "left" | "right";
+  /** The side the composition's ink hangs from. "centre" is a block the layout centres in its row. */
+  side: "left" | "right" | "centre";
   /** What the block hangs from, declared once per language rather than inferred from the geometry.
    *
    *  swiss and iso hang their line from the frame's margin. keynote puts it inside the claim card and
@@ -181,6 +193,26 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   const tolerance = input.tolerance ?? 2;
   const violations: string[] = [];
   const side = input.side;
+  // A centred block has void on both sides on purpose, so the two checks that compare one side to
+  // the row's edge say nothing about it. What a centred block can still do wrong is sit off centre
+  // or run out of its row, and those are the two questions asked here instead.
+  if (side === "centre") {
+    const leftVoid = input.blockLeft - input.rowLeft;
+    const rightVoid = input.rowRight - input.blockRight;
+    if (leftVoid < -tolerance) {
+      violations.push(`the block runs ${Math.abs(leftVoid).toFixed(1)} px past the left end of its row`);
+    }
+    if (rightVoid < -tolerance) {
+      violations.push(`the block runs ${Math.abs(rightVoid).toFixed(1)} px past the right end of its row`);
+    }
+    if (Math.abs(leftVoid - rightVoid) > tolerance) {
+      violations.push(
+        `the block is not centred in its row: ${leftVoid.toFixed(1)} px of void on the left and ` +
+          `${rightVoid.toFixed(1)} on the right`,
+      );
+    }
+    return violations;
+  }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
   const farEdge = side === "right" ? input.blockLeft : input.blockRight;
@@ -229,7 +261,7 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
       data-value-align={align}
       data-value-align-item={alignItems}
       data-value-anchor={VALUE_ANCHOR[language].mode}
-      data-value-side={VALUE_ANCHOR[language].side}
+      data-value-side={anchoredSide(align, rtl)}
       data-value-margin={VALUE_ANCHOR[language].margin ?? ""}
       style={{
         display: "flex",

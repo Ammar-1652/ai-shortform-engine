@@ -325,15 +325,45 @@ export async function openSeekPage({
       };
       // A frame that shows one fact twice must derive both renderings from one value, so the harness
       // reads both texts and the measure compares their numerals instead of trusting either alone.
+      const glyphs = Array.from(document.querySelectorAll("[data-obstacle^='glyph-']")).filter(isDrawn).map((element) => {
+        const svg = element.querySelector("svg");
+        const viewBox = svg ? (svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number) : [];
+        // The box as it was given, not as it was drawn: whiteboard tilts its glyph 1.2 degrees, and a
+        // rotated bounding box reads about 3 percent larger than the box the layout handed out, which
+        // is enough to make a correct glyph look like it reserves height it does not.
+        return {
+          id: element.getAttribute("data-obstacle") || "",
+          width: Math.round(element.offsetWidth * 10) / 10,
+          height: Math.round(element.offsetHeight * 10) / 10,
+          // The ink band is what the glyph's own units say it draws; the box is what it was given.
+          bandHeight: viewBox.length === 4 && Number.isFinite(viewBox[3]) ? viewBox[3] : null,
+          viewBox: svg ? svg.getAttribute("viewBox") : null,
+        };
+      });
       const dimensions = Array.from(document.querySelectorAll("[data-dimension]")).filter(isDrawn).map((element) => ({
         id: element.getAttribute("data-dimension") || "",
         text: (element.textContent || "").trim(),
       }));
       const labels = Array.from(document.querySelectorAll("[data-label]")).filter(isDrawn).map((element) => {
         const rect = inkRect(element);
+        const elementRect = element.getBoundingClientRect();
+        // The box a label was given, where its language declares one. Without a declaration there is
+        // nothing for an ink check to compare against, and the honest answer is null rather than the
+        // rendered rect: a rect that grew to hold its ink agrees with it by construction.
+        const declaredWidth = Number(element.getAttribute("data-label-box-width") ?? NaN);
+        const declaredHeight = Number(element.getAttribute("data-label-box-height") ?? NaN);
         return {
           id: element.getAttribute("data-label") || "",
           text: (element.textContent || "").trim(),
+          box: {
+            left: Math.round(elementRect.left * 10) / 10,
+            top: Math.round(elementRect.top * 10) / 10,
+            right: Math.round(elementRect.right * 10) / 10,
+            bottom: Math.round(elementRect.bottom * 10) / 10,
+          },
+          declared: Number.isFinite(declaredWidth) && Number.isFinite(declaredHeight)
+            ? { width: declaredWidth, height: declaredHeight }
+            : null,
           // A label that belongs inside a drawn frame names it, so the frame it lives in is not a
           // collision. The rule is general: the owner is declared, not inferred from geometry.
           owners: (element.getAttribute("data-label-owner") || "").split(",").map((entry) => entry.trim()).filter(Boolean),
@@ -662,7 +692,8 @@ export async function openSeekPage({
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
         // Rects, not only ids: a collision report names two boxes and leaves the question of where
         // the third thing is. These are the drawn footprints the checks actually used.
-        label_boxes: labels.map((entry) => ({ id: entry.id, text: entry.text, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners })),
+        label_boxes: labels.map((entry) => ({ id: entry.id, text: entry.text, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners, box: entry.box, declared: entry.declared })),
+        glyphs,
         dimensions,
         obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
