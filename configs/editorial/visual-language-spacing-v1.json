@@ -18,8 +18,8 @@
     },
     {
       "id": "hour",
-      "label_ar": "ساعة: نصف الجهد",
-      "label_en": "1 hour: half the work",
+      "label_ar": "ساعة: نصف ما تعلّمناه",
+      "label_en": "1 hour: half of what was learned",
       "kind": "quantity",
       "semantic_role": "retention after one hour",
       "style": "number",

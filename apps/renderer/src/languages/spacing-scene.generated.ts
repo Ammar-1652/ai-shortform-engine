@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "4ccd8c9770311026664d4ed8a5cbde3c9fb9832914821efd176b5fa2f9c40a5b";
+export const SPACING_SCENE_SHA256 = "40d0bcbc9dec05941d245489cde407f94c62962d4c4d8ec60ff313bcf2c62d5b";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -30,7 +30,7 @@ export const SPACING_SCENE: Scene = {
     },
     {
       "id": "hour",
-      "label": "ساعة: نصف الجهد",
+      "label": "ساعة: نصف ما تعلّمناه",
       "kind": "quantity",
       "semantic_role": "retention after one hour",
       "style": "number",
@@ -39,7 +39,7 @@ export const SPACING_SCENE: Scene = {
       "evidence": [
         0
       ],
-      "note": "1 hour: half the work",
+      "note": "1 hour: half of what was learned",
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "share of the original retained after the interval",
