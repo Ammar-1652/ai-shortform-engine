@@ -85,7 +85,12 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
   const inkBelow = (row: number) => 199 + (row === headlineRow && headline ? VALUE_LINE_H + 12 : 0);
   const pitches = Array.from({ length: Math.max(0, rows - 1) }, (_, index) => inkBelow(index) + CLEARANCE_FLOOR + GLYPH / 2);
   const blockH = pitches.reduce((sum, pitch) => sum + pitch, 0) + GLYPH / 2 + inkBelow(rows - 1);
-  const blockTop = BAND_TOP + Math.max(0, (BAND_BOTTOM - BAND_TOP - blockH) / 2);
+  // No clamp. max(0, ...) used to push the block's top to the band the moment it stopped fitting,
+  // which moved every px of the overflow to the foot, and the foot is where the caption zone begins:
+  // the block spilled 6 px at the top and 31 px at the foot on the spacing film, so the clamp turned
+  // a block that does not fit into a collision with the statement. Centring it splits the overflow
+  // evenly and leaves the disagreement visible in both directions instead of relocating it into text.
+  const blockTop = BAND_TOP + (BAND_BOTTOM - BAND_TOP - blockH) / 2;
   const cyOf = (row: number) => blockTop + GLYPH / 2 + pitches.slice(0, row).reduce((sum, pitch) => sum + pitch, 0);
 
   const slots = new Map<string, { cx: number; cy: number }>();
