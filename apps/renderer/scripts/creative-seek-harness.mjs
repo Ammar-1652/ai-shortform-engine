@@ -51,6 +51,22 @@ export async function openSeekPage({
     onLog: () => undefined,
   });
   await page.setViewport({ width: composition.width, height: composition.height, deviceScaleFactor: 1 });
+  // A composition that refuses its own layout throws, and that throw used to reach the report as an
+  // empty scene with no reason attached: "the composition reported no drawn scene to measure" tells an
+  // operator nothing about which number broke. Every page error and every error-level console message
+  // is kept here and handed to the measure, which reports the text as the refusal. A round whose whole
+  // argument is that a measurement has to be able to fail usefully cannot leave its loudest failure
+  // silent.
+  const errors = [];
+  try {
+    page.on?.("pageerror", (error) => errors.push(String(error?.message ?? error)));
+    page.on?.("console", (message) => {
+      const type = typeof message?.type === "function" ? message.type() : message?.type;
+      if (type === "error") errors.push(String(message?.text?.() ?? message?.text ?? message));
+    });
+  } catch {
+    // The seek still works without the handlers; the report simply has no refusal text to carry.
+  }
   const serializedProps = JSON.stringify(inputProps ?? {});
   await page.evaluateOnNewDocument(
     (props, timeout) => {
@@ -143,6 +159,9 @@ export async function openSeekPage({
       // number about the frame, and it fired on iso's staircase step while never firing on a frame that
       // was 60 percent empty at the foot. A language that publishes nothing comes back as null and is
       // reported as a violation by the measure, never defaulted to a guess.
+      // A composition that refuses its own layout publishes the reason it refused, so a film that draws
+      // nothing reports why instead of only that it drew nothing.
+      const refusalText = document.querySelector("[data-refusal]")?.getAttribute("data-refusal") ?? null;
       const maxEmptyStrip = (() => {
         const element = document.querySelector("[data-max-empty-strip]");
         const value = element ? Number(element.getAttribute("data-max-empty-strip")) : Number.NaN;
@@ -726,6 +745,7 @@ export async function openSeekPage({
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
         void_band: voidBand,
         max_empty_strip: maxEmptyStrip,
+        refusal_text: refusalText,
         union_bottom_id: [...sceneObstacles, ...labels].reduce(
           (lowest, entry) => (entry.bottom > lowest.bottom ? { bottom: entry.bottom, id: entry.id } : lowest),
           { bottom: Number.NEGATIVE_INFINITY, id: "" },
@@ -781,5 +801,5 @@ export async function openSeekPage({
 
   const evaluate = (fn, arg) => page.evaluate(fn, arg);
 
-  return { seek, executedOrder, capture, evaluate, close, browser };
+  return { seek, executedOrder, capture, evaluate, close, browser, errors };
 }

@@ -55,6 +55,7 @@ const shutdown = async (code) => {
   process.exit(code);
 };
 
+let pageErrors = [];
 for (const [propsPath, outPath] of pairs) {
   const inputProps = JSON.parse(readFileSync(propsPath, "utf8"));
   const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
@@ -102,11 +103,13 @@ for (const [propsPath, outPath] of pairs) {
         union_bottom_id: state.union_bottom_id ?? null,
         void_band: state.void_band ?? null,
         max_empty_strip: state.max_empty_strip ?? null,
+        refusal_text: state.refusal_text ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
         dimensions: state.dimensions ?? [],
       });
     }
 
+    pageErrors = [...(page.errors ?? [])];
   } finally {
     await page.close?.();
   }
@@ -446,6 +449,16 @@ for (const [propsPath, outPath] of pairs) {
     }
   } else if (!Number.isFinite(unionFill.ratio)) {
     violations.push({ frame: -1, id: "union", kind: "no_union", detail: "the composition reported no drawn scene to measure" });
+  }
+  // The refusal's numbers, when the composition refused to lay itself out. A film that dies here used to
+  // report an empty scene and nothing else; the reason the layout gave is the one thing an operator needs.
+  const refusal =
+    measured.find((entry) => entry.refusal_text)?.refusal_text ??
+    pageErrors.find((text) => /refus|minimum|layout|Error/i.test(text)) ??
+    pageErrors[0] ??
+    null;
+  if (!Number.isFinite(unionFill.ratio) && refusal) {
+    violations.push({ frame: -1, id: "refusal", kind: "refused_layout", detail: refusal });
   }
   // Fill is not the only thing: a drawing that fills the band by spilling over the headline or into
   // the caption is not composed, so containment is checked on the same box.
@@ -829,6 +842,7 @@ for (const [propsPath, outPath] of pairs) {
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
     void_band: worstVoid,
     void_limit: settledVoidLimit,
+    refusal,
     settled_void: settled?.void_band ?? null,
     settled: { frame: settled?.frame ?? -1, index: settledIndex },
     swiss_fill: swissFill,

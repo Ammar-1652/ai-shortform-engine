@@ -216,7 +216,25 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
   const sheet = { left: 84, top: 120, width: 912, height: 1330 };
 
   const drawn = (index: number) => progress(frame, 6 + index * 8, 20);
-  const placements = place(scene, sheet);
+  const refusal = (() => {
+    try {
+      return { ok: true as const, placements: place(scene, sheet) };
+    } catch (error) {
+      // A layout that refuses its own numbers says so in the frame, not only in a stack trace. The throw
+      // reached the measure as an empty scene with no reason attached - no_union, no_leaders,
+      // no_captions and not one number - and the reason is the one thing an operator needs. The refusal
+      // is drawn as an empty frame carrying its numbers, and the gate reports it as refused_layout.
+      return { ok: false as const, reason: error instanceof Error ? error.message : String(error) };
+    }
+  })();
+  if (!refusal.ok) {
+    return (
+      <AbsoluteFill>
+        <div data-refusal={refusal.reason} style={{ position: "absolute", inset: 0 }} />
+      </AbsoluteFill>
+    );
+  }
+  const placements = refusal.placements;
   const centre = new Map(placements.map((item) => [item.id, { x: item.x + item.w / 2, y: item.y + item.h / 2 }]));
   const plates = new Map(placements.map((item) => [item.id, item]));
   // A quantity is drawn to scale only against nodes that measure the same thing.
