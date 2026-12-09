@@ -8,7 +8,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { ValueLine, separationFloor, valueLineHeight } from "./ValueLine.js";
-import { cell, makeGrid, progress, valueLine, type Scene } from "./scene.js";
+import { cell, makeGrid, progress, valueLine, type Scene, type SceneQuantity } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
@@ -22,9 +22,9 @@ export type WhiteboardProps = {
 };
 
 /** The line drawing of a node's own object, drawn the way the rest of the board is drawn. */
-function drawingFor(object: string | undefined, fraction?: number) {
+function drawingFor(object: string | undefined, fraction?: number, illustrative = false) {
   try {
-    return present(object ?? "plate", "line", "rest", { fraction }).primitives;
+    return present(object ?? "plate", "line", "rest", { fraction, illustrative }).primitives;
   } catch {
     return present("plate", "line").primitives;
   }
@@ -59,11 +59,20 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
   // band was empty air. The padding gives 0.8 px back because it is air, not type.
   const LABEL_PADDING = 8;
   const labelRowWidth = boxWidth - 2 * LABEL_PADDING;
-  const worstValueLine = scene.nodes.reduce((tallest, node) => {
-    if (!node.quantity) return tallest;
-    return Math.max(tallest, valueLineHeight("whiteboard", valueLine(node.quantity), labelRowWidth, t.type.body, t.type.note));
-  }, 0);
-  const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + worstValueLine + 2 * LABEL_PADDING;
+  // A CARD THAT DRAWS NO VALUE LINE DOES NOT RESERVE ONE. The box was sized for the worst card in the
+  // scene and then handed to all five, so every card without a value line carried 134.1 px of air it
+  // never filled, and the drawing paid for it: the chart zone measured 51.1 px of a 330 px card, and
+  // the forgetting curve was fitted down into it until it read as a triangle. The lettering block is
+  // still derived from the type rather than declared as a fraction, and it is still the same on every
+  // card that carries the same content; what changed is that the reservation now follows the card.
+  // UNIFORM AGAIN, and the value line is not in it any more. Per-card lettering gave the drawing back
+  // the air it was not using and produced a board that read as five decisions instead of one: glyphs
+  // at 51, 64, 72, 72 and 141 px with the labels at four different heights. So the lettering box is one
+  // height on every card - two label lines at 38 px, the separation floor, and the padding - and the
+  // value line stops being the last line of the caption. It becomes a stat in the card, because the
+  // numbers are data and the caption is prose, and separating their voices is the honest arrangement.
+  const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + 2 * LABEL_PADDING;
+  const labelBoxFor = (_node: { quantity?: unknown }): number => LABEL_BOX_H;
   const boxAt = (index: number) => {
     // With an odd number of nodes the last row holds one box, and left-aligned it left the right
     // half of that row empty: the composition read as unfinished. The odd node out is centred in
@@ -246,20 +255,59 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const start = 10 + index * stepFrames + Math.round(stepFrames * 0.3);
         const p = progress(frame, start, Math.max(8, Math.round(stepFrames * 0.8)));
         if (p <= 0) return null;
-        const primitives = drawingFor(node.object, barScale(node));
+        // Illustrative unless the node carries a value: a chart of measured data has numbers behind it,
+        // and this one is the forgetting curve as the source states it, with nothing plotted on it.
+        // A card whose content is two measurements does not need a picture of a measurement: the meta
+        // card's 54x39 drawing read as a smudge at 390, and a drawing that is only legible at full size
+        // is not finished. That card is its numbers and its name, which is what its node actually says.
+        if (scene.headline_quantity === node.id && node.quantity) return null;
+        const primitives = drawingFor(node.object, barScale(node), !node.quantity);
         const shown = primitives.slice(0, Math.max(1, Math.ceil(primitives.length * p)));
         // The glyph's width is the scale, and its height is its own ink's band. A square box drew the
         // share's two rects, a 50 unit band, inside 100 units of height and reserved 69.3 px that
         // carried nothing. Read from the whole drawing, not the part revealed so far, so the box does
         // not resize as the strokes draw on.
-        const glyphWidth = Math.min(box.width * 0.46, box.height * 0.42);
+        // A decay curve in a square box reads as a wedge: the shape is squeezed by its container's
+        // aspect, and no amount of chart area fixes that. So a curve fills the body zone's WIDTH and
+        // takes whatever height its own decay needs; every other drawing keeps the size its own
+        // digit count and band give it, because a set reads as one set when the positions agree, not
+        // when the shapes are the same size.
+        const fillsWidth = node.object === "curve";
         const band = inkBand(primitives);
         const bandHeight = band.bottom - band.top;
-        const glyphHeight = glyphWidth * (bandHeight / 100);
+        // The ink's own x range, because a path drawn across 66 of the 100 units leaves a third of the
+        // width empty however wide the box is: filling the zone means the curve's own span fills it.
+        let inkLeft = Number.POSITIVE_INFINITY;
+        let inkRight = Number.NEGATIVE_INFINITY;
+        let inkTop = Number.POSITIVE_INFINITY;
+        let inkBottom = Number.NEGATIVE_INFINITY;
+        for (const item of primitives) {
+          if (item.shape !== "path") continue;
+          const nums = [...item.d.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+          for (let i = 0; i + 1 < nums.length; i += 2) {
+            inkLeft = Math.min(inkLeft, nums[i] ?? inkLeft);
+            inkRight = Math.max(inkRight, nums[i] ?? inkRight);
+            inkTop = Math.min(inkTop, nums[i + 1] ?? inkTop);
+            inkBottom = Math.max(inkBottom, nums[i + 1] ?? inkBottom);
+          }
+        }
+        const inkWidth = Number.isFinite(inkLeft) && inkRight > inkLeft ? inkRight - inkLeft : 100;
+        // inkBand answers for rects, lines, circles and text; a path falls through to the full 0..100
+        // box, which is why the curve was still being scaled as if its ink were the whole square.
+        const curveBand = Number.isFinite(inkTop) && inkBottom > inkTop ? { top: inkTop, bottom: inkBottom } : band;
+        const curveBandHeight = curveBand.bottom - curveBand.top;
+        // A decay may begin at the frame's edge only if there is an axis there to begin from, and there
+        // is not: flush reads as clipped. The inset is the card's own padding plus a margin, so the eye
+        // reads a curve that begins rather than one that was cut.
+        const glyphWidth = fillsWidth ? box.width - 120 : Math.min(box.width * 0.46, box.height * 0.42);
+        const glyphHeight = glyphWidth * (fillsWidth ? curveBandHeight / inkWidth : bandHeight / 100);
         // The zone starts 25.6 px below the card's top edge: the 8% inset reserved 153.6 px of air the
         // drawing never used, and 25.6 is what the composition needs to breathe at this card size.
-        const zoneTop = box.y + 25.6;
-        const zoneBottom = box.y + box.height - LABEL_BOX_H;
+        const statHeight = scene.headline_quantity === node.id && node.quantity
+          ? valueLineHeight("whiteboard", valueLine(node.quantity), box.width - 48, t.type.body, t.type.note) + 12
+          : 0;
+        const zoneTop = box.y + 25.6 + statHeight;
+        const zoneBottom = box.y + box.height - labelBoxFor(node);
         // The drawing is what gives when the lettering box needs the room, never the type size. The
         // glyph is fitted to the zone by its rotated bounding box, because the box is turned 1.2
         // degrees and its bounding rect reads taller than its height: at the old reservation the
@@ -267,7 +315,12 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const theta = (1.2 * Math.PI) / 180;
         const zoneH = Math.max(0, zoneBottom - zoneTop);
         const rotatedH = glyphHeight * Math.cos(theta) + glyphWidth * Math.sin(theta);
-        const fit = rotatedH > zoneH ? zoneH / rotatedH : 1;
+        // The four drawings that are not the curve keep the size they already have: they were fitted
+        // to the 51.1 px strip the lettering used to leave, and growing them to fill 185.2 px would
+        // make the set read as shapes chosen per card. Their positions agree instead, which is what
+        // makes five cards one board. The curve is the exception the ruling named.
+        const sizeZone = fillsWidth ? zoneH : Math.min(zoneH, 51.1);
+        const fit = rotatedH > sizeZone ? sizeZone / rotatedH : 1;
         const fittedWidth = glyphWidth * fit;
         const fittedHeight = glyphHeight * fit;
         const glyphTop = zoneTop + Math.max(0, (zoneH - fittedHeight) / 2);
@@ -290,7 +343,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
               top={0}
               size={fittedWidth}
               height={fittedHeight}
-              viewBox={`0 ${band.top} 100 ${bandHeight}`}
+              viewBox={fillsWidth ? `${inkLeft} ${curveBand.top} ${inkWidth} ${curveBandHeight}` : `0 ${band.top} 100 ${bandHeight}`}
               ink={index === 0 ? signal : ink}
               strokeWidth={6}
             />
@@ -315,13 +368,13 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
             // landed in it. The height is the layout's own figure, not the rendered rect: a rect
             // measured after the fact agrees with the ink by definition and could never fail.
             data-label-box-width={Math.round(box.width * 10) / 10}
-            data-label-box-height={Math.round(LABEL_BOX_H * 10) / 10}
+            data-label-box-height={Math.round(labelBoxFor(node) * 10) / 10}
             style={{
               position: "absolute",
               left: box.x,
-              top: box.y + box.height - LABEL_BOX_H,
+              top: box.y + box.height - labelBoxFor(node),
               width: box.width,
-              height: LABEL_BOX_H,
+              height: labelBoxFor(node),
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -348,16 +401,38 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
             >
               {node.label}
             </div>
-            {isHeadlineNode && node.quantity ? (
-              <ValueLine
-                language="whiteboard"
-                quantity={node.quantity}
-                size={t.type.body}
-                unitSize={t.type.note}
-                align="center"
-                rtl={/[\u0600-\u06FF]/.test(node.quantity.unit_ar ?? "")}
-              />
-            ) : null}
+          </div>
+        );
+      })}
+
+      {/* The value, as a stat in the card rather than a line of the caption. Full size, its own label
+          beneath, the rows aligned to each other: nothing here is shrunk to fit, and the card's body
+          zone above the lettering is where it lives. */}
+      {scene.nodes.map((node, index) => {
+        if (scene.headline_quantity !== node.id || !node.quantity) return null;
+        const box = boxAt(index);
+        return (
+          <div
+            key={`stat-${node.id}`}
+            data-stat={`stat-${node.id}`}
+            style={{
+              position: "absolute",
+              left: box.x + 24,
+              top: box.y + 25.6,
+              width: box.width - 48,
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
+            <ValueLine
+              language="whiteboard"
+              quantity={node.quantity}
+              size={t.type.body}
+              unitSize={t.type.note}
+              rowWidth={box.width - 48}
+              align="right"
+              rtl={/[\u0600-\u06FF]/.test(node.quantity.unit_ar ?? "")}
+            />
           </div>
         );
       })}

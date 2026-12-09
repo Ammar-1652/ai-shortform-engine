@@ -105,7 +105,7 @@ def test_a_graphic_whose_scene_contradicts_its_claims_is_an_error() -> None:
     scene = json.loads(json.dumps(_scene()))
     # The double attribution the film used to carry: the ratio stated under the 2006 review as well.
     scene["statements"] = [
-        "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد.",
+        "سنة 1885 قاس إبنجهاوس النسيان: بعد ساعة يبقى نصف الجهد.",
         "تحليل 2006: 839 قياسا في 317 تجربة، والفجوة المثلى 20-40% من مدة التأجيل.",
         "وفي 2008: 1354 مشاركا، وأفضل فجوة نحو 20-40% من مدة التأجيل لأسبوع.",
     ]

@@ -20,7 +20,7 @@ import { SPACING_SCENE } from "./spacing-scene.generated.js";
 
 const content: InsetContent = {
   title: "لماذا يتفوق التكرار المتباعد على الحشو",
-  statements: ["سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس."],
+  statements: ["سنة 1885 قاس إبنجهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس."],
   value: { quantity: { metric: "recall", unit: "percent", value: 47.3, value_second: 36.7, scope: "study", comparison: "spaced versus massed" }, label: "التذكر" },
 };
 

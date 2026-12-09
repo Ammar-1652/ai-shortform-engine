@@ -21,22 +21,42 @@
 import { bundle } from "@remotion/bundler";
 import { selectComposition, openBrowser, renderStill } from "@remotion/renderer";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { FIXTURES, splitScenes } from "./scene-set.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const out = args[0];
-if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_TS");
+if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_TS [--scenes a,b] [--merge-into FILE]");
+// A full harvest measures every published scene and every fixture, and it outgrew the run window the
+// box gives a single command once the fifth scene arrived. So it can be run in passes: --scenes names
+// the scenes this pass measures, and --merge-into seeds the table from the file it is about to replace
+// so a pass adds pairs instead of dropping the ones it did not measure. The union is what gets written;
+// a pass that measures nothing new is visible in the pair count, not hidden by the merge.
+const flag = (name) => {
+  const at = args.indexOf(name);
+  return at === -1 ? null : args[at + 1] ?? null;
+};
+const onlyScenes = flag("--scenes");
+const mergeInto = flag("--merge-into");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const languagesDir = path.resolve(here, "../src/languages");
 const browserExecutable = "/opt/google/chrome/google-chrome";
 
 // Enumerated from the tree. A scene file the harvest does not read is the defect this list prevents.
-const sceneFiles = readdirSync(languagesDir)
+const allSceneFiles = readdirSync(languagesDir)
   .filter((name) => /-scene\.generated\.json$/.test(name))
   .sort();
-if (!sceneFiles.length) throw new Error("no *-scene.generated.json in src/languages: nothing to measure");
+if (!allSceneFiles.length) throw new Error("no *-scene.generated.json in src/languages: nothing to measure");
+// Fixtures are measured - their strings need advances or the drawn component refuses them - and are
+// not published scenes: the combinations and the pair counts below are the published set only.
+const { published: publishedScenes, fixtures: fixtureScenes } = splitScenes(allSceneFiles);
+const measuredScenes = onlyScenes
+  ? allSceneFiles.filter((file) => onlyScenes.split(",").map((s) => s.trim()).some((want) => file === want || file === `${want}-scene.generated.json`))
+  : allSceneFiles;
+if (!measuredScenes.length) throw new Error(`--scenes ${onlyScenes} matched no scene file in src/languages`);
+const sceneFiles = measuredScenes;
 
 // The LanguageId union, read from tokens.ts rather than retyped: a language added to the type and not
 // to this list would be a table with no entry for a language the app can render.
@@ -161,14 +181,46 @@ const heroUrl = await bundle({
   enableCaching: false,
 });
 const sceneJson = new Map(sceneFiles.map((file) => [file, JSON.parse(readFileSync(path.join(languagesDir, file), "utf8"))]));
+if (mergeInto) {
+  // The table being replaced is a measurement, not a guess: seeding it keeps the pairs this pass did
+  // not re-measure, and every pair it does measure is overwritten by the fresh reading.
+  const prior = readFileSync(mergeInto, "utf8");
+  const from = prior.indexOf("= {", prior.indexOf("export const UNIT_ADVANCE"));
+  const to = prior.lastIndexOf("};");
+  if (from === -1 || to === -1) throw new Error(`${mergeInto} is not a generated unit-advance table`);
+  // The writer emits bare keys for the two roles; quote them so the seeded text is JSON, then drop the
+  // trailing commas the writer leaves behind. Strings are already quoted, so this cannot reach inside one.
+  const seeded = JSON.parse(
+    prior
+      .slice(from + 2, to + 1)
+      .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+      .replace(/,(\s*[}\]])/g, "$1"),
+  );
+  let carried = 0;
+  for (const [language, roles] of Object.entries(seeded)) {
+    table[language] = table[language] ?? { numbers: {}, notes: {} };
+    for (const role of ["numbers", "notes"]) {
+      for (const [size, widths] of Object.entries(roles[role] ?? {})) {
+        table[language][role][size] = { ...(widths ?? {}), ...(table[language][role][size] ?? {}) };
+        carried += Object.keys(widths ?? {}).length;
+      }
+    }
+  }
+  console.log(JSON.stringify({ seededFrom: mergeInto, carriedPairs: carried }));
+}
 // Languages that cannot be drawn from a scene, with the reason, listed rather than skipped silently.
 // The fixture draws from a compiled direction, not from a scene, so no scene enumeration can reach it:
 // that is a fact about the language, and the audit prints it on every run instead of passing it.
 const NON_SCENE_LANGUAGES = {
   "swiss-motion-fixture": "needs the compiled beats; it draws from the direction, not the scene",
 };
-const sceneLanguages = languages.filter((language) => !(language in NON_SCENE_LANGUAGES));
+const onlyLanguages = flag("--languages");
+const sceneLanguages = languages
+  .filter((language) => !(language in NON_SCENE_LANGUAGES))
+  .filter((language) => !onlyLanguages || onlyLanguages.split(",").map((s) => s.trim()).includes(language));
+// Rendered combinations are the scenes this pass measures; the published count is reported separately.
 const combinations = sceneLanguages.flatMap((language) => sceneFiles.map((file) => ({ language, file })));
+const publishedCombinations = sceneLanguages.length * publishedScenes.length;
 
 import { mkdirSync } from "node:fs";
 mkdirSync("/tmp/probe/closure", { recursive: true });
@@ -209,7 +261,11 @@ async function filmDraws(language, file) {
 
 const iterations = [];
 let closure = null;
-for (let round = 1; round <= 8; round += 1) {
+// Named `pass`, not `round`: the loop counter shadowed the round() helper the door-probe step writes
+// its measurements with, so the bootstrap worked on every pass that measured nothing new and died
+// with "round is not a function" on the first pass that did. A name that shadows is a bug that waits
+// for the path nobody takes.
+for (let pass = 1; pass <= 8; pass += 1) {
   const pending = new Map();
   const blocked = [];
   for (const { language, file } of combinations) {
@@ -223,7 +279,7 @@ for (let round = 1; round <= 8; round += 1) {
     }
   }
   const added = [...pending.values()].reduce((n, list) => n + list.length, 0);
-  iterations.push({ round, blocked: blocked.length, missingPairs: added });
+  iterations.push({ pass, blocked: blocked.length, missingPairs: added });
   if (!added) {
     closure = { closed: blocked.length === 0, blocked };
     break;
@@ -328,4 +384,4 @@ for (const language of languages) {
 lines.push("};", "");
 writeFileSync(out, lines.join("\n"), "utf8");
 
-console.log(JSON.stringify({ scenes: sceneFiles, sceneQuantities: Object.fromEntries(sceneSource), languages, pairCount, survival, combinations: combinations.length, nonSceneLanguages: NON_SCENE_LANGUAGES, iterations, wrote: out }, null, 2));
+console.log(JSON.stringify({ measuredThisPass: sceneFiles, scenes: publishedScenes, fixturesExcluded: fixtureScenes, fixtureReasons: Object.fromEntries(fixtureScenes.map((f) => [f, FIXTURES.get(f)])), sceneQuantities: Object.fromEntries(sceneSource), languages, pairCount, survival, combinations: combinations.length, publishedCombinations, nonSceneLanguages: NON_SCENE_LANGUAGES, iterations, wrote: out }, null, 2));

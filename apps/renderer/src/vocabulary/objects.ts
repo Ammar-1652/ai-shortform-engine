@@ -302,7 +302,7 @@ export function present(
   archetypeId: string,
   style: PresentationStyle,
   state: ObjectState = "rest",
-  options: { fraction?: number; count?: number; fraction2?: number } = {},
+  options: { fraction?: number; count?: number; fraction2?: number; illustrative?: boolean } = {},
 ): Presentation {
   const archetype = ARCHETYPES[archetypeId];
   if (!archetype) throw new Error(`unknown archetype: ${archetypeId}`);
@@ -323,11 +323,27 @@ export function present(
             : archetypeId === "comparison" && options.fraction !== undefined
               ? scaleComparison(archetype.base, options.fraction, options.fraction2 ?? 0)
             : archetype.base;
+  // AN ILLUSTRATIVE CURVE IS A CURVE AND NOTHING ELSE. The archetype declared its own role as "a
+  // measured change over a span" and drew axes with heads, end ticks and three interior ticks, so
+  // every call site drew a measured chart whether or not the node had a measurement behind it. The
+  // forgetting curve carries no values, and the axes were most of its ink - which is why it read as a
+  // triangle. The role belongs to the node, so the option belongs to the call: illustrative drops the
+  // axes, the heads and the ticks, and the drawing is the decay alone.
+  // The illustrative curve is a decay, not the measured chart's S. The measured path starts flat and
+  // steepens, which is the right shape for a plotted series and the wrong one for forgetting: what the
+  // source describes is a steep loss that flattens, and the measured path drawn alone read as a
+  // diagonal. Same span, same band, the curvature reversed.
+  const drawn = options.illustrative && archetypeId === "curve"
+    // The span is the full 0..100 width and the fall is 40 units, so a body zone that is wider than
+    // it is tall gets a curve that fills it without being stretched to do it: at 392 px wide the decay
+    // is 178 px tall in a 185 px zone, and the fit that used to shrink it to a wedge has nothing to do.
+    ? [{ shape: "path" as const, d: "M 6 30 C 26 64, 60 68, 94 70" }]
+    : base;
   return {
     archetype: archetypeId,
     style,
     state,
-    primitives: transform(base, style, state),
+    primitives: transform(drawn, style, state),
     envelope: archetype.envelope,
   };
 }

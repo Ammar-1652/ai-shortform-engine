@@ -38,9 +38,11 @@ const { UNIT_ADVANCE } = await import(path.resolve(here, "../src/languages/unit-
 const languages = ["swiss-motion", "iso-infographic", "dark-keynote", "blueprint", "pictogram-motion", "whiteboard"];
 // Enumerated, not chosen: the hand-picked list of three left demo-scene unread for as long as this
 // check has existed, and a scene this check does not read is a table entry nothing verifies.
-const scenes = readdirSync(path.resolve(here, "../src/languages"))
-  .filter((name) => /-scene\.generated\.json$/.test(name))
-  .map((name) => name.replace(/-scene\.generated\.json$/, ""))
+// Fixtures are measured by the harvest so their strings have advances; they are not combinations.
+// The list of them lives in scene-set.mjs with its reasons, not in this filter.
+const { splitScenes } = await import("./scene-set.mjs");
+const scenes = splitScenes(readdirSync(path.resolve(here, "../src/languages")).filter((name) => /-scene\.generated\.json$/.test(name)))
+  .published.map((name) => name.replace(/-scene\.generated\.json$/, ""))
   .sort();
 const { selectComposition, openBrowser } = await import("@remotion/renderer");
 const { measureBundle } = await import("./measure-bundle.mjs");

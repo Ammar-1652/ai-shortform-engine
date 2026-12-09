@@ -18,8 +18,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const CACHE = "/tmp/clipforge-bundle";
-const MARKER = path.join(CACHE, "built.json");
+// One directory per entry: two entries sharing one cache overwrote each other's bundle, and the
+// symptom was a page that could not find the composition it had just been built for.
+const cacheFor = (entryRelative) => `/tmp/clipforge-bundle/${entryRelative.replace(/[^a-z0-9]+/gi, "-")}`;
 
 function newestSource(dir) {
   let newest = 0;
@@ -33,6 +34,8 @@ function newestSource(dir) {
 }
 
 export async function measureBundle(entryRelative) {
+  const CACHE = cacheFor(entryRelative);
+  const MARKER = path.join(CACHE, "built.json");
   const entryPoint = path.resolve(here, "..", entryRelative);
   const sourceNewest = newestSource(path.resolve(here, "../src"));
   const tokenSource = readFileSync(path.resolve(here, "../src/languages/tokens.ts"), "utf8").length;

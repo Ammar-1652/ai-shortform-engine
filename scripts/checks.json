@@ -1,83 +1,95 @@
 {
- "note": "Every check this repo runs before a push, and the file that implements it. The gate reads this list, runs each entry, and fails on an entry it could not run without a reason. A check file in the repo that is missing from this list fails the gate, and so does an entry whose file is gone: both are silence with a different name.",
- "checks": [
-  {
-   "name": "check-registry",
-   "file": "scripts/audit_checks.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/audit_checks.py"
+  "note": "Every check this repo runs before a push, and the file that implements it. The gate reads this list, runs each entry, and fails on an entry it could not run without a reason. A check file in the repo that is missing from this list fails the gate, and so does an entry whose file is gone: both are silence with a different name.",
+  "checks": [
+    {
+      "name": "check-registry",
+      "file": "scripts/audit_checks.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/audit_checks.py"
+    },
+    {
+      "name": "typecheck",
+      "file": "apps/renderer/tsconfig.json",
+      "command": "(cd apps/renderer && npx tsc --noEmit)"
+    },
+    {
+      "name": "renderer-tests",
+      "file": "apps/renderer/src",
+      "command": "(cd apps/renderer && npx vitest run)"
+    },
+    {
+      "name": "python-tests",
+      "file": "tests/test_visual_language_scene_contract.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 -m pytest tests/test_alignment_fixture.py tests/test_caption_lane_provenance.py tests/test_declared_alignment.py tests/test_forced_only_gates.py tests/test_direction_rules.py tests/test_fixture_direction.py tests/test_fixture_compiler.py tests/test_fixture_receipt.py tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py tests/test_visual_language_render.py tests/test_visual_language_render_guard.py tests/test_visual_language_scene_contract.py tests/test_render_isolation.py -q --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region",
+      "note": "one test is deselected: it measures captions in a browser, which this box cannot launch."
+    },
+    {
+      "name": "unit-advance-drawn",
+      "file": "apps/renderer/scripts/verify-unit-advance.mjs",
+      "command": "node apps/renderer/scripts/verify-unit-advance.mjs > /tmp/unit-advance-check.json"
+    },
+    {
+      "name": "generated-scenes-fresh",
+      "file": "scripts/generate_visual_language_scene.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/generate_visual_language_scene.py --check --content configs/editorial/visual-language-spacing-v1.json --stem spacing-scene"
+    },
+    {
+      "name": "direction-intervals",
+      "file": "scripts/check_direction_intervals.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_direction_intervals.py"
+    },
+    {
+      "name": "fixture-film",
+      "file": "scripts/verify_fixture_film.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate",
+      "when": "/tmp/probe/film/film-A.mp4"
+    },
+    {
+      "name": "refusals-fire",
+      "file": "scripts/prove_fixture_refusals.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md"
+    },
+    {
+      "name": "font-faces",
+      "file": "apps/renderer/scripts/check_font_faces.mjs",
+      "command": "(cd apps/renderer && node scripts/check_font_faces.mjs)"
+    },
+    {
+      "name": "inherited-text",
+      "file": "apps/renderer/scripts/check_inherited_text.mjs",
+      "command": "(cd apps/renderer && node scripts/check_inherited_text.mjs)"
+    },
+    {
+      "name": "note-numerals",
+      "file": "scripts/check_note_numerals.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_note_numerals.py"
+    },
+    {
+      "name": "worst-case-width",
+      "file": "apps/renderer/scripts/check_worst_case_width.mjs",
+      "command": "cd apps/renderer && node scripts/check_worst_case_width.mjs"
+    }
+  ],
+  "generators": {
+    "apps/renderer/src/languages/spacing-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/spacing-scene.generated.json": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/demo-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/demo-scene.generated.json": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/demo-gps-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/demo-gps-scene.generated.json": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/heatpump-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/heatpump-scene.generated.json": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/unit-advance.generated.ts": "apps/renderer/scripts/measure-unit-advance.mjs",
+    "apps/renderer/src/hero/emoji-glyphs.generated.ts": "scripts/build_emoji_glyphs.py",
+    "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
+    "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs",
+    "apps/renderer/src/languages/stress-fixture-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py"
   },
-  {
-   "name": "typecheck",
-   "file": "apps/renderer/tsconfig.json",
-   "command": "(cd apps/renderer && npx tsc --noEmit)"
-  },
-  {
-   "name": "renderer-tests",
-   "file": "apps/renderer/src",
-   "command": "(cd apps/renderer && npx vitest run)"
-  },
-  {
-   "name": "python-tests",
-   "file": "tests/test_visual_language_scene_contract.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 -m pytest tests/test_alignment_fixture.py tests/test_caption_lane_provenance.py tests/test_declared_alignment.py tests/test_forced_only_gates.py tests/test_direction_rules.py tests/test_fixture_direction.py tests/test_fixture_compiler.py tests/test_fixture_receipt.py tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py tests/test_visual_language_render.py tests/test_visual_language_render_guard.py tests/test_visual_language_scene_contract.py tests/test_render_isolation.py -q --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region",
-   "note": "one test is deselected: it measures captions in a browser, which this box cannot launch."
-  },
-  {
-   "name": "unit-advance-drawn",
-   "file": "apps/renderer/scripts/verify-unit-advance.mjs",
-   "command": "node apps/renderer/scripts/verify-unit-advance.mjs > /tmp/unit-advance-check.json"
-  },
-  {
-   "name": "generated-scenes-fresh",
-   "file": "scripts/generate_visual_language_scene.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/generate_visual_language_scene.py --check --content configs/editorial/visual-language-spacing-v1.json --stem spacing-scene"
-  },
-  {
-   "name": "direction-intervals",
-   "file": "scripts/check_direction_intervals.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_direction_intervals.py"
-  },
-  {
-   "name": "fixture-film",
-   "file": "scripts/verify_fixture_film.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate",
-   "when": "/tmp/probe/film/film-A.mp4"
-  },
-  {
-   "name": "refusals-fire",
-   "file": "scripts/prove_fixture_refusals.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md"
-  },
-  {
-   "name": "font-faces",
-   "file": "apps/renderer/scripts/check_font_faces.mjs",
-   "command": "(cd apps/renderer && node scripts/check_font_faces.mjs)"
-  },
-  {
-   "name": "inherited-text",
-   "file": "apps/renderer/scripts/check_inherited_text.mjs",
-   "command": "(cd apps/renderer && node scripts/check_inherited_text.mjs)"
-  }
- ],
- "generators": {
-  "apps/renderer/src/languages/spacing-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/spacing-scene.generated.json": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/demo-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/demo-scene.generated.json": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/demo-gps-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/demo-gps-scene.generated.json": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/heatpump-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/heatpump-scene.generated.json": "scripts/generate_visual_language_scene.py",
-  "apps/renderer/src/languages/unit-advance.generated.ts": "apps/renderer/scripts/measure-unit-advance.mjs",
-  "apps/renderer/src/hero/emoji-glyphs.generated.ts": "scripts/build_emoji_glyphs.py",
-  "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
-  "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs"
- },
- "generated_without_generator": [],
- "generated_inputs_missing": [
-  {
-   "file": "apps/renderer/src/languages/label-ink.generated.ts",
-   "reason": "the writer exists now, but the 30 committed reading-time reports carry no label_boxes, so a harvest from them is empty and the writer refuses to write. Regenerating needs those reports produced again from rendered films; until then the committed numbers stand and the hour label's new key is missing."
-  }
- ]
+  "generated_without_generator": [],
+  "generated_inputs_missing": [
+    {
+      "file": "apps/renderer/src/languages/label-ink.generated.ts",
+      "reason": "the writer exists now, but the 30 committed reading-time reports carry no label_boxes, so a harvest from them is empty and the writer refuses to write. Regenerating needs those reports produced again from rendered films; until then the committed numbers stand and the hour label's new key is missing."
+    }
+  ]
 }

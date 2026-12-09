@@ -34,9 +34,24 @@ def main() -> int:
             print(f"== {name}: not run, {needs} is not on this box ==")
             continue
         print(f"== {name} ==")
-        completed = subprocess.run(entry["command"], shell=True, cwd=ROOT)
+        completed = subprocess.run(entry["command"], shell=True, cwd=ROOT, capture_output=True, text=True)
+        # A check may say it did not run, and it says so itself rather than by vanishing from the
+        # registry: exit 3 means "registered, not run, and here is why", and the reason it prints is
+        # the reason this summary carries. A check that is honestly not-run is worth more than one
+        # that is silently absent, and worth more than one that passes while testing nothing.
+        if completed.stdout:
+            print(completed.stdout, end="")
+        if completed.stderr:
+            print(completed.stderr, end="", file=sys.stderr)
         if completed.returncode == 0:
             passed.append(name)
+        elif completed.returncode == 3:
+            reason = next((line.strip() for line in reversed(completed.stdout.splitlines()) if line.strip()), "no reason given")
+            # The check prints its own "not run, ..." line for a human reading its output; the summary
+            # adds the same words, so the prefix is dropped rather than repeated.
+            reason = reason.removeprefix("not run, ")
+            skipped.append(f"{name}: not run, {reason}")
+            print(f"== {name}: not run, {reason} ==")
         else:
             failed.append(f"{name}: exit {completed.returncode}")
     print()

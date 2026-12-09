@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "40d0bcbc9dec05941d245489cde407f94c62962d4c4d8ec60ff313bcf2c62d5b";
+export const SPACING_SCENE_SHA256 = "53f28c9baa8c938e1434ccf801a0512dbde937d67d0ed423685b422c8405f19b";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -156,7 +156,7 @@ export const SPACING_SCENE: Scene = {
     }
   ],
   "statements": [
-    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف ما تعلّمناه، وبعد شهر نحو الخمس.",
+    "سنة ⁦1885⁩ قاس إبنجهاوس النسيان: بعد ساعة يبقى نصف ما تعلّمناه، وبعد شهر نحو الخمس.",
     "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، والتذكر مع التكرار المتباعد أعلى منه مع الحشو.",
     "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
   ],

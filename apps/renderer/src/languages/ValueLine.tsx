@@ -25,6 +25,10 @@ export type ValueLineProps = {
   align?: "left" | "right" | "center";
   /** Row direction: Arabic side names read right to left. */
   rtl?: boolean;
+  /** The width the line was given. When the line cannot fit it, the unit goes under the number and
+   *  the caller's height prediction reserves the extra row: a block that fits only because the
+   *  string happens to be short is not laid out, it is lucky. */
+  rowWidth?: number;
 };
 
 /** Where a language's value line hangs from, declared once per language.
@@ -265,6 +269,20 @@ export function valueLineWidth(language: LanguageId, line: ValueLineData, size: 
   );
 }
 
+/** Whether the line has to put its unit under the number in the width it was given.
+ *
+ *  A block whose fit depends on the length of the string it happens to draw is not laid out, it is
+ *  lucky: the meta card cleared its row by 1 px on the string that happened to be on the frame, and
+ *  the worst case that language can produce misses by 99 px. So the decision is a property of the
+ *  widest content and the row it was given, made once, used by both the height prediction and the
+ *  drawn component - two places that must not disagree about whether the line is one row or two.
+ */
+export function valueLineStacks(language: LanguageId, line: ValueLineData, rowWidth: number, size: number, unitSize: number): boolean {
+  if (!rowWidth) return false;
+  const needed = valueLineWidth(language, line, size, unitSize);
+  return needed > rowWidth;
+}
+
 export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWidth: number, size: number, unitSize: number): number {
   const unit = line.unit ?? "";
   const bodyBox = size * 1.08;
@@ -278,6 +296,12 @@ export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWi
   // No assertion here: the comment above is the contract this function keeps. A missing key falls
   // back to the measured floor and the drawn component refuses, which is where a film must stop.
   const widthOf = (role: AdvanceRole, at: number, text: string): number | null => advanceOf(language, role, at, text) ?? null;
+  // A stacked line is the number's row plus the unit's own wrapped rows underneath it.
+  if (valueLineStacks(language, line, rowWidth, size, unitSize)) {
+    const unitAdvance = unit ? widthOf("notes", unitSize, unit) : 0;
+    const unitRows = unitAdvance ? Math.max(1, Math.ceil(unitAdvance / Math.max(1, rowWidth))) : 0;
+    return bodyBox + (unitRows ? separationFloor(unitSize) + unitRows * unitSize * 1.08 : 0);
+  }
   // A comparison row allocates the row between the unit and the side, and what the browser does there
   // is measured rather than derived: on dark-keynote's spacing film a 254 px row gives the unit 59.91
   // and the side 82.95, which is each one's longest word, not a fraction of what is left. So a line
@@ -382,7 +406,7 @@ export function anchoringViolations(input: AnchoringInput): string[] {
  *  harvest draws the same spans as the film rather than an imitation of them - a probe span resolved
  *  the fallback face once and measured 114.02 px for a string the frames drew at 122.78. The film
  *  path is ValueLine below, which refuses before it gets here. */
-export function ValueLineBody({ language, quantity, size, unitSize, align = "left", rtl = false }: ValueLineProps) {
+export function ValueLineBody({ language, quantity, size, unitSize, align = "left", rtl = false, rowWidth }: ValueLineProps) {
   const line = valueLine(quantity);
   const ink = quantityInk(language);
   const alignItems = crossAxisAlign(align, rtl);
@@ -392,6 +416,7 @@ export function ValueLineBody({ language, quantity, size, unitSize, align = "lef
   // the unit and the label, under a 19 px floor twice inside one line, and the suite said nothing
   // because the line's children were not obstacles and so were never a pair. They are obstacles now.
   const innerGap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
+  const stacked = valueLineStacks(language, line, rowWidth ?? 0, size, unitSize);
   return (
     <div
       data-value-line={quantity.metric}
@@ -415,7 +440,7 @@ export function ValueLineBody({ language, quantity, size, unitSize, align = "lef
         <div
           key={`value-${index}`}
           data-value-row={`${row.number}${row.side ? ` ${row.side}` : ""}`}
-          style={{ display: "flex", alignItems: "baseline", gap: innerGap }}
+          style={{ display: "flex", alignItems: "baseline", gap: innerGap, flexWrap: "wrap", justifyContent: stacked ? "flex-start" : "inherit" }}
         >
           <span
             data-obstacle={`value-number-${index}`}
@@ -429,12 +454,12 @@ export function ValueLineBody({ language, quantity, size, unitSize, align = "lef
             {row.number}
           </span>
           {line.unit ? (
-            <span data-obstacle={`value-unit-${index}`} data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, line.unit) }}>
+            <span data-stacked={stacked ? "true" : "false"} data-obstacle={`value-unit-${index}`} data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, line.unit) }}>
               {line.unit}
             </span>
           ) : null}
           {row.side ? (
-            <span data-obstacle={`value-side-${index}`} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, row.side) }}>
+            <span data-stacked={stacked ? "true" : "false"} data-obstacle={`value-side-${index}`} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, row.side) }}>
               {row.side}
             </span>
           ) : null}

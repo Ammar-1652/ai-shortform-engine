@@ -550,6 +550,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
                 quantity={item.quantity}
                 size={t.type.body}
                 unitSize={t.type.note}
+                rowWidth={item.w - 40}
                 align={rtl ? "right" : "left"}
                 rtl={rtl}
               />
