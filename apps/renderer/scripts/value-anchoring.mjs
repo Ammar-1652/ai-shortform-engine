@@ -5,6 +5,23 @@
 // carries this twin; value-anchoring.test.ts imports both and asserts they agree case for case, so
 // the two cannot drift apart silently.
 //
+// Which edge the block's ink actually meets. The component declares the side it drew with; this
+// reads where the ink landed. The two are different questions and the pass compares the answers, so
+// agreement means the declaration matches the drawing rather than two copies of one piece of
+// reasoning matching each other.
+export function observedSide(input) {
+  const tolerance = input.tolerance ?? 2;
+  const leftMeets = Math.abs(input.blockLeft - input.rowLeft) <= tolerance;
+  const rightMeets = Math.abs(input.blockRight - input.rowRight) <= tolerance;
+  if (leftMeets && rightMeets) return "both";
+  if (rightMeets) return "right";
+  if (leftMeets) return "left";
+  const leftVoid = input.blockLeft - input.rowLeft;
+  const rightVoid = input.rowRight - input.blockRight;
+  if (Math.abs(leftVoid - rightVoid) <= tolerance) return "centre";
+  return "neither";
+}
+
 // A box inside its clearance is not a block in the right place: the first still that showed the
 // defect had every box inside its limit and the block packed against the wrong edge of its own row.
 
@@ -31,14 +48,8 @@ export function anchoringViolations(input) {
   }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
-  const inkSideVoid = side === "right" ? rowEdge - nearEdge : nearEdge - rowEdge;
-  if (Math.abs(inkSideVoid) > tolerance) {
-    violations.push(
-      `the block leaves ${inkSideVoid.toFixed(1)} px of void on the ${side} side of its own row ` +
-        `(block ${side} edge ${nearEdge.toFixed(1)}, row ${side} edge ${rowEdge.toFixed(1)}); ` +
-        `the composition hangs from the ${side}`,
-    );
-  }
+  // The side itself is observed by observedSide and compared with the declaration in the pass; this
+  // function only asks the questions the declaration can answer on its own (the frame margin).
   // The far-side overhang is containment too, measured in the harness over the ink.
   const frameMargin = side === "right" ? input.frameWidth - nearEdge : nearEdge;
   if (anchor === "frame" && Math.abs(frameMargin - input.margin) > tolerance + 8) {

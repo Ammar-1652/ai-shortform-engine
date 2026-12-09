@@ -14,7 +14,7 @@ import { anchoringViolations as tsAnchoring } from "./ValueLine.js";
 // @ts-ignore - the plain-JS twins carry no type declarations; they are the pass's copies.
 import { inkOverflowViolations as jsInk, glyphBoxViolations as jsGlyph } from "../../scripts/text-ink.mjs";
 // @ts-ignore - as above.
-import { anchoringViolations as jsAnchoring } from "../../scripts/value-anchoring.mjs";
+import { anchoringViolations as jsAnchoring, observedSide as jsObservedSide } from "../../scripts/value-anchoring.mjs";
 
 /** The whiteboard card's lettering box before the fix: 145.2 px declared, 156.2 px of ink. */
 const INK_PLANT = { name: "card lettering", boxTop: 400, boxBottom: 545.2, inkTop: 394.8, inkBottom: 550.4 };
@@ -50,8 +50,21 @@ describe("the pass's copy of each gate answers exactly as the component's", () =
     }
   });
 
-  it("agrees on anchoring, both modes", () => {
-    for (const input of [ANCHOR_FRAME_PLANT, ANCHOR_FRAME_PASS, ANCHOR_ROW_PLANT, ANCHOR_ROW_PASS, ANCHOR_CENTRE_PLANT, ANCHOR_CENTRE_PASS]) {
+  it("observes the side the ink meets instead of recomputing the derivation", () => {
+    // What this replaces was a tautology: two copies of one piece of reasoning answering alike, and
+    // they answered alike on every rtl film while both were wrong. The twin now reads where the ink
+    // landed and the pass compares that with what the component declared, so agreement means the
+    // declaration matches the drawing.
+    //
+    // Planted in both directions, each failing if the observation returns the other:
+    expect(jsObservedSide({ blockLeft: 600, blockRight: 1008, rowLeft: 72, rowRight: 1008 })).toBe("right");
+    expect(jsObservedSide({ blockLeft: 72, blockRight: 480, rowLeft: 72, rowRight: 1008 })).toBe("left");
+    // A block that fills its row is consistent with either declaration, and one that meets neither
+    // edge is neither - the pass reports that against the declaration rather than inventing a side.
+    expect(jsObservedSide({ blockLeft: 72, blockRight: 1008, rowLeft: 72, rowRight: 1008 })).toBe("both");
+    expect(jsObservedSide({ blockLeft: 300, blockRight: 800, rowLeft: 72, rowRight: 1008 })).toBe("neither");
+    // The pass's copy still answers the declaration-only questions the component asks.
+    for (const input of [ANCHOR_FRAME_PLANT, ANCHOR_FRAME_PASS, ANCHOR_ROW_PLANT, ANCHOR_ROW_PASS]) {
       expect(jsAnchoring(input)).toEqual(tsAnchoring(input));
     }
   });
@@ -68,12 +81,18 @@ describe("each gate rejects its plant and passes its shipped case", () => {
     expect(tsGlyph(GLYPH_PASS)).toEqual([]);
   });
 
-  it("fails a frame-anchored void and a row-anchored overflow, and passes both shipped shapes", () => {
+  it("fails a frame-anchored void, and hands the row overflow to the observation", () => {
     expect(tsAnchoring(ANCHOR_FRAME_PLANT).length).toBeGreaterThan(0);
     expect(tsAnchoring(ANCHOR_FRAME_PASS)).toEqual([]);
-    expect(tsAnchoring(ANCHOR_ROW_PLANT).length).toBeGreaterThan(0);
+    // A block that runs past its row is no longer the anchoring function's question: it declared a
+    // side, and the question is whether the ink met it. The observation answers "neither" here, and
+    // the pass reports that against the declaration.
+    expect(tsAnchoring(ANCHOR_ROW_PLANT)).toEqual([]);
+    expect(jsObservedSide(ANCHOR_ROW_PLANT)).toBe("neither");
     expect(tsAnchoring(ANCHOR_ROW_PASS)).toEqual([]);
+    expect(jsObservedSide(ANCHOR_ROW_PASS)).toBe("right");
     expect(tsAnchoring(ANCHOR_CENTRE_PLANT).length).toBeGreaterThan(0);
     expect(tsAnchoring(ANCHOR_CENTRE_PASS)).toEqual([]);
+    expect(jsObservedSide(ANCHOR_CENTRE_PASS)).toBe("centre");
   });
 });

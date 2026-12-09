@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameMarginViolations } from "./frame-margin.mjs";
-import { anchoringViolations } from "./value-anchoring.mjs";
+import { anchoringViolations, observedSide } from "./value-anchoring.mjs";
 import { inkOverflowViolations, glyphBoxViolations } from "./text-ink.mjs";
 import { openSeekPage } from "./creative-seek-harness.mjs";
 
@@ -599,6 +599,23 @@ for (const [propsPath, outPath] of pairs) {
   for (const entry of measured) {
     for (const line of entry.value_lines ?? []) {
       if (!line.row) continue;
+      // The declaration against the drawing: what the component says it drew with, and which edge
+      // the ink actually meets. "both" is a block that fills its row, which is consistent with
+      // either declaration.
+      if (line.ink) {
+        const observed = observedSide({ blockLeft: line.ink.left, blockRight: line.ink.right, rowLeft: line.row.left, rowRight: line.row.right });
+        const declared = line.side ?? "right";
+        const agrees = observed === "both" || observed === declared || (declared === "centre" && observed === "centre");
+        if (!agrees) {
+          violations.push({
+            frame: entry.frame,
+            id: line.id || "value-line",
+            kind: "value_anchor",
+            detail: `the component declares ${declared} and the ink meets ${observed} (ink ${line.ink.left.toFixed(1)} to ${line.ink.right.toFixed(1)} in a row ${line.row.left.toFixed(1)} to ${line.row.right.toFixed(1)})`,
+          });
+          break;
+        }
+      }
       const found = anchoringViolations({
         side: line.side,
         anchor: line.anchor,

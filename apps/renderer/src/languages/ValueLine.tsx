@@ -281,14 +281,9 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
-  const inkSideVoid = side === "right" ? rowEdge - nearEdge : nearEdge - rowEdge;
-  if (Math.abs(inkSideVoid) > tolerance) {
-    violations.push(
-      `the block leaves ${inkSideVoid.toFixed(1)} px of void on the ${side} side of its own row ` +
-        `(block ${side} edge ${nearEdge.toFixed(1)}, row ${side} edge ${rowEdge.toFixed(1)}); ` +
-        `the composition hangs from the ${side}`,
-    );
-  }
+  // The side itself is not judged here. The component declares the side it drew with; the pass
+  // observes which edge the ink actually meets (observedSide in value-anchoring.mjs) and compares
+  // the two. Judging the declaration against itself is what made an inverted derivation look right.
   // The far-side overhang is containment too, and measured in the harness over the ink rather than
   // inferred here from two edges.
   // The page margin is only a standard for a block that hangs off the page. A block inside a card or
