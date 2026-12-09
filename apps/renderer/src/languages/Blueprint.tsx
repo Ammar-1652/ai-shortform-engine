@@ -7,7 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
-import { ValueLine } from "./ValueLine.js";
+import { separationFloor, ValueLine } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
@@ -145,7 +145,10 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const headlineQuantity = headlineIndex >= 0 ? byId.get(headlineId ?? "")?.quantity : undefined;
   if (headlineRow >= 0 && headlineQuantity) {
     const rows = headlineQuantity.value_second === undefined || headlineQuantity.value_second === null ? 1 : 2;
-    const lineHeight = tokens("blueprint").type.body * 1.08 * rows + 12;
+    // The gap under the label is the separation floor, not a literal: 12 px was 7.5 px under the
+    // rule the value line and whiteboard's card already use, so the claim row was reserving less
+    // than the separation it drew.
+    const lineHeight = tokens("blueprint").type.body * 1.08 * rows + separationFloor(tokens("blueprint").type.note);
     rowBands[headlineRow] = (rowBands[headlineRow] ?? 0) + lineHeight;
   }
   const bandHeight = BAND.bottom - BAND.top;
@@ -459,7 +462,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
               display: "flex",
               flexDirection: "column",
               alignItems: rtl ? "flex-end" : "flex-start",
-              gap: 12,
+              gap: separationFloor(t.type.note),
             }}
           >
           <div
@@ -469,7 +472,14 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             // annotation the label belongs to, declared rather than inferred.
             data-label-owner={`plate-${item.id},leader-${item.id}`}
             style={{
-              position: "absolute",
+              // In flow, so the value line that follows it starts where the label's band ends. As an
+              // absolutely positioned box the label was out of the column's flow, so the line took
+              // the column's first slot and drew on the words: frame 35 of the spacing film, where
+              // label-meta and value-number-0 overlapped at x 305-355, y 1304-1345. The box is the
+              // plate's width with border-box, which is the width labelBandFor assumed when it
+              // counted the lines this band has to hold.
+              width: item.w,
+              boxSizing: "border-box",
               // Inset labels were tried and reverted: at 64 px a side the Arabic labels broke words
               // across lines ("ميكروثاني / ة يوميا"), which is worse than the collision. The label
               // box stays the plate's width and the relation has to be routed, not the words
@@ -481,7 +491,11 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
               paddingRight: 20,
               display: "flex",
               alignItems: "flex-start",
-              justifyContent: rtl ? "flex-end" : "flex-start",
+              // flex-start is the reading edge: the right in an RTL sheet, the left in an LTR one.
+              // flex-end put a one-word Arabic label at the left of its box while its neighbours,
+              // which wrap to the full width, stayed right, so التذكر sat 136 px left of every
+              // label beside it.
+              justifyContent: "flex-start",
               fontFamily: fontFor("blueprint", item.label),
               // The label wraps inside the plate rather than spilling past its edge: 26 px holds a
               // three-word Arabic phrase on two lines in a 170 px plate.
