@@ -646,3 +646,27 @@ frame-by-frame preflight measurement of those exact props, a preflight that does
 composition is refused, the beat rule stays as the floor, and the renderer still refuses any film
 whose duration differs from the authorization. Proof run: swiss-motion on the GPS set, planned 569
 frames, authorized 2026-12-09 08:21:54 UTC, rendered 08:22:56 UTC, ffprobe 569 frames at 1080x1920.
+
+## An authorization digest is only meaningful within the basis that produced it
+
+The twelve authorizations issued on 8 December (`/tmp/film-run2-*`) record the film's direction as
+a digest of the raw `direction.json`. The current production script digests the validated
+`DirectionDocument`, which has gained default fields since `4591ab0` ("a visual-language direction
+owns its semantic scene"). The same file therefore has two digests: for the spacing iso direction,
+`33b6c069138d` on the raw file as recorded on 8 December and `2a2e0fd9fecb` on the validated model
+now. Every authorization issued before the model changed referred to a digest of something else.
+
+The rule: a superseded authorization is refused, never matched loosely, and the basis of the digest
+is part of what an authorization records. The old authorizations are not reused. The new route
+computes its own digests and issues fresh authorizations, and the pairing of each film to its direction
+was re-established from the 8 December batch input and authorization on four independent checks
+(recorded digest of the raw file, staged file hash, input fingerprint, direction id), with the
+directory name excluded as evidence.
+
+## Known duplicate: one home for each constant
+
+`apps/renderer/src/languages/demo-scene.generated.json` and `demo-gps-scene.generated.json` have
+identical content and the same `scene_sha256` (`d3d0a9826b...`, scene `visual-language-demo-gps-v1`).
+One is a copy that nothing distinguishes. The package passes `demo-gps-scene.generated.json` and the
+manifest names it. The duplicate is recorded to be collapsed, not collapsed now: deleting a file in
+the middle of a package is how a manifest stops matching.
