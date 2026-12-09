@@ -558,3 +558,26 @@ recorded as declared in the receipt a reader sees, not only in the code path tha
 later stage of the fixture turns out to need a detected language rather than a declared one, that
 stage stops and is reported; planting a `detected_language` to get past it is exactly the failure
 the second proof exists to catch.
+
+## Where the human-reviewer boundary is actually enforced
+
+`reviewer_role` is a label on a stored decision. These are the checks behind it, so the next reader
+knows which of them a role name actually has to pass.
+
+- `src/clipforge/review/final_gate.py:164` - `approval_code` returns `final_approval_required` when
+  `review.reviewer_role != "human_reviewer"`. An operator-role approval cannot satisfy final delivery
+  approval, whatever its decision says.
+- `src/clipforge/schemas/operator.py:23` - an operator entry whose `execution` is `human_decision`
+  must be owned by `human_reviewer`; the record fails validation otherwise.
+- `src/clipforge/storage/migrations.py:641-642` - `reviews.reviewer_role` carries a CHECK constraint
+  limiting it to `codex_operator` or `human_reviewer`.
+- `src/clipforge/review/doctor.py:35` - reports that `human_reviewer` is required for final playback
+  approval.
+- `src/clipforge/hero/selection.py::approved_candidates` - does **not** check the role: any approved
+  decision builds a Hero draft. That is the draft path, and a draft is not delivery; the human
+  boundary sits at the final gate above. `review_digest` (same file) folds `reviewer_role` into the
+  digest for non-human reviews, so an operator approval cannot be substituted where a digest is
+  compared.
+
+So the boundary is enforced in code where delivery happens, not only declared. The place it is not
+checked is draft construction, by design, and a draft carries no delivery claim.
