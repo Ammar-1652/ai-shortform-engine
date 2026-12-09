@@ -182,7 +182,13 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       w: cellW - 30,
       h: PLATE_H,
       quantity: node.quantity,
-      labelBand: layout.rowBands[row] ?? PLATE_LABEL_INK,
+      // The label's own band, not the row's: the row band of the node that carries the value
+      // already includes the value line's height and the separation floor under it, so giving the
+      // label the whole row band pushed the value line out of the band entirely. On blueprint
+      // spacing the label box filled 1239.4 to 1440 and the value line then drew 1458 to 1591.6,
+      // 151.6 px past a band that ends at 1440 and straight through the statement caption. The row
+      // band stays in layout.rowBands where the layout arithmetic needs it.
+      labelBand: labelBandFor(labelLines(node.label ?? "", charsPerLine)),
       carriesValue: Boolean(headlineQuantity) && node.id === headlineId,
     };
   });

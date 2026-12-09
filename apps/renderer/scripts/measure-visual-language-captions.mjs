@@ -619,6 +619,26 @@ for (const [propsPath, outPath] of pairs) {
   if (worstAnchor.frame >= 0) {
     violations.push({ frame: worstAnchor.frame, id: worstAnchor.id, kind: "value_anchor", detail: worstAnchor.detail });
   }
+  // Containment: the row that carries the label and the value line has to sit inside the band, since
+  // the band is derived from that row's own predicted height. A row past the band means the
+  // derivation and the drawing disagree. That is how blueprint spacing drew its value line from
+  // 1458 to 1591.6 below a band ending at 1440, straight through the statement caption: the label
+  // was given the whole row band, so the line started where the band ended.
+  for (const entry of measured) {
+    for (const line of entry.value_lines ?? []) {
+      if (!line.row) continue;
+      const over = line.row.bottom - bandBottom;
+      if (over > 0.5) {
+        violations.push({
+          frame: entry.frame,
+          id: line.id || "value-line",
+          kind: "containment",
+          detail: `the value line's row ends ${over.toFixed(1)} px below the band bottom (${line.row.bottom.toFixed(1)} against ${bandBottom})`,
+        });
+        break;
+      }
+    }
+  }
   // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
   // frame edge and is not a separation standard: applying a page margin to the gap between two
   // elements inside the page was a category error, and it made a 306 px row impossible to compose.
