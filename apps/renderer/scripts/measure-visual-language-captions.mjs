@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameMarginViolations } from "./frame-margin.mjs";
+import { anchoringViolations } from "./value-anchoring.mjs";
 import { openSeekPage } from "./creative-seek-harness.mjs";
 
 const args = process.argv.slice(2);
@@ -86,6 +87,7 @@ for (const [propsPath, outPath] of pairs) {
         captions: state.caption_fit ?? [],
         text_edge_margins: state.text_edge_margins ?? null,
         labels: state.label_collisions ?? [],
+        value_lines: state.value_lines ?? [],
         headlines: state.headline_collisions ?? [],
         headline_boxes: state.headline_boxes ?? [],
         headline_zones: state.headline_zones ?? [],
@@ -447,12 +449,23 @@ for (const [propsPath, outPath] of pairs) {
   // Containment is every frame, entrance included, and it is checked on what is drawn rather than on
   // the union box: the band is read per frame, and a card that dips below the caption zone during
   // the entrance is an element colliding with the caption even though the settled frame is clean.
-  let unionOverflow = { over: 0, frame: -1, top: 0, bottom: 0, id: "" };
+  // The allowed region is the band plus the declared caption region, not the band alone. A language
+  // may place a value line inside the caption region on purpose (iso does, above the statement), and
+  // a check that stops at the band's bottom calls that placement an overflow: it reported iso's line
+  // 174 px outside the band on every one of its frames. Extending the region keeps the check live
+  // where it matters - an element below the caption region is still an overflow - instead of
+  // exempting the placements the check was blind to.
+  const captionRegionBottom = (inputProps.captionRegions ?? []).reduce(
+    (bottom, region) => Math.max(bottom, region.top + region.height),
+    Number.NEGATIVE_INFINITY,
+  );
+  let unionOverflow = { over: 0, frame: -1, top: 0, bottom: 0, id: "", band: "" };
   for (const entry of measured) {
     const band = bandFor(entry.frame);
+    const allowedBottom = Number.isFinite(captionRegionBottom) ? Math.max(band.bottom, Math.round(captionRegionBottom)) : band.bottom;
     for (const box of [...(entry.obstacle_boxes ?? []).filter((item) => item.id !== "headline"), ...(entry.label_boxes ?? [])]) {
-      const over = Math.max(0, Math.round(band.top - box.top), Math.round(box.bottom - band.bottom));
-      if (over > unionOverflow.over) unionOverflow = { over, frame: entry.frame, top: box.top, bottom: box.bottom, id: box.id, band: `${band.top}-${band.bottom}` };
+      const over = Math.max(0, Math.round(band.top - box.top), Math.round(box.bottom - allowedBottom));
+      if (over > unionOverflow.over) unionOverflow = { over, frame: entry.frame, top: box.top, bottom: box.bottom, id: box.id, band: `${band.top}-${allowedBottom}` };
     }
   }
   // A frame that carries a caption must put ink in the bottom third. This is the measure the box
@@ -531,6 +544,34 @@ for (const [propsPath, outPath] of pairs) {
   // edge. The pixel probe cannot do this: it reads ground and panels as ink. The judgement itself
   // lives in frame-margin.mjs so its logic is proved by a test that needs no browser.
   violations.push(...frameMarginViolations(measured));
+  // Where each language's value line hangs from, checked every frame it is drawn. The anchor comes
+  // from the language's own declaration on the element, so a row-anchored line is judged against its
+  // row and a frame-anchored one against the page margin; the row checks run in both modes.
+  const frameWidth = composition.width;
+  let worstAnchor = { frame: -1, id: "", detail: "" };
+  for (const entry of measured) {
+    for (const line of entry.value_lines ?? []) {
+      if (!line.row) continue;
+      const found = anchoringViolations({
+        side: line.side,
+        anchor: line.anchor,
+        margin: line.margin,
+        frameWidth,
+        blockLeft: line.ink.left,
+        blockRight: line.ink.right,
+        rowLeft: line.row.left,
+        rowRight: line.row.right,
+      });
+      if (found.length > 0) {
+        worstAnchor = { frame: entry.frame, id: line.id || "value-line", detail: found.join(" | ") };
+        break;
+      }
+    }
+    if (worstAnchor.frame >= 0) break;
+  }
+  if (worstAnchor.frame >= 0) {
+    violations.push({ frame: worstAnchor.frame, id: worstAnchor.id, kind: "value_anchor", detail: worstAnchor.detail });
+  }
   // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
   // frame edge and is not a separation standard: applying a page margin to the gap between two
   // elements inside the page was a category error, and it made a 306 px row impossible to compose.

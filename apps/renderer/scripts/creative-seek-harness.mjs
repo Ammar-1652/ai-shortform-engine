@@ -617,8 +617,38 @@ export async function openSeekPage({
       };
       captionFit.forEach((caption, index) => considerEdge(caption.ink_rect ?? caption.text_rect, captionElements[index]));
       for (const label of labels) considerEdge(label, label.element ?? null);
+      // The value line, read the way the anchoring judgement needs it: the ink of the block, the rect
+      // of the row it sits in, and the anchor the language declares. The container spans its row, so
+      // its own rect says nothing about where the block sits; the ink is the union of the children
+      // that carry data-obstacle, which since 18b29b9 is the number, the unit and the side.
+      const valueLines = Array.from(document.querySelectorAll("[data-value-line]")).filter(isDrawn).map((element) => {
+        const container = element.getBoundingClientRect();
+        const childBoxes = Array.from(element.querySelectorAll("[data-obstacle]")).filter(isDrawn).map((child) => {
+          const rect = child.getBoundingClientRect();
+          return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+        });
+        const inkBox = childBoxes.length > 0
+          ? childBoxes.reduce((union, rect) => ({
+            left: Math.min(union.left, rect.left),
+            top: Math.min(union.top, rect.top),
+            right: Math.max(union.right, rect.right),
+            bottom: Math.max(union.bottom, rect.bottom),
+          }), { left: Number.POSITIVE_INFINITY, top: Number.POSITIVE_INFINITY, right: Number.NEGATIVE_INFINITY, bottom: Number.NEGATIVE_INFINITY })
+          : { left: container.left, top: container.top, right: container.right, bottom: container.bottom };
+        const row = element.parentElement;
+        const rowRect = row ? row.getBoundingClientRect() : null;
+        return {
+          id: element.getAttribute("data-value-line") || "",
+          anchor: element.getAttribute("data-value-anchor") || "frame",
+          side: element.getAttribute("data-value-side") || "right",
+          margin: Number(element.getAttribute("data-value-margin") || 0),
+          ink: { left: Math.round(inkBox.left * 10) / 10, top: Math.round(inkBox.top * 10) / 10, right: Math.round(inkBox.right * 10) / 10, bottom: Math.round(inkBox.bottom * 10) / 10 },
+          row: rowRect ? { left: Math.round(rowRect.left * 10) / 10, top: Math.round(rowRect.top * 10) / 10, right: Math.round(rowRect.right * 10) / 10, bottom: Math.round(rowRect.bottom * 10) / 10 } : null,
+        };
+      });
       const measuredScene = {
         caption_fit: captionFit,
+        value_lines: valueLines,
         text_edge_margins: textEdgeMargins,
         label_collisions: labelCollisions,
         headline_collisions: headlineCollisions,

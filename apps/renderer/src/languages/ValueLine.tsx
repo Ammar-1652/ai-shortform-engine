@@ -25,6 +25,30 @@ export type ValueLineProps = {
   rtl?: boolean;
 };
 
+/** Where a language's value line hangs from, declared once per language.
+ *
+ *  The anchoring gate needs to know which edge the block is supposed to meet. Swiss and iso hang
+ *  their line off the page's right margin. Keynote's sits inside its claim card and pictogram's
+ *  inside its label column, so the block meets the edge of its own row and the page margin says
+ *  nothing about it. Written as a contract rather than inferred per film: a gate that assumed the
+ *  page margin for every language failed six correct compositions the first time it was pointed at
+ *  them. */
+export type ValueAnchor = {
+  mode: "frame" | "row";
+  side: "left" | "right";
+  /** The composition's margin, for a frame-anchored line. Unused when the mode is "row". */
+  margin?: number;
+};
+
+export const VALUE_ANCHOR: Record<LanguageId, ValueAnchor> = {
+  "swiss-motion": { mode: "frame", side: "right", margin: 72 },
+  "iso-infographic": { mode: "frame", side: "right", margin: 84 },
+  "dark-keynote": { mode: "row", side: "right" },
+  "pictogram-motion": { mode: "row", side: "right" },
+  blueprint: { mode: "row", side: "right" },
+  whiteboard: { mode: "row", side: "right" },
+};
+
 /** A value line may only be drawn at a size the language already declares.
  *
  *  The rule is that the line takes its space from slack and never from the type size. A caller that
@@ -173,6 +197,9 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   if (farVoid < -tolerance) {
     violations.push(`the block runs ${Math.abs(farVoid).toFixed(1)} px past its row on the far side`);
   }
+  // The page margin is only a standard for a block that hangs off the page. A block inside a card or
+  // a label column meets its row's edge, and comparing it to the frame margin would fail a correct
+  // composition: keynote's line ends at 515 in a 1080 px frame and pictogram's at 930, both by design.
   if (input.anchor === "row") return violations;
   const frameMargin = side === "right" ? input.frameWidth - nearEdge : nearEdge;
   if (Math.abs(frameMargin - input.margin) > tolerance + 8) {
@@ -201,6 +228,9 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
       data-value-rows={line.rows.length}
       data-value-align={align}
       data-value-align-item={alignItems}
+      data-value-anchor={VALUE_ANCHOR[language].mode}
+      data-value-side={VALUE_ANCHOR[language].side}
+      data-value-margin={VALUE_ANCHOR[language].margin ?? ""}
       style={{
         display: "flex",
         flexDirection: "column",
