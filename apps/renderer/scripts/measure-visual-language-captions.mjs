@@ -627,10 +627,15 @@ for (const [propsPath, outPath] of pairs) {
     // The block is not just its labels: the glyph boxes above them and the value line beside them
     // are part of the same block, and on pictogram spacing the labels stayed inside the band while
     // the block that held them did not. Measured from the boxes the frame actually painted.
+    // Scoped to the boxes that start inside the band: a film also paints footers, footnotes and its
+    // caption below the band, and counting those as part of the block made iso report 209 px past
+    // the foot on elements that are not the block at all. A box that starts inside the band and
+    // runs past its foot is the defect this asks about.
+    const startsInside = (box) => box && box.top >= bandTop - 0.5 && box.top <= bandBottom;
     const boxes = [
-      ...(entry.label_boxes ?? []).map((label) => label.box).filter(Boolean),
-      ...(entry.obstacle_boxes ?? []).filter((box) => /^glyph-/.test(box.id ?? "")).map((box) => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom })),
-      ...(entry.value_lines ?? []).map((line) => line.ink).filter(Boolean),
+      ...(entry.label_boxes ?? []).map((label) => label.box).filter(startsInside),
+      ...(entry.obstacle_boxes ?? []).filter((box) => /^glyph-/.test(box.id ?? "")).map((box) => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom })).filter(startsInside),
+      ...(entry.value_lines ?? []).map((line) => line.ink).filter(startsInside),
     ];
     if (boxes.length === 0) continue;
     const highest = Math.min(...boxes.map((box) => box.top));
