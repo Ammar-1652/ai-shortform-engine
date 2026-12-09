@@ -619,6 +619,34 @@ for (const [propsPath, outPath] of pairs) {
   if (worstAnchor.frame >= 0) {
     violations.push({ frame: worstAnchor.frame, id: worstAnchor.id, kind: "value_anchor", detail: worstAnchor.detail });
   }
+  // Block fit: the lowest and highest label ink of the block have to sit inside the band. The rows
+  // are placed from the drawn label ink, and a block that does not fit used to be clamped to the
+  // band's top so that every px of the overflow landed at the foot, where the caption zone begins:
+  // pictogram spacing drew 6 px past the top and 31 px past the foot and nothing compared the two.
+  for (const entry of measured) {
+    // The block is not just its labels: the glyph boxes above them and the value line beside them
+    // are part of the same block, and on pictogram spacing the labels stayed inside the band while
+    // the block that held them did not. Measured from the boxes the frame actually painted.
+    const boxes = [
+      ...(entry.label_boxes ?? []).map((label) => label.box).filter(Boolean),
+      ...(entry.obstacle_boxes ?? []).filter((box) => /^glyph-/.test(box.id ?? "")).map((box) => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom })),
+      ...(entry.value_lines ?? []).map((line) => line.ink).filter(Boolean),
+    ];
+    if (boxes.length === 0) continue;
+    const highest = Math.min(...boxes.map((box) => box.top));
+    const lowest = Math.max(...boxes.map((box) => box.bottom));
+    const overTop = bandTop - highest;
+    const overFoot = lowest - bandBottom;
+    if (overTop > 0.5 || overFoot > 0.5) {
+      violations.push({
+        frame: entry.frame,
+        id: "block",
+        kind: "block_fit",
+        detail: `the block's ink spans ${highest.toFixed(1)} to ${lowest.toFixed(1)} in a band of ${bandTop} to ${bandBottom}: ${Math.max(0, overTop).toFixed(1)} px past the top, ${Math.max(0, overFoot).toFixed(1)} px past the foot`,
+      });
+      break;
+    }
+  }
   // Containment: the row that carries the label and the value line has to sit inside the band, since
   // the band is derived from that row's own predicted height. A row past the band means the
   // derivation and the drawing disagree. That is how blueprint spacing drew its value line from

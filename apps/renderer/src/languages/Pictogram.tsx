@@ -10,6 +10,7 @@ import { ValueLine } from "./ValueLine.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { ARCHETYPES, present } from "../vocabulary/objects.js";
+import { LABEL_INK_HEIGHT } from "./label-ink.generated.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type PictogramProps = {
@@ -82,7 +83,19 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
   // up goes to the band's edges, which the void measure does not count.
   const BAND_BOTTOM = 1320;
   const headlineRow = headlineNode ? Math.floor(scene.nodes.indexOf(headlineNode) / columns) : -1;
-  const inkBelow = (row: number) => 199 + (row === headlineRow && headline ? VALUE_LINE_H + 12 : 0);
+  // The label ink below a row's centre is measured, not estimated: 199 was a reserve nobody had
+  // compared with the drawn label, which sits 36 px tall starting 14 px under the glyph's foot, so
+  // 125 + 14 + 36 = 175.2. Keyed by the label's own string, so a label that wraps carries its own
+  // number. A string the table does not carry falls back to the tallest label this language has
+  // drawn, and the block-fit check is what catches an under-reserve rather than a quiet clamp.
+  const drawnLabelInk = LABEL_INK_HEIGHT["pictogram-motion"] ?? {};
+  const tallestDrawnLabel = Math.max(0, ...Object.values(drawnLabelInk));
+  const labelGapUnderGlyph = 14;
+  const inkBelow = (row: number) => {
+    const inRow = scene.nodes.filter((_, index) => Math.floor(index / columns) === row);
+    const ink = Math.max(0, ...inRow.map((node) => drawnLabelInk[node.label ?? ""] ?? tallestDrawnLabel));
+    return GLYPH / 2 + labelGapUnderGlyph + ink + (row === headlineRow && headline ? VALUE_LINE_H + 12 : 0);
+  };
   const pitches = Array.from({ length: Math.max(0, rows - 1) }, (_, index) => inkBelow(index) + CLEARANCE_FLOOR + GLYPH / 2);
   const blockH = pitches.reduce((sum, pitch) => sum + pitch, 0) + GLYPH / 2 + inkBelow(rows - 1);
   // No clamp. max(0, ...) used to push the block's top to the band the moment it stopped fitting,
