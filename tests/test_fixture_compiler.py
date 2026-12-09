@@ -36,10 +36,11 @@ def test_the_real_direction_compiles_and_the_screen_shows_numbers(pieces):
     direction, alignment, base = pieces
     props, problems = _compile(direction, alignment, base)
     assert problems == []
+    # B4 is no longer a sentence on screen: it is two values drawn as a comparison, so it contributes
+    # no statement. The words of a comparison are the picture, not a caption explaining one.
     assert props.scene["statements"] == [
         "3-5",
         "60%",
-        "10% مقابل أكثر من 40% غاز",
         "الفيزياء محسومة والمتبقي هو الانتشار",
     ]
 
@@ -141,3 +142,60 @@ def test_number_only_without_a_number_is_refused_by_the_contract(pieces):
             beat["display_number"] = ""
     with pytest.raises(ValidationError, match="needs the number"):
         FixtureDirection.model_validate(direction)
+
+
+def test_a_comparison_is_two_values_not_a_sentence_with_numbers_in_it(pieces):
+    direction, alignment, base = pieces
+    props, _ = _compile(direction, alignment, base)
+    pair = next(beat for beat in props.beats if beat.beat_id == "B4")
+    assert pair.display_mode == "comparison"
+    assert pair.display_text == ""
+    assert [side.value for side in pair.display_values] == ["10%", "أكثر من \u206640%\u2069"]
+    assert [side.label for side in pair.display_values] == ["", "غاز"]
+    assert [side.dir for side in pair.display_values] == ["ltr", "rtl"]
+    # The isolate is what stops the RTL line reordering the digits; without it the row read
+    # "10% مقابل أكثر من 40% غاز" with the Arabic split around the 40.
+    assert "\u2066" in pair.display_values[1].value and "\u2069" in pair.display_values[1].value
+
+
+def test_a_comparison_with_one_value_is_refused_by_the_contract(pieces):
+    from pydantic import ValidationError
+
+    direction, alignment, base = pieces
+    for beat in direction["beats"]:
+        if beat["beat_id"] == "B4":
+            beat["display_values"] = [beat["display_values"][0]]
+    with pytest.raises(ValidationError, match="exactly two values"):
+        FixtureDirection.model_validate(direction)
+
+
+def test_a_comparison_that_carries_a_sentence_is_refused(pieces):
+    from pydantic import ValidationError
+
+    direction, alignment, base = pieces
+    for beat in direction["beats"]:
+        if beat["beat_id"] == "B4":
+            beat["display_number"] = "10% مقابل أكثر من 40% غاز"
+    with pytest.raises(ValidationError, match="two values, not a sentence"):
+        FixtureDirection.model_validate(direction)
+
+
+def test_display_values_belong_to_a_comparison_only(pieces):
+    from pydantic import ValidationError
+
+    direction, alignment, base = pieces
+    for beat in direction["beats"]:
+        if beat["beat_id"] == "B2":
+            beat["display_values"] = [{"value": "3", "label": ""}, {"value": "5", "label": ""}]
+    with pytest.raises(ValidationError, match="only a comparison carries display_values"):
+        FixtureDirection.model_validate(direction)
+
+
+def test_the_fixture_names_the_variant_that_has_the_frames_it_asks_for(pieces):
+    direction, alignment, base = pieces
+    props, _ = _compile(direction, alignment, base)
+    # A direction that asks for a solo frame has to name the variant that draws one; the plain
+    # swiss-motion has no solo frame, and rendering against it would silently stack every beat.
+    assert props.language == "swiss-motion-fixture"
+    solo = [beat.beat_id for beat in props.beats if beat.frame_mode == "solo"]
+    assert solo == ["B3"]

@@ -1,0 +1,55 @@
+"""Build renderer props from a fixture direction, so the props are derived rather than hand-written.
+
+The demo pair for the display-policy A/B was assembled by hand once, which is exactly the thing this
+round exists to stop: a picture whose words came from an operator instead of from the direction. This
+script is the only path from a direction document to props, and it prints the refusal list rather than
+half a film when the compiler refuses.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from clipforge.hero.declared_alignment import DeclaredAlignmentDocument  # noqa: E402
+from clipforge.hero.fixture_compiler import compile_fixture_props  # noqa: E402
+from clipforge.hero.fixture_direction import FixtureDirection  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--direction", required=True)
+    parser.add_argument("--alignment", required=True)
+    parser.add_argument("--scene", required=True)
+    parser.add_argument("--content-set", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+
+    direction = FixtureDirection.model_validate_json(Path(args.direction).read_text())
+    alignment = DeclaredAlignmentDocument.model_validate_json(Path(args.alignment).read_text())
+    scene_document = json.loads(Path(args.scene).read_text())
+    # The generated scene file wraps the scene with its own sha, so a scene passed straight in would
+    # reach the renderer with no nodes on it. Unwrap the one level rather than trusting the caller.
+    scene = scene_document.get("scene", scene_document)
+    content = json.loads(Path(args.content_set).read_text())
+    content_edges = content.get("edges", [])
+
+    props, problems = compile_fixture_props(direction, alignment, scene, content_edges)
+    if props is None:
+        print(json.dumps({"refused": True, "problems": problems}, ensure_ascii=False, indent=2))
+        return 1
+    document = props.model_dump(mode="json")
+    document["fingerprint"] = props.fingerprint()
+    Path(args.out).write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({"out": args.out, "fingerprint": document["fingerprint"],
+                      "beats": [{b["beat_id"]: b["display_mode"]} for b in document["beats"]]},
+                     ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

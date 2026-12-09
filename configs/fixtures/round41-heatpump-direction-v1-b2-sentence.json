@@ -5,7 +5,7 @@
   "alignment_id": "declared-round41-heatpump-synthetic-v1",
   "content_set_id": "visual-language-heatpump-v1",
   "content_set_sha256": "651c2c51a6c32414151180bf6d68d9b5b6abebd1cd0e31035c3dc4854fefb285",
-  "language": "swiss-motion",
+  "language": "swiss-motion-fixture",
   "claim": "A heat pump is not a better boiler. It is a different machine: a boiler generates heat, a heat pump moves it. Every number follows from that, including the supposed cold-climate objection, because the coldest market in the data is the most equipped. The constraint is deployment, not physics.",
   "beats": [
     {
@@ -122,10 +122,20 @@
         "start_word_id": "b4-w06",
         "drawn_as": "share_pair"
       },
-      "display_mode": "number_only",
-      "display_number": "10% مقابل أكثر من 40% غاز",
+      "display_mode": "comparison",
+      "display_number": "",
       "comparison": "pair",
-      "frame_mode": "stacked"
+      "frame_mode": "stacked",
+      "display_values": [
+        {
+          "value": "10%",
+          "label": ""
+        },
+        {
+          "value": "أكثر من 40%",
+          "label": "غاز"
+        }
+      ]
     },
     {
       "beat_id": "B5",

@@ -165,6 +165,18 @@ class EditorialExclusion(Versioned):
     decided_by: str = Field(min_length=1, max_length=120)
 
 
+class DisplayValue(Versioned):
+    """One side of a drawn comparison: the value, and the label that says what it counts.
+
+    A comparison is two values, not a sentence with numbers in it. The direction declares the pair so
+    the frame can draw two things of equal weight side by side; the words of the comparison are the
+    picture, not a caption explaining one.
+    """
+
+    value: str = Field(min_length=1, max_length=40)
+    label: str = Field(default="", max_length=40)
+
+
 class DirectionBeatSpec(Versioned):
     """One beat: its words, the evidence it uses, the relation it asserts, what it draws."""
 
@@ -174,8 +186,9 @@ class DirectionBeatSpec(Versioned):
     relation_role: Literal["as_recorded", "counters_objection", "independent_evidence"] = "as_recorded"
     relation_note: str = ""
     claim_word: str = Field(min_length=1, max_length=80)
-    display_mode: Literal["number_only", "sentence", "none"] = "number_only"
+    display_mode: Literal["number_only", "sentence", "comparison", "none"] = "number_only"
     display_number: str = ""
+    display_values: list[DisplayValue] = Field(default_factory=list, max_length=2)
     comparison: Literal["none", "pair"] = "pair"
     frame_mode: Literal["stacked", "solo"] = "stacked"
     draws: str = Field(min_length=1, max_length=300)
@@ -190,6 +203,15 @@ class DirectionBeatSpec(Versioned):
             raise ValueError(f"{self.beat_id}: a sentence beat does not also carry a number")
         if self.display_mode == "none" and self.display_number.strip():
             raise ValueError(f"{self.beat_id}: a beat that shows nothing does not carry a number")
+        if self.display_mode == "comparison":
+            if self.display_number.strip():
+                raise ValueError(f"{self.beat_id}: a comparison is two values, not a sentence with numbers in it")
+            if len(self.display_values) != 2:
+                raise ValueError(f"{self.beat_id}: a comparison needs exactly two values, got {len(self.display_values)}")
+            if not self.display_values[0].value.strip() or not self.display_values[1].value.strip():
+                raise ValueError(f"{self.beat_id}: both sides of a comparison need a value")
+        elif self.display_values:
+            raise ValueError(f"{self.beat_id}: only a comparison carries display_values")
         return self
 
     @model_validator(mode="after")

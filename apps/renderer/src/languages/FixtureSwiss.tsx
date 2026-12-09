@@ -22,12 +22,19 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import type { Scene } from "./scene.js";
 import { tokens } from "./tokens.js";
 
+export type FixtureDisplayValue = {
+  value: string;
+  label: string;
+  dir: "ltr" | "rtl";
+};
+
 export type FixtureBeat = {
   beat_id: string;
   start_frame: number;
   end_frame_exclusive: number;
-  display_mode: "number_only" | "sentence" | "none";
+  display_mode: "number_only" | "sentence" | "comparison" | "none";
   display_text: string;
+  display_values?: FixtureDisplayValue[];
   frame_mode: "stacked" | "solo";
 };
 
@@ -49,6 +56,13 @@ const PAPER_H = 1920 - 2 * MARGIN;
 // At 430 the number fills the paper's width with an even margin and nothing else is on the page.
 export const DEFAULT_SOLO_NUMBER_SIZE = 430;
 
+// Optical centring, measured rather than assumed. Centred geometrically, the ink of "60%" at 430 px
+// sat 12.5 px BELOW the paper's centre (ink y 815..1130 against a centre of 960), because the line box
+// carries room the digits do not fill. A single numeral wants its optical centre a little above the
+// geometric one, so the ink is lifted by this fraction of the size: 33 px at 430, which puts the ink
+// centre 20 px above the paper's centre.
+export const SOLO_OPTICAL_LIFT_RATIO = 0.0756;
+
 export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBER_SIZE }: FixtureSwissProps) {
   const frame = useCurrentFrame();
   const t = tokens("swiss-motion");
@@ -57,9 +71,15 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
     beats.findIndex((beat) => frame >= beat.start_frame && frame < beat.end_frame_exclusive),
   );
   const active = beats[activeIndex];
-  const stacked = beats.filter((beat) => beat.frame_mode === "stacked" && beat.display_text);
+  // The grid is constant and the words arrive: a row exists from the first frame, but it is a bare
+  // rule until its beat is reached. Otherwise the whole film's text is on screen from beat two and the
+  // last beat cannot land, because the viewer has been reading its last line for twenty seconds.
+  const rows = beats.filter(
+    (beat) =>
+      beat.frame_mode === "stacked" && (beat.display_text !== "" || (beat.display_values?.length ?? 0) > 0),
+  );
   const rowTop = MARGIN + 822;
-  const rowHeight = (PAPER_H - 822 - MARGIN) / Math.max(1, stacked.length);
+  const rowHeight = (PAPER_H - 822 - MARGIN) / Math.max(1, rows.length);
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -89,6 +109,7 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
             justifyContent: "flex-end",
             paddingRight: 48,
             boxSizing: "border-box",
+            transform: `translateY(-${Math.round(SOLO_OPTICAL_LIFT_RATIO * soloNumberSize)}px)`,
           }}
         >
           <span
@@ -139,13 +160,17 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
           >
             {scene.title}
           </div>
-          {stacked.map((beat, index) => {
+          {rows.map((beat, index) => {
             const isActive = beat.beat_id === active?.beat_id;
+            const reached = frame >= beat.start_frame;
             const numberOnly = beat.display_mode === "number_only";
+            const comparison = beat.display_mode === "comparison";
+            const colour = isActive ? t.ink : t.quiet;
             return (
               <div
                 key={beat.beat_id}
                 data-fixture-row={beat.beat_id}
+                data-fixture-row-reached={reached ? "true" : "false"}
                 style={{
                   position: "absolute",
                   left: MARGIN,
@@ -156,22 +181,90 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "flex-end",
+                  paddingRight: 48,
                   boxSizing: "border-box",
                 }}
               >
-                <span
-                  style={{
-                    color: isActive ? t.ink : t.quiet,
-                    fontFamily: numberOnly ? t.fontLatin : t.fontArabic,
-                    fontSize: numberOnly ? t.type.headline : t.type.body,
-                    lineHeight: 1.2,
-                    fontWeight: numberOnly ? 700 : 400,
-                    direction: numberOnly ? "ltr" : "rtl",
-                    textAlign: "right",
-                  }}
-                >
-                  {beat.display_text}
-                </span>
+                {!reached ? null : comparison ? (
+                  // Two values of equal weight, the first read at the right edge, separated by the
+                  // grid's own hairline rather than by the word "against". Each side is a column of
+                  // value over label so both values sit on one baseline; the first side's label line
+                  // is held open and empty so the pair lines up.
+                  <div
+                    data-fixture-comparison={beat.beat_id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      // In an RTL row the main axis runs right to left, so flex-start is the right edge:
+                      // the pair hangs off the same edge as the title. flex-end here left a 75 px gap at
+                      // the right and pushed the label off the paper on the left.
+                      justifyContent: "flex-start",
+                      direction: "rtl",
+                      width: "100%",
+                    }}
+                  >
+                    {(beat.display_values ?? []).map((side, sideIndex) => (
+                      <div key={sideIndex} style={{ display: "flex", alignItems: "center" }}>
+                        {sideIndex > 0 ? (
+                          <span
+                            style={{
+                              display: "block",
+                              width: 2,
+                              height: t.type.headline * 1.3,
+                              backgroundColor: colour,
+                              opacity: 0.28,
+                              marginLeft: 36,
+                              marginRight: 36,
+                            }}
+                          />
+                        ) : null}
+                        <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                          <span
+                            style={{
+                              color: colour,
+                              fontFamily: side.dir === "ltr" ? t.fontLatin : t.fontArabic,
+                              fontSize: t.type.headline,
+                              lineHeight: 1.1,
+                              fontWeight: 700,
+                              direction: side.dir,
+                              unicodeBidi: "isolate",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {side.value}
+                          </span>
+                          <span
+                            style={{
+                              color: colour,
+                              fontFamily: t.fontArabic,
+                              fontSize: t.type.body,
+                              lineHeight: 1.3,
+                              direction: "rtl",
+                              marginTop: 10,
+                            }}
+                          >
+                            {side.label === "" ? "\u00a0" : side.label}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <span
+                    style={{
+                      color: colour,
+                      fontFamily: numberOnly ? t.fontLatin : t.fontArabic,
+                      fontSize: numberOnly ? t.type.headline : t.type.body,
+                      lineHeight: 1.2,
+                      fontWeight: numberOnly ? 700 : 400,
+                      direction: numberOnly ? "ltr" : "rtl",
+                      unicodeBidi: "isolate",
+                      textAlign: "right",
+                    }}
+                  >
+                    {beat.display_text}
+                  </span>
+                )}
               </div>
             );
           })}

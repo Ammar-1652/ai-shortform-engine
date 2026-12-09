@@ -34,8 +34,35 @@ _SHA = r"^[0-9a-f]{64}$"
 
 
 def _normalise(text: str) -> str:
-    """Compare words, not typography: a sentence copied with different punctuation is still a copy."""
+    """Compare words, not typography: a sentence copied with different punctuation is still a copy.
+
+    Bidi isolates are typography too. A sentence that carries them is the same words, so stripping
+    them here is what keeps the slide refusal biting on text the compiler has itself isolated.
+    """
+    text = re.sub(r"[\u2066-\u2069\u200e\u200f\u202a-\u202e]", "", text)
     return re.sub(r"[\s\u060c.,:;!?\"'()\[\]-]+", " ", text).strip()
+
+
+_DIGIT_RUN = re.compile(r"[0-9][0-9.,]*(?:\s?%)?")
+_ARABIC = re.compile(r"[\u0600-\u06ff]")
+
+
+def isolate_digit_runs(text: str) -> str:
+    """Wrap each Latin digit run in U+2066..U+2069 so an RTL line cannot reorder it.
+
+    The B4 row read "10% مقابل أكثر من 40% غاز" with the Arabic split around the 40: a bare digit run
+    inside an RTL paragraph is a bidi boundary the line is free to move. An isolate says which side of
+    it the run belongs to. The frame is the proof, not this docstring.
+    """
+    return _DIGIT_RUN.sub(lambda m: "\u2066" + m.group(0) + "\u2069", text)
+
+
+class CompiledDisplayValue(Versioned):
+    """One side of a drawn comparison, as the renderer receives it."""
+
+    value: str = Field(min_length=1)
+    label: str = ""
+    dir: Literal["ltr", "rtl"] = "rtl"
 
 
 class CompiledBeat(Versioned):
@@ -46,8 +73,9 @@ class CompiledBeat(Versioned):
     end_us: int = Field(gt=0)
     start_frame: int = Field(ge=0)
     end_frame_exclusive: int = Field(gt=0)
-    display_mode: Literal["number_only", "sentence", "none"]
+    display_mode: Literal["number_only", "sentence", "comparison", "none"]
     display_text: str = ""
+    display_values: list[CompiledDisplayValue] = Field(default_factory=list)
     comparison: Literal["none", "pair"] = "pair"
     frame_mode: Literal["stacked", "solo"] = "stacked"
     node_ids: list[str] = Field(default_factory=list)
@@ -137,9 +165,22 @@ def compile_fixture_props(
         if beat.display_mode == "number_only":
             display = beat.display_number
         elif beat.display_mode == "sentence":
-            display = spoken
+            display = isolate_digit_runs(spoken)
         else:
             display = ""
+        values: list[CompiledDisplayValue] = []
+        if beat.display_mode == "comparison":
+            for side in beat.display_values:
+                # A value that mixes Arabic and digits is the case that broke: isolate its digits so
+                # the reading order is carried by the string, not by the paragraph it lands in.
+                text = isolate_digit_runs(side.value) if _ARABIC.search(side.value) else side.value
+                values.append(
+                    CompiledDisplayValue(
+                        value=text,
+                        label=side.label,
+                        dir="rtl" if _ARABIC.search(side.value) else "ltr",
+                    )
+                )
         # Enforced only where this direction declares it. The rule is the parent's creative decision
         # for this film, not a law of the compiler, so a direction without the constraint may put its
         # own sentence on screen and the compiler will draw it.
@@ -167,6 +208,7 @@ def compile_fixture_props(
                 end_frame_exclusive=round(end_us / 1_000_000 * 30),
                 display_mode=beat.display_mode,
                 display_text=display,
+                display_values=values,
                 graphic_id=beat.graphic.graphic_id if beat.graphic else None,
                 graphic_start_us=beat.graphic.start_us if beat.graphic else None,
                 graphic_end_us=beat.graphic.end_us if beat.graphic else None,
@@ -176,6 +218,15 @@ def compile_fixture_props(
                 edge_ids=edges,
             )
         )
+        for position, side in enumerate(values):
+            derivation.append(
+                {
+                    "field": f"beats[{beat.beat_id}].display_values[{position}]",
+                    "value": side.value,
+                    "direction_element": f"{beat.beat_id}.display_values[{position}].value",
+                    "rule_id": "display-policy-comparison",
+                }
+            )
         derivation.append(
             {
                 "field": f"beats[{beat.beat_id}].display_text",
