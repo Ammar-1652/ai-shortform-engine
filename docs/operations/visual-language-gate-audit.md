@@ -148,6 +148,21 @@ stating its own number. At the language's headline size of 96 px the line box is
 the row's 37 px top padding it uses 140.68 px and leaves 177.3 px. The display size of 320 px is not
 available: its 345.6 px box does not fit a 318 px row.
 
+**The tightest figure in the change.** A comparison in swiss's third row leaves 39.72 px of air above
+and below the value block against the 32 px caption cap height the separation rule uses, which is
+7.7 px of margin. Every other placement in the change clears its floor by more. It is named here
+rather than left for a reader to derive, because a comparison row is the one case where the value
+line is two rows instead of one and the case most likely to go wrong at a different type size.
+
+**The unit string, checked by code point.** `efficiency.quantity.unit_ar` was reported as reading
+أضلاع where it must read أضعاف. It reads أضعاف: U+0623 U+0636 U+0639 U+0627 U+0641, in composed NFC
+form (U+0623, not U+0627 U+0654), equal to the expected sequence both as written and after NFD, with
+no presentation forms (U+FB50-FDFF, U+FE70-FEFF) and no Arabic-Indic digits anywhere in the three
+content sets. A literal `rg` cannot settle this class of question because a decomposed hamza or a
+presentation form is visually identical and matches nothing, so the check is the code points, and
+the guard is `test_every_number_in_the_prose_is_isolated` plus the schema's own round trip. The
+report was a transcription error and nothing was changed.
+
 **Rejected: a display figure in the masthead slack.** The masthead zone (600 to 894) holds 87 px
 that is not one gap. The masthead's own box starts at 670.67 and its two lines at 96 px and line
 height 1.08 are 207.36 px, so 70.67 px of the slack sits above the masthead and 15.97 px sits
