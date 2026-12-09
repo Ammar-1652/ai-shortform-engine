@@ -102,3 +102,46 @@ failing fact so it cannot return as a simplification.
 sat 15 deltaE from iso's signal `#C4661F`, so a value drawn in the quantity ink on iso would have
 read as iso's own accent, which is what the two-ink decision exists to prevent. The distinctness
 test caught it before any film used the colour.
+
+## The value line
+
+No component printed a value before this round. Four languages used a quantity only to scale
+geometry (iso block height, blueprint bar and comparison, pictogram icon count, whiteboard bar),
+swiss and keynote never read one, and `scene.ts` has said since the scene contract was written that
+`unit_ar` exists because "the annotation prints this, never the English unit" while no annotation
+printed it. A bar whose length encodes 47.3 and never prints 47.3 is the decorative-encoding defect
+in its plainest form: the value has to be readable as a value, and the ink is what marks it as one.
+
+**The rule, once for all six.** The value line states the scene's headline quantity, the one the
+film's claim turns on. Where the headline is a comparison, the line states both sides with their
+scope, because the comparison is the quantity rather than two values competing for one line.
+Supporting shares never get the value line: a line reading 0.5 would print the least interesting
+number in the film at the largest size in the film. The number leaves the prose label, so it appears
+once, in the value line. The ink is `quantityInk(language)`: `#602D0B` on a light ground, `#EBAD84`
+on a dark one, never the language's own accent.
+
+**Where the line sits.** Inside the element that already carries the claim: the label hull for iso,
+blueprint, pictogram and whiteboard, the card for dark-keynote, and the third statement row for
+swiss. The line takes its space from slack, never from the type size and never from the separation
+floor. A language where it does not fit comes back with numbers rather than a smaller font.
+
+**Swiss: the third statement row.** The band keeps three rows of 318 px, two statements and one
+value, so swiss keeps its grammar; what it loses is one statement, and that is the price of the film
+stating its own number. At the language's headline size of 96 px the line box is 103.68 px, and with
+the row's 37 px top padding it uses 140.68 px and leaves 177.3 px. The display size of 320 px is not
+available: its 345.6 px box does not fit a 318 px row.
+
+**Rejected: a display figure in the masthead slack.** The masthead zone (600 to 894) holds 87 px
+that is not one gap. The masthead's own box starts at 670.67 and its two lines at 96 px and line
+height 1.08 are 207.36 px, so 70.67 px of the slack sits above the masthead and 15.97 px sits
+between its ink bottom and the zone bottom. A value line at the body size of 44 px is a 61.6 px box
+and needs the 32 px caption cap height as separation, so 93.6 px of contiguous slack, and the
+largest contiguous slack in the zone is 70.67 px. It would fit only at note size 26 px (36.4 px box,
+19 px cap, 55.4 px needed), which is smaller than the language's own body type and spends the type
+budget the rule forbids.
+
+**Open.** A comparison cannot yet be stated as one value line in the film's language: the contract
+carries both numbers (`value`, `value_second`) and the Arabic unit, but the sides are named only in
+the English `comparison` string ("spaced versus massed"). The air distribution in swiss's third row
+is undecided and cannot be settled from numbers: a top-aligned 96 px line leaves 177.3 px of void,
+which is the empty-lower-third shape this round exists to remove. Both need a decision and a still.
