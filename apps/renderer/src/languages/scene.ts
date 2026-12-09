@@ -229,8 +229,27 @@ export function pointAt(segment: Segment, p: number): { x: number; y: number } {
 export type ValueRow = { number: string; side?: string };
 export type ValueLine = { rows: ValueRow[]; unit?: string };
 
+/** Whether a quantity is a percentage, read from its own unit rather than a new field. */
+export function isPercent(quantity: SceneQuantity): boolean {
+  const unit = `${quantity.unit ?? ""} ${quantity.unit_ar ?? ""}`;
+  return /percent|بالمئة/.test(unit);
+}
+
+/**
+ * The unit a value line prints beside its numbers.
+ *
+ * When the number carries its own percent sign the unit must not say "percent" again: the sign is on
+ * the numeral, so "بالمئة" comes off the label and what remains is what the label was actually for.
+ */
+export function unitLabel(quantity: SceneQuantity): string {
+  const raw = quantity.unit_ar ?? quantity.unit ?? "";
+  if (!isPercent(quantity)) return raw;
+  return raw.replace(/بالمئة/g, "").replace(/\bpercent\b/gi, "").replace(/\s+/g, " ").trim();
+}
+
 export function valueLine(quantity: SceneQuantity): ValueLine {
-  const unit = quantity.unit_ar ?? quantity.unit;
+  const unit = unitLabel(quantity);
+  const mark = isPercent(quantity) ? "%" : "";
   const top = quantity.value_max;
   const span =
     top !== undefined && top !== null && top !== quantity.value
@@ -242,11 +261,11 @@ export function valueLine(quantity: SceneQuantity): ValueLine {
     const sides = quantity.comparison_ar;
     return {
       rows: [
-        { number: isolateNumber(formatNumber(quantity.value)), side: sides?.first },
-        { number: isolateNumber(formatNumber(quantity.value_second)), side: sides?.second },
+        { number: isolateNumber(formatNumber(quantity.value) + mark), side: sides?.first },
+        { number: isolateNumber(formatNumber(quantity.value_second) + mark), side: sides?.second },
       ],
       unit: unit || undefined,
     };
   }
-  return { rows: [{ number: isolateNumber(span) }], unit: unit || undefined };
+  return { rows: [{ number: isolateNumber(span + mark) }], unit: unit || undefined };
 }

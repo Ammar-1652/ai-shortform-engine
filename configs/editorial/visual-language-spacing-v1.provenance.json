@@ -35,15 +35,15 @@
     {
       "source_index": 2,
       "citation": "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11), 1095-1102. doi:10.1111/j.1467-9280.2008.02209.x",
-      "locator": "abstract",
+      "locator": "abstract (the optimal gap as a proportion of the test delay); method (the participant count)",
       "quotes": [
-        {
-          "locator": "abstract, participant count",
-          "text": "more than 1,350 individuals were taught a set of facts and— after a gap of up to 3.5 months—given a review."
-        },
         {
           "locator": "abstract, the optimal gap as a proportion of the test delay",
           "text": "However, when measured as a proportion of test delay, the optimal gap declined from about 20 to 40% of a 1-week test delay to about 5 to 10% of a 1-year test delay."
+        },
+        {
+          "locator": "method, the sentence naming the participants the film counts",
+          "text": "We now report the results of a more comprehensive set of learning episodes and tests involving 1,354 new subjects from our laboratory’s Internet Memory Research panel, which was formed for long-term repeat testing."
         }
       ]
     }
@@ -92,7 +92,7 @@
     {
       "number": "1354",
       "source_index": 2,
-      "where": "abstract, more than 1,350 individuals"
+      "where": "method: the sentence naming 1,354 new subjects"
     },
     {
       "number": "20-40",

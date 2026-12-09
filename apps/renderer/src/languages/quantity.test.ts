@@ -112,10 +112,11 @@ describe("the value line's rows", () => {
                  comparison_ar: { first: "التكرار المتباعد", second: "الحشو" } }),
     );
     expect(line.rows).toEqual([
-      { number: "\u206647.3\u2069", side: "التكرار المتباعد" },
-      { number: "\u206636.7\u2069", side: "الحشو" },
+      { number: "\u206647.3%\u2069", side: "التكرار المتباعد" },
+      { number: "\u206636.7%\u2069", side: "الحشو" },
     ]);
-    expect(line.unit).toBe("بالمئة تذكر");
+    // The numeral carries its own percent sign, so the unit no longer says "percent" again.
+    expect(line.unit).toBe("تذكر");
   });
 
   it("keeps the sides in the order their numbers are stated", () => {

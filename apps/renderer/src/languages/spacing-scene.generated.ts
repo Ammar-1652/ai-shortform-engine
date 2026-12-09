@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "335f87da19960659fa1a3753e452272c9256a41a9672afa4b68ca374da285a14";
+export const SPACING_SCENE_SHA256 = "4ccd8c9770311026664d4ed8a5cbde3c9fb9832914821efd176b5fa2f9c40a5b";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -97,7 +97,7 @@ export const SPACING_SCENE: Scene = {
         "value": 47.3,
         "scope": "271 performance differences in 254 studies, 14,811 participants; spaced 47.3% against massed 36.7% correct on the final recall test",
         "comparison": "spaced versus massed",
-        "unit_ar": "بالمئة تذكر",
+        "unit_ar": "بالمئة",
         "value_max": null,
         "value_second": 36.7,
         "comparison_ar": {
@@ -156,8 +156,8 @@ export const SPACING_SCENE: Scene = {
     }
   ],
   "statements": [
-    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس.",
-    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف ما تعلّمناه، وبعد شهر نحو الخمس.",
+    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، والتذكر مع التكرار المتباعد أعلى منه مع الحشو.",
     "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
   ],
   "statement_evidence": [

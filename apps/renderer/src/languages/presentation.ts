@@ -59,6 +59,45 @@ export const MIN_READABLE_PX = 40;
  */
 export const MIN_INSET_BOX = { width: 320, height: 240 } as const;
 
+/**
+ * The value must read at least twice the label's height, measured on ink.
+ *
+ * Ink, not nominal: the owner's words were about how the block reads, and ink is what reads. The two
+ * ratios below are measured on the Swiss frames - tabular numerals draw about 0.68 px of ink per px of
+ * nominal size, Arabic labels about 1.02 - so a 40 px label draws 41 px of ink and its value needs 82.
+ */
+export const VALUE_TO_LABEL_MIN_INK_RATIO = 2;
+
+/** Ink per px of nominal size, measured on the Swiss frames: numerals and Arabic labels. */
+export const NUMERAL_INK_PER_PX = 0.68;
+export const ARABIC_LABEL_INK_PER_PX = 1.02;
+
+/** How much of the title's ink a value may take before the evidence starts fighting the hierarchy. */
+export const VALUE_MAX_SHARE_OF_TITLE_INK = 0.9;
+
+export type BlockValueSize = { size: number; valueInk: number; labelInk: number; titleInk: number };
+
+/**
+ * The smallest value size that clears the 2:1 ink ratio while leaving the title dominant.
+ *
+ * The ratio is a floor on the ratio and not a target for the numeral: if clearing it would make the
+ * block fight the title, the block stops at the largest size that keeps the title dominant and says so
+ * with its numbers instead of forcing the ratio.
+ */
+export function blockValueSize(labelSize: number, titleSize: number): BlockValueSize {
+  const labelInk = labelSize * ARABIC_LABEL_INK_PER_PX;
+  const titleInk = titleSize * 0.99;
+  const ceiling = titleInk * VALUE_MAX_SHARE_OF_TITLE_INK;
+  const needed = labelInk * VALUE_TO_LABEL_MIN_INK_RATIO;
+  let size = Math.ceil(needed / NUMERAL_INK_PER_PX / 4) * 4;
+  let valueInk = size * NUMERAL_INK_PER_PX;
+  while (valueInk > ceiling && size > 4) {
+    size -= 4;
+    valueInk = size * NUMERAL_INK_PER_PX;
+  }
+  return { size, valueInk, labelInk, titleInk };
+}
+
 /** The width every frame is judged at as well as its own, in px. 40 px at 1080 is 14.4 here. */
 export const PHONE_WIDTH = 390;
 

@@ -69,7 +69,7 @@
         "value": 47.3,
         "scope": "271 performance differences in 254 studies, 14,811 participants; spaced 47.3% against massed 36.7% correct on the final recall test",
         "comparison": "spaced versus massed",
-        "unit_ar": "بالمئة تذكر",
+        "unit_ar": "بالمئة",
         "value_second": 36.7,
         "comparison_ar": {
           "first": "التكرار المتباعد",
@@ -126,13 +126,13 @@
     }
   ],
   "statements_ar": [
-    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس.",
-    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف ما تعلّمناه، وبعد شهر نحو الخمس.",
+    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، والتذكر مع التكرار المتباعد أعلى منه مع الحشو.",
     "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
   ],
   "statements_en": [
-    "In 1885 Ebbinghaus measured forgetting: half the effort survived an hour, about a fifth a month.",
-    "Cepeda et al.'s 2006 meta-analysis: 271 performance differences across 254 studies and 14,811 participants, 47.3% recall after spaced study against 36.7% after massed study.",
+    "In 1885 Ebbinghaus measured forgetting: half of what was learned survived an hour, about a fifth a month.",
+    "Cepeda et al.'s 2006 meta-analysis: 271 performance differences across 254 studies and 14,811 participants, and recall is higher after spaced study than after massed study.",
     "Then 2008: 1,354 participants, the best gap between two sessions about 20-40% of a one-week delay, falling to 5-10% of a year."
   ],
   "sources": [

@@ -280,6 +280,10 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true, region }:
               <ValueLine
                 language="swiss-motion"
                 quantity={headline}
+                // The 2:1 ink ratio is not reachable from this language's declared scale: headline 96
+                // draws 65 px of ink against a 41 px label (1.59), and the next declared step is the
+                // display numeral at 218 px of ink against a 95 px title, which fights the hierarchy.
+                // The value stays at the declared headline size until the owner rules on the scale.
                 size={t.type.headline}
                 unitSize={t.type.note}
                 align={rtlValue ? "right" : "left"}
