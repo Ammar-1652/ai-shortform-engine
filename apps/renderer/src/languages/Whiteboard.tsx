@@ -9,7 +9,7 @@ import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
-import { present } from "../vocabulary/objects.js";
+import { present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type WhiteboardProps = {
@@ -64,10 +64,21 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
       metricMax.set(node.quantity.metric, Math.max(metricMax.get(node.quantity.metric) ?? 0, node.quantity.value));
     }
   }
-  const barScale = (node: { object?: string; quantity?: { metric: string; value: number } }) =>
-    node.object === "bar" && node.quantity
-      ? Math.max(0.15, node.quantity.value / Math.max(1e-6, metricMax.get(node.quantity.metric) ?? node.quantity.value))
-      : 1;
+  // A share draws to its own fraction of its frame, not to the frame's full width. This language
+  // returned 1 for every object that was not a bar, so two shares of 0.5 and 0.2 were both drawn
+  // completely filled: identical pictures for "half remains" and "a fifth remains", in the language
+  // whose whole subject is that a picture should encode its number. A comparison is a share with two
+  // sides, and it reads the same way.
+  const barScale = (node: { object?: string; quantity?: { metric: string; value: number; unit?: string; value_second?: number | null } }) => {
+    if (!node.quantity) return 1;
+    if (node.object === "bar") {
+      return Math.max(0.15, node.quantity.value / Math.max(1e-6, metricMax.get(node.quantity.metric) ?? node.quantity.value));
+    }
+    if (node.object === "share" || node.object === "comparison") {
+      return Math.min(1, Math.max(0, shareFraction({ value: node.quantity.value, unit: node.quantity.unit ?? "" })));
+    }
+    return 1;
+  };
   const ink = t.ink;
   const signal = "#2a5cb3";
   const accent = "#d97757";
