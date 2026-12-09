@@ -216,6 +216,44 @@ def caption_lane(boxes: list[Box]) -> Box | None:
     return Box(left=left, top=top, width=right - left, height=bottom - top)
 
 
+@dataclass(frozen=True)
+class LaneVerdict:
+    """What a caption lane stands on, and whether it can certify anything.
+
+    A lane built from boxes the renderer drew is a measurement and can certify that a graphic
+    clears the captions. A lane built from the plate model is an estimate: it can still place a
+    graphic, but it cannot report "no collision", because nothing in it was measured. The
+    distinction lives here rather than in a comment at the call site, because a verdict that
+    cannot say what it stood on is not a verdict.
+    """
+
+    box: Box | None
+    verified: bool
+    modelled_ids: tuple[str, ...]
+
+    @property
+    def status(self) -> str:
+        if self.box is None:
+            return "no_captions"
+        return "verified" if self.verified else "collision_unverified"
+
+    def describe(self) -> str:
+        if self.status == "no_captions":
+            return "no caption boxes to clear"
+        if self.verified:
+            return "every caption box in this lane was drawn by the renderer"
+        return (
+            "collision_unverified: "
+            + ", ".join(self.modelled_ids)
+            + " had no recorded box and were placed against the plate model"
+        )
+
+
+def caption_lane_verdict(boxes: list[Box], modelled_ids: tuple[str, ...] = ()) -> LaneVerdict:
+    """The caption lane together with what it was built from."""
+    return LaneVerdict(box=caption_lane(boxes), verified=not modelled_ids, modelled_ids=tuple(modelled_ids))
+
+
 def resolve_meaningful_box(
     box: Box,
     lane: Box | None,
@@ -273,6 +311,8 @@ __all__ = [
     "StickyGridLayout",
     "caption_lane",
     "caption_plate_height",
+    "LaneVerdict",
+    "caption_lane_verdict",
     "resolve_meaningful_box",
     "resolve_sticky_grid_layout",
 ]

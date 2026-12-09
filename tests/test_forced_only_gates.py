@@ -20,7 +20,8 @@ from clipforge.schemas.hero import AlignedWord, ForcedAlignmentDocument
 ROOT = Path(__file__).resolve().parents[1]
 # Every place in the package that decides whether a timing may be used, by file and line.
 SITES = {
-    ("src/clipforge/hero/advanced_build.py", 488),
+    # 489: one import line added above it when the caption lane gained its verdict.
+    ("src/clipforge/hero/advanced_build.py", 489),
     ("src/clipforge/hero/advanced_service.py", 987),
     ("src/clipforge/hero/service.py", 929),
     ("src/clipforge/hero/integrity.py", 267),

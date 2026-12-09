@@ -26,6 +26,7 @@ from clipforge.hero.creative_layout import (
     FRAME_WIDTH_PX,
     Box,
     caption_lane,
+    caption_lane_verdict,
     caption_plate_height,
     resolve_meaningful_box,
 )
@@ -763,27 +764,34 @@ def _caption_boxes(
     typography: list[TypographyEvent],
     captions: list[TypographyEvent],
     recorded: Mapping[str, Box] | None = None,
-) -> list[Box]:
-    """The authoritative text boxes a meaningful graphic must not cover.
+) -> tuple[list[Box], tuple[str, ...]]:
+    """The authoritative text boxes a meaningful graphic must not cover, and which of them are modelled.
 
     Captions and the context line are both authoritative; the upper safe lane is the
     context line's own contract, so its height budget is the two lines it is allowed.
+
+    The second return value is the provenance. A caption with no recorded box is placed
+    against the plate model, and a modelled box may not certify that a graphic clears the
+    caption: the caller gets the ids so the verdict can say what it stood on.
     """
     boxes: list[Box] = []
+    modelled: list[str] = []
     drawn = recorded or {}
     for event in captions:
         # A recorded box is what the renderer actually drew for this caption; the
         # plate model is only the first-pass estimate before any frame exists.
-        boxes.append(
-            drawn[event.event_id]
-            if event.event_id in drawn
-            else Box(
-                left=event.x,
-                top=event.y,
-                width=max(FRAME_WIDTH_PX - 2 * event.x, 0),
-                height=caption_plate_height(event.font_size),
+        if event.event_id in drawn:
+            boxes.append(drawn[event.event_id])
+        else:
+            modelled.append(event.event_id)
+            boxes.append(
+                Box(
+                    left=event.x,
+                    top=event.y,
+                    width=max(FRAME_WIDTH_PX - 2 * event.x, 0),
+                    height=caption_plate_height(event.font_size),
+                )
             )
-        )
     for event in typography:
         if event.component_id != "context-line-v1":
             continue
@@ -796,7 +804,7 @@ def _caption_boxes(
                 height=int(event.font_size * CONTEXT_LINE_HEIGHT),
             )
         )
-    return boxes
+    return boxes, tuple(modelled)
 
 
 def _resolve_diagram_collisions(
@@ -811,7 +819,9 @@ def _resolve_diagram_collisions(
     top of an authoritative caption. Moving it is preferred to dropping it, and dropping
     is preferred to covering the caption, which never happens here.
     """
-    lane = caption_lane(_caption_boxes(typography, captions, recorded))
+    boxes, modelled = _caption_boxes(typography, captions, recorded)
+    verdict = caption_lane_verdict(boxes, modelled)
+    lane = verdict.box
     if lane is None or not diagrams:
         return diagrams
     resolved: list[DiagramEvent] = []
@@ -821,7 +831,7 @@ def _resolve_diagram_collisions(
         if moved is None:
             raise MediaError(
                 f"diagram {diagram.event_id} cannot be placed without covering the caption lane "
-                f"at y {lane.top}-{lane.bottom}: {reason}"
+                f"at y {lane.top}-{lane.bottom}: {reason} ({verdict.describe()})"
             )
         if moved == box:
             resolved.append(diagram)
