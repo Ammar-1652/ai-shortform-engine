@@ -18,6 +18,16 @@ export type VisualLanguageProps = {
   showGrid?: boolean;
   /** "reading" derives the film's duration and its caption reveals from the text (captionSchedule.ts). */
   captionSchedule?: "reading";
+  /**
+   * Where the language sits when it is an insert rather than the film.
+   *
+   * Absent, the language owns the frame, which is what the standalone films do. Present, the
+   * composition is laid out at its own 1080x1920 and fitted into this box by a uniform scale, so
+   * nothing is cropped and nothing is reflowed: the layout a language was measured at is the layout
+   * that lands in the box, smaller. The scale is published on the wrapper so a report can state the
+   * factor and the type sizes that follow from it instead of guessing.
+   */
+  box?: { x: number; y: number; width: number; height: number };
 };
 
 const IMPLEMENTED: LanguageId[] = [
@@ -29,7 +39,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-export function VisualLanguage({ language, scene, beatFrames, showGrid, captionSchedule }: VisualLanguageProps) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule }: VisualLanguageProps) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -101,6 +111,48 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
       <SwissMotion {...props} />
     </AbsoluteFill>
       </div>
+  );
+}
+
+/** The composition's own canvas. Every language lays out against this frame. */
+const FRAME = { width: 1080, height: 1920 } as const;
+
+export function VisualLanguage(props: VisualLanguageProps) {
+  const content = <VisualLanguageFrame {...props} />;
+  const box = props.box;
+  if (!box) return content;
+  // Uniform fit, never a crop and never a reflow: the smaller of the two ratios is the scale, and
+  // what does not fill the box is centred in it. A box narrower than the frame shrinks the type by
+  // the same factor, which is a readability question the caller has to answer with a box size - the
+  // scale is published here so that question can be asked with a number attached.
+  const scale = Math.min(box.width / FRAME.width, box.height / FRAME.height);
+  return (
+    <div
+      data-language-box=""
+      data-language-scale={scale.toFixed(4)}
+      style={{
+        position: "absolute",
+        left: box.x,
+        top: box.y,
+        width: box.width,
+        height: box.height,
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          left: (box.width - FRAME.width * scale) / 2,
+          top: (box.height - FRAME.height * scale) / 2,
+          width: FRAME.width,
+          height: FRAME.height,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        {content}
+      </div>
+    </div>
   );
 }
 
