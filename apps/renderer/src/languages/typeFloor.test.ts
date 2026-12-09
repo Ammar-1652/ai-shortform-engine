@@ -36,3 +36,10 @@ describe("the legibility floor is applied to the type size, and its exemptions a
     expect(readableSize("body", 44, "statement-0 line 2")).toBe(44);
   });
 });
+
+describe("numeric runs, queued with the label fix and not left to section 13", () => {
+  // The isometric frame renders "وتنزل إلى 5-" at the end of one line and "10% لسنة." at the start of
+  // the next, so a range reads as a five and then a separate ten. A numeric range and a number with its
+  // unit must not break. This is text handling, not a language rule, so it lands with the label fix.
+  it.todo("keeps a numeric range and a number with its unit on one line");
+});
