@@ -217,6 +217,43 @@ def main() -> int:
                      "quiet_frame_solo_ink": solo_ink, "quiet_frame_lower_rows_ink": lower_rows, "holds": holds})
     record("quiet_holds_its_beat", all(item["holds"] for item in held), held)
 
+    # 6. the drawing survives the size it is watched at. A frame that only works at 1080 is not
+    # finished: at 390 px wide the first version of B1 was two small boxes and a thread that vanished.
+    phone_scale = 390 / 1080
+    phone_rows = []
+    for beat in beats:
+        if beat["frame_mode"] != "graphic":
+            continue
+        mid = (beat["start_frame"] + beat["end_frame_exclusive"]) // 2
+        full = frame_at(film, mid, work / f"phone-{beat['beat_id']}.png")
+        phone = full.resize((390, round(390 * full.size[1] / full.size[0])), Image.LANCZOS)
+        px = phone.load()
+        y0 = int(DRAWING_FIELD[0] * phone_scale)
+        y1 = int(DRAWING_FIELD[1] * phone_scale)
+        x0 = int(MARGIN * phone_scale)
+        x1 = int(PAPER_RIGHT * phone_scale)
+        xs: list[int] = []
+        ys: list[int] = []
+        count = 0
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                r, g, b = px[x, y]
+                if r < 150 and g < 150 and b < 150:
+                    count += 1
+                    xs.append(x)
+                    ys.append(y)
+        width = (max(xs) - min(xs)) if xs else 0
+        height = (max(ys) - min(ys)) if ys else 0
+        paper_scaled = (PAPER_RIGHT - MARGIN) * phone_scale
+        field_scaled = (DRAWING_FIELD[1] - DRAWING_FIELD[0]) * phone_scale
+        ok = count >= 800 and width >= 0.6 * paper_scaled and height >= 0.25 * field_scaled
+        phone_rows.append({"beat": beat["beat_id"], "frame": mid, "ink_at_390": count,
+                           "bbox_w": width, "bbox_h": height,
+                           "paper_w_at_390": round(paper_scaled), "field_h_at_390": round(field_scaled),
+                           "ok": ok})
+        phone.save(work / f"phone-{beat['beat_id']}-390.png")
+    record("drawing_survives_phone_scale", bool(phone_rows) and all(row["ok"] for row in phone_rows), phone_rows)
+
     print(json.dumps(report, indent=2, ensure_ascii=False))
     Path(work / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     if failures:

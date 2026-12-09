@@ -18,18 +18,30 @@ export type FixtureGraphicProps = {
   anchorFrame: number | null;
 };
 
+// The drawing is the beat's whole content, so it takes the field rather than floating inside it: the
+// regions span the paper's width and most of the field's height. At 390 px wide, which is the size a
+// phone shows, the earlier 300x310 pair read as two small empty boxes in a white page.
 const FIELD_TOP = 894;
 const FIELD_HEIGHT = 882;
-const REGION_W = 300;
-const REGION_H = 310;
-const RIGHT_REGION_X = 960 - REGION_W;
-const LEFT_REGION_X = 120;
-// Slightly above the field's geometric centre: the title ends high on the paper and a drawing
-// centred geometrically leaves a void under it.
-const CENTRE_Y = FIELD_TOP + FIELD_HEIGHT / 2 - 85;
+const PAPER_LEFT = 72;
+const PAPER_RIGHT = 1008;
+// Inset from the paper's own edge: an outline that coincides with it reads as a table border rather
+// than as a drawn region, and the drawing still spans most of the width.
+const INSET = 24;
+const REGION_W = 342;
+const REGION_H = 420;
+const RIGHT_REGION_X = PAPER_RIGHT - INSET - REGION_W;
+const LEFT_REGION_X = PAPER_LEFT + INSET;
+// A little above the field's geometric centre: the title ends high on the paper and a drawing centred
+// geometrically leaves a void under it.
+const CENTRE_Y = FIELD_TOP + FIELD_HEIGHT / 2 - 40;
 const REGION_TOP = CENTRE_Y - REGION_H / 2;
-const TOKEN = 20;
-const TOKEN_GAP = 7;
+const TOKEN = 30;
+const TOKEN_GAP = 10;
+// No drawn stroke in a graphic element below 3 px at 1080: at 390 that is 1 px, and 1 px is not a line.
+// The path is the beat, so it gets more than the minimum, and it is solid: a hairline dot at 1080 became
+// a broken grey thread at phone size.
+const STROKE = 4;
 
 export function FixtureGraphic({ kind, startFrame, endFrame, anchorFrame }: FixtureGraphicProps) {
   const frame = useCurrentFrame();
@@ -63,7 +75,7 @@ export function FixtureGraphic({ kind, startFrame, endFrame, anchorFrame }: Fixt
             top: REGION_TOP,
             width: REGION_W,
             height: REGION_H,
-            border: `3px solid ${t.ink}`,
+            border: `${STROKE}px solid ${t.ink}`,
             boxSizing: "border-box",
           }}
         />
@@ -75,11 +87,10 @@ export function FixtureGraphic({ kind, startFrame, endFrame, anchorFrame }: Fixt
         style={{
           position: "absolute",
           left: LEFT_REGION_X + REGION_W,
-          top: CENTRE_Y - 1,
+          top: CENTRE_Y - STROKE / 2,
           width: RIGHT_REGION_X - (LEFT_REGION_X + REGION_W),
-          height: 0,
-          borderTop: `3px dashed ${t.ink}`,
-          opacity: 0.55,
+          height: STROKE,
+          backgroundColor: t.ink,
         }}
       />
       {grid.map(([column, row]) => (
