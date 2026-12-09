@@ -181,3 +181,23 @@ What the check does confirm is the duplicate already parked for the owner: row 1
 "839 قياسا في 317 تجربة" with the Cepeda 2006 citation, because `statements[0]` contains that clause and
 `statements[1]` is a second sentence built around it. That is a content-set defect visible in the delivered
 output, not a rendering one.
+
+## After delivery: why the heatpump set is still unpaired
+
+Asked to extend the package to eighteen by writing directions for the heatpump content, I did not write
+them, because the twelve directions in this package turned out not to be directions in the sense that
+would make six more meaningful. All twelve are one fixture re-saved under a new `direction_id`: the same
+three options, the same selected option, placeholder beat text (`point0 point1 point2 point3 point4`), a
+`visual_language` graphic that differs only in the language string, and an 8-second interval on films
+that run 17.8 to 32.6 seconds. The production route reads only the direction's id, canonical digest and
+source hash, never its content. A receipt therefore proves which direction document was in hand, not
+that the film follows it. Writing six more of the same for heatpump would satisfy the mechanism and say
+nothing about the third content set, which is the one thing extending to eighteen is supposed to
+demonstrate.
+
+A direction grounded in what the heatpump content actually says cannot be written from what exists on
+this box: saving one requires a promoted Advanced Hero plan with an alignment, and the only promoted
+plan here is the GPS source. That is the Hero route, which returns `model_missing`. The six heatpump
+films stay unpaired and unrendered, and the defect is recorded in
+`docs/operations/visual-language-gate-audit.md` ("A direction that binds identity, not intent") with
+what would fix it.

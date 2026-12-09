@@ -670,3 +670,38 @@ identical content and the same `scene_sha256` (`d3d0a9826b...`, scene `visual-la
 One is a copy that nothing distinguishes. The package passes `demo-gps-scene.generated.json` and the
 manifest names it. The duplicate is recorded to be collapsed, not collapsed now: deleting a file in
 the middle of a package is how a manifest stops matching.
+
+## A direction that binds identity, not intent
+
+Found while writing the heatpump directions. The twelve direction documents in the delivered package
+are one fixture re-saved with a new `direction_id`. Compared across all twelve
+(`/tmp/film-run2-<set>-<language>/direction.json`): same three options `option-a/b/c`, same
+`selected_option_id` `option-b`, every beat's `display_text` a placeholder (`point0 point1 point2
+point3 point4`), one `visual_language` motion graphic whose parameters are byte-identical between
+languages except the `visual_language` string, and an interval of `output_end_us = 8000000` (8 s) in
+all twelve although the films run 17.8 s (534 frames) to 32.6 s (979 frames) at 30 fps. GPS and
+spacing directions for the same language differ only in `direction_id` and `provenance`.
+
+The production path never reads any of that. `scripts/production_render_visual_language.py` loads the
+direction, takes `direction_id`, `canonical_digest(direction)` and `source_sha256` (:63, :97-:105), and
+`visual_language_production.py` checks the direction only for identity (:173, :196). Nothing reads
+`motion_graphics`, `beats`, `evidence` or `interval`.
+
+So a receipt proves which direction document was in hand and that it did not change; it does not prove
+the film follows that direction, because the direction states nothing to follow. The pairing is real
+and hash-bound; the intent it binds is empty. This is the same class as the 182-vs-569 defect: an
+authorization that describes nothing, passing a check that is not the check anyone believes it is.
+
+Consequence for the heatpump set: six more directions written the same way would be the same fixture
+with new ids. That satisfies the mechanism and proves nothing about the third content set, so the six
+heatpump films stay unpaired and unrendered. A direction actually grounded in what the heatpump
+content says cannot be written from what exists here: `save_direction_brief` validates a brief against
+the promoted candidate's alignment words, time map and visual scenes
+(`src/clipforge/hero/direction_service.py:282-345`), and the only promoted Advanced Hero plan on this
+box is the GPS one (`/tmp/cf-ar/stack/.../plans/2dc59662-...`, source-1). A heatpump direction needs a
+heatpump source promoted and planned first, which is the Hero route that returns `model_missing`.
+
+What would fix it, for the next tranche: a direction whose beats and evidence are the content set's own
+sentences, and a production check that refuses a direction whose graphic interval does not cover the
+film it authorizes. Both are code, not judgement, and both are checkable the same way the rejection
+test is.
