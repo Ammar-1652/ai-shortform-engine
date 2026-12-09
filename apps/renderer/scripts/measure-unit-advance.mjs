@@ -39,12 +39,48 @@ const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
 const browserExecutable = "/opt/google/chrome/google-chrome";
 const browser = await openBrowser("chrome", { browserExecutable });
 
+// Every string valueLineHeight can ask for: the numbers as the film draws them (with their bidi
+// isolates), the units in both languages of the sheet, the sides, and the sides' words. A table built
+// only from the settled frame missed "\u206636.7\u2069" on the swiss-motion film, and the hard error
+// caught it on the first render.
+const sceneStrings = new Set();
+for (const scene of scenes) {
+  const json = JSON.parse(readFileSync(path.resolve(here, `../src/languages/${scene}-scene.generated.json`), "utf8"));
+  for (const node of json.scene.nodes ?? []) {
+    const quantity = node.quantity;
+    if (!quantity) continue;
+    for (const key of ["unit", "unit_ar"]) if (quantity[key]) sceneStrings.add(quantity[key]);
+    const rows = quantity.rows ?? [];
+    for (const row of rows) {
+      if (row.side) { sceneStrings.add(row.side); row.side.split(/\s+/).filter(Boolean).forEach((word) => sceneStrings.add(word)); }
+    }
+  }
+}
 const triples = [];
+const table = {};
 for (const language of languages) {
   for (const scene of scenes) {
     const inputProps = JSON.parse(readFileSync(`/tmp/probe/t18-${language}-${scene}.json`, "utf8"));
     const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
     const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
+    // The numbers are harvested from the frames themselves, once per beat: they are the strings the
+    // film draws, including the ones that only appear mid-film, and the table is meant to cover every
+    // string the renderer can ask about rather than the ones that happen to be on the last frame.
+    const numberTexts = new Set();
+    const noteTexts = new Set();
+    for (let frame = 0; frame < composition.durationInFrames; frame += 19) {
+      await page.seek(frame);
+      const found = await page.evaluate(() => {
+        const numbers = [...document.querySelectorAll("[data-obstacle^='value-number']")].map((el) => el.textContent).filter(Boolean);
+        const notes = [...document.querySelectorAll("[data-obstacle^='value-unit'],[data-obstacle^='value-side']")].map((el) => el.textContent).filter(Boolean);
+        return { numbers, notes };
+      });
+      found.numbers.forEach((text) => numberTexts.add(text));
+      found.notes.forEach((text) => {
+        noteTexts.add(text);
+        text.split(/\s+/).filter(Boolean).forEach((word) => noteTexts.add(word));
+      });
+    }
     let rows = [];
     let frameAt = null;
     for (let frame = composition.durationInFrames - 1; frame >= 0 && !rows.length; frame -= 7) {
@@ -55,21 +91,90 @@ for (const language of languages) {
         document.querySelectorAll("[data-value-line]").forEach((line) => {
           const unit = line.querySelector("[data-obstacle^='value-unit']");
           const number = line.querySelector("[data-obstacle^='value-number']");
+          const side = line.querySelector("[data-obstacle^='value-side']");
           if (!unit || !number) return;
           const cs = getComputedStyle(unit);
           const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.08;
+          const box = (el) => {
+            if (!el) return null;
+            const style = getComputedStyle(el);
+            const lh = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.08;
+            const rect = el.getBoundingClientRect();
+            // The advance is the text's own laid-out width, which is what the wrap is decided on; a
+            // wrapped element's rect is the column, not the string.
+            // The natural advance is the width the string takes on one line, which is what the wrap is
+            // decided on: a wrapped element's own rect is the column it was given, not the string. It
+            // is read by cloning the app's element and unsetting only its wrapping, so the face,
+            // weight and direction are the drawn ones.
+            const natural = (text) => {
+              const probe = el.cloneNode(true);
+              probe.textContent = text;
+              probe.style.position = "absolute";
+              probe.style.left = "-9999px";
+              probe.style.top = "0";
+              probe.style.whiteSpace = "nowrap";
+              el.parentElement.appendChild(probe);
+              const w = probe.getBoundingClientRect().width;
+              probe.remove();
+              return Math.round(w * 100) / 100;
+            };
+            const words = (el.textContent || "").split(/\s+/).filter(Boolean);
+            return { text: el.textContent, size: Math.round(parseFloat(style.fontSize) * 100) / 100, advance: natural(el.textContent || ""), width: Math.round(rect.width * 100) / 100, lines: Math.round(rect.height / lh), words, wordAdvances: words.map((word) => natural(word)) };
+          };
+          const sideBox = box(side);
+          const unitBox = box(unit);
+          const numberBox = box(number);
           out.push({
             metric: line.getAttribute("data-value-line"),
             unit: unit.textContent,
-            unitSize: Math.round(parseFloat(cs.fontSize) * 100) / 100,
-            drawnAdvance: Math.round(unit.getBoundingClientRect().width * 100) / 100,
-            unitLines: Math.round(unit.getBoundingClientRect().height / lineHeight),
+            unitSize: unitBox.size,
+            drawnAdvance: unitBox.advance,
+            unitLines: unitBox.lines,
             rowWidth: Math.round(line.getBoundingClientRect().width * 100) / 100,
-            numberWidth: Math.round(number.getBoundingClientRect().width * 100) / 100,
+            numberWidth: numberBox.advance,
+            numberText: numberBox.text,
+            side: sideBox ? sideBox.text : null,
+            sideSize: sideBox ? sideBox.size : null,
+            sideAdvance: sideBox ? sideBox.advance : null,
+            sideLines: sideBox ? sideBox.lines : null,
+            sideWords: sideBox ? sideBox.words : null,
+            sideWordAdvances: sideBox ? sideBox.wordAdvances : null,
           });
         });
         return out;
       });
+    }
+    // Measure every string the model can ask for, on this language's own elements.
+    const extra = await page.evaluate((strings) => {
+      const numberEl = document.querySelector("[data-obstacle^='value-number']");
+      const unitEl = document.querySelector("[data-obstacle^='value-unit']");
+      if (!numberEl || !unitEl) return null;
+      const measureWith = (source, text) => {
+        const probe = source.cloneNode(true);
+        probe.textContent = text;
+        probe.style.position = "absolute";
+        probe.style.left = "-9999px";
+        probe.style.top = "0";
+        probe.style.whiteSpace = "nowrap";
+        source.parentElement.appendChild(probe);
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return Math.round(width * 100) / 100;
+      };
+      const out = {};
+      for (const text of strings.words) out[text] = measureWith(unitEl, text);
+      for (const text of strings.notes) out[text] = measureWith(unitEl, text);
+      // Numbers are drawn at the body size, so they are measured on a number element, with the text
+      // exactly as the film draws it.
+      for (const text of strings.numbers) out[text] = measureWith(numberEl, text);
+      return out;
+    }, { words: [...sceneStrings], notes: [...noteTexts], numbers: [...numberTexts] });
+    if (extra) {
+      for (const [text, width] of Object.entries(extra)) {
+        if (typeof width !== "number" || !Number.isFinite(width)) continue;
+        table[language] ??= { size: 0, widths: {} };
+        table[language].widths[text] ??= width;
+      }
     }
     for (const row of rows) {
       row.frame = frameAt;
@@ -80,14 +185,20 @@ for (const language of languages) {
 }
 await browser.close({ silent: true });
 
-const table = {};
 for (const row of triples) {
   table[row.language] ??= { size: row.unitSize, widths: {} };
-  const seen = table[row.language].widths[row.unit];
-  if (seen !== undefined && Math.abs(seen - row.drawnAdvance) > 0.01) {
-    throw new Error(`the same unit draws ${seen} px and ${row.drawnAdvance} px in ${row.language}: ${JSON.stringify(row.unit)}`);
-  }
-  table[row.language].widths[row.unit] = row.drawnAdvance;
+  const add = (text, width) => {
+    if (!text || typeof width !== "number" || !Number.isFinite(width)) return;
+    const seen = table[row.language].widths[text];
+    if (seen !== undefined && Math.abs(seen - width) > 0.01) {
+      throw new Error(`the same string draws ${seen} px and ${width} px in ${row.language}: ${JSON.stringify(text)}`);
+    }
+    table[row.language].widths[text] = width;
+  };
+  add(row.unit, row.drawnAdvance);
+  add(row.numberText, row.numberWidth);
+  add(row.side, row.sideAdvance);
+  (row.sideWords ?? []).forEach((word, index) => add(word, (row.sideWordAdvances ?? [])[index]));
 }
 const lines = [
   "/** Each unit string's drawn advance width, in px, on the face the film draws it with.",
