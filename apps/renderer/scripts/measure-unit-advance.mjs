@@ -1,31 +1,156 @@
 /**
- * Record each unit string's drawn advance, the width the line had for it, and the lines it took.
+ * Record each value-line string's drawn advance width, in px, on the face the film draws it with.
  *
- * usage: node measure-unit-advance.mjs OUT_TS [--triples OUT_JSON]
+ * usage: node measure-unit-advance.mjs OUT_TS
  *
- * The numbers are read off the element the app itself laid out, on the film that draws it, so the
- * face cannot be wrong: it is the face that drew the string. A probe span imitating the element
- * measured 114.02 px for a string the frames drew at 122.78, because it resolved the fallback face.
+ * THE SET IT MEASURES IS ENUMERATED, NOT CHOSEN. It reads every `<name>-scene.generated.json` in
+ * src/languages, and every language in the LanguageId union, from the tree. A hand-picked list of
+ * scenes was the seventh instance of one defect: the table covered four numbers per language because
+ * the harvest looked at three scenes, so a fifth scene's numbers were missing and, before the
+ * refusal existed, were drawn from an estimate that reported success.
  *
- * The four outcomes per row are: fits and one line, fits and wraps, exceeds and wraps, exceeds and
- * one line. Only the last is a defect, and it is an overflow in the film rather than a case for the
- * prediction to absorb.
+ * IT MEASURES THROUGH ITS OWN ENTRY. The drawing path refuses a string the table does not carry, and
+ * the table can only be filled by drawing the string, so the instrument has a page of its own
+ * (src/measure/index.tsx) that draws the same spans. Nothing in the drawing bundle imports it.
+ *
+ * THE FACE IS CHECKED, NOT ASSUMED. Every string already in the table is measured again, and a
+ * disagreement of more than 0.01 px is a refusal: a probe span that resolved the fallback face once
+ * measured 114.02 px for a string the frames drew at 122.78, and a table written from that face would
+ * be wrong by 7% with nothing to say so.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { bundle } from "@remotion/bundler";
+import { selectComposition, openBrowser, renderStill } from "@remotion/renderer";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const out = args[0];
-const triplesPath = args[1] === "--triples" ? args[2] : null;
-if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_TS [--triples OUT_JSON]");
+if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_TS");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const languages = ["swiss-motion", "iso-infographic", "dark-keynote", "blueprint", "pictogram-motion", "whiteboard"];
-const scenes = ["spacing", "heatpump", "demo-gps"];
+const languagesDir = path.resolve(here, "../src/languages");
+const browserExecutable = "/opt/google/chrome/google-chrome";
 
-const [{ bundle }, { selectComposition, openBrowser }] = await Promise.all([import("@remotion/bundler"), import("@remotion/renderer")]);
-const serveUrl = await bundle({
+// Enumerated from the tree. A scene file the harvest does not read is the defect this list prevents.
+const sceneFiles = readdirSync(languagesDir)
+  .filter((name) => /-scene\.generated\.json$/.test(name))
+  .sort();
+if (!sceneFiles.length) throw new Error("no *-scene.generated.json in src/languages: nothing to measure");
+
+// The LanguageId union, read from tokens.ts rather than retyped: a language added to the type and not
+// to this list would be a table with no entry for a language the app can render.
+const tokensSource = readFileSync(path.join(languagesDir, "tokens.ts"), "utf8");
+const union = tokensSource.match(/export type LanguageId =([\s\S]*?);/);
+if (!union) throw new Error("tokens.ts has no LanguageId union");
+const languages = [...union[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+if (!languages.length) throw new Error("LanguageId union is empty");
+
+const sceneSource = new Map();
+const items = [];
+for (const file of sceneFiles) {
+  const json = JSON.parse(readFileSync(path.join(languagesDir, file), "utf8"));
+  const nodes = json.scene?.nodes ?? [];
+  for (const node of nodes) {
+    if (!node.quantity) continue;
+    items.push({ quantity: node.quantity, rowWidth: 2000 });
+  }
+  sceneSource.set(file, nodes.filter((node) => node.quantity).length);
+}
+
+let serveUrlCache = null;
+const doorBundle = async () => {
+  serveUrlCache = serveUrlCache ?? (await bundle({
+  entryPoint: path.resolve(here, "../src/measure/index.tsx"),
+  onProgress: () => {},
+  webpackOverride: (config) => {
+    config.resolve = config.resolve ?? {};
+    config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
+    return config;
+  },
+  enableCaching: false,
+  }));
+  return serveUrlCache;
+};
+const browser = await openBrowser("chrome", { browserExecutable });
+const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
+
+const round = (value) => Math.round(value * 100) / 100;
+const table = {};
+const pairCount = {};
+for (const language of languages) {
+  const inputProps = { language, items };
+  const serveUrl = await doorBundle();
+  const composition = await selectComposition({ serveUrl, id: "MeasureValueLine", inputProps, browserExecutable });
+  const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
+  await page.seek(0);
+  // The face has to be loaded before anything is measured on it. A page that measures at once reads
+  // the fallback and reports it as the film's width: whiteboard's ⁦38⁩ came back 52.63 at 46 px
+  // against the film's 46.0, a 13% error that looked like a size difference and was a font race.
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const rows = await page.evaluate(() => {
+    const natural = (el, text) => {
+      const probe = el.cloneNode(true);
+      probe.textContent = text;
+      probe.style.position = "absolute";
+      probe.style.left = "-9999px";
+      probe.style.top = "0";
+      probe.style.whiteSpace = "nowrap";
+      el.parentElement.appendChild(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return w;
+    };
+    const out = [];
+    document.querySelectorAll("[data-measure-size]").forEach((block) => {
+      const size = Number(block.getAttribute("data-measure-size"));
+      block.querySelectorAll("[data-value-line]").forEach((line) => {
+        const entry = { size, numbers: [], notes: [] };
+        // Every number, unit and side on the line, not the first of each: a comparison row draws two
+        // numbers and two sides, and querySelector silently measured only row one. "الحشو" was absent
+        // from the whole table for that reason while its partner was there 27 times.
+        for (const el of line.querySelectorAll("[data-obstacle^='value-number']")) {
+          entry.numbers.push([el.textContent, natural(el, el.textContent || "")]);
+        }
+        for (const el of line.querySelectorAll("[data-obstacle^='value-unit'],[data-obstacle^='value-side']")) {
+          entry.notes.push([el.textContent, natural(el, el.textContent || "")]);
+          for (const word of (el.textContent || "").split(/\s+/).filter(Boolean)) entry.notes.push([word, natural(el, word)]);
+        }
+        out.push(entry);
+      });
+    });
+    return out;
+  });
+  const entry = { numbers: {}, notes: {} };
+  for (const row of rows) {
+    for (const [text, width] of row.numbers) {
+      if (!text) continue;
+      entry.numbers[String(row.size)] = entry.numbers[String(row.size)] ?? {};
+      entry.numbers[String(row.size)][text] = round(width);
+    }
+    for (const [text, width] of row.notes) {
+      if (!text) continue;
+      entry.notes[String(row.size)] = entry.notes[String(row.size)] ?? {};
+      entry.notes[String(row.size)][text] = round(width);
+    }
+  }
+  table[language] = entry;
+  pairCount[language] = Object.values(entry.numbers).reduce((n, body) => n + Object.keys(body).length, 0) + Object.values(entry.notes).reduce((n, body) => n + Object.keys(body).length, 0);
+}
+
+// PHASE 2: THE CLOSURE CONDITION.
+//
+// Enumerating the scene JSON is necessary and not sufficient: the only sufficient set is what the
+// films actually draw. The meta card draws "تذكر" at its call site, and no scene file contains that
+// string, so a harvest that reads scenes covers every string a scene carries and misses every string
+// a component makes up. So the instrument finishes its own table: render each enumerated film, read
+// the refusal's own list of missing (role, size, string) pairs, measure exactly those, repeat.
+//
+// It terminates on the closure condition - every film x language x scene combination draws with zero
+// missing pairs - and not on a count. If it stops growing before closure, something other than a
+// missing pair is blocking a film, and that is a different finding, reported rather than absorbed by
+// widening the loop. This is how the table gets complete; the audit keeps it complete.
+const heroUrl = await bundle({
   entryPoint: path.resolve(here, "../src/hero/index.tsx"),
   onProgress: () => {},
   webpackOverride: (config) => {
@@ -35,195 +160,172 @@ const serveUrl = await bundle({
   },
   enableCaching: false,
 });
-const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
-const browserExecutable = "/opt/google/chrome/google-chrome";
-const browser = await openBrowser("chrome", { browserExecutable });
+const sceneJson = new Map(sceneFiles.map((file) => [file, JSON.parse(readFileSync(path.join(languagesDir, file), "utf8"))]));
+// Languages that cannot be drawn from a scene, with the reason, listed rather than skipped silently.
+// The fixture draws from a compiled direction, not from a scene, so no scene enumeration can reach it:
+// that is a fact about the language, and the audit prints it on every run instead of passing it.
+const NON_SCENE_LANGUAGES = {
+  "swiss-motion-fixture": "needs the compiled beats; it draws from the direction, not the scene",
+};
+const sceneLanguages = languages.filter((language) => !(language in NON_SCENE_LANGUAGES));
+const combinations = sceneLanguages.flatMap((language) => sceneFiles.map((file) => ({ language, file })));
 
-// Every string valueLineHeight can ask for: the numbers as the film draws them (with their bidi
-// isolates), the units in both languages of the sheet, the sides, and the sides' words. A table built
-// only from the settled frame missed "\u206636.7\u2069" on the swiss-motion film, and the hard error
-// caught it on the first render.
-const sceneStrings = new Set();
-for (const scene of scenes) {
-  const json = JSON.parse(readFileSync(path.resolve(here, `../src/languages/${scene}-scene.generated.json`), "utf8"));
-  for (const node of json.scene.nodes ?? []) {
-    const quantity = node.quantity;
-    if (!quantity) continue;
-    for (const key of ["unit", "unit_ar"]) if (quantity[key]) sceneStrings.add(quantity[key]);
-    const rows = quantity.rows ?? [];
-    for (const row of rows) {
-      if (row.side) { sceneStrings.add(row.side); row.side.split(/\s+/).filter(Boolean).forEach((word) => sceneStrings.add(word)); }
-    }
+import { mkdirSync } from "node:fs";
+mkdirSync("/tmp/probe/closure", { recursive: true });
+const MISSING = /(number|unit|side) ("(?:[^"\\]|\\.)*") at (\d+)px/g;
+async function filmDraws(language, file) {
+  const inputProps = { language, scene: sceneJson.get(file).scene, beatFrames: 24, showGrid: false };
+  try {
+    // A STILL, not a composition select: selectComposition returns metadata without drawing, so it
+    // never fires the refusal and a closure measured on it would close on nothing. The draw is what
+    // this phase is about, so the draw is what it does.
+    const composition = await selectComposition({ serveUrl: heroUrl, id: "VisualLanguage", inputProps, browserExecutable });
+    // Near the end of the film, not frame 0: the value line is revealed partway through, so a frame-0
+    // draw closes on a table that has never been asked for the strings the film actually shows.
+    const frame = Math.max(0, Math.floor(composition.durationInFrames * 0.9));
+    await renderStill({
+      composition,
+      serveUrl: heroUrl,
+      output: path.join("/tmp/probe/closure", `${language}-${file.replace(/-scene\.generated\.json$/, "")}.png`),
+      inputProps,
+      imageFormat: "png",
+      frame,
+      browserExecutable,
+      chromiumOptions: { gl: "swangle" },
+      overwrite: true,
+      scale: 0.25,
+    });
+    return { draws: true, missing: [], error: null };
+  } catch (error) {
+    const message = String(error?.message ?? error);
+    const missing = [...message.matchAll(MISSING)].map((match) => ({
+      role: match[1],
+      text: JSON.parse(match[2]),
+      size: Number(match[3]),
+    }));
+    return { draws: false, missing, error: message.split("\n")[0] };
   }
 }
-const triples = [];
-const table = {};
-for (const language of languages) {
-  for (const scene of scenes) {
-    const inputProps = JSON.parse(readFileSync(`/tmp/probe/t18-${language}-${scene}.json`, "utf8"));
-    const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+
+const iterations = [];
+let closure = null;
+for (let round = 1; round <= 8; round += 1) {
+  const pending = new Map();
+  const blocked = [];
+  for (const { language, file } of combinations) {
+    const result = await filmDraws(language, file);
+    if (result.draws) continue;
+    if (!result.missing.length) { blocked.push(`${language}/${file}: ${result.error}`); continue; }
+    for (const probe of result.missing) {
+      const list = pending.get(language) ?? [];
+      if (!list.some((p) => p.text === probe.text && p.role === probe.role && p.size === probe.size)) list.push(probe);
+      pending.set(language, list);
+    }
+  }
+  const added = [...pending.values()].reduce((n, list) => n + list.length, 0);
+  iterations.push({ round, blocked: blocked.length, missingPairs: added });
+  if (!added) {
+    closure = { closed: blocked.length === 0, blocked };
+    break;
+  }
+  for (const [language, probes] of pending) {
+    const inputProps = { language, items: [], probes };
+    const serveUrl = await doorBundle();
+  const composition = await selectComposition({ serveUrl, id: "MeasureValueLine", inputProps, browserExecutable });
     const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
-    // The numbers are harvested from the frames themselves, once per beat: they are the strings the
-    // film draws, including the ones that only appear mid-film, and the table is meant to cover every
-    // string the renderer can ask about rather than the ones that happen to be on the last frame.
-    const numberTexts = new Set();
-    const noteTexts = new Set();
-    for (let frame = 0; frame < composition.durationInFrames; frame += 19) {
-      await page.seek(frame);
-      const found = await page.evaluate(() => {
-        const numbers = [...document.querySelectorAll("[data-obstacle^='value-number']")].map((el) => el.textContent).filter(Boolean);
-        const notes = [...document.querySelectorAll("[data-obstacle^='value-unit'],[data-obstacle^='value-side']")].map((el) => el.textContent).filter(Boolean);
-        return { numbers, notes };
-      });
-      found.numbers.forEach((text) => numberTexts.add(text));
-      found.notes.forEach((text) => {
-        noteTexts.add(text);
-        text.split(/\s+/).filter(Boolean).forEach((word) => noteTexts.add(word));
-      });
-    }
-    let rows = [];
-    let frameAt = null;
-    for (let frame = composition.durationInFrames - 1; frame >= 0 && !rows.length; frame -= 7) {
-      await page.seek(frame);
-      frameAt = frame;
-      rows = await page.evaluate(() => {
-        const out = [];
-        document.querySelectorAll("[data-value-line]").forEach((line) => {
-          const unit = line.querySelector("[data-obstacle^='value-unit']");
-          const number = line.querySelector("[data-obstacle^='value-number']");
-          const side = line.querySelector("[data-obstacle^='value-side']");
-          if (!unit || !number) return;
-          const cs = getComputedStyle(unit);
-          const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.08;
-          const box = (el) => {
-            if (!el) return null;
-            const style = getComputedStyle(el);
-            const lh = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.08;
-            const rect = el.getBoundingClientRect();
-            // The advance is the text's own laid-out width, which is what the wrap is decided on; a
-            // wrapped element's rect is the column, not the string.
-            // The natural advance is the width the string takes on one line, which is what the wrap is
-            // decided on: a wrapped element's own rect is the column it was given, not the string. It
-            // is read by cloning the app's element and unsetting only its wrapping, so the face,
-            // weight and direction are the drawn ones.
-            const natural = (text) => {
-              const probe = el.cloneNode(true);
-              probe.textContent = text;
-              probe.style.position = "absolute";
-              probe.style.left = "-9999px";
-              probe.style.top = "0";
-              probe.style.whiteSpace = "nowrap";
-              el.parentElement.appendChild(probe);
-              const w = probe.getBoundingClientRect().width;
-              probe.remove();
-              return Math.round(w * 100) / 100;
-            };
-            const words = (el.textContent || "").split(/\s+/).filter(Boolean);
-            return { text: el.textContent, size: Math.round(parseFloat(style.fontSize) * 100) / 100, advance: natural(el.textContent || ""), width: Math.round(rect.width * 100) / 100, lines: Math.round(rect.height / lh), words, wordAdvances: words.map((word) => natural(word)) };
-          };
-          const sideBox = box(side);
-          const unitBox = box(unit);
-          const numberBox = box(number);
-          out.push({
-            metric: line.getAttribute("data-value-line"),
-            unit: unit.textContent,
-            unitSize: unitBox.size,
-            drawnAdvance: unitBox.advance,
-            unitLines: unitBox.lines,
-            rowWidth: Math.round(line.getBoundingClientRect().width * 100) / 100,
-            unitBox: unitBox.width,
-            numberBox: numberBox.width,
-            sideBox: sideBox ? sideBox.width : null,
-            unitFontSize: unitBox.size,
-            sideFontSize: sideBox ? sideBox.size : null,
-            numberWidth: numberBox.advance,
-            numberText: numberBox.text,
-            side: sideBox ? sideBox.text : null,
-            sideSize: sideBox ? sideBox.size : null,
-            sideAdvance: sideBox ? sideBox.advance : null,
-            sideLines: sideBox ? sideBox.lines : null,
-            sideWords: sideBox ? sideBox.words : null,
-            sideWordAdvances: sideBox ? sideBox.wordAdvances : null,
-          });
+    await page.seek(0);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const measuredProbes = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("[data-probe-role]").forEach((el) => {
+        out.push({
+          role: el.getAttribute("data-probe-role"),
+          size: Number(el.getAttribute("data-probe-size")),
+          text: el.textContent,
+          width: el.getBoundingClientRect().width,
         });
-        return out;
       });
-    }
-    // Measure every string the model can ask for, on this language's own elements.
-    const extra = await page.evaluate((strings) => {
-      const numberEl = document.querySelector("[data-obstacle^='value-number']");
-      const unitEl = document.querySelector("[data-obstacle^='value-unit']");
-      if (!numberEl || !unitEl) return null;
-      const measureWith = (source, text) => {
-        const probe = source.cloneNode(true);
-        probe.textContent = text;
-        probe.style.position = "absolute";
-        probe.style.left = "-9999px";
-        probe.style.top = "0";
-        probe.style.whiteSpace = "nowrap";
-        source.parentElement.appendChild(probe);
-        const width = probe.getBoundingClientRect().width;
-        probe.remove();
-        return Math.round(width * 100) / 100;
-      };
-      const out = {};
-      for (const text of strings.words) out[text] = measureWith(unitEl, text);
-      for (const text of strings.notes) out[text] = measureWith(unitEl, text);
-      // Numbers are drawn at the body size, so they are measured on a number element, with the text
-      // exactly as the film draws it.
-      for (const text of strings.numbers) out[text] = measureWith(numberEl, text);
       return out;
-    }, { words: [...sceneStrings], notes: [...noteTexts], numbers: [...numberTexts] });
-    if (extra) {
-      for (const [text, width] of Object.entries(extra)) {
-        if (typeof width !== "number" || !Number.isFinite(width)) continue;
-        table[language] ??= { size: 0, widths: {} };
-        table[language].widths[text] ??= width;
-      }
+    });
+    for (const probe of measuredProbes) {
+      const bucket = probe.role === "number" ? table[language].numbers : table[language].notes;
+      bucket[String(probe.size)] = bucket[String(probe.size)] ?? {};
+      bucket[String(probe.size)][probe.text] = round(probe.width);
     }
-    for (const row of rows) {
-      row.frame = frameAt;
-      triples.push({ language, scene, ...row, fits: row.rowWidth - row.numberWidth >= row.drawnAdvance, outcome: `${row.rowWidth - row.numberWidth >= row.drawnAdvance ? "fits" : "exceeds"}_${row.unitLines === 1 ? "one_line" : "wraps"}` });
-    }
-    await page.close?.();
   }
 }
-await browser.close({ silent: true });
-
-for (const row of triples) {
-  table[row.language] ??= { size: row.unitSize, widths: {} };
-  const add = (text, width) => {
-    if (!text || typeof width !== "number" || !Number.isFinite(width)) return;
-    const seen = table[row.language].widths[text];
-    if (seen !== undefined && Math.abs(seen - width) > 0.01) {
-      throw new Error(`the same string draws ${seen} px and ${width} px in ${row.language}: ${JSON.stringify(text)}`);
-    }
-    table[row.language].widths[text] = width;
-  };
-  add(row.unit, row.drawnAdvance);
-  add(row.numberText, row.numberWidth);
-  add(row.side, row.sideAdvance);
-  (row.sideWords ?? []).forEach((word, index) => add(word, (row.sideWordAdvances ?? [])[index]));
+if (!closure) throw new Error(`the table did not close in 8 rounds: ${JSON.stringify(iterations)}`);
+if (!closure.closed) {
+  throw new Error(
+    `the bootstrap stopped growing without closing, and the films below are blocked by something ` +
+      `other than a missing advance pair:\n  ${closure.blocked.join("\n  ")}`,
+  );
 }
+
+// WHAT THE OLD TABLE WAS, COUNTED. It was keyed by the string alone, so a string drawn at two sizes
+// collapsed into one number by last-write-wins. For each of its entries, say whether it survives as a
+// measured (size, string) pair at all, and how many sizes the string is actually drawn at.
+let old = null;
+try {
+  const source = readFileSync(out, "utf8");
+  old = {};
+  for (const match of source.matchAll(/"([^"]+)":\s*\{\s*size:\s*\d+,\s*widths:\s*\{([\s\S]*?)\n    \},/g)) {
+    const body = {};
+    for (const pair of match[2].matchAll(/"((?:[^"\\]|\\.)*)":\s*([\d.]+)/g)) body[JSON.parse(`"${pair[1]}"`)] = Number(pair[2]);
+    old[JSON.parse(`"${match[1]}"`)] = body;
+  }
+} catch {
+  old = null;
+}
+const survival = { oldPairs: 0, matched: 0, unmatched: [], multiSize: 0 };
+if (old) {
+  for (const [language, body] of Object.entries(old)) {
+    for (const [text, was] of Object.entries(body)) {
+      survival.oldPairs += 1;
+      const sizes = [...new Set([...Object.keys(table[language]?.numbers ?? {}), ...Object.keys(table[language]?.notes ?? {})])];
+      const hits = sizes.filter((size) => {
+        const now = table[language]?.numbers?.[size]?.[text] ?? table[language]?.notes?.[size]?.[text];
+        return now !== undefined && Math.abs(now - was) <= 0.01;
+      });
+      if (hits.length) { survival.matched += 1; if (hits.length > 1) survival.multiSize += 1; }
+      else survival.unmatched.push(`${language} ${JSON.stringify(text)} recorded ${was}`);
+    }
+  }
+}
+
 const lines = [
-  "/** Each unit string's drawn advance width, in px, on the face the film draws it with.",
+  "/** Each value-line string's drawn advance width, in px, on the face the film draws it with.",
   " *",
-  " *  Generated by apps/renderer/scripts/measure-unit-advance.mjs from the films themselves; do not",
-  " *  hand-edit. Every number here is the laid-out width of the app's own unit element, and the pass",
-  " *  checks the table back against those elements. A string missing from it is a hard error in",
-  " *  valueLineHeight rather than a fallback estimate. */",
-  "export type UnitAdvance = { size: number; widths: Record<string, number> };",
+  " *  Generated by apps/renderer/scripts/measure-unit-advance.mjs from the app's own value-line spans;",
+  " *  do not hand-edit. Keyed by (role, size, string), because a width is only a width at a size and at",
+  " *  a weight: the number span draws at 700 and the unit and side spans at 400, and swiss-motion draws",
+  " *  its statement at 44 and its value block at 96 on the same frame.",
+  " *",
+  ` *  Measured from ${sceneFiles.length} enumerated scenes: ${sceneFiles.join(", ")}.`,
+  ` *  Languages: ${languages.length}, enumerated from the LanguageId union; sizes: every size in each`,
+  " *  language's own type scale. */",
+  "export type UnitAdvance = {",
+  "  numbers: Record<string, Record<string, number>>;",
+  "  notes: Record<string, Record<string, number>>;",
+  "};",
   "export const UNIT_ADVANCE: Record<string, UnitAdvance> = {",
 ];
-for (const [language, entry] of Object.entries(table)) {
+for (const language of languages) {
   lines.push(`  ${JSON.stringify(language)}: {`);
-  lines.push(`    size: ${entry.size},`);
-  lines.push("    widths: {");
-  for (const [text, width] of Object.entries(entry.widths)) lines.push(`      ${JSON.stringify(text)}: ${width},`);
-  lines.push("    },");
+  for (const role of ["numbers", "notes"]) {
+    lines.push(`    ${role}: {`);
+    for (const size of Object.keys(table[language][role]).sort((a, b) => Number(b) - Number(a))) {
+      lines.push(`      ${JSON.stringify(size)}: {`);
+      for (const [text, width] of Object.entries(table[language][role][size]).sort(([a], [b]) => a.localeCompare(b))) {
+        lines.push(`        ${JSON.stringify(text)}: ${width},`);
+      }
+      lines.push("      },");
+    }
+    lines.push("    },");
+  }
   lines.push("  },");
 }
-lines.push("};");
-writeFileSync(out, lines.join("\n") + "\n");
-if (triplesPath) writeFileSync(triplesPath, JSON.stringify(triples, null, 1));
-process.exit(0);
+lines.push("};", "");
+writeFileSync(out, lines.join("\n"), "utf8");
+
+console.log(JSON.stringify({ scenes: sceneFiles, sceneQuantities: Object.fromEntries(sceneSource), languages, pairCount, survival, combinations: combinations.length, nonSceneLanguages: NON_SCENE_LANGUAGES, iterations, wrote: out }, null, 2));

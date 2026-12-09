@@ -10,6 +10,7 @@
  * language and reads as a stray fragment below the figure rather than as the figure's unit.
  */
 
+import { fontFor } from "./tokens.js";
 import { UNIT_ADVANCE } from "./unit-advance.generated.js";
 import { quantityInk, tokens, type LanguageId } from "./tokens.js";
 import { valueLine, type SceneQuantity, type ValueLine as ValueLineData } from "./scene.js";
@@ -203,27 +204,47 @@ export function advancesNeeded(line: ValueLineData): string[] {
   return needed;
 }
 
-/**
- * Refuse a value line whose strings are not in the advance table, naming them.
+/** A width is only a width at a size, and at a weight.
  *
- * A missing key used to become an estimate here - a height from the measured floor and a width of
- * zero - so a string nobody had measured drew as though it had been, and a number with no width is a
- * number missing from the frame while the frame reports success. The table is regenerated
- * deterministically by measure-unit-advance.mjs, so a missing key means the table is stale, not that
- * the string is unusual: the film refuses and says which key to regenerate.
+ *  The table used to be keyed by the string alone, which made the same number mean one thing at 44
+ *  and another at 96: swiss-motion draws its statement at 44 and its value block at 96 on the same
+ *  frame, so two sizes in one language is the normal case and not an exception to declare. A single
+ *  declared size per language would have broken the value block on the frame that was just approved.
+ *  So the key is (role, size, string). The role is the weight: the number span draws at 700 and the
+ *  unit and side spans at 400, and the two are different widths for the same string at the same size.
  */
-export function assertAdvances(language: LanguageId, line: ValueLineData): void {
-  const widths = UNIT_ADVANCE[language]?.widths;
-  if (!widths) {
+export type AdvanceRole = "numbers" | "notes";
+
+export function advanceOf(language: LanguageId, role: AdvanceRole, size: number, text: string): number | undefined {
+  return UNIT_ADVANCE[language]?.[role]?.[String(size)]?.[text];
+}
+
+/**
+ * Refuse a value line whose (size, string) pairs are not in the advance table, naming them.
+ *
+ * A missing key used to become an estimate - a height from the measured floor and a width of zero -
+ * so a string nobody had measured drew as though it had been, and a number with no width is a number
+ * missing from the frame while the frame reports success. The table is regenerated deterministically
+ * by measure-unit-advance.mjs from the enumerated scenes, so a missing key means the table is stale
+ * or a call site draws at a size the harvest never measured: the film refuses and says which.
+ */
+export function assertAdvances(language: LanguageId, line: ValueLineData, size: number, unitSize: number): void {
+  const table = UNIT_ADVANCE[language];
+  if (!table) {
     throw new Error(
       `no advance table for ${language}: its value line would be drawn from an estimate. ` +
         `Regenerate with apps/renderer/scripts/measure-unit-advance.mjs.`,
     );
   }
-  const missing = advancesNeeded(line).filter((text) => widths[text] === undefined);
+  const missing: string[] = [];
+  for (const row of line.rows) {
+    if (advanceOf(language, "numbers", size, row.number) === undefined) missing.push(`number ${JSON.stringify(row.number)} at ${size}px`);
+    if (line.unit && advanceOf(language, "notes", unitSize, line.unit) === undefined) missing.push(`unit ${JSON.stringify(line.unit)} at ${unitSize}px`);
+    if (row.side && advanceOf(language, "notes", unitSize, row.side) === undefined) missing.push(`side ${JSON.stringify(row.side)} at ${unitSize}px`);
+  }
   if (missing.length) {
     throw new Error(
-      `advance table for ${language} has no entry for ${missing.map((m) => JSON.stringify(m)).join(", ")}: ` +
+      `advance table for ${language} has no entry for ${missing.join(", ")}: ` +
         `the line would be drawn from an estimate rather than a measurement. ` +
         `Regenerate with apps/renderer/scripts/measure-unit-advance.mjs.`,
     );
@@ -231,14 +252,13 @@ export function assertAdvances(language: LanguageId, line: ValueLineData): void 
 }
 
 export function valueLineWidth(language: LanguageId, line: ValueLineData, size: number, unitSize: number): number {
-  assertAdvances(language, line);
-  const advances = UNIT_ADVANCE[language]?.widths ?? {};
+  assertAdvances(language, line, size, unitSize);
   const gap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   return Math.max(
     ...line.rows.map((row) => {
-      const number = advances[row.number] ?? 0;
-      const unit = line.unit ? (advances[line.unit] ?? 0) : 0;
-      const side = row.side ? (advances[row.side] ?? 0) : 0;
+      const number = advanceOf(language, "numbers", size, row.number) ?? 0;
+      const unit = line.unit ? (advanceOf(language, "notes", unitSize, line.unit) ?? 0) : 0;
+      const side = row.side ? (advanceOf(language, "notes", unitSize, row.side) ?? 0) : 0;
       return number + (unit ? gap + unit : 0) + (side ? gap + side : 0);
     }),
     0,
@@ -255,10 +275,9 @@ export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWi
   // a violation, which is where a missing number belongs. Do not restore a throw here for tidiness:
   // a hard error in this function turned a wrong number into a missing film, and four films stopped
   // rendering behind a prediction that was only ever going to be a wrong height.
-  assertAdvances(language, line);
-  // assertAdvances above has already refused a language with no table, so the entry is here.
-  const advances = UNIT_ADVANCE[language]!.widths;
-  const advanceOf = (text: string): number | null => advances[text] ?? null;
+  // No assertion here: the comment above is the contract this function keeps. A missing key falls
+  // back to the measured floor and the drawn component refuses, which is where a film must stop.
+  const widthOf = (role: AdvanceRole, at: number, text: string): number | null => advanceOf(language, role, at, text) ?? null;
   // A comparison row allocates the row between the unit and the side, and what the browser does there
   // is measured rather than derived: on dark-keynote's spacing film a 254 px row gives the unit 59.91
   // and the side 82.95, which is each one's longest word, not a fraction of what is left. So a line
@@ -266,8 +285,8 @@ export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWi
   if (line.rows.some((row) => Boolean(row.side))) return floor;
   const row = line.rows[0];
   if (!row) return floor;
-  const numberAdvance = advanceOf(row.number);
-  const unitAdvance = unit ? advanceOf(unit) : 0;
+  const numberAdvance = widthOf("numbers", size, row.number);
+  const unitAdvance = unit ? widthOf("notes", unitSize, unit) : 0;
   if (numberAdvance === null || unitAdvance === null) return floor;
   const innerGap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   const available = rowWidth - numberAdvance - (unitAdvance ? innerGap : 0);
@@ -356,10 +375,15 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   return violations;
 }
 
-export function ValueLine({ language, quantity, size, unitSize, align = "left", rtl = false }: ValueLineProps) {
-  assertDeclaredSize(language, size, unitSize);
+/** The line's spans, drawn with the app's own styles and no assertion.
+ *
+ *  Exported for one caller: the advance harvest, which has to draw a string before it can measure it
+ *  and therefore cannot pass through the refusal that protects a film. It lives in this file so the
+ *  harvest draws the same spans as the film rather than an imitation of them - a probe span resolved
+ *  the fallback face once and measured 114.02 px for a string the frames drew at 122.78. The film
+ *  path is ValueLine below, which refuses before it gets here. */
+export function ValueLineBody({ language, quantity, size, unitSize, align = "left", rtl = false }: ValueLineProps) {
   const line = valueLine(quantity);
-  assertAdvances(language, line);
   const ink = quantityInk(language);
   const alignItems = crossAxisAlign(align, rtl);
   // The gap between the number, its unit and its label is the separation floor for the smallest of
@@ -395,17 +419,22 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
         >
           <span
             data-obstacle={`value-number-${index}`}
-            style={{ fontSize: size, lineHeight: 1.08, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+            // The face is declared, not inherited. The span used to inherit whatever was above it, and
+            // on every film that was the initial value of the property - Times New Roman, resolved to
+            // Liberation Serif here - so the value block drew in a serif nobody chose while the title
+            // beside it drew in the language's stack. A text element that does not declare its face is
+            // not choosing one, and its advance table can only be measured from the film itself.
+            style={{ fontSize: size, lineHeight: 1.08, fontWeight: 700, fontVariantNumeric: "tabular-nums", fontFamily: fontFor(language, row.number) }}
           >
             {row.number}
           </span>
           {line.unit ? (
-            <span data-obstacle={`value-unit-${index}`} data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08 }}>
+            <span data-obstacle={`value-unit-${index}`} data-value-unit={line.unit} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, line.unit) }}>
               {line.unit}
             </span>
           ) : null}
           {row.side ? (
-            <span data-obstacle={`value-side-${index}`} style={{ fontSize: unitSize, lineHeight: 1.08 }}>
+            <span data-obstacle={`value-side-${index}`} style={{ fontSize: unitSize, lineHeight: 1.08, fontFamily: fontFor(language, row.side) }}>
               {row.side}
             </span>
           ) : null}
@@ -413,4 +442,10 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
       ))}
     </div>
   );
+}
+
+export function ValueLine(props: ValueLineProps) {
+  assertDeclaredSize(props.language, props.size, props.unitSize);
+  assertAdvances(props.language, valueLine(props.quantity), props.size, props.unitSize);
+  return <ValueLineBody {...props} />;
 }

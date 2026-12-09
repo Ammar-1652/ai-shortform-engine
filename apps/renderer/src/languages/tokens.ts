@@ -25,6 +25,14 @@ export type LanguageTokens = {
   /** Type scale in px at 1080x1920 portrait, largest first. */
   type: { display: number; headline: number; body: number; note: number };
   /** Font stacks. Latin first, Arabic fallback resolved by the renderer's staged fonts. */
+  /** The face this language's Latin text is drawn in, named as the box draws it.
+   *
+   *  These stacks used to open with "Archivo", "Inter", "Caveat" and "IBM Plex Mono", none of which
+   *  is installed anywhere in this pipeline: every Latin label on every frame has been drawing in the
+   *  fallback, and the declaration named faces that were never present. Naming the face that actually
+   *  draws changes no pixel and makes the declaration checkable - `scripts/check_font_faces.mjs`
+   *  fails when a declared family is not on the box. A real Archivo or Inter is a download and a
+   *  decision, not a token edit. */
   fontLatin: string;
   fontArabic: string;
   /** Stroke weights in px. */
@@ -76,7 +84,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#E30613",
     quiet: "#9A9893",
     type: { display: 320, headline: 96, body: 44, note: 40 },
-    fontLatin: '"Archivo", "Inter", "Noto Sans", sans-serif',
+    fontLatin: '"Noto Sans", sans-serif',
     fontArabic: '"Noto Sans Arabic", "Noto Kufi Arabic", sans-serif',
     stroke: { hair: 1, rule: 3, heavy: 12 },
     radius: 0,
@@ -89,7 +97,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#E30613",
     quiet: "#9A9893",
     type: { display: 320, headline: 96, body: 44, note: 40 },
-    fontLatin: '"Archivo", "Inter", "Noto Sans", sans-serif',
+    fontLatin: '"Noto Sans", sans-serif',
     fontArabic: '"Noto Sans Arabic", "Noto Kufi Arabic", sans-serif',
     stroke: { hair: 1, rule: 3, heavy: 12 },
     radius: 0,
@@ -101,7 +109,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#2F6FB0",
     quiet: "#8C8A84",
     type: { display: 210, headline: 84, body: 46, note: 40 },
-    fontLatin: '"Caveat", "Archivo", sans-serif',
+    fontLatin: '"Liberation Sans", sans-serif',
     fontArabic: '"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif',
     stroke: { hair: 2, rule: 5, heavy: 14 },
     radius: 6,
@@ -113,7 +121,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#C4661F",
     quiet: "#A79E8E",
     type: { display: 150, headline: 76, body: 42, note: 40 },
-    fontLatin: '"Archivo", "Inter", sans-serif',
+    fontLatin: '"Liberation Sans", sans-serif',
     fontArabic: '"Noto Sans Arabic", sans-serif',
     stroke: { hair: 1, rule: 3, heavy: 8 },
     radius: 4,
@@ -125,7 +133,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#5B8CFF",
     quiet: "#5A6272",
     type: { display: 190, headline: 88, body: 44, note: 40 },
-    fontLatin: '"Inter", "Archivo", sans-serif',
+    fontLatin: '"Liberation Sans", sans-serif',
     fontArabic: '"Noto Sans Arabic", sans-serif',
     stroke: { hair: 1, rule: 2, heavy: 10 },
     radius: 18,
@@ -137,7 +145,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#FFD166",
     quiet: "#8FB0D6",
     type: { display: 150, headline: 78, body: 40, note: 40 },
-    fontLatin: '"IBM Plex Mono", "Archivo", monospace',
+    fontLatin: '"DejaVu Sans Mono", monospace',
     fontArabic: '"Noto Kufi Arabic", sans-serif',
     stroke: { hair: 1, rule: 2, heavy: 6 },
     radius: 0,
@@ -149,7 +157,7 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
     signal: "#F5C518",
     quiet: "#B9B2A4",
     type: { display: 210, headline: 92, body: 44, note: 40 },
-    fontLatin: '"Archivo", "Inter", sans-serif',
+    fontLatin: '"Liberation Sans", sans-serif',
     fontArabic: '"Noto Sans Arabic", sans-serif',
     stroke: { hair: 2, rule: 6, heavy: 18 },
     radius: 0,

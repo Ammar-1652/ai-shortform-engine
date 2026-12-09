@@ -124,12 +124,12 @@ describe("the side a value line hangs from is derived from the alignment it is d
 describe("a string with no measured advance is a refusal, not an estimate", () => {
   it("names the missing key and the table it looked in", () => {
     const line = { rows: [{ number: "⁦99.9⁩", side: "كلمة لم تُقس" }] } as unknown as Parameters<typeof assertAdvances>[1];
-    expect(() => assertAdvances("swiss-motion", line)).toThrow(/no entry for "⁦99.9⁩"/);
-    expect(() => assertAdvances("swiss-motion", line)).toThrow(/measure-unit-advance/);
+    expect(() => assertAdvances("swiss-motion", line, 44, 44)).toThrow(/no entry for number "⁦99.9⁩" at 44px/);
+    expect(() => assertAdvances("swiss-motion", line, 44, 44)).toThrow(/measure-unit-advance/);
   });
 
   it("passes a line whose strings are all measured", () => {
     const line = { rows: [{ number: "⁦47.3%⁩", side: "الحشو" }] } as unknown as Parameters<typeof assertAdvances>[1];
-    expect(() => assertAdvances("swiss-motion", line)).not.toThrow();
+    expect(() => assertAdvances("swiss-motion", line, 44, 44)).not.toThrow();
   });
 });

@@ -8,7 +8,7 @@
  * from the frames it describes, and a string the table is missing is reported against the film that
  * draws it rather than falling quietly back to the floor.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,30 +17,34 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { UNIT_ADVANCE } = await import(path.resolve(here, "../src/languages/unit-advance.generated.ts")).catch(async () => {
   // Node cannot import TypeScript directly; read the module's numbers out of the source instead.
   const source = readFileSync(path.resolve(here, "../src/languages/unit-advance.generated.ts"), "utf8");
+  // Keyed by (role, size, string): a width is only a width at a size and at a weight.
   const table = {};
   let language = null;
+  let role = null;
+  let size = null;
   for (const line of source.split("\n")) {
     const lang = line.match(/^  "([a-z-]+)": \{$/);
-    if (lang) { language = lang[1]; table[language] = { size: 0, widths: {} }; continue; }
-    const entry = line.match(/^      "(.*)": ([\d.]+),$/);
-    if (entry && language) table[language].widths[entry[1].replace(/\\"/g, '"')] = Number(entry[2]);
+    if (lang) { language = lang[1]; table[language] = { numbers: {}, notes: {} }; role = null; size = null; continue; }
+    const roleMatch = line.match(/^    (numbers|notes): \{$/);
+    if (roleMatch && language) { role = roleMatch[1]; size = null; continue; }
+    const sizeMatch = line.match(/^      "(\d+)": \{$/);
+    if (sizeMatch && language && role) { size = sizeMatch[1]; table[language][role][size] = {}; continue; }
+    const entry = line.match(/^        "(.*)": ([\d.]+),$/);
+    if (entry && language && role && size) table[language][role][size][entry[1].replace(/\\"/g, '"')] = Number(entry[2]);
   }
   return { UNIT_ADVANCE: table };
 });
 
 const languages = ["swiss-motion", "iso-infographic", "dark-keynote", "blueprint", "pictogram-motion", "whiteboard"];
-const scenes = ["spacing", "heatpump", "demo-gps"];
-const [{ bundle }, { selectComposition, openBrowser }] = await Promise.all([import("@remotion/bundler"), import("@remotion/renderer")]);
-const serveUrl = await bundle({
-  entryPoint: path.resolve(here, "../src/hero/index.tsx"),
-  onProgress: () => {},
-  webpackOverride: (config) => {
-    config.resolve = config.resolve ?? {};
-    config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
-    return config;
-  },
-  enableCaching: false,
-});
+// Enumerated, not chosen: the hand-picked list of three left demo-scene unread for as long as this
+// check has existed, and a scene this check does not read is a table entry nothing verifies.
+const scenes = readdirSync(path.resolve(here, "../src/languages"))
+  .filter((name) => /-scene\.generated\.json$/.test(name))
+  .map((name) => name.replace(/-scene\.generated\.json$/, ""))
+  .sort();
+const { selectComposition, openBrowser } = await import("@remotion/renderer");
+const { measureBundle } = await import("./measure-bundle.mjs");
+const serveUrl = await measureBundle("src/hero/index.tsx");
 const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
 const browserExecutable = "/opt/google/chrome/google-chrome";
 const browser = await openBrowser("chrome", { browserExecutable });
@@ -49,7 +53,10 @@ const findings = [];
 let checked = 0;
 for (const language of languages) {
   for (const scene of scenes) {
-    const inputProps = JSON.parse(readFileSync(`/tmp/probe/t18-${language}-${scene}.json`, "utf8"));
+    // Props built from the committed scene, not from a file in /tmp: a table generated or verified
+    // from files git does not have cannot be reproduced by the next person.
+    const sceneJson = JSON.parse(readFileSync(path.resolve(here, `../src/languages/${scene}-scene.generated.json`), "utf8"));
+    const inputProps = { language, scene: sceneJson.scene, beatFrames: 24, showGrid: false };
     const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
     const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
     let rows = [];
@@ -58,18 +65,23 @@ for (const language of languages) {
       rows = await page.evaluate(() => {
         const out = [];
         document.querySelectorAll("[data-value-line]").forEach((line) => {
-          for (const [cls, selector] of [["unit", "[data-obstacle^='value-unit']"], ["number", "[data-obstacle^='value-number']"], ["side", "[data-obstacle^='value-side']"]]) {
-            const el = line.querySelector(selector);
-            if (!el) continue;
-            const probe = el.cloneNode(true);
-            probe.textContent = el.textContent;
-            probe.style.position = "absolute";
-            probe.style.left = "-9999px";
-            probe.style.whiteSpace = "nowrap";
-            el.parentElement.appendChild(probe);
-            const width = Math.round(probe.getBoundingClientRect().width * 100) / 100;
-            probe.remove();
-            out.push({ cls, text: el.textContent, drawn: width });
+          // Every span on the line, not the first of each: a comparison row draws two numbers and two
+          // sides, and taking one of each left half the drawn strings unverified.
+          for (const [role, selector] of [
+            ["notes", "[data-obstacle^='value-unit'],[data-obstacle^='value-side']"],
+            ["numbers", "[data-obstacle^='value-number']"],
+          ]) {
+            for (const el of line.querySelectorAll(selector)) {
+              const probe = el.cloneNode(true);
+              probe.textContent = el.textContent;
+              probe.style.position = "absolute";
+              probe.style.left = "-9999px";
+              probe.style.whiteSpace = "nowrap";
+              el.parentElement.appendChild(probe);
+              const width = Math.round(probe.getBoundingClientRect().width * 100) / 100;
+              probe.remove();
+              out.push({ role, text: el.textContent, size: Math.round(parseFloat(getComputedStyle(el).fontSize)), drawn: width });
+            }
           }
         });
         return out;
@@ -77,7 +89,7 @@ for (const language of languages) {
     }
     for (const row of rows) {
       checked += 1;
-      const recorded = UNIT_ADVANCE[language]?.widths?.[row.text];
+      const recorded = UNIT_ADVANCE[language]?.[row.role]?.[String(row.size)]?.[row.text];
       if (recorded === undefined) findings.push({ language, scene, ...row, recorded: null, delta: null, kind: "missing_from_table" });
       else if (Math.abs(recorded - row.drawn) > tolerance) findings.push({ language, scene, ...row, recorded, delta: Math.round((row.drawn - recorded) * 100) / 100, kind: "table_disagrees_with_film" });
     }
