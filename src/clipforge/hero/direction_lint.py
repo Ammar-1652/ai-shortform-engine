@@ -5,12 +5,84 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from clipforge.errors import MediaError
+from clipforge.hero.claim_coverage import Claim, Repetition, RequiredClaims, Statement, coverage
 from clipforge.hero.direction_service import validate_source_evidence
 from clipforge.hero.treatment import treatment_fingerprint
 from clipforge.hero.treatment_policy import evaluate_treatment_policy
-from clipforge.schemas.direction import DirectionDocument, DirectionLintFinding, DirectionLintReport
+from clipforge.schemas.direction import (
+    DirectionDocument,
+    DirectionLintFinding,
+    DirectionLintReport,
+    DirectionMotionGraphic,
+)
 from clipforge.schemas.hero import AlignedWord
 from clipforge.schemas.time import TimeMapDocument
+
+
+_CLAIM_SEVERITY = {
+    "unintended_duplicate": "error",
+    "contradictory_attribution": "error",
+    "missing_required_claim": "error",
+    "possible_duplicate": "warning",
+    "declared_repetition": "info",
+    "distinct_required_claims": "info",
+    "intended_order": "info",
+}
+
+
+def claim_contract_findings(graphic: DirectionMotionGraphic) -> list[DirectionLintFinding]:
+    """What one visual-language graphic promises to state, checked against what it states.
+
+    The direction carries the claim in words. A claim that pointed at the scene would be checked
+    against itself, and the placeholder fixtures whose beats say "point0 point1 point2" cannot produce
+    a claim that survives this - which is the point of the check rather than a side effect of it.
+    """
+    if graphic.template != "visual_language":
+        return []
+    if graphic.claims is None:
+        return [
+            DirectionLintFinding(
+                severity="error",
+                code="claims_missing",
+                message=(
+                    f"{graphic.graphic_id}: a visual language graphic must declare the claims it states, in "
+                    f"words, so its output can be checked against them"
+                ),
+            )
+        ]
+    scene_statements = (graphic.scene or {}).get("statements") or []
+    rows = [
+        Statement(source="scene", index=index, text=text, beat_id=f"statement-{index}")
+        for index, text in enumerate(scene_statements)
+    ]
+    required = RequiredClaims(
+        claims=tuple(
+            Claim(
+                claim_id=claim.claim_id,
+                fact=claim.fact,
+                evidence_id=claim.evidence_id,
+                numbers=frozenset(claim.numbers),
+            )
+            for claim in graphic.claims.claims
+        ),
+        order=tuple(graphic.claims.order),
+        repetitions=tuple(
+            Repetition(claim_id=item.claim_id, purpose=item.purpose, reason=item.reason)
+            for item in graphic.claims.repetitions
+        ),
+    )
+    findings: list[DirectionLintFinding] = []
+    for finding in coverage(required, rows):
+        if finding.kind == "intended_order" and finding.detail.startswith("declared order kept"):
+            continue
+        findings.append(
+            DirectionLintFinding(
+                severity=_CLAIM_SEVERITY[finding.kind],
+                code=f"claim_{finding.kind}",
+                message=f"{graphic.graphic_id}: {finding.detail}",
+            )
+        )
+    return findings
 
 
 def lint_direction(
@@ -207,6 +279,8 @@ def lint_direction(
                 message="source-native text was not reviewed; optional typography may need human inspection",
             )
         )
+    for graphic in selected.motion_graphics:
+        findings.extend(claim_contract_findings(graphic))
     unique_findings: list[DirectionLintFinding] = []
     seen_findings: set[tuple[str, str]] = set()
     for finding in findings:

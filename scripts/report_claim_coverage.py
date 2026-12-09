@@ -9,8 +9,9 @@ The claims file is the declared coverage contract: {"claims": [{"claim_id", "fac
 still runs the duplicate detector, which is the part that needs no declaration: two rows asserting the
 same fact is a defect whether or not anybody wrote down what the film was supposed to say.
 
-Exit status is 1 when an unintended duplicate or a missing required claim is found, so this can sit in a
-gate; a declared repetition is not a failure.
+Exit status is 1 when an unintended duplicate, a contradictory attribution or a missing required claim is
+found, so this can sit in a gate; a declared repetition is not a failure, and a possible duplicate is
+reported with its reasoning without failing the run.
 """
 
 from __future__ import annotations
@@ -112,7 +113,11 @@ def main() -> int:
         for finding in findings:
             print(f"  {finding.kind:24} {finding.detail}")
         print(f"  counts: {counts}")
-    failing = counts.get("unintended_duplicate", 0) + counts.get("missing_required_claim", 0)
+    failing = (
+        counts.get("unintended_duplicate", 0)
+        + counts.get("missing_required_claim", 0)
+        + counts.get("contradictory_attribution", 0)
+    )
     return 1 if failing else 0
 
 

@@ -95,6 +95,35 @@ def statement_kind(text: str) -> Literal["assertion", "directive", "unknown"]:
     return "unknown"
 
 
+def study_years(text: str) -> set[str]:
+    """The years a statement cites, which is how it names the study it is reporting."""
+    return set(_YEAR.findall(text.translate(_ARABIC_INDIC)))
+
+
+def _is_year(number: str) -> bool:
+    return len(number) == 4 and number.startswith(("18", "19", "20"))
+
+
+def contradiction(first: Statement, second: Statement, shared: tuple[str, ...]) -> str | None:
+    """The shared figure one of them cannot both have come from, when the two name different studies.
+
+    Two rows may not both be the origin of one number. A figure that two rows share while each row
+    cites a different study is not a repetition and it is not a possible duplicate: it is the film
+    saying where a number came from twice, with two answers, and the viewer has no way to choose.
+    """
+    figures = [number for number in shared if not _is_year(number)]
+    if not figures:
+        return None
+    first_years, second_years = study_years(first.text), study_years(second.text)
+    if not first_years or not second_years or (first_years & second_years):
+        return None
+    return (
+        f"{first.label} and {second.label} both state {', '.join(figures)}, and each attributes it to a different "
+        f"study ({', '.join(sorted(first_years))} against {', '.join(sorted(second_years))}); one number cannot have "
+        f"two origins, so the film has to say where it came from once"
+    )
+
+
 @dataclass(frozen=True)
 class Claim:
     claim_id: str
@@ -141,6 +170,7 @@ class Finding:
         "distinct_required_claims",
         "intended_order",
         "unintended_duplicate",
+        "contradictory_attribution",
         "possible_duplicate",
         "assertion_and_directive",
         "declared_repetition",
@@ -212,6 +242,18 @@ def coverage(required: RequiredClaims, statements: Iterable[Statement]) -> list[
                             f"{first.label} and {second.label} state the same fact and the direction declares it: "
                             + "; ".join(f"{item.claim_id} ({item.purpose}) {item.reason}" for item in declared_here)
                         ),
+                        statements=(first.label, second.label),
+                        numbers=shared,
+                    )
+                )
+                continue
+
+            contradiction_detail = contradiction(first, second, shared)
+            if contradiction_detail is not None:
+                findings.append(
+                    Finding(
+                        kind="contradictory_attribution",
+                        detail=contradiction_detail,
                         statements=(first.label, second.label),
                         numbers=shared,
                     )

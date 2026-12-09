@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "note": "The second content set: the spacing effect, Arabic primary with Latin names and numerals mixed in. Facts as the sources state them. Ebbinghaus (1885/1913, ch. 7): one hour after learning, half the original work had to be expended again; after a month about one fifth of the first work persisted. Cepeda et al. (2006, Psychological Bulletin 132(3)): 839 assessments in 317 experiments from 184 articles; massed versus spaced final recall 36.7% versus 47.3%, t(540)=6.6, p<.001, over 271 comparisons in 254 studies with 14,811 participants; only 23 effect sizes were available for that comparison, so the paper reports accuracy, not a pooled d. Cepeda et al. (2008, Psychological Science): 1,354 participants, 26 gap-by-delay conditions, optimal gap about 20 to 40% of a 1-week test delay falling to about 5 to 10% of a 1-year delay. The pooled sample (839 assessments in 317 experiments) is evidence context, stated here and drawn nowhere: Cepeda et al. 2006, Psychological Bulletin 132(3).",
+  "note": "The second content set: the spacing effect, Arabic primary with Latin names and numerals mixed in. Facts as the sources state them. Ebbinghaus (1885/1913, ch. 7): one hour after learning, half the original work had to be expended again; after a month about one fifth of the first work persisted. Cepeda et al. (2006, Psychological Bulletin 132(3)): 839 assessments in 317 experiments from 184 articles; massed versus spaced final recall 36.7% versus 47.3%, t(540)=6.6, p<.001, over 271 comparisons in 254 studies with 14,811 participants; only 23 effect sizes were available for that comparison, so the paper reports accuracy, not a pooled d. Cepeda et al. (2008, Psychological Science): 1,354 participants, 26 gap-by-delay conditions, optimal gap about 20 to 40% of a 1-week test delay falling to about 5 to 10% of a 1-year delay. The pooled sample (839 assessments in 317 experiments) is evidence context, stated here and drawn nowhere: Cepeda et al. 2006, Psychological Bulletin 132(3). Source quotes with locators live in visual-language-spacing-v1.provenance.json; every number in a statement is taken from one of those quoted sentences, not from recollection.",
   "title_ar": "لماذا يتفوق التكرار المتباعد على الحشو",
   "title_en": "Why spaced repetition beats cramming",
   "nodes": [
@@ -67,7 +67,7 @@
         "metric": "recall after spaced versus massed study",
         "unit": "percent recall",
         "value": 47.3,
-        "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
+        "scope": "271 performance differences in 254 studies, 14,811 participants; spaced 47.3% against massed 36.7% correct on the final recall test",
         "comparison": "spaced versus massed",
         "unit_ar": "بالمئة تذكر",
         "value_second": 36.7,
@@ -123,28 +123,17 @@
       "evidence": [
         0
       ]
-    },
-    {
-      "from": "meta",
-      "to": "gap",
-      "relation": "supports",
-      "label_ar": "التحليل التجميعي يدعم توصية الفاصل",
-      "label_en": "the pooled evidence supports the gap recommendation",
-      "evidence": [
-        1,
-        2
-      ]
     }
   ],
   "statements_ar": [
-    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
-    "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر مع التكرار المتباعد مقابل الحشو.",
+    "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس.",
+    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
     "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
   ],
   "statements_en": [
-    "In 1885 Ebbinghaus measured forgetting: half the effort survived an hour, about a fifth a month. Cepeda et al.'s 2006 meta-analysis: 839 assessments in 317 experiments, the best gap 20-40% of the delay.",
-    "Cepeda et al.'s 2006 meta-analysis: 839 assessments in 317 experiments, 47.3% recall after spaced study against 36.7% after massed study.",
-    "Then 2008: 1,354 participants, with the best gap between two sessions about 20-40% of a one-week delay, falling to 5-10% of a year."
+    "In 1885 Ebbinghaus measured forgetting: half the effort survived an hour, about a fifth a month.",
+    "Cepeda et al.'s 2006 meta-analysis: 271 performance differences across 254 studies and 14,811 participants, 47.3% recall after spaced study against 36.7% after massed study.",
+    "Then 2008: 1,354 participants, the best gap between two sessions about 20-40% of a one-week delay, falling to 5-10% of a year."
   ],
   "sources": [
     "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7 (translation, https://psychclassics.yorku.ca/Ebbinghaus/memory7.htm)",
@@ -153,8 +142,7 @@
   ],
   "statement_evidence": [
     [
-      0,
-      1
+      0
     ],
     [
       1

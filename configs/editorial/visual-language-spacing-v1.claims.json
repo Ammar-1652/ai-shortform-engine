@@ -1,0 +1,46 @@
+{
+  "scene_id": "visual-language-spacing-v1",
+  "note": "Authored from visual-language-spacing-v1.provenance.json. The text is a decision about what the film must state, written independently of the scene's rows so the check is not the scene checking itself.",
+  "claims": [
+    {
+      "claim_id": "ebbinghaus-1885",
+      "fact": "Ebbinghaus measured the forgetting curve in 1885: half retained after an hour, about a fifth after a month",
+      "evidence_id": "source-0",
+      "numbers": [
+        "1885"
+      ]
+    },
+    {
+      "claim_id": "cepeda-2006-pooled",
+      "fact": "the 2006 review's pooled comparison: 47.3% correct after spaced study against 36.7% after massed study, across 271 performance differences in 254 studies and 14,811 participants",
+      "evidence_id": "source-1",
+      "numbers": [
+        "2006",
+        "271",
+        "254",
+        "14811",
+        "47.3",
+        "36.7"
+      ]
+    },
+    {
+      "claim_id": "cepeda-2008-ratio",
+      "fact": "the 2008 study of more than 1,350 participants: the optimal gap falls from about 20-40% of a one-week delay to about 5-10% of a one-year delay",
+      "evidence_id": "source-2",
+      "numbers": [
+        "2008",
+        "1354",
+        "20",
+        "40",
+        "5",
+        "10"
+      ]
+    }
+  ],
+  "order": [
+    "ebbinghaus-1885",
+    "cepeda-2006-pooled",
+    "cepeda-2008-ratio"
+  ],
+  "repetitions": []
+}

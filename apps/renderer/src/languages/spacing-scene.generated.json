@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "34cec7c0af49cdb07cd9421f3beadf2a23bb7b84965cd42b15ad8891a3feb572",
+  "scene_sha256": "335f87da19960659fa1a3753e452272c9256a41a9672afa4b68ca374da285a14",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -91,7 +91,7 @@
           "metric": "recall after spaced versus massed study",
           "unit": "percent recall",
           "value": 47.3,
-          "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
+          "scope": "271 performance differences in 254 studies, 14,811 participants; spaced 47.3% against massed 36.7% correct on the final recall test",
           "comparison": "spaced versus massed",
           "unit_ar": "بالمئة تذكر",
           "value_max": null,
@@ -149,28 +149,16 @@
         "evidence": [
           0
         ]
-      },
-      {
-        "from": "meta",
-        "to": "gap",
-        "relation": "supports",
-        "kind": "relation",
-        "label": "التحليل التجميعي يدعم توصية الفاصل",
-        "evidence": [
-          1,
-          2
-        ]
       }
     ],
     "statements": [
-      "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
-      "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر مع التكرار المتباعد مقابل الحشو.",
+      "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس.",
+      "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
       "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
     ],
     "statement_evidence": [
       [
-        0,
-        1
+        0
       ],
       [
         1

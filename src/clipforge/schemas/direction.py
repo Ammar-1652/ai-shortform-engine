@@ -310,6 +310,67 @@ class DirectionTreatmentRevision(Versioned):
         return self
 
 
+class DeclaredClaim(Versioned):
+    """One fact the graphic promises to state, named so the check can tell a repeat from a defect."""
+
+    claim_id: str = Field(min_length=1, max_length=80)
+    fact: str = Field(min_length=1, max_length=400)
+    evidence_id: EntityId
+    # The numbers that identify the claim in the words on screen. Two rows stating the same fact say
+    # the same numbers; this is how the coverage check recognises a repeat without matching strings.
+    numbers: list[str] = Field(default_factory=list, max_length=12)
+
+
+class DeclaredRepetition(Versioned):
+    """A deliberate second statement of one claim, and what it does where it stands.
+
+    The brief's rule, in the direction contract: a repetition is a callback, not a scene filling time.
+    So it names both placements and it is refused when they are adjacent, because two neighbouring
+    rows saying the same thing is the defect this record exists to tell apart from an intention.
+    """
+
+    claim_id: str = Field(min_length=1, max_length=80)
+    purpose: Literal["opening_emphasis", "later_payoff", "other"]
+    reason: str = Field(min_length=1, max_length=400)
+    first_statement: str = Field(pattern=r"^statement-\d+$")
+    second_statement: str = Field(pattern=r"^statement-\d+$")
+    # What the second placement does that the first could not do where it stood. A record that cannot
+    # name this is not declaring a repetition, it is excusing one.
+    second_role: str = Field(min_length=1, max_length=200)
+
+
+class GraphicClaimContract(Versioned):
+    """What a visual-language graphic promises to state, in what order, and where it repeats itself."""
+
+    claims: list[DeclaredClaim] = Field(default_factory=list, max_length=24)
+    order: list[str] = Field(default_factory=list, max_length=24)
+    repetitions: list[DeclaredRepetition] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        ids = [claim.claim_id for claim in self.claims]
+        if len(set(ids)) != len(ids):
+            raise ValueError("declared claim ids must be unique")
+        unknown = [claim_id for claim_id in self.order if claim_id not in ids]
+        if unknown:
+            raise ValueError(f"declared order names claims that are not declared: {unknown}")
+        if self.claims and set(self.order) != set(ids):
+            raise ValueError("a graphic that declares claims must declare the order it states them in")
+        for repetition in self.repetitions:
+            if repetition.claim_id not in ids:
+                raise ValueError(f"repetition names an undeclared claim: {repetition.claim_id}")
+            first = int(repetition.first_statement.split("-")[1])
+            second = int(repetition.second_statement.split("-")[1])
+            if first == second:
+                raise ValueError("a repetition names two placements, and these are the same one")
+            if abs(first - second) < 2:
+                raise ValueError(
+                    "a declared repetition must be a callback, not an adjacent restatement: "
+                    f"{repetition.first_statement} and {repetition.second_statement} are neighbours"
+                )
+        return self
+
+
 class DirectionMotionGraphic(Versioned):
     """A native Remotion illustration tied to exact spoken evidence.
 
@@ -379,6 +440,9 @@ class DirectionMotionGraphic(Versioned):
     scene_id: str | None = Field(default=None, min_length=1, max_length=120)
     scene_sha256: str | None = Field(default=None, pattern=_SHA)
     scene: dict[str, Any] | None = None
+    # What the graphic promises to state. Optional so historical directions stay readable; a graphic
+    # that carries a scene and no contract is reported by the lint, not silently accepted as complete.
+    claims: GraphicClaimContract | None = None
 
     @model_validator(mode="after")
     def stays_out_of_caption_lane(self) -> Self:
@@ -421,6 +485,8 @@ class DirectionMotionGraphic(Versioned):
             value is not None for value in scene_fields
         ):
             raise ValueError("a visual language scene requires its id, digest, and content together")
+        if self.claims is not None and self.scene is None:
+            raise ValueError("a claim contract describes a visual language scene, and this graphic has none")
         if self.scene is not None:
             if self.template != "visual_language":
                 raise ValueError(f"{self.template} graphics cannot carry a visual language scene")
@@ -433,6 +499,15 @@ class DirectionMotionGraphic(Versioned):
             statements = self.scene.get("statements") or []
             if not nodes or not statements:
                 raise ValueError("a visual language scene needs nodes and statements, not artwork alone")
+            if self.claims is not None:
+                for repetition in self.claims.repetitions:
+                    for placement in (repetition.first_statement, repetition.second_statement):
+                        index = int(placement.split("-")[1])
+                        if index >= len(statements):
+                            raise ValueError(
+                                f"declared repetition names {placement}, and the scene states "
+                                f"{len(statements)} statement(s)"
+                            )
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
