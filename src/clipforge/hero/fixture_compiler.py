@@ -32,6 +32,12 @@ from clipforge.hero.fixture_direction import FixtureDirection
 
 _SHA = r"^[0-9a-f]{64}$"
 
+# Bumped when this compiler's output changes, so a receipt names the code that made the film rather
+# than the code that happens to be in the tree when the receipt is read. 1.1.0: display_values for a
+# comparison, bidi isolates on digit runs, and the sentence-copy refusal comparing words after
+# isolates are stripped.
+COMPILER_VERSION = "clipforge-fixture-compiler/1.1.0"
+
 
 def _normalise(text: str) -> str:
     """Compare words, not typography: a sentence copied with different punctuation is still a copy.

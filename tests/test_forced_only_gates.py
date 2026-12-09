@@ -107,6 +107,10 @@ READERS: dict[tuple[str, str], str] = {
     # Schemas: the type is the first lock, and the declared type is where declared words are legal.
     ("src/clipforge/schemas/hero.py", 'alignment_quality: Literal["forced"] = "forced"'): "schema",
     ("src/clipforge/hero/declared_alignment.py", 'alignment_quality: Literal["declared_known"] = "declared_known"'): "schema",
+    # A receipt is the one place the declared kind is allowed to be named as a value, and the Literal
+    # is the lock: a receipt for a forced alignment cannot be typed at all. It reads the kind to state
+    # it, not to decide whether a timing may be used, which is the compiler's gate upstream.
+    ("src/clipforge/hero/fixture_receipt.py", 'alignment_kind: Literal["declared_known"]'): "schema",
     # Analytics: records what it read, decides nothing.
     ("src/clipforge/analytics/service.py", '"alignment_quality": extracted.alignment_quality,'): "record",
     ("src/clipforge/analytics/features.py", "alignment_quality: str | None = None"): "record",

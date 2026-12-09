@@ -94,9 +94,10 @@ export function HeroRoot() {
         // fixed formula below stays for the films built before that existed.
         // The fixture variant's length is its own beats': the direction says when each beat runs, so
         // the film cannot be a formula over the scene's statements. A film that outran its beats would
-        // hold the last frame through silence that was never declared.
+        // hold the last frame through silence that was never declared, and a film padded past its last
+        // word would be a film with a tail nobody asked for: 816 frames is 27.2 s is the fixture audio.
         durationInFrames: props.language === "swiss-motion-fixture" && props.beats?.length
-          ? Math.max(...props.beats.map((beat) => beat.end_frame_exclusive)) + 30
+          ? Math.max(...props.beats.map((beat) => beat.end_frame_exclusive))
           : props.captionSchedule === "reading"
           ? scheduleFor(
             props.language,

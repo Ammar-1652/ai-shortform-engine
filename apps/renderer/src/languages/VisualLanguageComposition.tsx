@@ -1,6 +1,6 @@
 /** Dispatcher: one composition id, one language per render, no cross-language fallback. */
 
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
 
 import { SwissMotion, type SwissMotionProps } from "./SwissMotion.js";
 import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
@@ -47,6 +47,8 @@ export type VisualLanguageProps = {
   beats?: FixtureBeat[];
   /** The number's size in a solo frame, in px. Chosen by eye; see FixtureSwiss. */
   soloNumberSize?: number;
+  /** A file in public/, the fixture's own audio. Absent means a silent film, which is what a still is. */
+  audio?: string;
   slate?: {
     label: string;
     declaredAlignmentId: string;
@@ -111,7 +113,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize }: VisualLanguageProps) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio }: VisualLanguageProps) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -132,6 +134,7 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
     }
     return (
       <div {...air} style={AIR_FILL}>
+        {audio ? <Audio src={staticFile(audio)} /> : null}
         <AbsoluteFill>
           <FixtureSwiss scene={scene} beats={beats} soloNumberSize={soloNumberSize} />
         </AbsoluteFill>

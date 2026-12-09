@@ -19,10 +19,15 @@ echo "== deselected: 1 visual-language test, see the comment above =="
 PYTHONPATH=src .venv/bin/python3 -m pytest \
   tests/test_alignment_fixture.py tests/test_declared_alignment.py \
   tests/test_forced_only_gates.py tests/test_direction_rules.py \
-  tests/test_fixture_direction.py tests/test_fixture_compiler.py \
+  tests/test_fixture_direction.py tests/test_fixture_compiler.py tests/test_fixture_receipt.py \
   tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py \
   tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py \
   tests/test_visual_language_render.py tests/test_visual_language_render_guard.py \
   tests/test_visual_language_scene_contract.py tests/test_render_isolation.py -q \
   --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region
+echo "== refusals fire =="
+# A refusal that stops biting is a gate that is no longer a gate: each row of this sweep plants the
+# thing one refusal exists to catch and fails if the build compiles it.
+PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md
+tail -2 /tmp/refusal-sweep.md
 echo "== ok =="
