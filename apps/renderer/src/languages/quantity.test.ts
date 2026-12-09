@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { quantityText, type SceneQuantity } from "./scene.js";
+import { quantityText, valueLine, type SceneQuantity } from "./scene.js";
 import { QUANTITY_INK_ON_DARK, QUANTITY_INK_ON_LIGHT, TOKENS, quantityInk, type LanguageId } from "./tokens.js";
 
 function channel(value: number): number {
@@ -62,32 +62,91 @@ describe("the quantity ink accessor", () => {
 
 describe("the value line", () => {
   it("prints the number with the unit the film states, not the English one", () => {
-    expect(quantityText(quantity())).toBe("3 أضعاف كفاءة غلاية الغاز");
+    expect(quantityText(quantity())).toBe("\u20663\u2069 أضعاف كفاءة غلاية الغاز");
     expect(quantityText(quantity())).not.toContain("gas boiler");
   });
 
   // The source states 47.3% and 0.5 of the original. Rounding either to a whole number, or turning
   // the share into 50%, would print a fact the source did not write.
   it("keeps the value the source states, including a decimal", () => {
-    expect(quantityText(quantity({ value: 47.3, unit_ar: "بالمئة تذكر" }))).toBe("47.3 بالمئة تذكر");
-    expect(quantityText(quantity({ value: 0.5, unit_ar: "من الأصل" }))).toBe("0.5 من الأصل");
+    expect(quantityText(quantity({ value: 47.3, unit_ar: "بالمئة تذكر" }))).toBe("\u206647.3\u2069 بالمئة تذكر");
+    expect(quantityText(quantity({ value: 0.5, unit_ar: "من الأصل" }))).toBe("\u20660.5\u2069 من الأصل");
   });
 
   it("prints a range when the source states one", () => {
-    expect(quantityText(quantity({ value: 3, value_max: 5 }))).toBe("3-5 أضعاف كفاءة غلاية الغاز");
+    expect(quantityText(quantity({ value: 3, value_max: 5 }))).toBe("\u20663-5\u2069 أضعاف كفاءة غلاية الغاز");
   });
 
   it("does not print a range when both bounds are the same number", () => {
-    expect(quantityText(quantity({ value: 4, value_max: 4, unit_ar: "أقمار" }))).toBe("4 أقمار");
+    expect(quantityText(quantity({ value: 4, value_max: 4, unit_ar: "أقمار" }))).toBe("\u20664\u2069 أقمار");
   });
 
   it("falls back to the English unit only when the film states no Arabic one", () => {
-    expect(quantityText(quantity({ unit_ar: undefined }))).toBe("3 times a gas boiler");
+    expect(quantityText(quantity({ unit_ar: undefined }))).toBe("\u20663\u2069 times a gas boiler");
   });
 
   it("never returns a bare number when a unit exists", () => {
     for (const unit_ar of ["أقمار", "ساعة ذرية", "من الأصل", "بالمئة من المباني"]) {
       expect(quantityText(quantity({ unit_ar }))).toMatch(/ \S/);
+    }
+  });
+});
+
+
+describe("the value line's rows", () => {
+  it("is one row and one unit for a single value", () => {
+    const line = valueLine(quantity());
+    expect(line.rows).toEqual([{ number: "\u20663\u2069" }]);
+    expect(line.unit).toBe("أضاف كفاءة غلاية الغاز".replace("أضاف", "أضعاف"));
+  });
+
+  it("keeps a range in one row", () => {
+    expect(valueLine(quantity({ value: 3, value_max: 5 })).rows).toEqual([{ number: "\u20663-5\u2069" }]);
+  });
+
+  // The comparison is the quantity, so it is two rows, each number beside the side it belongs to,
+  // and the unit once. A line printing 47.3 and 36.7 with no sides would be unreadable.
+  it("is two rows with their sides for a comparison", () => {
+    const line = valueLine(
+      quantity({ value: 47.3, value_second: 36.7, unit_ar: "بالمئة تذكر",
+                 comparison_ar: { first: "التكرار المتباعد", second: "الحشو" } }),
+    );
+    expect(line.rows).toEqual([
+      { number: "\u206647.3\u2069", side: "التكرار المتباعد" },
+      { number: "\u206636.7\u2069", side: "الحشو" },
+    ]);
+    expect(line.unit).toBe("بالمئة تذكر");
+  });
+
+  it("keeps the sides in the order their numbers are stated", () => {
+    const line = valueLine(
+      quantity({ value: 47.3, value_second: 36.7, comparison_ar: { first: "أ", second: "ب" } }),
+    );
+    expect(line.rows.map((row) => `${row.number} ${row.side}`)).toEqual(["\u206647.3\u2069 أ", "\u206636.7\u2069 ب"]);
+  });
+});
+
+
+describe("the isolation around a number", () => {
+  // The prose wraps every number in U+2066 ... U+2069 with the percent sign outside. The value line
+  // prints the same number as the statement, so it prints the same characters: these are the exact
+  // code points of "47.3" isolated, not a string that happens to look right.
+  it("is the prose's own treatment, code point for code point", () => {
+    const text = quantityText(quantity({ value: 47.3, unit_ar: "بالمئة تذكر" }));
+    expect([...text.slice(0, 6)].map((character) => character.codePointAt(0))).toEqual([
+      0x2066, 0x34, 0x37, 0x2e, 0x33, 0x2069,
+    ]);
+    expect(text.slice(6, 7)).toBe(" ");
+  });
+
+  it("isolates each number of a comparison separately", () => {
+    const line = valueLine(
+      quantity({ value: 47.3, value_second: 36.7, comparison_ar: { first: "أ", second: "ب" } }),
+    );
+    for (const row of line.rows) {
+      const characters = [...row.number];
+      expect(characters[0]?.codePointAt(0)).toBe(0x2066);
+      expect(characters[characters.length - 1]?.codePointAt(0)).toBe(0x2069);
     }
   });
 });

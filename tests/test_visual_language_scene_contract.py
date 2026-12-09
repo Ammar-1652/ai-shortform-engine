@@ -9,6 +9,7 @@ comparison, and a source for every factual claim.
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -231,3 +232,29 @@ def test_two_sides_without_a_second_value_are_refused() -> None:
         SceneQuantity(metric="recall", unit="percent recall", value=47.3, scope="839 assessments",
                       comparison="spaced versus massed",
                       comparison_ar={"first": "التكرار المتباعد", "second": "الحشو"})
+
+
+CONTENT_SETS_ALL = CONTENT_SETS + ("configs/editorial/visual-language-heatpump-v1.json",)
+LRI, PDI = "\u2066", "\u2069"
+
+
+def test_every_number_in_the_prose_is_isolated() -> None:
+    """The value line copies the prose's treatment of a number, so the prose has to have one.
+
+    A bare number beside Arabic can land on the wrong side of the words. Every number in every
+    statement is wrapped in U+2066 ... U+2069 with the percent sign outside, and this holds the
+    content to it so the renderer's copy cannot drift from a set that stopped doing it.
+    """
+    import re
+
+    root = find_repo_root()
+    bare: list[str] = []
+    for source in CONTENT_SETS_ALL:
+        payload = json.loads((root / source).read_text(encoding="utf-8"))
+        for statement in payload["statements_ar"]:
+            for match in re.finditer(r"[0-9][0-9.,\-]*", statement):
+                before = statement[match.start() - 1] if match.start() else ""
+                after = statement[match.end()] if match.end() < len(statement) else ""
+                if before != LRI or after != PDI:
+                    bare.append(f"{source}: {statement[max(0, match.start() - 12):match.end() + 4]!r}")
+    assert not bare, "numbers in the prose are not isolated: " + "; ".join(bare[:4])

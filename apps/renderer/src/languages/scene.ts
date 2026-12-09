@@ -171,15 +171,34 @@ export function snap(t: number): number {
  * states it: a share of 0.5 stays 0.5, because turning it into 50% would be a second fact the
  * source did not write.
  */
+/**
+ * The isolation the statement prose gives every number: U+2066 LEFT-TO-RIGHT ISOLATE before it and
+ * U+2069 POP DIRECTIONAL ISOLATE after, with the percent sign outside. The value line prints the same
+ * number as the prose, so it has to print the same characters: a bare 47.3 beside Arabic can land on
+ * the wrong side of the words, and then the line and the statement disagree about the same fact in
+ * the same film. Copied from the prose rather than invented.
+ */
+const LRI = "\u2066";
+const PDI = "\u2069";
+
+export function isolateNumber(text: string): string {
+  return `${LRI}${text}${PDI}`;
+}
+
+export function formatNumber(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1)));
+}
+
 export function quantityText(quantity: SceneQuantity): string {
-  const format = (value: number): string => (Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1))));
+  const format = formatNumber;
   const top = quantity.value_max;
   const span =
     top !== undefined && top !== null && top !== quantity.value
       ? `${format(quantity.value)}-${format(top)}`
       : format(quantity.value);
   const unit = quantity.unit_ar ?? quantity.unit;
-  return unit ? `${span} ${unit}` : span;
+  const number = isolateNumber(span);
+  return unit ? `${number} ${unit}` : number;
 }
 
 /** A straight path segment with a length, used for draw-on reveals. */
@@ -196,4 +215,38 @@ export function pointAt(segment: Segment, p: number): { x: number; y: number } {
     x: segment.x1 + (segment.x2 - segment.x1) * t,
     y: segment.y1 + (segment.y2 - segment.y1) * t,
   };
+}
+
+/**
+ * The value line's rows, as data rather than as markup.
+ *
+ * A single quantity is one row and the unit beneath it. A comparison is two rows, each a number with
+ * the side it belongs to, so the line never prints two numbers and leaves the reader to guess which
+ * is which; the unit is printed once, under both. The rows come from here rather than from each
+ * language's component so all six state the same fact the same way, and so a test can hold the shape
+ * without rendering a film.
+ */
+export type ValueRow = { number: string; side?: string };
+export type ValueLine = { rows: ValueRow[]; unit?: string };
+
+export function valueLine(quantity: SceneQuantity): ValueLine {
+  const unit = quantity.unit_ar ?? quantity.unit;
+  const top = quantity.value_max;
+  const span =
+    top !== undefined && top !== null && top !== quantity.value
+      ? `${formatNumber(quantity.value)}-${formatNumber(top)}`
+      : formatNumber(quantity.value);
+  if (quantity.value_second !== undefined && quantity.value_second !== null) {
+    // The contract refuses a comparison without both sides, so the sides are present here; the
+    // fallback keeps a malformed scene from drawing two anonymous numbers.
+    const sides = quantity.comparison_ar;
+    return {
+      rows: [
+        { number: isolateNumber(formatNumber(quantity.value)), side: sides?.first },
+        { number: isolateNumber(formatNumber(quantity.value_second)), side: sides?.second },
+      ],
+      unit: unit || undefined,
+    };
+  }
+  return { rows: [{ number: isolateNumber(span) }], unit: unit || undefined };
 }

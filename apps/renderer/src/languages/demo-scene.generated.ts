@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_SCENE_SHA256 = "20d35428c9f239cb95069f05f3e5c3438d604ad68eb31eb8f30836d20119543d";
+export const DEMO_SCENE_SHA256 = "a7bd4aa97ee893894462637318a8238b24a89519e71b7b72d79f74435da580ad";
 
 export const DEMO_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -163,7 +163,7 @@ export const DEMO_SCENE: Scene = {
   ],
   "statements": [
     "أربعة أقمار، وساعة ذرية في كل واحد منها.",
-    "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+    "ساعات الأقمار تسبق ساعات الأرض بنحو ⁦38⁩ ميكروثانية كل يوم.",
     "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين."
   ],
   "statement_evidence": [
