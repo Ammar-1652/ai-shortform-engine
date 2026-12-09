@@ -724,8 +724,21 @@ for (const [propsPath, outPath] of pairs) {
     violations,
     clean: violations.length === 0,
   };
+  // A metric with no evidence behind it prints as a zero, and a zero reads as a measurement. Name
+  // the vacuous ones per film instead, so a pass cannot report "0 px clearance" for a film where no
+  // clearance was ever measured. The rulings that made this necessary: a vacuous case must be named
+  // as vacuous rather than reported as a zero.
+  const vacuous = [];
+  if (!Number.isFinite(report.min_obstacle_clearance)) vacuous.push("min_obstacle_clearance: no caption measured an obstacle clearance");
+  if (report.leader_length_spread === null || report.leader_length_spread === undefined) vacuous.push("leader_length_spread: the film draws no leaders");
+  if (!report.settled_void) vacuous.push("settled_void: no settled void band was measured");
+  if (!report.union_overflow || !report.union_overflow.band) vacuous.push("union_overflow: no union band to compare");
+  if (!(report.band_box_fill?.band > 0)) vacuous.push("band_box_fill: no band was measured");
+  if (report.swiss_fill === null || report.swiss_fill === undefined) vacuous.push("swiss_fill: not a swiss composition");
+  if (report.frame_ink === null || report.frame_ink === undefined) vacuous.push("frame_ink: no ink was sampled");
+  report.vacuous = vacuous;
   writeFileSync(outPath, JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean }));
+  console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean, vacuous }));
 }
 
 await shutdown(0);
