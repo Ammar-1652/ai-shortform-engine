@@ -143,6 +143,20 @@ export const TOKENS: Record<LanguageId, LanguageTokens> = {
   },
 };
 
+/**
+ * The quantity ink a language draws its values in, chosen by the ground under the value.
+ *
+ * The choice is made here rather than in each component so a component cannot pick the ink that
+ * suits its composition: the value's colour follows the ground, and the two constants above are the
+ * only values it can be. `tokens.test.ts` holds both floors and the distinctness, and this accessor
+ * is what the six components call.
+ */
+export function quantityInk(language: LanguageId): string {
+  const value = TOKENS[language];
+  if (!value) throw new Error(`unknown visual language ${language}`);
+  return value.dark ? QUANTITY_INK_ON_DARK : QUANTITY_INK_ON_LIGHT;
+}
+
 export function tokens(language: LanguageId): LanguageTokens {
   const value = TOKENS[language];
   if (!value) throw new Error(`unknown visual language ${language}`);

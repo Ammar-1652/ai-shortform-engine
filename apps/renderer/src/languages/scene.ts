@@ -158,6 +158,26 @@ export function snap(t: number): number {
   return 3 * inv * inv * u * 0 + 3 * inv * u * u * 1 + u * u * u;
 }
 
+/**
+ * The value as the film states it: the number, the unit in the film's own language, and a range
+ * when the source states one.
+ *
+ * `unit_ar` exists for this line, and the English `unit` is the fallback rather than the text, so an
+ * annotation never prints "satellites" under an Arabic label. The number is printed as the source
+ * states it: a share of 0.5 stays 0.5, because turning it into 50% would be a second fact the
+ * source did not write.
+ */
+export function quantityText(quantity: SceneQuantity): string {
+  const format = (value: number): string => (Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1))));
+  const top = quantity.value_max;
+  const span =
+    top !== undefined && top !== null && top !== quantity.value
+      ? `${format(quantity.value)}-${format(top)}`
+      : format(quantity.value);
+  const unit = quantity.unit_ar ?? quantity.unit;
+  return unit ? `${span} ${unit}` : span;
+}
+
 /** A straight path segment with a length, used for draw-on reveals. */
 export type Segment = { x1: number; y1: number; x2: number; y2: number };
 
