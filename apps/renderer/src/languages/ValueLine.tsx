@@ -10,6 +10,7 @@
  * language and reads as a stray fragment below the figure rather than as the figure's unit.
  */
 
+import { UNIT_ADVANCE } from "./unit-advance.generated.js";
 import { quantityInk, tokens, type LanguageId } from "./tokens.js";
 import { valueLine, type SceneQuantity } from "./scene.js";
 
@@ -104,19 +105,11 @@ export function separationFloor(noteSize: number): number {
  *  number and its unit, so it has the row's width less what those two take and the two separation
  *  gaps. Arabic sets about half a character per px of type size, the estimate `labelLines` already
  *  uses in blueprint. */
-export function sideLines(side: string, rowWidth: number, number: string, unit: string, size: number, unitSize: number): number {
-  if (!side) return 1;
-  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
-  // Digits set about 0.44 em and Arabic about 0.4 em, both measured on the frames rather than
-  // assumed: whiteboard's "47.3" is 80.5 px at 46 px and "بالمئة تذكر" is 122.78 at 28.
-  const em = unitSize * 0.4;
-  const taken = number.length * size * 0.44 + unit.length * em + (unit ? innerGap : 0) + innerGap;
+export function sideLines(sideAdvance: number, longestWordAdvance: number, available: number): number {
+  if (!sideAdvance) return 1;
   // A flex row shrinks a text item to its longest word before it lets the row overflow, so the side
-  // never gets less than one word's width however tight the row is. Reserving against the row's
-  // leftover alone predicted eight lines for a side that draws two.
-  const longest = Math.max(...side.split(/\s+/).map((word) => word.length * em));
-  const available = Math.max(longest, rowWidth - taken);
-  return Math.max(1, Math.ceil((side.length * em) / available));
+  // never gets less than one word however tight the row is.
+  return Math.max(1, Math.ceil(sideAdvance / Math.max(longestWordAdvance, available, 1)));
 }
 
 /** The height a value line draws, which is what a band holding one has to reserve.
@@ -143,18 +136,29 @@ export function valueLineHeight(language: LanguageId, quantity: SceneQuantity, r
   const line = valueLine(quantity);
   const unit = line.unit ?? "";
   const bodyBox = size * 1.08;
-  const unitBox = unitSize * 1.08;
-  const arithmetic = line.rows.reduce((total, row) => {
-    // The unit wraps as well, but a character-count estimate cannot settle the boundary: on the
-    // demo-gps film the unit "ميكروثانية يوميا" estimates at 179 px against 155 px available and draws
-    // on one line, while on the heat-pump film "أضعاف كفاءة غلاية الغاز" estimates at 243 against 149
-    // and draws on two. The estimate is left out rather than guessed, and the measured table in the
-    // report carries the three rows where the model and the frame disagree by 43 to 47 px.
-    const lines = sideLines(row.side ?? "", rowWidth, row.number, unit, size, unitSize);
-    return total + Math.max(bodyBox, 0.8 * bodyBox + (lines - 1) * unitBox + 0.2 * unitBox);
-  }, 0);
   const measured = MEASURED_LINE_HEIGHT[language];
-  return Math.max(line.rows.length === 1 ? measured.one : measured.two, arithmetic);
+  const floor = line.rows.length === 1 ? measured.one : measured.two;
+  // Total by construction: this runs inside layout, so it may never throw. A string the table does
+  // not carry falls back to the measured floor, and the per-film check reports the missing string as
+  // a violation, which is where a missing number belongs.
+  const advances = UNIT_ADVANCE[language]?.widths ?? {};
+  const advanceOf = (text: string): number | null => advances[text] ?? null;
+  // A comparison row allocates the row between the unit and the side, and what the browser does there
+  // is measured rather than derived: on dark-keynote's spacing film a 254 px row gives the unit 59.91
+  // and the side 82.95, which is each one's longest word, not a fraction of what is left. So a line
+  // with a side takes the measured height, and only the one-row line is arithmetic.
+  if (line.rows.some((row) => Boolean(row.side))) return floor;
+  const row = line.rows[0];
+  if (!row) return floor;
+  const numberAdvance = advanceOf(row.number);
+  const unitAdvance = unit ? advanceOf(unit) : 0;
+  if (numberAdvance === null || unitAdvance === null) return floor;
+  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
+  const available = rowWidth - numberAdvance - (unitAdvance ? innerGap : 0);
+  const unitLines = unitAdvance ? Math.max(1, Math.ceil(unitAdvance / Math.max(1, available))) : 1;
+  // Measured against the drawn rows: dark-keynote's heat-pump row has 187.34 px for a 253.98 px unit
+  // and draws two body lines at 95.04; whiteboard's has 286.51 for 273.52 and draws one at 49.68.
+  return Math.max(floor, bodyBox * unitLines);
 }
 
 export function crossAxisAlign(align: "left" | "right" | "center", rtl: boolean): string {
