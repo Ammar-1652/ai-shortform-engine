@@ -31,7 +31,9 @@
         "start_word_id": "b1-w07",
         "drawn_as": "transfer"
       },
-      "relation_note": ""
+      "relation_note": "",
+      "display_mode": "none",
+      "display_number": ""
     },
     {
       "beat_id": "B2",
@@ -57,7 +59,9 @@
         "end_us": 13040000,
         "start_word_id": "b2-w08",
         "drawn_as": "range"
-      }
+      },
+      "display_mode": "number_only",
+      "display_number": "3-5"
     },
     {
       "beat_id": "B3",
@@ -84,7 +88,9 @@
         "end_us": 16560000,
         "start_word_id": "b3-w02",
         "drawn_as": "share_bar"
-      }
+      },
+      "display_mode": "number_only",
+      "display_number": "60%"
     },
     {
       "beat_id": "B4",
@@ -109,7 +115,9 @@
         "end_us": 24880000,
         "start_word_id": "b4-w06",
         "drawn_as": "share_pair"
-      }
+      },
+      "display_mode": "number_only",
+      "display_number": "10% مقابل أكثر من 40% غاز"
     },
     {
       "beat_id": "B5",
@@ -127,7 +135,9 @@
       "must_not_draw": [
         "any graphic"
       ],
-      "graphic": null
+      "graphic": null,
+      "display_mode": "sentence",
+      "display_number": ""
     }
   ],
   "quiet_intervals": [

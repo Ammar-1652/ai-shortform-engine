@@ -159,9 +159,21 @@ class DirectionBeatSpec(Versioned):
     relation_role: Literal["as_recorded", "counters_objection", "independent_evidence"] = "as_recorded"
     relation_note: str = ""
     claim_word: str = Field(min_length=1, max_length=80)
+    display_mode: Literal["number_only", "sentence", "none"] = "number_only"
+    display_number: str = ""
     draws: str = Field(min_length=1, max_length=300)
     must_not_draw: list[str] = Field(default_factory=list)
     graphic: DirectionGraphic | None = None
+
+    @model_validator(mode="after")
+    def the_display_policy_is_answerable(self) -> Self:
+        if self.display_mode == "number_only" and not self.display_number.strip():
+            raise ValueError(f"{self.beat_id}: number_only needs the number it shows")
+        if self.display_mode == "sentence" and self.display_number.strip():
+            raise ValueError(f"{self.beat_id}: a sentence beat does not also carry a number")
+        if self.display_mode == "none" and self.display_number.strip():
+            raise ValueError(f"{self.beat_id}: a beat that shows nothing does not carry a number")
+        return self
 
     @model_validator(mode="after")
     def a_changed_relation_is_declared(self) -> Self:
