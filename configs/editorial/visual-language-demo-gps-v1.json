@@ -145,8 +145,8 @@
     "The system corrects for it, and your position lands within a metre or two."
   ],
   "sources": [
-    "NIST, atomic clocks and the GPS time offset (public explanation)",
-    "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
+    "NIST, How Do You Measure Your Location Using GPS? (at least four satellites for a fix, atomic clocks aboard each satellite) https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps",
+    "IS-GPS-200N, GPS Interface Specification, Revision N, August 2022 (the relativistic clock correction and the four-satellite fix) https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf"
   ],
   "statement_evidence": [
     [

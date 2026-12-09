@@ -3,15 +3,15 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_GPS_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_GPS_SCENE_SHA256 = "0b54bc1d3248a0f9e091e4f35398b24fa37301fa6608f47ba5626ec3efa11f94";
+export const DEMO_GPS_SCENE_SHA256 = "d3d0a9826bf06f98e30a165d01366b012a1c0dbd21709004831095c4f22d3b6d";
 
 export const DEMO_GPS_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
   "title": "كيف يعرف هاتفك مكانك",
   "subtitle": "How your phone knows where you are",
   "sources": [
-    "NIST, atomic clocks and the GPS time offset (public explanation)",
-    "IS-GPS-200, the GPS interface specification, for the four-satellite fix requirement"
+    "NIST, How Do You Measure Your Location Using GPS? (at least four satellites for a fix, atomic clocks aboard each satellite) https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps",
+    "IS-GPS-200N, GPS Interface Specification, Revision N, August 2022 (the relativistic clock correction and the four-satellite fix) https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf"
   ],
   "nodes": [
     {

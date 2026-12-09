@@ -114,7 +114,7 @@ def test_an_edge_cannot_name_a_node_the_scene_lacks() -> None:
         VisualLanguageScene(
             scene_id="s", title="t", nodes=[node],
             edges=[SceneEdge(**{"from": "a", "to": "b", "relation": "causes", "evidence": [0]})],
-            statements=["s"], statement_evidence=[[0]], sources=["src"],
+            statements=["s"], statement_evidence=[[0]], sources=["https://example.org/source"],
         )
 
 
@@ -195,7 +195,7 @@ def _quantified(node_id: str = "offset", **quantity) -> SceneNode:
 def _scene_with(nodes, headline):
     return VisualLanguageScene(
         scene_id="s", title="t", nodes=nodes, edges=[], statements=["s"], statement_evidence=[[0]],
-        sources=["src"], headline_quantity=headline,
+        sources=["https://example.org/source"], headline_quantity=headline,
     )
 
 
@@ -258,3 +258,39 @@ def test_every_number_in_the_prose_is_isolated() -> None:
                 if before != LRI or after != PDI:
                     bare.append(f"{source}: {statement[max(0, match.start() - 12):match.end() + 4]!r}")
     assert not bare, "numbers in the prose are not isolated: " + "; ".join(bare[:4])
+
+
+def test_a_source_without_a_locator_is_refused() -> None:
+    """A citation a reader cannot follow is a name, not a source.
+
+    The contract used to accept any non-empty string, so "NIST, atomic clocks and the GPS time
+    offset" passed while leaving nothing to check. Both directions are asserted here: a bare name is
+    refused, and the same name with a locator is accepted.
+    """
+    with pytest.raises(ValidationError, match="carries no locator"):
+        VisualLanguageScene(
+            scene_id="s", title="t", nodes=[_quantified()], edges=[], statements=["s"],
+            statement_evidence=[[0]], sources=["NIST, atomic clocks and the GPS time offset"],
+            headline_quantity="offset",
+        )
+
+    located = VisualLanguageScene(
+        scene_id="s", title="t", nodes=[_quantified()], edges=[], statements=["s"],
+        statement_evidence=[[0]],
+        sources=[
+            "NIST, How Do You Measure Your Location Using GPS? "
+            "https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps"
+        ],
+        headline_quantity="offset",
+    )
+    assert located.sources
+
+
+def test_a_doi_is_a_locator() -> None:
+    scene = VisualLanguageScene(
+        scene_id="s", title="t", nodes=[_quantified()], edges=[], statements=["s"],
+        statement_evidence=[[0]],
+        sources=["Cepeda, N. J. et al. (2006). Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354"],
+        headline_quantity="offset",
+    )
+    assert scene.sources

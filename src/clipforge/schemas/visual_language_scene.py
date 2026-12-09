@@ -21,6 +21,9 @@ from pydantic import Field, model_validator
 
 from clipforge.schemas.common import Versioned
 
+# A citation is a pointer, not a name. Anything a reader can follow: an http(s) URL or a DOI.
+_LOCATOR = re.compile(r"https?://|doi:\s*10\.|\b10\.\d{4,9}/", re.IGNORECASE)
+
 ConceptKind = Literal[
     "entity",
     "object",
@@ -182,6 +185,23 @@ class VisualLanguageScene(Versioned):
     # wearing a schema, because the films would keep not stating their value and every gate would
     # stay green. Absent is legal only for a scene that carries no quantity at all.
     headline_quantity: str | None = None
+
+    @model_validator(mode="after")
+    def every_source_can_be_followed(self) -> Self:
+        """A source has to be a pointer a reader can open, not a name.
+
+        The list accepted any non-empty string, so "NIST, atomic clocks and the GPS time offset"
+        satisfied the evidence contract while leaving a reader with nothing to check. Every entry
+        now carries a locator: an http(s) URL or a DOI. A citation nobody can follow is a claim
+        wearing the word source, which is the defect this contract exists to prevent.
+        """
+        for index, source in enumerate(self.sources):
+            if not _LOCATOR.search(source):
+                raise ValueError(
+                    f"scene {self.scene_id} source {index} carries no locator a reader can follow: "
+                    f"{source[:120]!r} needs an http(s) URL or a DOI"
+                )
+        return self
 
     @model_validator(mode="after")
     def a_scene_with_a_quantity_names_its_headline(self) -> Self:
