@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
+import { ValueLine } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
@@ -71,7 +72,7 @@ export function deriveRows(input: { band: number; rowBands: number[]; voidFloor:
   return { ok: true, plateHeight, rowGap, rowBands: input.rowBands };
 }
 
-type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity; labelBand: number };
+type Placement = { id: string; label: string; note?: string; object?: string; x: number; y: number; w: number; h: number; quantity?: SceneQuantity; labelBand: number; carriesValue?: boolean };
 
 /**
  * Lay the scene out from its own structure. Nodes are ordered by walking the edges, so the drawing
@@ -131,6 +132,22 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
     const row = Math.floor(index / columns);
     rowBands[row] = Math.max(rowBands[row] ?? 0, labelBandFor(labelLines(byId.get(id)?.label ?? "", charsPerLine)));
   });
+  // The value line sits under the headline node's label, in the same column, so the label band of
+  // that row reserves it: the line's own height plus a 12 px gap, and two rows when the quantity is
+  // a comparison. The plate is what remains of the band after the label bands and the gaps, so this
+  // is a real cost paid by the drawing and it is named rather than absorbed: with two rows of
+  // 1248 px band and a 117 px gap, a single value takes the plate from 477.5 to 448.82 and a
+  // comparison from 439.5 to 445.14 once the freed band is counted. The 160 px plate floor is not
+  // breached, so the derivation accepts it.
+  const headlineId = scene.headline_quantity;
+  const headlineIndex = headlineId ? order.indexOf(headlineId) : -1;
+  const headlineRow = headlineIndex >= 0 ? Math.floor(headlineIndex / columns) : -1;
+  const headlineQuantity = headlineIndex >= 0 ? byId.get(headlineId ?? "")?.quantity : undefined;
+  if (headlineRow >= 0 && headlineQuantity) {
+    const rows = headlineQuantity.value_second === undefined || headlineQuantity.value_second === null ? 1 : 2;
+    const lineHeight = tokens("blueprint").type.body * 1.08 * rows + 12;
+    rowBands[headlineRow] = (rowBands[headlineRow] ?? 0) + lineHeight;
+  }
   const bandHeight = BAND.bottom - BAND.top;
   const layout = deriveRows({ band: bandHeight, rowBands, voidFloor: Math.round(bandHeight * 0.1) });
   if (!layout.ok) {
@@ -160,6 +177,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
       h: PLATE_H,
       quantity: node.quantity,
       labelBand: layout.rowBands[row] ?? PLATE_LABEL_INK,
+      carriesValue: Boolean(headlineQuantity) && node.id === headlineId,
     };
   });
 }
@@ -433,6 +451,18 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
         return (
           <div
             key={`label-${item.id}`}
+            style={{
+              position: "absolute",
+              left: item.x,
+              top: item.y + item.h + 12,
+              width: item.w,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: rtl ? "flex-end" : "flex-start",
+              gap: 12,
+            }}
+          >
+          <div
             data-obstacle={`label-${item.id}`}
             data-label={`label-${item.id}`}
             // The label's own plate and its own callout tick are not collisions: they are the
@@ -444,9 +474,6 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
               // across lines ("ميكروثاني / ة يوميا"), which is worse than the collision. The label
               // box stays the plate's width and the relation has to be routed, not the words
               // squeezed.
-              left: item.x,
-              top: item.y + item.h + 12,
-              width: item.w,
               // The label is right-aligned in an RTL sheet, so its ink sits at the box's right edge
               // and reaches towards the gutter a relation runs down. The padding holds the ink back
               // from the edge without narrowing the box and breaking words.
@@ -469,6 +496,17 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             }}
           >
             {item.label}
+          </div>
+            {item.carriesValue && item.quantity ? (
+              <ValueLine
+                language="blueprint"
+                quantity={item.quantity}
+                size={t.type.body}
+                unitSize={t.type.note}
+                align={rtl ? "right" : "left"}
+                rtl={rtl}
+              />
+            ) : null}
           </div>
         );
       })}
