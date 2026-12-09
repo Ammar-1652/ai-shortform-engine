@@ -111,6 +111,12 @@ def build(spec: dict, out_dir: Path) -> dict:
     }
 
 
+def detection_window_us(rate: int) -> int:
+    """The width of one RMS window, in microseconds. The quiet check tolerates exactly this much."""
+    window = max(1, rate // 500)
+    return int(round(window / rate * 1_000_000))
+
+
 def detect_bursts(fixture: dict, out_dir: Path) -> list[tuple[int, int]]:
     """Measure every loud region in the encoded audio, in microseconds."""
     rate = fixture["audio"]["sample_rate"]

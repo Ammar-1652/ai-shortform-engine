@@ -150,22 +150,6 @@
       "quote_span_id": "sp2"
     },
     {
-      "omission_id": "O2",
-      "evidence_id": "s2",
-      "dropped": "the clause \"undercutting the argument that heat pumps are unsuitable for cold climates\"",
-      "reason": "we show the fact and refuse the source's conclusion; quoting it would make the film argue rather than state",
-      "decided_by": "codex",
-      "unverified_reason": "the content set stores this source only up to \"at over 40%\", so the clause is not inside any quote it holds; adding it would change the content set and the scene the six diagnostic films were measured on"
-    },
-    {
-      "omission_id": "O3",
-      "evidence_id": "s3",
-      "dropped": "a coefficient of performance of about 4",
-      "reason": "a second ratio for the same idea",
-      "decided_by": "codex",
-      "unverified_reason": "the COP figure appears elsewhere in the same IEA section and is not quoted character for character here, so this drop is recorded but not span-verified"
-    },
-    {
       "omission_id": "O4",
       "evidence_id": "s3",
       "dropped": "\"can be cheaper to run\"",
@@ -253,6 +237,22 @@
           "omitted_by": "O4"
         }
       ]
+    }
+  ],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "O2",
+      "evidence_id": "s2",
+      "not_said": "the clause \"undercutting the argument that heat pumps are unsuitable for cold climates\"",
+      "reason": "we show the fact and refuse the source's conclusion; quoting it would make the film argue rather than state. The content set stores this source only up to \"at over 40%\", so the clause is outside the quoted evidence and this record does not claim to prove it.",
+      "decided_by": "codex"
+    },
+    {
+      "exclusion_id": "O3",
+      "evidence_id": "s3",
+      "not_said": "a coefficient of performance of about 4",
+      "reason": "a second ratio for the same idea; the film does not use the figure and the sentence quoted here does not contain it",
+      "decided_by": "codex"
     }
   ]
 }

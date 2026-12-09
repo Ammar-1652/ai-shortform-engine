@@ -57,15 +57,17 @@ def test_the_real_quiet_holds_no_burst(pieces):
         ALIGNMENT.parent,
     )
     assert len(bursts) == len(alignment.words)
-    assert check_quiet_is_silent(FixtureDirection.model_validate(direction), bursts) == []
+    problems, notes = check_quiet_is_silent(FixtureDirection.model_validate(direction), bursts, 1995)
+    assert problems == []
+    assert all("within the 1995 us detection window" in note for note in notes)
 
 
 def test_a_burst_inside_a_declared_quiet_is_refused(pieces):
     direction, _, _ = pieces
     quiet = direction["quiet_intervals"][0]
     middle = (quiet["start_us"] + quiet["end_us"]) // 2
-    problems = check_quiet_is_silent(
-        FixtureDirection.model_validate(direction), [(middle, middle + 100_000)]
+    problems, _ = check_quiet_is_silent(
+        FixtureDirection.model_validate(direction), [(middle, middle + 100_000)], 1995
     )
     assert problems and "not silence" in problems[0]
 
@@ -100,11 +102,28 @@ def test_an_invented_quotation_of_a_held_source_is_refused(pieces):
     assert any("may not invent a quotation" in problem for problem in problems)
 
 
-def test_an_omission_needs_a_span_or_a_stated_reason_it_has_none(pieces):
+def test_an_omission_without_a_span_is_refused(pieces):
     direction, content, alignment = pieces
-    direction["omissions"][0]["quote_span_id"] = None
-    with pytest.raises(ValidationError, match="either names the span"):
+    direction["omissions"][0].pop("quote_span_id")
+    with pytest.raises(ValidationError):
         FixtureDirection.model_validate(direction)
+
+
+def test_an_exclusion_is_not_span_checked_and_does_not_claim_to_be(pieces):
+    """An exclusion is a choice made visible, not a claim about a text we hold."""
+    direction, content, alignment = pieces
+    direction["editorial_exclusions"].append(
+        {
+            "exclusion_id": "O9",
+            "evidence_id": "s2",
+            "not_said": "a clause that is not inside any quoted span",
+            "reason": "the film does not say it",
+            "decided_by": "codex",
+        }
+    )
+    assert _problems(direction, content, alignment) == []
+    held = {row["omission_id"] for row in direction["omissions"]}
+    assert "O9" not in held, "an exclusion must not appear in the provable list"
 
 
 def test_an_evidence_item_used_and_dropped_at_once_is_allowed(pieces):

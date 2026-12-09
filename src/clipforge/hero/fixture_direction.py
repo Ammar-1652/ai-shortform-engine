@@ -25,10 +25,9 @@ from pydantic import Field, model_validator
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 
 _SHA = r"^[0-9a-f]{64}$"
-# Onset detection measures in 2 ms windows, so a word's measured extent can spill a few hundred
-# microseconds past its scheduled end. An overlap smaller than that window is the measurement, not a
-# sound inside the silence, and pretending otherwise would refuse every fixture.
-QUIET_TOLERANCE_US = 2_000
+# The tolerance is not written here. It is the detection window, which belongs to the detector, and the
+# caller has to hand it in from there: a literal next to the check would keep its value while the window
+# moved, and the refusal would start lying in one direction or the other.
 
 
 def edge_id(edge: dict) -> str:
@@ -133,17 +132,22 @@ class DirectionOmission(Versioned):
     dropped: str = Field(min_length=1, max_length=300)
     reason: str = Field(min_length=1, max_length=300)
     decided_by: str = Field(min_length=1, max_length=120)
-    quote_span_id: EntityId | None = None
-    unverified_reason: str = ""
+    quote_span_id: EntityId
 
-    @model_validator(mode="after")
-    def a_drop_is_either_a_span_or_declared_unquoted(self) -> Self:
-        if (self.quote_span_id is None) == (not self.unverified_reason.strip()):
-            raise ValueError(
-                f"{self.omission_id}: an omission either names the span of a held quote it drops, "
-                "or says why it is not backed by a quoted span"
-            )
-        return self
+
+class EditorialExclusion(Versioned):
+    """Something the wider source contains that this film chose not to say.
+
+    Not an omission: it was never inside the quoted evidence, so it cannot be proven against a held
+    text and it does not pretend to be. It is recorded because a choice the film made has to be
+    visible, while an omission is a claim about a text we hold and has to be checkable.
+    """
+
+    exclusion_id: EntityId
+    evidence_id: EntityId
+    not_said: str = Field(min_length=1, max_length=300)
+    reason: str = Field(min_length=1, max_length=300)
+    decided_by: str = Field(min_length=1, max_length=120)
 
 
 class DirectionBeatSpec(Versioned):
@@ -184,6 +188,7 @@ class FixtureDirection(Versioned):
     evidence_gaps: list[EvidenceGap] = Field(default_factory=list)
     quotes: list[EvidenceQuote] = Field(default_factory=list)
     omissions: list[DirectionOmission] = Field(default_factory=list)
+    editorial_exclusions: list[EditorialExclusion] = Field(default_factory=list)
     refusals: list[str] = Field(min_length=1)
     authored_by: str = Field(min_length=1, max_length=120)
     provenance_note: str = Field(min_length=1, max_length=300)
@@ -193,6 +198,7 @@ class FixtureDirection(Versioned):
         for name, values in (
             ("beat", [beat.beat_id for beat in self.beats]),
             ("omission", [omission.omission_id for omission in self.omissions]),
+            ("exclusion", [row.exclusion_id for row in self.editorial_exclusions]),
             ("quiet", [quiet.quiet_id for quiet in self.quiet_intervals]),
             ("graphic", [beat.graphic.graphic_id for beat in self.beats if beat.graphic is not None]),
         ):
@@ -232,12 +238,13 @@ def check_direction(direction: FixtureDirection, content_set: dict, alignment) -
     quote_ids = {quote.evidence_id for quote in direction.quotes}
     span_owners = {span.omitted_by for quote in direction.quotes for span in quote.spans if span.omitted_by}
     for omission in direction.omissions:
-        if omission.quote_span_id and not any(
-            span.span_id == omission.quote_span_id for quote in direction.quotes for span in quote.spans
-        ):
+        if not any(span.span_id == omission.quote_span_id for quote in direction.quotes for span in quote.spans):
             problems.append(f"A: omission {omission.omission_id} names span {omission.quote_span_id}, which no quote holds")
-        if omission.quote_span_id and omission.omission_id not in span_owners:
+        if omission.omission_id not in span_owners:
             problems.append(f"A: span {omission.quote_span_id} does not point back at {omission.omission_id}")
+    for row in direction.editorial_exclusions:
+        if row.evidence_id not in known_evidence and row.evidence_id not in quote_ids:
+            problems.append(f"A: exclusion {row.exclusion_id} names evidence the direction does not hold")
     for quote in direction.quotes:
         for span in quote.spans:
             if span.omitted_by and span.omitted_by not in {row.omission_id for row in direction.omissions}:
@@ -307,7 +314,12 @@ def check_direction(direction: FixtureDirection, content_set: dict, alignment) -
     return problems
 
 
-def check_quiet_is_silent(direction: FixtureDirection, bursts: list[tuple[int, int]]) -> list[str]:
+def check_quiet_is_silent(
+    direction: FixtureDirection,
+    bursts: list[tuple[int, int]],
+    tolerance_us: int,
+) -> tuple[list[str], list[str]]:
+    """Returns the refusals and the overlaps that were tolerated, so a creeping burst stays visible."""
     """A declared quiet is a fact about the audio, not a spacing in a document.
 
     The onset detection that measures the words also measures everything loud in the file, so the same
@@ -315,12 +327,18 @@ def check_quiet_is_silent(direction: FixtureDirection, bursts: list[tuple[int, i
     film would be claiming silence over a tone.
     """
     problems: list[str] = []
+    notes: list[str] = []
     for quiet in direction.quiet_intervals:
         for start_us, end_us in bursts:
             overlap = min(end_us, quiet.end_us) - max(start_us, quiet.start_us)
-            if overlap > QUIET_TOLERANCE_US:
+            if 0 < overlap <= tolerance_us:
+                notes.append(
+                    f"quiet {quiet.quiet_id}: a burst edge falls {overlap} us inside it, within the "
+                    f"{tolerance_us} us detection window"
+                )
+            if overlap > tolerance_us:
                 problems.append(
                     f"C: quiet {quiet.quiet_id} [{quiet.start_us},{quiet.end_us}] holds a burst at "
                     f"[{start_us},{end_us}], overlapping it by {overlap} us; the declared silence is not silence"
                 )
-    return problems
+    return problems, notes

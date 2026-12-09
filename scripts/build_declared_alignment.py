@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build_alignment_fixture import TOLERANCE_US, detect_bursts, verify  # noqa: E402
+from build_alignment_fixture import TOLERANCE_US, detect_bursts, detection_window_us, verify  # noqa: E402
 
 from clipforge.hero.declared_alignment import (  # noqa: E402
     DeclaredAlignmentDocument,
@@ -76,7 +76,12 @@ def build(
         from clipforge.hero.fixture_direction import FixtureDirection, check_quiet_is_silent
 
         direction = FixtureDirection.model_validate(json.loads(direction_path.read_text(encoding="utf-8")))
-        problems.extend(check_quiet_is_silent(direction, detected))
+        quiet_problems, quiet_notes = check_quiet_is_silent(
+            direction, detected, detection_window_us(fixture["audio"]["sample_rate"])
+        )
+        problems.extend(quiet_problems)
+        for note in quiet_notes:
+            print(f"tolerated: {note}")
         if problems:
             return None, problems  # type: ignore[return-value]
 
