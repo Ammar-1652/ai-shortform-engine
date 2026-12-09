@@ -214,7 +214,19 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
                 textAlign: rtl ? "right" : "left",
               }}
             >
-              <span data-caption-text={`statement-${index}`} style={{ display: "block", whiteSpace: "pre-wrap" }}>{statement}</span>
+              <span
+                data-caption-text={`statement-${index}`}
+                // `pre-wrap` keeps the space at a soft wrap and lays it out at the line's end, so the
+                // measured ink ran 1.61 px past the 72 px margin on the heat-pump film: the flagged
+                // box at 70.39 was a single U+0020 with an 11.45 px advance, while the line's last
+                // glyph ended at 81.84, 9.84 px inside the margin. Nothing overflowed and nothing
+                // needed re-wrapping; the space only needed to hang. `pre-line` collapses spaces and
+                // keeps hard breaks, and the block's height is unchanged (123.19 px, three lines, on
+                // that frame), so no statement re-flows.
+                style={{ display: "block", whiteSpace: "pre-line" }}
+              >
+                {statement}
+              </span>
             </div>
           </div>
         );
