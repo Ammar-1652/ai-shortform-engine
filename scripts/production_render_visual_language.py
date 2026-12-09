@@ -70,6 +70,23 @@ def main() -> int:
 
     release = KnowledgeLibrary.load().active_release()
     frames = required_film_frames(artifact["scene"], arguments.beat_frames)
+    # A film whose captions follow the reading schedule is as long as its text needs, not as long as
+    # its beats need, so the beat rule gives a floor and not the length. The length comes from the
+    # preflight measurement of these exact props, which measured the composition frame by frame before
+    # anything was authorized; the renderer then refuses any film whose own duration differs from it.
+    props_document = json.loads(arguments.props.read_text(encoding="utf-8"))
+    preflight = json.loads(arguments.caption_report.read_text(encoding="utf-8"))
+    if props_document.get("captionSchedule") == "reading":
+        measured = (preflight.get("composition") or {}).get("durationInFrames")
+        if not isinstance(measured, int) or measured != preflight.get("frames_total") or measured != preflight.get("frames_measured"):
+            raise SystemExit(
+                "the preflight measurement does not cover its own composition frame by frame "
+                f"(duration {measured}, total {preflight.get('frames_total')}, measured {preflight.get('frames_measured')}): "
+                "a reading-schedule film cannot be authorized without one"
+            )
+        if measured < frames:
+            raise SystemExit(f"the measured composition is {measured} frames, under the {frames} its beats need")
+        frames = measured
     film_input = VisualLanguageFilmInput(
         film_id=f"film-{arguments.language}-production",
         language=arguments.language,
