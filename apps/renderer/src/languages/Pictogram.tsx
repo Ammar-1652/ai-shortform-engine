@@ -9,7 +9,7 @@ import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { ValueLine } from "./ValueLine.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
-import { ARCHETYPES, present } from "../vocabulary/objects.js";
+import { ARCHETYPES, present, shareFraction } from "../vocabulary/objects.js";
 import { LABEL_INK_HEIGHT } from "./label-ink.generated.js";
 import { fontFor, tokens } from "./tokens.js";
 
@@ -128,6 +128,22 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
     const max = metricMax.get(node.quantity.metric) ?? node.quantity.value;
     return Math.max(0.12, node.quantity.value / Math.max(0.0001, max));
   };
+  // A share and a comparison carry their own fraction, and it has to reach the drawing: only bars
+  // were scaled, so every share drew its portion at the full width of its frame and the pictogram
+  // showed a solid rectangle where the content said half, or a fifth. The number was in the payload
+  // and in the label, and the drawing disagreed with both.
+  const fractionFor = (id: string, second = false): number | undefined => {
+    const node = scene.nodes.find((item) => item.id === id);
+    const quantity = node?.quantity;
+    if (!quantity) return undefined;
+    if (node?.object === "share") return shareFraction(quantity);
+    if (node?.object === "comparison") {
+      if (!second) return shareFraction(quantity);
+      const other = (quantity as { value_second?: number | null }).value_second;
+      return other == null ? undefined : shareFraction({ value: other, unit: quantity.unit });
+    }
+    return undefined;
+  };
   // While a pictogram enters, show the strongest state its archetype actually has; the vocabulary
   // refuses a state an archetype does not define, and that refusal is the point.
   const enteringState = (id: string, step: number) => {
@@ -173,6 +189,13 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
         if (step <= 0) return null;
         const spot = slot(node.id);
         if (!spot) return null;
+        // One presentation, used twice: the glyph draws from it and the label hangs from the ink
+        // it actually paints. An interval's bracket sits between 24 and 64 of its 100-unit box, so a
+        // label placed under the box floated 36 units below the drawing it names.
+        const presented = present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step), {
+          fraction: fractionFor(node.id),
+          fraction2: fractionFor(node.id, true),
+        });
         return (
           <div key={`node-${node.id}`}>
             <div
@@ -187,11 +210,7 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
               }}
             >
               <Primitives
-                primitives={
-                  present(node.object ?? "plate", "pictogram", enteringState(node.object ?? "plate", step), {
-                    fraction: barScale(node.id),
-                  }).primitives
-                }
+                primitives={presented.primitives}
                 left={0}
                 top={0}
                 size={GLYPH}

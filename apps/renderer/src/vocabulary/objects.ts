@@ -420,14 +420,17 @@ function transform(base: Primitive[], style: PresentationStyle, state: ObjectSta
       // had to guess which side of it was the quantity - on a 10% card a wrong guess reads 90%.
       return base.map((item) => ("fill" in item ? { ...item, fill: item.fill === true } : item));
     case "pictogram":
-      // Flat silhouette: closed shapes filled, and a stroke becomes a ribbon so a pictogram reads as
-      // a solid mark rather than a hairline.
+      // Flat silhouette: a shape the archetype marks as filled is solid, and a stroke becomes a
+      // ribbon so a pictogram reads as a mark rather than a hairline. A shape the archetype leaves
+      // unfilled stays unfilled. Filling every closed shape turned a share's 100% frame into one
+      // solid block, so the portion carrying the value vanished inside it, and it filled an open
+      // curve into a wedge: the pictogram was drawing a rectangle where the content was a fraction.
       return base.flatMap((item): Primitive[] => {
-        if (item.shape === "rect" || item.shape === "circle" || item.shape === "path") {
-          return [{ ...item, fill: true }];
-        }
         if (item.shape === "line") {
           return [item, { shape: "line" as const, x1: item.x1 + 3, y1: item.y1 + 3, x2: item.x2 + 3, y2: item.y2 + 3 }];
+        }
+        if (item.shape === "rect" || item.shape === "circle" || item.shape === "path") {
+          return item.fill === true ? [{ ...item, fill: true }] : [item];
         }
         return [item];
       });
