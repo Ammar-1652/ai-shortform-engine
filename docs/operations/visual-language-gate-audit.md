@@ -316,8 +316,14 @@ band": a number about the frame rather than about the composition. It never fire
 between two stations, identical between every pair of stations, because four stations in a 1248 px band
 leave more air than five do. The limit now belongs to the language, in px, in `MAX_EMPTY_STRIP`
 (`tokens.ts`), published by the composition as `data-max-empty-strip` and read off the render, with
-`no_void_limit` a violation when a composition publishes none. The figures are the widest strip each
-language drew on the eighteen films, rounded up to the next 10 px (swiss 560, iso 160, keynote 110,
-blueprint 100, pictogram 90, whiteboard 40), so what fires is a hole wider than the language's own
-design has ever opened. Planted in both directions: iso declaring 100 on the heat-pump film reported the
+`no_void_limit` a violation when a composition publishes none. The figures are a recorded baseline
+and not a design intent, in the same sense as `band_box_fill`: the widest strip each language drew on a
+settled frame of the eighteen films, with its film and frame named at the constant, rounded up to the
+next 10 px (swiss 560 from 529, iso 160 from 147 on heat-pump frame 792, keynote 110 from 97, blueprint
+100 from 91 on spacing frame 978, pictogram 90 from 78 on gps frame 533, whiteboard 40 from 35). So what
+fires is a hole wider than the language has already drawn, which means the number cannot find a strip
+that is too wide today, only one that gets wider. Two of the baselines are named at the constant as
+composition questions rather than accepted because a film did it: swiss's 529 px, the same on all three
+films and not judged by this check at all because a statement-row composition is not a drawing, and
+iso's 147 px, which follows the station count and was checked against two other scenes (99 and 112). Planted in both directions: iso declaring 100 on the heat-pump film reported the
 147 px strip at 05:42, and restoring 160 on the same film returned 0 violations at 05:43.

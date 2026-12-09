@@ -173,26 +173,44 @@ export function fontFor(language: LanguageId, text: string): string {
   return isArabic(text) ? t.fontArabic : t.fontLatin;
 }
 
-/** The widest empty strip each language's own construction may leave between two of its elements, in
- *  px.
+/** The widest empty strip each language has ever left between two of its own elements, in px.
+ *
+ *  A recorded baseline, not a design intent, in the same sense as `band_box_fill`: it is the widest
+ *  strip the language has opened on a settled frame of the eighteen films, used as a ratchet so that a
+ *  composition cannot open a wider one unnoticed. Read it that way. It cannot find a strip that is too
+ *  wide today, only one that gets wider than the language has already drawn, and "iso 160" does not
+ *  mean iso should have 160 px of air.
  *
  *  A void is a hole in the picture that a fill ratio cannot see. The first rule for it was a share of
- *  the band (10 percent), which is a number about the frame rather than about the composition: it
- *  never fired on an iso frame that held a 60 percent empty bottom third, and on 9 December it fired
- *  on iso's staircase, whose step between stations is 147 px on the heat-pump film and identical
- *  between every pair of stations, because four stations in a 1248 px band leave more air than five
- *  do. A share of the band cannot tell that apart from a missing station, and it reports clean about
- *  whatever it does not measure.
+ *  the band (10 percent), which is a number about the frame rather than about the composition: it never
+ *  fired on an iso frame that held a 60 percent empty bottom third, and on 9 December it fired on iso's
+ *  staircase step - 147 px between two stations, identical between every pair of stations, because four
+ *  stations in a 1248 px band leave more air than five do. A share of the band cannot tell that apart
+ *  from a missing station.
  *
- *  So the limit belongs to the language, as a declared number the harness checks the drawn rows
- *  against. Each figure is the widest strip that language drew on the eighteen films of 9 December,
- *  rounded up to the next 10 px: swiss 529 (its statement rows are separated by design), iso 147,
- *  keynote 97, blueprint 91, pictogram 78, whiteboard 35. A composition that opens a wider hole than
- *  its own design has ever opened is what a missing or misplaced element looks like, and that is what
- *  fires.
+ *  Every figure is the widest strip that language drew on a settled frame of the eighteen films of
+ *  9 December, with the film and frame it came from, rounded up to the next 10 px:
  *
- *  The plant that keeps this honest: declare a limit below the strip the film draws and the film must
- *  fail, then restore it and the same film must pass. A number nobody can contradict is a comment. */
+ *    swiss-motion      529  all three films, frames 568 / 800 / 965  -> 560
+ *    iso-infographic   147  heat-pump, frame 792                      -> 160
+ *    dark-keynote       97  all three films, frames 568 / 800 / 965   -> 110
+ *    blueprint          91  spacing, frame 978                        -> 100
+ *    pictogram-motion   78  gps, frame 533                            ->  90
+ *    whiteboard         35  gps frame 581 and spacing frame 978       ->  40
+ *
+ *  Two of these are worth a second look rather than acceptance because the film did it. Swiss's 529 px
+ *  is the same on all three films, which reads as structure rather than accident: the gap between its
+ *  headline block and its statement rows. Swiss is not judged by this check at all (`sceneIsArtwork`
+ *  excludes it, because a statement-row composition is not a drawing), so the number is recorded for
+ *  completeness and its 529 px is a composition question, not a limit that passed. iso's 147 px is the
+ *  step between four stations, which is the case the percentage rule could not read; it is the one
+ *  language whose baseline was checked against a second scene (99 px on gps, 112 px on spacing) and
+ *  shown to follow the station count.
+ *
+ *  A composition that opens a wider hole than its own design has ever opened is what a missing or
+ *  misplaced element looks like, and that is what fires. The plant that keeps this honest: declare a
+ *  limit below the strip the film draws and the film must fail, then restore it and the same film must
+ *  pass. A number nobody can contradict is a comment. */
 export const MAX_EMPTY_STRIP: Record<LanguageId, number> = {
   "swiss-motion": 560,
   whiteboard: 40,
