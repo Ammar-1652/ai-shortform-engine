@@ -6,12 +6,15 @@
  * beat is drawn differently from its neighbours, and a template that draws every beat the same way is
  * what made the film read as a slide.
  *
- * Two frames:
+ * Three frames:
  *  - stacked: index numeral, title, and ruled rows, the active row in ink and the rest quiet. The
  *    number sits flush right, on the title's right edge, at headline size, so it is the largest thing
  *    in its row rather than a small mark in the corner of a row built for a sentence.
  *  - solo: the number and nothing else. No index, no title, no rules. A beat declared alone against
  *    nothing has to look alone, or two numbers of equal weight in adjacent rows read as a table.
+ *  - graphic: index numeral, title, and one open drawing field where the rows would be. A beat that
+ *    draws has nowhere to draw in a frame made of rows, which is how B1 came out as a title over three
+ *    empty rules: the film's opening beat drew nothing because the frame had no field for a drawing.
  *
  * Right to left is the layout's starting point, not a text-align afterthought: the eye enters at the
  * right edge, where the title is, and every row inherits that edge.
@@ -19,6 +22,7 @@
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
+import { FixtureGraphic } from "./FixtureGraphic.js";
 import type { Scene } from "./scene.js";
 import { tokens } from "./tokens.js";
 
@@ -35,12 +39,20 @@ export type FixtureBeat = {
   display_mode: "number_only" | "sentence" | "comparison" | "none";
   display_text: string;
   display_values?: FixtureDisplayValue[];
-  frame_mode: "stacked" | "solo";
+  frame_mode: "stacked" | "solo" | "graphic";
+  graphic_kind?: string | null;
+  graphic_start_frame?: number | null;
+  graphic_end_frame?: number | null;
+  graphic_anchor_frame?: number | null;
 };
+
+export type FixtureQuiet = { beat_id: string; start_frame: number; end_frame: number };
 
 export type FixtureSwissProps = {
   scene: Scene;
   beats: FixtureBeat[];
+  /** Declared silences. A quiet holds the frame of the beat it belongs to for its whole interval. */
+  quiets?: FixtureQuiet[];
   /** The number's size in solo frames, in px at 1080x1920. Chosen by eye, stated here once. */
   soloNumberSize?: number;
 };
@@ -63,14 +75,30 @@ export const DEFAULT_SOLO_NUMBER_SIZE = 430;
 // centre 20 px above the paper's centre.
 export const SOLO_OPTICAL_LIFT_RATIO = 0.0756;
 
-export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBER_SIZE }: FixtureSwissProps) {
+export function FixtureSwiss({ scene, beats, quiets = [], soloNumberSize = DEFAULT_SOLO_NUMBER_SIZE }: FixtureSwissProps) {
   const frame = useCurrentFrame();
   const t = tokens("swiss-motion");
-  const activeIndex = Math.max(
-    0,
-    beats.findIndex((beat) => frame >= beat.start_frame && frame < beat.end_frame_exclusive),
-  );
-  const active = beats[activeIndex];
+  const insideBeat = beats.findIndex((beat) => frame >= beat.start_frame && frame < beat.end_frame_exclusive);
+  // Between beats the film is in a declared silence, and a silence belongs to the beat that just
+  // ended: the frame holds that beat rather than falling back to the first one, which is what turned
+  // the quiet after the 60% into a jump back to index 01 and an empty page.
+  const quietBeatId = quiets.find((quiet) => frame >= quiet.start_frame && frame < quiet.end_frame)?.beat_id;
+  // A declared quiet names the beat it holds. An undeclared gap between two beats holds the beat that
+  // just ended, because the alternative is what a fallback to beats[0] produced: at 13.1 s, between B2
+  // and B3, the page went back to index 01 and drew the opening again.
+  const lastStarted = beats.reduce((found, beat) => (beat.start_frame <= frame ? beat : found), beats[0]);
+  const held = insideBeat >= 0
+    ? beats[insideBeat]
+    : (quiets.find((quiet) => frame >= quiet.start_frame && frame < quiet.end_frame)
+        ? beats.find((beat) => beat.beat_id === quietBeatId)
+        : lastStarted);
+  const active = held ?? beats[0];
+  if (!active) {
+    // A film with no beats is a composition error, not an empty page to render quietly.
+    throw new Error("swiss-motion-fixture needs at least one compiled beat");
+  }
+  const activeNumber = String(beats.findIndex((beat) => beat.beat_id === active.beat_id) + 1).padStart(2, "0");
+
   // The grid is constant and the words arrive: a row exists from the first frame, but it is a bare
   // rule until its beat is reached. Otherwise the whole film's text is on screen from beat two and the
   // last beat cannot land, because the viewer has been reading its last line for twenty seconds.
@@ -80,6 +108,44 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
   );
   const rowTop = MARGIN + 822;
   const rowHeight = (PAPER_H - 822 - MARGIN) / Math.max(1, rows.length);
+
+  const indexAndTitle = (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: MARGIN,
+          top: MARGIN,
+          width: PAPER_W,
+          color: t.ink,
+          fontFamily: t.fontLatin,
+          fontSize: 260,
+          lineHeight: 0.9,
+          fontWeight: 700,
+          letterSpacing: "-0.03em",
+        }}
+      >
+        {activeNumber}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: MARGIN,
+          top: MARGIN + 380,
+          width: PAPER_W,
+          textAlign: "right",
+          direction: "rtl",
+          color: t.ink,
+          fontFamily: t.fontArabic,
+          fontSize: t.type.headline,
+          lineHeight: 1.15,
+          fontWeight: 700,
+        }}
+      >
+        {scene.title}
+      </div>
+    </>
+  );
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -95,7 +161,7 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
         }}
       />
 
-      {active?.frame_mode === "solo" ? (
+      {active.frame_mode === "solo" ? (
         <div
           data-fixture-frame="solo"
           style={{
@@ -125,41 +191,19 @@ export function FixtureSwiss({ scene, beats, soloNumberSize = DEFAULT_SOLO_NUMBE
             {active.display_text}
           </span>
         </div>
+      ) : active.frame_mode === "graphic" ? (
+        <div data-fixture-frame="graphic" style={{ position: "absolute", inset: 0 }}>
+          {indexAndTitle}
+          <FixtureGraphic
+            kind={active.graphic_kind ?? null}
+            startFrame={active.graphic_start_frame ?? null}
+            endFrame={active.graphic_end_frame ?? null}
+            anchorFrame={active.graphic_anchor_frame ?? null}
+          />
+        </div>
       ) : (
         <div data-fixture-frame="stacked" style={{ position: "absolute", inset: 0 }}>
-          <div
-            style={{
-              position: "absolute",
-              left: MARGIN,
-              top: MARGIN,
-              width: PAPER_W,
-              color: t.ink,
-              fontFamily: t.fontLatin,
-              fontSize: 260,
-              lineHeight: 0.9,
-              fontWeight: 700,
-              letterSpacing: "-0.03em",
-            }}
-          >
-            {String(activeIndex + 1).padStart(2, "0")}
-          </div>
-          <div
-            style={{
-              position: "absolute",
-              left: MARGIN,
-              top: MARGIN + 380,
-              width: PAPER_W,
-              textAlign: "right",
-              direction: "rtl",
-              color: t.ink,
-              fontFamily: t.fontArabic,
-              fontSize: t.type.headline,
-              lineHeight: 1.15,
-              fontWeight: 700,
-            }}
-          >
-            {scene.title}
-          </div>
+          {indexAndTitle}
           {rows.map((beat, index) => {
             const isActive = beat.beat_id === active?.beat_id;
             const reached = frame >= beat.start_frame;

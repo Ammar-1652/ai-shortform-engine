@@ -190,7 +190,7 @@ class DirectionBeatSpec(Versioned):
     display_number: str = ""
     display_values: list[DisplayValue] = Field(default_factory=list, max_length=2)
     comparison: Literal["none", "pair"] = "pair"
-    frame_mode: Literal["stacked", "solo"] = "stacked"
+    frame_mode: Literal["stacked", "solo", "graphic"] = "stacked"
     draws: str = Field(min_length=1, max_length=300)
     must_not_draw: list[str] = Field(default_factory=list)
     graphic: DirectionGraphic | None = None
@@ -212,6 +212,15 @@ class DirectionBeatSpec(Versioned):
                 raise ValueError(f"{self.beat_id}: both sides of a comparison need a value")
         elif self.display_values:
             raise ValueError(f"{self.beat_id}: only a comparison carries display_values")
+        return self
+
+    @model_validator(mode="after")
+    def a_graphic_frame_has_something_to_draw(self) -> Self:
+        if self.frame_mode == "graphic" and self.graphic is None:
+            raise ValueError(
+                f"{self.beat_id}: a graphic frame is an index, a title and a drawing field; "
+                "a beat that declares one and draws nothing is an empty page with a title on it"
+            )
         return self
 
     @model_validator(mode="after")

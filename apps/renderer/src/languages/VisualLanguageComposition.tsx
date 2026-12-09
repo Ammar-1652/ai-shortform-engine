@@ -49,6 +49,8 @@ export type VisualLanguageProps = {
   soloNumberSize?: number;
   /** A file in public/, the fixture's own audio. Absent means a silent film, which is what a still is. */
   audio?: string;
+  /** Declared silences: a quiet holds the frame of the beat it belongs to. */
+  quiets?: { beat_id: string; start_frame: number; end_frame: number }[];
   slate?: {
     label: string;
     declaredAlignmentId: string;
@@ -113,7 +115,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio }: VisualLanguageProps) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio, quiets }: VisualLanguageProps) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -136,7 +138,7 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
       <div {...air} style={AIR_FILL}>
         {audio ? <Audio src={staticFile(audio)} /> : null}
         <AbsoluteFill>
-          <FixtureSwiss scene={scene} beats={beats} soloNumberSize={soloNumberSize} />
+          <FixtureSwiss scene={scene} beats={beats} quiets={quiets} soloNumberSize={soloNumberSize} />
         </AbsoluteFill>
       </div>
     );

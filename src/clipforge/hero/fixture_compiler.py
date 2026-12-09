@@ -81,9 +81,13 @@ class CompiledBeat(Versioned):
     end_frame_exclusive: int = Field(gt=0)
     display_mode: Literal["number_only", "sentence", "comparison", "none"]
     display_text: str = ""
+    graphic_kind: str | None = None
+    graphic_start_frame: int | None = None
+    graphic_end_frame: int | None = None
+    graphic_anchor_frame: int | None = None
     display_values: list[CompiledDisplayValue] = Field(default_factory=list)
     comparison: Literal["none", "pair"] = "pair"
-    frame_mode: Literal["stacked", "solo"] = "stacked"
+    frame_mode: Literal["stacked", "solo", "graphic"] = "stacked"
     node_ids: list[str] = Field(default_factory=list)
     edge_ids: list[str] = Field(default_factory=list)
     graphic_id: EntityId | None = None
@@ -92,12 +96,18 @@ class CompiledBeat(Versioned):
 
 
 class CompiledQuiet(Versioned):
-    """A declared silence, carried as an interval rather than as the absence of one."""
+    """A declared silence, carried as an interval rather than as the absence of one.
+
+    The quiet belongs to a beat, and the frame holds that beat for the whole interval: a silence after
+    a number is that number still on screen, not a page that has forgotten it.
+    """
 
     quiet_id: EntityId
     beat_id: EntityId
     start_us: int = Field(ge=0)
     end_us: int = Field(gt=0)
+    start_frame: int = Field(ge=0)
+    end_frame: int = Field(gt=0)
     reason: str = Field(min_length=1)
 
 
@@ -200,6 +210,22 @@ def compile_fixture_props(
                     f"{beat.beat_id}: constraint {constraint.constraint_id} refuses display text that "
                     "reproduces the spoken sentence; the sentence is heard, the screen shows the number"
                 )
+        graphic_kind = None
+        graphic_start_frame = graphic_end_frame = graphic_anchor_frame = None
+        if beat.graphic is not None:
+            graphic_kind = beat.graphic.drawn_as
+            graphic_start_frame = round(beat.graphic.start_us / 1_000_000 * 30)
+            graphic_end_frame = round(beat.graphic.end_us / 1_000_000 * 30)
+            anchor = next((word for word in words if word.word_id == beat.graphic.start_word_id), None)
+            if anchor is None:
+                # The drawing starts on a word. If that word is not in this beat, the anchor is a
+                # label rather than a fact, and the crossing would begin wherever the author guessed.
+                problems.append(
+                    f"{beat.beat_id}: the graphic starts on word {beat.graphic.start_word_id}, "
+                    "which is not one of this beat's words"
+                )
+            else:
+                graphic_anchor_frame = round(anchor.output_start_us / 1_000_000 * 30)
         nodes, edges = _drawn_graph(beat, content_edges)
         if beat.comparison == "none" and len(nodes) > 1:
             # "Drawn alone" is a value, not an omission: the comparator is removed on purpose and the
@@ -220,6 +246,10 @@ def compile_fixture_props(
                 graphic_end_us=beat.graphic.end_us if beat.graphic else None,
                 comparison=beat.comparison,
                 frame_mode=beat.frame_mode,
+                graphic_kind=graphic_kind,
+                graphic_start_frame=graphic_start_frame,
+                graphic_end_frame=graphic_end_frame,
+                graphic_anchor_frame=graphic_anchor_frame,
                 node_ids=nodes,
                 edge_ids=edges,
             )
@@ -244,7 +274,10 @@ def compile_fixture_props(
 
     quiets = [
         CompiledQuiet(quiet_id=quiet.quiet_id, beat_id=quiet.beat_id, start_us=quiet.start_us,
-                      end_us=quiet.end_us, reason=quiet.reason)
+                      end_us=quiet.end_us,
+                      start_frame=round(quiet.start_us / 1_000_000 * 30),
+                      end_frame=round(quiet.end_us / 1_000_000 * 30),
+                      reason=quiet.reason)
         for quiet in direction.quiet_intervals
     ]
     for quiet in quiets:
