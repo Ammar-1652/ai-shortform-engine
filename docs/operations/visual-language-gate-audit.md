@@ -351,3 +351,27 @@ last line at the column's width (`Pictogram.tsx`, "the gold rule is the closing 
 and whiteboard's is the accent underline the caption's own span carries ("accent reserved for the
 underline", `Whiteboard.tsx`). Recorded here because a still with an unexplained mark in it is exactly
 where a defect hides, and the answer has to be a line of code rather than a shrug.
+
+## Two more, found after this audit was written
+
+Both were found by looking at a still, not by a check, and neither is the defect the still seemed
+to show. They are here because the same shape will come back.
+
+**The fit was applied to the container, not to the thing that draws.** Whiteboard fits each card's
+glyph zone to the room the lettering leaves, and the fit was correct: it computed a rotated bounding
+height, compared it with the zone and scaled by the ratio. Then it applied that scale to the div that
+holds the drawing and handed the svg inside the unfitted width and height. The div was the right size
+and the drawing painted outside it, so the comparison bar's ink ran 44 px below the box that had been
+fitted for it and its bottom edge was drawn through the card's label. A box-based check saw two boxes
+touching at an edge for 979 frames. The lesson is the one the ink gate keeps teaching from the other
+side: a measurement is only as good as the element it is applied to, and a container is not a drawing.
+
+**An animated element whose visibility doubles as its progress has no defined end state.** Keynote's
+pointer glyph set its opacity to its entrance progress. Entrance progress reaches 1 and stays there,
+and nothing else ever touched the opacity, so the pointer parked at the last position it was given and
+sat in the settled frame of the film - on the middle card, in white, for the rest of the composition.
+The defect is not that it was drawn; it is that the film had no way to say when it should stop being
+drawn. An element that enters should carry its own exit, or the composition should be written so the
+element's presence is a function of the frame rather than of how far into its entrance it got. No
+check in this gate would notice the next one: the pointer was not a label, not a caption, not text, and
+it collided with nothing the checks measure.
