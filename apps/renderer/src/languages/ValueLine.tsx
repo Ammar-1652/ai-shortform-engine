@@ -64,6 +64,58 @@ export function separationFloor(noteSize: number): number {
   return noteSize * 0.75;
 }
 
+/** How many lines a side phrase takes in a value row. The side is drawn at the note size beside the
+ *  number and its unit, so it has the row's width less what those two take and the two separation
+ *  gaps. Arabic sets about half a character per px of type size, the estimate `labelLines` already
+ *  uses in blueprint. */
+export function sideLines(side: string, rowWidth: number, number: string, unit: string, size: number, unitSize: number): number {
+  if (!side) return 1;
+  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
+  // Digits set about 0.44 em and Arabic about 0.4 em, both measured on the frames rather than
+  // assumed: whiteboard's "47.3" is 80.5 px at 46 px and "بالمئة تذكر" is 122.78 at 28.
+  const em = unitSize * 0.4;
+  const taken = number.length * size * 0.44 + unit.length * em + (unit ? innerGap : 0) + innerGap;
+  // A flex row shrinks a text item to its longest word before it lets the row overflow, so the side
+  // never gets less than one word's width however tight the row is. Reserving against the row's
+  // leftover alone predicted eight lines for a side that draws two.
+  const longest = Math.max(...side.split(/\s+/).map((word) => word.length * em));
+  const available = Math.max(longest, rowWidth - taken);
+  return Math.max(1, Math.ceil((side.length * em) / available));
+}
+
+/** The height a value line draws, which is what a band holding one has to reserve.
+ *
+ *  It cannot be derived from the type alone: a side phrase wraps inside its row, and how many lines it
+ *  takes depends on the font and on what the number and its unit leave of the row. Measured on the
+ *  settled frames, one row is body x 1.08 in all six languages, and a two-row comparison draws 207.34
+ *  in swiss, 126.14 in whiteboard, 90.72 in iso, 144.31 in keynote, 133.63 in blueprint and 119.67 in
+ *  pictogram. Four of the six are taller than two line boxes, which is why a band reserving
+ *  `body * 1.08 * rows` holds one row for a comparison that draws two.
+ *
+ *  The measured figure is what a band reserves; the arithmetic below it is a floor, so a side longer
+ *  than any measured here comes back as a taller line rather than as ink outside the band. */
+const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
+  "swiss-motion": { one: 103.67, two: 207.34 },
+  whiteboard: { one: 49.67, two: 126.14 },
+  "iso-infographic": { one: 45.36, two: 90.72 },
+  "dark-keynote": { one: 47.52, two: 144.31 },
+  blueprint: { one: 43.19, two: 133.63 },
+  "pictogram-motion": { one: 47.52, two: 119.67 },
+};
+
+export function valueLineHeight(language: LanguageId, quantity: SceneQuantity, rowWidth: number, size: number, unitSize: number): number {
+  const line = valueLine(quantity);
+  const unit = line.unit ?? "";
+  const bodyBox = size * 1.08;
+  const unitBox = unitSize * 1.08;
+  const arithmetic = line.rows.reduce((total, row) => {
+    const lines = sideLines(row.side ?? "", rowWidth, row.number, unit, size, unitSize);
+    return total + Math.max(bodyBox, 0.8 * bodyBox + (lines - 1) * unitBox + 0.2 * unitBox);
+  }, 0);
+  const measured = MEASURED_LINE_HEIGHT[language];
+  return Math.max(line.rows.length === 1 ? measured.one : measured.two, arithmetic);
+}
+
 export function crossAxisAlign(align: "left" | "right" | "center", rtl: boolean): string {
   if (align === "center") return "center";
   const end = rtl ? "flex-start" : "flex-end";

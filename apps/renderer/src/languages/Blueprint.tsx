@@ -7,7 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { progress, type Scene, type SceneQuantity } from "./scene.js";
-import { separationFloor, ValueLine } from "./ValueLine.js";
+import { separationFloor, ValueLine, valueLineHeight } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
@@ -25,7 +25,7 @@ export type BlueprintProps = {
 // lines at the three-column width, and a two-line reserve let the third line run into the callout
 // and the relation runs (2286 label collisions, heat-pump blueprint, rep247). Three lines of 34 plus
 // the 12 px gap under the plate.
-const PLATE_LABEL_INK = 124;
+const PLATE_LABEL_INK = 12 + 49 * 3;
 
 /** How many lines a label takes in a plate of this width. Arabic sets about 13 px a character at
  *  26 px type, so the plate's inner width gives the characters a line holds. */
@@ -34,10 +34,12 @@ export function labelLines(label: string, charsPerLine: number): number {
 }
 
 /** The band a label needs: its lines at 26 px type with 1.3 leading, plus the 12 px gap under the
- *  plate. The line is 38 px, not 34: a four-line label measured 150 px of ink and ran 6 px past a
- *  band that allowed 34 px a line (spacing set, rep268). */
+ *  plate. The line is 49 px, not 38 and not 34: a four-line label measured 150 px of ink and ran 6 px
+ *  past a band that allowed 34 px a line (spacing set, rep268), and 38 was the line box, while the ink
+ *  of a 26 px Arabic line measures 49 on the settled frame (label-meta, 1289.59 to 1338.59). A band
+ *  built from the box reserves 11 px less than the label draws, for every line. */
 export function labelBandFor(lines: number): number {
-  return 12 + 38 * Math.max(1, lines);
+  return 12 + 49 * Math.max(1, lines);
 }
 
 export type RowLayout =
@@ -144,11 +146,12 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
   const headlineRow = headlineIndex >= 0 ? Math.floor(headlineIndex / columns) : -1;
   const headlineQuantity = headlineIndex >= 0 ? byId.get(headlineId ?? "")?.quantity : undefined;
   if (headlineRow >= 0 && headlineQuantity) {
-    const rows = headlineQuantity.value_second === undefined || headlineQuantity.value_second === null ? 1 : 2;
-    // The gap under the label is the separation floor, not a literal: 12 px was 7.5 px under the
-    // rule the value line and whiteboard's card already use, so the claim row was reserving less
-    // than the separation it drew.
-    const lineHeight = tokens("blueprint").type.body * 1.08 * rows + separationFloor(tokens("blueprint").type.note);
+    // The line's own drawn height, from the rows it has and the wrap of each side, plus the
+    // separation the column keeps above it. `body * 1.08 * rows` reserved one row for a comparison
+    // that draws two, and a side that wraps makes a row taller than its number's line box.
+    const lineHeight =
+      valueLineHeight("blueprint", headlineQuantity, cellW - 30, tokens("blueprint").type.body, tokens("blueprint").type.note) +
+      separationFloor(tokens("blueprint").type.note);
     rowBands[headlineRow] = (rowBands[headlineRow] ?? 0) + lineHeight;
   }
   const bandHeight = BAND.bottom - BAND.top;
