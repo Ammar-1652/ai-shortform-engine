@@ -1,36 +1,28 @@
 /**
- * Measure the advance width of every unit string, on the face and at the size it is drawn with.
+ * Record each unit string's drawn advance, the width the line had for it, and the lines it took.
  *
- * usage: node measure-unit-advance.mjs OUT_JSON
+ * usage: node measure-unit-advance.mjs OUT_TS [--triples OUT_JSON]
  *
- * The value line's height depends on whether the unit fits beside the number, and a character count
- * cannot answer that: the same count of characters measures 179 px and 262 px on two strings. This
- * script renders each string once on the real face at the real size and records the number, so the
- * renderer reads a width rather than a guess. A string that is missing from the table is a hard error
- * in valueLineHeight, not a fallback estimate.
+ * The numbers are read off the element the app itself laid out, on the film that draws it, so the
+ * face cannot be wrong: it is the face that drew the string. A probe span imitating the element
+ * measured 114.02 px for a string the frames drew at 122.78, because it resolved the fallback face.
+ *
+ * The four outcomes per row are: fits and one line, fits and wraps, exceeds and wraps, exceeds and
+ * one line. Only the last is a defect, and it is an overflow in the film rather than a case for the
+ * prediction to absorb.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const out = process.argv[2];
-if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_JSON");
+const args = process.argv.slice(2);
+const out = args[0];
+const triplesPath = args[1] === "--triples" ? args[2] : null;
+if (!out) throw new Error("usage: measure-unit-advance.mjs OUT_TS [--triples OUT_JSON]");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const languages = ["swiss-motion", "iso-infographic", "dark-keynote", "blueprint", "pictogram-motion", "whiteboard"];
 const scenes = ["spacing", "heatpump", "demo-gps"];
-
-// Every unit string the three content sets can draw, in both languages of the sheet.
-const strings = new Set();
-for (const scene of scenes) {
-  const json = JSON.parse(readFileSync(path.resolve(here, `../src/languages/${scene}-scene.generated.json`), "utf8"));
-  for (const node of json.scene.nodes ?? []) {
-    const quantity = node.quantity;
-    if (!quantity) continue;
-    for (const key of ["unit", "unit_ar"]) if (quantity[key]) strings.add(quantity[key]);
-  }
-}
-const unitStrings = [...strings].sort();
 
 const [{ bundle }, { selectComposition, openBrowser }] = await Promise.all([import("@remotion/bundler"), import("@remotion/renderer")]);
 const serveUrl = await bundle({
@@ -47,49 +39,63 @@ const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
 const browserExecutable = "/opt/google/chrome/google-chrome";
 const browser = await openBrowser("chrome", { browserExecutable });
 
-const table = {};
+const triples = [];
 for (const language of languages) {
-  const inputProps = JSON.parse(readFileSync(`/tmp/probe/t18-${language}-spacing.json`, "utf8"));
-  const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
-  const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
-  // The face has to be loaded before anything is measured: the same string measured 122.78 px on one
-  // run and 114.02 on the next while the font was still arriving, and a table that changes between
-  // runs is worse than no table.
-  await page.evaluate(() => document.fonts.ready);
-  let found = null;
-  for (let frame = composition.durationInFrames - 1; frame >= 0 && !found; frame -= 7) {
-    await page.seek(frame);
-    found = await page.evaluate(() => Boolean(document.querySelector("[data-obstacle^='value-unit']")));
-  }
-  table[language] = await page.evaluate(async (strings) => {
-    await document.fonts.ready;
-    const unit = document.querySelector("[data-obstacle^='value-unit']");
-    if (!unit) return { error: "no unit element on any sampled frame" };
-    const cs = getComputedStyle(unit);
-    const size = Math.round(parseFloat(cs.fontSize) * 100) / 100;
-    const fontFamily = cs.fontFamily;
-    const probe = document.createElement("span");
-    probe.style.cssText = `position:absolute;left:-9999px;top:0;white-space:nowrap;font-family:${fontFamily};font-size:${size}px;direction:rtl;`;
-    document.body.appendChild(probe);
-    const widths = {};
-    for (const text of strings) {
-      probe.textContent = text;
-      widths[text] = Math.round(probe.getBoundingClientRect().width * 100) / 100;
+  for (const scene of scenes) {
+    const inputProps = JSON.parse(readFileSync(`/tmp/probe/t18-${language}-${scene}.json`, "utf8"));
+    const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+    const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
+    let rows = [];
+    let frameAt = null;
+    for (let frame = composition.durationInFrames - 1; frame >= 0 && !rows.length; frame -= 7) {
+      await page.seek(frame);
+      frameAt = frame;
+      rows = await page.evaluate(() => {
+        const out = [];
+        document.querySelectorAll("[data-value-line]").forEach((line) => {
+          const unit = line.querySelector("[data-obstacle^='value-unit']");
+          const number = line.querySelector("[data-obstacle^='value-number']");
+          if (!unit || !number) return;
+          const cs = getComputedStyle(unit);
+          const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.08;
+          out.push({
+            metric: line.getAttribute("data-value-line"),
+            unit: unit.textContent,
+            unitSize: Math.round(parseFloat(cs.fontSize) * 100) / 100,
+            drawnAdvance: Math.round(unit.getBoundingClientRect().width * 100) / 100,
+            unitLines: Math.round(unit.getBoundingClientRect().height / lineHeight),
+            rowWidth: Math.round(line.getBoundingClientRect().width * 100) / 100,
+            numberWidth: Math.round(number.getBoundingClientRect().width * 100) / 100,
+          });
+        });
+        return out;
+      });
     }
-    probe.remove();
-    return { size, fontFamily, widths };
-  }, unitStrings);
-  await page.close?.();
+    for (const row of rows) {
+      row.frame = frameAt;
+      triples.push({ language, scene, ...row, fits: row.rowWidth - row.numberWidth >= row.drawnAdvance, outcome: `${row.rowWidth - row.numberWidth >= row.drawnAdvance ? "fits" : "exceeds"}_${row.unitLines === 1 ? "one_line" : "wraps"}` });
+    }
+    await page.close?.();
+  }
 }
 await browser.close({ silent: true });
-// Written as a TypeScript module so the renderer imports a typed constant rather than reading a file
-// at render time.
+
+const table = {};
+for (const row of triples) {
+  table[row.language] ??= { size: row.unitSize, widths: {} };
+  const seen = table[row.language].widths[row.unit];
+  if (seen !== undefined && Math.abs(seen - row.drawnAdvance) > 0.01) {
+    throw new Error(`the same unit draws ${seen} px and ${row.drawnAdvance} px in ${row.language}: ${JSON.stringify(row.unit)}`);
+  }
+  table[row.language].widths[row.unit] = row.drawnAdvance;
+}
 const lines = [
-  "/** Measured advance widths for every unit string, on the face and at the size it is drawn with.",
+  "/** Each unit string's drawn advance width, in px, on the face the film draws it with.",
   " *",
-  " *  Generated by apps/renderer/scripts/measure-unit-advance.mjs; do not hand-edit. A unit string that",
-  " *  is missing here is a hard error in valueLineHeight, because the character-count estimate it",
-  " *  replaces is what predicted 47.52 px for a line that drew 95. */",
+  " *  Generated by apps/renderer/scripts/measure-unit-advance.mjs from the films themselves; do not",
+  " *  hand-edit. Every number here is the laid-out width of the app's own unit element, and the pass",
+  " *  checks the table back against those elements. A string missing from it is a hard error in",
+  " *  valueLineHeight rather than a fallback estimate. */",
   "export type UnitAdvance = { size: number; widths: Record<string, number> };",
   "export const UNIT_ADVANCE: Record<string, UnitAdvance> = {",
 ];
@@ -97,13 +103,11 @@ for (const [language, entry] of Object.entries(table)) {
   lines.push(`  ${JSON.stringify(language)}: {`);
   lines.push(`    size: ${entry.size},`);
   lines.push("    widths: {");
-  for (const [text, width] of Object.entries(entry.widths ?? {})) {
-    if (typeof width !== "number" || !Number.isFinite(width)) continue;
-    lines.push(`      ${JSON.stringify(text)}: ${width},`);
-  }
+  for (const [text, width] of Object.entries(entry.widths)) lines.push(`      ${JSON.stringify(text)}: ${width},`);
   lines.push("    },");
   lines.push("  },");
 }
 lines.push("};");
 writeFileSync(out, lines.join("\n") + "\n");
+if (triplesPath) writeFileSync(triplesPath, JSON.stringify(triples, null, 1));
 process.exit(0);
