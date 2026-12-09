@@ -327,3 +327,27 @@ composition questions rather than accepted because a film did it: swiss's 529 px
 films and not judged by this check at all because a statement-row composition is not a drawing, and
 iso's 147 px, which follows the station count and was checked against two other scenes (99 and 112). Planted in both directions: iso declaring 100 on the heat-pump film reported the
 147 px strip at 05:42, and restoring 160 on the same film returned 0 violations at 05:43.
+
+**A derivation that absorbs its input, and a refusal that names its numbers.** The three-line-label
+question was answered by measurement rather than by reading the code, on synthetic fixtures built from
+the blueprint spacing props with one label replaced:
+- 72 characters (three-plus lines): clean. The label draws a 245 px box from 1043.4 to 1288.4 under a row
+  of plates ending at 1031; the band grew from the text and the plates took 331 px. This is the positive
+  case: the derivation spends the band it has on the label it was given.
+- 158 characters (eleven lines): clean. The label draws 539 px from 749.4 to 1288.4, the plates shrank to
+  184 px, still above the 160 px floor, and the strip between rows stayed at 91 px under the declared 100.
+- 262 characters: the composition refuses, and the refusal now reaches the report with its numbers:
+  "blueprint layout refused: 2 rows of 61+1045.63 px label bands and 117 px gaps leave 12 px for a plate
+  in a 1248 px band; the minimum is 160", reported as `refused_layout` at 06:17. Before that fix the same
+  fixture reported `no_union`, `no_leaders` and `no_captions` and not one number: the throw killed the
+  render and the reason died with it. A round whose argument is that a measurement has to be able to fail
+  usefully cannot leave its loudest failure silent, so the refusal is drawn as an empty frame carrying
+  its own text and the harness reads it.
+
+**Two rules that looked unattributed and are not.** The stills showed a gold horizontal rule low in the
+pictogram frame and an orange rule under the whiteboard caption, and neither was named in the report.
+Both are the languages' own marks: pictogram's is the closing mark of its text column, drawn under the
+last line at the column's width (`Pictogram.tsx`, "the gold rule is the closing mark of the text column"),
+and whiteboard's is the accent underline the caption's own span carries ("accent reserved for the
+underline", `Whiteboard.tsx`). Recorded here because a still with an unexplained mark in it is exactly
+where a defect hides, and the answer has to be a line of code rather than a shrug.
