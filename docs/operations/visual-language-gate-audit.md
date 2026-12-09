@@ -178,6 +178,59 @@ the English `comparison` string ("spaced versus massed"). The air distribution i
 is undecided and cannot be settled from numbers: a top-aligned 96 px line leaves 177.3 px of void,
 which is the empty-lower-third shape this round exists to remove. Both need a decision and a still.
 
+## Where the value line sits, per language (pending decisions)
+
+The invariant carries across the six languages; the geometry does not. The line sits inside the
+element that already carries the claim, it is drawn in the quantity ink, the number leaves the prose,
+and it is drawn only at a size its language declares (`assertDeclaredSize`). What each language has
+for that element is different, and copying swiss's third row into the other five would be the
+fixed-artwork defect wearing a new hat.
+
+Every figure below is arithmetic on the constants the components declare. No render was made on this
+box: film rendering is dead here (15,516 zombie chrome processes against a hard 15,672 process
+limit, `unshare` refused), so nothing in this section is a measurement except pictogram's 199 px,
+which the component already carries from a settled frame.
+
+**Inline unit, not stacked.** A stacked unit costs 31.2 px in every language and reads as a stray
+fragment under the figure. Inline at note size on the value's own baseline costs nothing beyond the
+value's line box, because the box already contains it. Heights: 96 px value 103.68 (was 134.88),
+92 px 99.36 (was 130.56), 88 px 95.04 (was 126.24), 84 px 90.72 (was 124.32), 46 px 49.68 (was
+83.28), 44 px 47.52 (was 78.72), 42 px 45.36 (was 76.56). A comparison is two of those rows.
+
+| language | element that carries the claim | the line's size | space used | air above / below |
+| --- | --- | --- | --- | --- |
+| swiss-motion | third statement row, 318 px, 1530-1848 | headline 96 | 207.36 (comparison) | 110.64 total, 55.32 each side |
+| iso-infographic | caption region above the foot caption, never below it | body 46 | 49.68 | 40 to the caption; 71.92-177.52 above, by caption length |
+| blueprint | label band first, then above the caption | body 42 | 45.36 single, 90.72 comparison | label route: plates lose 28.68-32.36 each; caption route: 40 each side, void below 251.78-297.14 |
+| pictogram-motion | label under the glyph, below the measured 199 px | body 42 | 45.36 | the 72 px caption floor holds; row pitch 383 to 360.32 (3 rows) |
+| whiteboard | card label box, 105.2 px usable | body 44 | 47.52 | one-line label fits with 12.08; two-line label overflows by 33.52 |
+| dark-keynote | the card's claim block, 312 px, centred | body 44 | 47.52 | 62.57 each side for a two-line label, 40.81 for three, 19.05 for four (refuses) |
+
+**The freed prose, counted.** The number leaving the label returns space only where the label wraps
+to fewer lines. In blueprint, whose label band is a function of the line count
+(`labelBandFor = 12 + 38 x lines` at 15 characters a line), the GPS label goes from 19 to 16
+characters and stays on two lines, the heat-pump label from 27 to 23 and stays on two, and the
+spacing label from 53 to 38 and drops from four lines to three, freeing 38 px of band. So the freed
+prose pays 38 px of a 102.72 px need in the one set where it pays at all, and nothing in the other
+two. It closes the gap outright for the spacing set and not for GPS or heat-pump, whose labels were
+never long enough to wrap to three lines.
+
+**Blueprint's plate cost, restated.** Adding the value line to the claim row's band leaves
+`(1248 - bands - 117) / 2` for each plate: 477.5 to 448.82 for a single value in the GPS or
+heat-pump set, and 439.5 to 445.14 for the spacing comparison after its 38 px of freed band. The
+160 px floor is not breached, so the language would accept it silently, which is why it is a decision
+and not an implementation detail. The caption route costs the drawing nothing: the caption moves
+down by the line's height plus the separation and stays inside the 382.5 px of void that was already
+there.
+
+**Two open items.** Whiteboard's card holds a one-line label and a value line with 12.08 px to spare
+and overflows by 33.52 with a two-line label, and growing the card by that much puts the last row at
+1550.56 against a caption at 1544. Whether the label wraps to one line cannot be settled by
+arithmetic here: it needs the font, and the fonts are not on this box. Second, removing the number
+from the GPS and heat-pump labels leaves a fragment that restates the unit ("ميكروثانية يوميا",
+"أضعاف كفاءة غلاية الغاز"), so those labels need new words from the owner rather than a mechanical
+deletion.
+
 ## The render isolation wrapper
 
 The dead box was the harness. Every render leaks chrome children, PID 1 in the container does not
