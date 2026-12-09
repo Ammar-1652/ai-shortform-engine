@@ -24,7 +24,7 @@ PYTHONPATH=src .venv/bin/python3 -m pytest \
   tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py \
   tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py \
   tests/test_visual_language_render.py tests/test_visual_language_render_guard.py \
-  tests/test_visual_language_scene_contract.py -q \
+  tests/test_visual_language_scene_contract.py tests/test_render_isolation.py -q \
   --deselect tests/test_visual_language_render.py::test_scene_generator_emits_matching_artifacts \
   --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region
 echo "== ok =="

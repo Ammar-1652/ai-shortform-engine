@@ -101,8 +101,12 @@ def main() -> int:
     print("authorized", authorization.authorization_id[:8], "token", authorization.render_token[:8],
           "at", authorization.created_at.isoformat())
 
+    # Under the isolation wrapper: every chrome process this render spawns is killed and reaped when
+    # it ends, so a crashed film cannot leave dead children holding slots until the machine can no
+    # longer launch a browser. A PID namespace would be cleaner and is refused here.
     render = subprocess.run(
-        ["node", "apps/renderer/scripts/render-visual-language-video.mjs", str(arguments.props),
+        [sys.executable, "scripts/run-render-isolated.py",
+         "node", "apps/renderer/scripts/render-visual-language-video.mjs", str(arguments.props),
          str(out_dir), arguments.browser, str(out_dir / "render-authorization.json")],
         cwd=root, capture_output=True, text=True,
     )
