@@ -57,7 +57,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
   // for the widest case in the scene, and the 8% zone above the lettering is gone because it held
   // nothing: the drawing's union top measured 315.59 against a band top of 192, so 123.59 px of that
   // band was empty air. The padding gives 0.8 px back because it is air, not type.
-  const LABEL_PADDING = 7.6;
+  const LABEL_PADDING = 8;
   const labelRowWidth = boxWidth - 2 * LABEL_PADDING;
   const worstValueLine = scene.nodes.reduce((tallest, node) => {
     if (!node.quantity) return tallest;
@@ -256,8 +256,9 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const band = inkBand(primitives);
         const bandHeight = band.bottom - band.top;
         const glyphHeight = glyphWidth * (bandHeight / 100);
-        // The zone starts at the card's top edge: the 8% inset reserved air the drawing never used.
-        const zoneTop = box.y;
+        // The zone starts 25.6 px below the card's top edge: the 8% inset reserved 153.6 px of air the
+        // drawing never used, and 25.6 is what the composition needs to breathe at this card size.
+        const zoneTop = box.y + 25.6;
         const zoneBottom = box.y + box.height - LABEL_BOX_H;
         // The drawing is what gives when the lettering box needs the room, never the type size. The
         // glyph is fitted to the zone by its rotated bounding box, because the box is turned 1.2

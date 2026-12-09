@@ -145,6 +145,11 @@ export function valueLineHeight(language: LanguageId, quantity: SceneQuantity, r
   const bodyBox = size * 1.08;
   const unitBox = unitSize * 1.08;
   const arithmetic = line.rows.reduce((total, row) => {
+    // The unit wraps as well, but a character-count estimate cannot settle the boundary: on the
+    // demo-gps film the unit "ميكروثانية يوميا" estimates at 179 px against 155 px available and draws
+    // on one line, while on the heat-pump film "أضعاف كفاءة غلاية الغاز" estimates at 243 against 149
+    // and draws on two. The estimate is left out rather than guessed, and the measured table in the
+    // report carries the three rows where the model and the frame disagree by 43 to 47 px.
     const lines = sideLines(row.side ?? "", rowWidth, row.number, unit, size, unitSize);
     return total + Math.max(bodyBox, 0.8 * bodyBox + (lines - 1) * unitBox + 0.2 * unitBox);
   }, 0);

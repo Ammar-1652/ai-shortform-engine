@@ -492,6 +492,12 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
               // from the edge without narrowing the box and breaking words.
               paddingLeft: 20,
               paddingRight: 20,
+              // The element's own box is sized from the ink metric, not from the nominal line box: a
+              // 26 px Arabic line draws 49 px of ink, so an element built from the line boxes measured
+              // 67.6 px while its ink was 83, and the ink ran 7.9 px above its own element and 7.5 px
+              // below it. The band already reserves 49 a line; the element now holds what the band
+              // reserves, less the 12 px gap under the plate.
+              minHeight: Math.max(0, item.labelBand - 12),
               display: "flex",
               alignItems: "flex-start",
               // flex-start is the reading edge: the right in an RTL sheet, the left in an LTR one.
