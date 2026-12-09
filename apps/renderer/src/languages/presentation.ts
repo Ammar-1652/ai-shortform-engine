@@ -143,6 +143,8 @@ export type InsetRequirement = {
 
 export type InsetDecision = {
   layout: InsetLayout;
+  /** True when the compact card was escalated to the composition because the beat draws nothing else. */
+  escalated?: boolean;
   /** The region the layout draws in, in frame px. */
   box: Box;
   /** The margin the layout keeps inside the box. */
@@ -277,7 +279,26 @@ export function boxedRequirement(language: LanguageId, box: Box, content: InsetC
  * carries more of the language, and the compact graphic is what remains when the region cannot hold
  * it. A language with no boxed layout goes straight to compact and the reason says so.
  */
-export function chooseInset(language: LanguageId, box: Box, content: InsetContent): InsetDecision {
+export type InsetOptions = {
+  /**
+   * How many other visual nodes the beat draws besides this graphic.
+   *
+   * The compact presentation is supporting: one claim in a box is a card that illustrates something
+   * else, and a frame whose only visual node is that card is a nearly blank film frame. The count is
+   * what decides it, not the declared box: a beat that draws nothing else gets the composition, and
+   * if the box cannot hold the composition the placement is refused with its numbers rather than
+   * quietly filled with a card. Undefined means the caller did not say, and the chooser does not
+   * invent a host count for it.
+   */
+  hostVisuals?: number;
+};
+
+export function chooseInset(
+  language: LanguageId,
+  box: Box,
+  content: InsetContent,
+  options: InsetOptions = {},
+): InsetDecision {
   if (box.width < MIN_INSET_BOX.width || box.height < MIN_INSET_BOX.height) {
     const required = {
       width: MIN_INSET_BOX.width,
@@ -302,9 +323,12 @@ export function chooseInset(language: LanguageId, box: Box, content: InsetConten
         margin,
         required,
         available,
+        escalated: options.hostVisuals === 0 ? true : undefined,
         reason:
-          `the box holds the language's composition at design type: needs ` +
-          `${Math.ceil(required.width)}x${Math.ceil(required.height)} px of ${box.width}x${box.height}`,
+          (options.hostVisuals === 0
+            ? "the beat draws no other visual node, so the compact card was escalated to the composition: "
+            : "the box holds the language's composition at design type: ") +
+          `needs ${Math.ceil(required.width)}x${Math.ceil(required.height)} px of ${box.width}x${box.height}`,
       };
     }
   }
@@ -317,6 +341,34 @@ export function chooseInset(language: LanguageId, box: Box, content: InsetConten
   }
   const number = compactNumber(value.quantity);
   const shown = compactLabel(value.label, value.quantity) ?? "";
+  if (options.hostVisuals === 0) {
+    // A compact graphic is supporting, and this beat has nothing for it to support. Escalate to the
+    // composition rather than fill an empty frame with a card, and when the box cannot hold the
+    // composition, refuse: the box is the plan's to fix and the numbers say how much bigger.
+    const required = boxedSupported
+      ? boxedRequirement(language, box, content)
+      : { width: box.width + 1, height: box.height + 1, detail: `${language} has no boxed-insert layout` };
+    if (boxedSupported && required.width <= box.width && required.height <= box.height) {
+      return {
+        layout: "boxed-insert",
+        box,
+        margin,
+        required,
+        available,
+        escalated: true,
+        reason:
+          "the beat draws no other visual node, so the compact card was escalated to the composition: " +
+          `it needs ${Math.ceil(required.width)}x${Math.ceil(required.height)} px of ${box.width}x${box.height}`,
+      };
+    }
+    throw new PresentationRefusal(
+      "boxed-insert",
+      required,
+      box,
+      "the beat draws no other visual node, so compact would be a card on an empty frame, and the " +
+        "composition does not fit this box: escalate the box or give the beat something to support",
+    );
+  }
   const compact = compactRequirement(language, box, number, shown);
   if (compactValueSize(language, box, number, shown) === null) {
     const composition = boxedSupported

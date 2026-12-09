@@ -122,3 +122,31 @@ describe("the presentation contract", () => {
     expect(() => chooseInset("swiss-motion", box(320, 240), noClaim)).toThrow(/no headline claim/);
   });
 });
+
+describe("compact is a supporting presentation, and a beat that draws nothing else escalates", () => {
+  const content = { title: "spacing", statements: ["one"], value: { quantity: { value: 47.3 } as never, label: "recall" } };
+
+  it("escalates to the composition when the beat draws no other visual node", () => {
+    const decision = chooseInset("swiss-motion", { x: 0, y: 0, width: 936, height: 1500 }, content, { hostVisuals: 0 });
+    expect(decision.layout).toBe("boxed-insert");
+    expect(decision.escalated).toBe(true);
+    expect(decision.reason).toContain("escalated");
+  });
+
+  it("refuses when the beat draws nothing else and the box cannot hold the composition", () => {
+    expect(() =>
+      chooseInset("swiss-motion", { x: 0, y: 0, width: 320, height: 240 }, content, { hostVisuals: 0 }),
+    ).toThrow(/card on an empty frame/);
+  });
+
+  it("still chooses compact when the beat draws something for it to support", () => {
+    const decision = chooseInset("swiss-motion", { x: 0, y: 0, width: 420, height: 300 }, content, { hostVisuals: 1 });
+    expect(decision.layout).toBe("compact-graphic");
+    expect(decision.escalated).toBeUndefined();
+  });
+
+  it("does not invent a host count when the caller does not say", () => {
+    const decision = chooseInset("swiss-motion", { x: 0, y: 0, width: 420, height: 300 }, content);
+    expect(decision.layout).toBe("compact-graphic");
+  });
+});

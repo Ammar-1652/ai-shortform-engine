@@ -32,6 +32,11 @@ export type VisualLanguageProps = {
    */
   box?: { x: number; y: number; width: number; height: number };
   /**
+   * How many other visual nodes the beat draws besides this graphic. Zero means this graphic is the
+   * whole picture, and a compact card is then not a supporting presentation but the entire frame.
+   */
+  beatHostVisuals?: number;
+  /**
    * A slate mark burned into every frame of a fixture proof, and nothing else.
    *
    * It is drawn by the composition rather than stamped onto an encoded file, so every frame, every
@@ -230,13 +235,16 @@ export function VisualLanguage(props: VisualLanguageProps) {
   // refusal with the numbers when it holds neither. The scale this used to apply - 0.5208 at a
   // 936x1000 box, which drew a 26 px note at 13.5 px - is gone, and with it the idea that legibility
   // is a question the caller answers after the fact.
-  const decision = chooseInset(props.language, box as Box, insetContentFor(props.scene));
+  const decision = chooseInset(props.language, box as Box, insetContentFor(props.scene), {
+    hostVisuals: props.beatHostVisuals,
+  });
   return (
     <div
       data-language-box=""
       data-presentation={decision.layout}
       data-presentation-reason={decision.reason}
       data-presentation-required={`${Math.ceil(decision.required.width)}x${Math.ceil(decision.required.height)}`}
+      data-presentation-escalated={decision.escalated ? "true" : undefined}
       style={{
         position: "absolute",
         left: box.x,
