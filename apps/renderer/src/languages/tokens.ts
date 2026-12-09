@@ -40,8 +40,22 @@ export type LanguageTokens = {
  * One identity, two lightnesses. The identity is that a value is drawn in the quantity ink and never
  * in a language's own accent; the lightness varies with the ground because one hex cannot serve both.
  * Same hue (24 degrees), two values, each clearing 4.5:1 on every ground it can land on:
- *   on light grounds  #A2511A  swiss 4.64, whiteboard 5.21, iso 4.92, pictogram 5.26
- *   on dark grounds   #E49058  dark-keynote 7.90, blueprint 4.57
+ *   on light grounds  #602D0B  swiss 9.21, whiteboard 10.35, iso 9.76, pictogram 10.45
+ *   on dark grounds   #EBAD84  dark-keynote 10.17, blueprint 5.88
+ *
+ * The dark ink was #E49058, which cleared blueprint by 0.07 (4.57 against 4.5) and was the binding
+ * ground. Lightening it is free on contrast, so the limit is not contrast but distinctness: at
+ * #EBAD84 it sits 32.8 ΔE from blueprint's gold signal and 26.2 from keynote's near-white ink, and
+ * past that it stops reading as a colour of its own and starts reading as body text (at #F4D0B9 the
+ * distance to keynote's ink is 23.1). #EBAD84 is the lightest value that keeps a real margin on
+ * both: 1.38x the floor on blueprint, and a colour still distinguishable from the two inks and the
+ * two signals it has to live beside.
+ *
+ * The light ink was #A2511A and the distinctness test rejected it: it sat 15 ΔE from iso's signal
+ * #C4661F, so a value drawn in the quantity ink on iso would have read as iso's own accent, which is
+ * the thing the two-ink decision exists to prevent. #602D0B is the same hue at a lightness that
+ * keeps 37 ΔE from every ink and signal on a light ground, and it still clears 4.5:1 by a wide
+ * margin (9.2:1 at the worst).
  *
  * The single hex this replaces, #CC6A22, was rejected: it topped out at 3.06:1 (swiss 3.06,
  * blueprint 3.07), which is the large-text threshold and only survives if every language is forced
@@ -49,8 +63,8 @@ export type LanguageTokens = {
  * property of the design. tokens.test.ts keeps the 3.06 figure and asserts it is under 4.5, so it
  * cannot be re-proposed later as an improvement.
  */
-export const QUANTITY_INK_ON_LIGHT = "#A2511A";
-export const QUANTITY_INK_ON_DARK = "#E49058";
+export const QUANTITY_INK_ON_LIGHT = "#602D0B";
+export const QUANTITY_INK_ON_DARK = "#EBAD84";
 /** The hex that was rejected, kept for the test that says why. */
 export const QUANTITY_INK_REJECTED = "#CC6A22";
 

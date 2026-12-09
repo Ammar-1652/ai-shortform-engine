@@ -22,6 +22,21 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+function lab(hex: string): [number, number, number] {
+  const [r, g, b] = rgb(hex).map(channel) as [number, number, number];
+  const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+  const Y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? t ** (1 / 3) : 7.787 * t + 16 / 116);
+  const [fx, fy, fz] = [f(X), f(Y), f(Z)];
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function deltaE(a: string, b: string): number {
+  const [la, lb] = [lab(a), lab(b)];
+  return Math.hypot(la[0] - lb[0], la[1] - lb[1], la[2] - lb[2]);
+}
+
 function hue(hex: string): number {
   const [r, g, b] = rgb(hex).map((v) => v / 255) as [number, number, number];
   const max = Math.max(r, g, b);
@@ -59,6 +74,17 @@ describe("the quantity ink", () => {
     for (const tokens of Object.values(TOKENS)) {
       expect(QUANTITY_INK_ON_LIGHT).not.toBe(tokens.signal);
       expect(QUANTITY_INK_ON_DARK).not.toBe(tokens.signal);
+    }
+  });
+
+  // Contrast is not the only limit on the dark ink: it has to stay a colour of its own beside the
+  // ink and the signal it is drawn next to. Past this it reads as body text rather than as a value.
+  it("stays 25 deltaE clear of every ink and signal it lives beside", () => {
+    for (const tokens of Object.values(TOKENS)) {
+      expect(deltaE(QUANTITY_INK_ON_DARK, tokens.ink)).toBeGreaterThanOrEqual(25);
+      expect(deltaE(QUANTITY_INK_ON_DARK, tokens.signal)).toBeGreaterThanOrEqual(25);
+      expect(deltaE(QUANTITY_INK_ON_LIGHT, tokens.ink)).toBeGreaterThanOrEqual(25);
+      expect(deltaE(QUANTITY_INK_ON_LIGHT, tokens.signal)).toBeGreaterThanOrEqual(25);
     }
   });
 
