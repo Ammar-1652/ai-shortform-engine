@@ -201,3 +201,28 @@ plan here is the GPS source. That is the Hero route, which returns `model_missin
 films stay unpaired and unrendered, and the defect is recorded in
 `docs/operations/visual-language-gate-audit.md` ("A direction that binds identity, not intent") with
 what would fix it.
+
+## The interval gate, and what a receipt proves
+
+Built after delivery, on request, as a gate rather than a note: `direction_interval_problem` in
+`src/clipforge/hero/visual_language_production.py`, called from `plan_render`, refuses a film whose
+direction carries no visual-language graphic for the film's language, or whose graphic interval does
+not span the whole film. It runs before anything renders, in the same path that refuses a wrong file.
+
+Run over the twelve delivered films, 09:20:48 UTC 9 December 2026:
+`.venv/bin/python scripts/check_direction_intervals.py /tmp/probe/package/*/` - **12 of 12 directions
+fail the coverage rule.** Every one of them carries a graphic covering 0..8000000 us against a film
+that runs 17,800,000 us (534 frames) to 32,633,333 us (979 frames). The planted check, same day:
+`.venv/bin/python scripts/production_render_visual_language.py ... --direction /tmp/film-run2-gps-swiss/direction.json ...`
+refuses at `plan_render` with "the direction's swiss-motion graphic covers 0..8000000 us of a film that
+runs 18966667 us (569 frames at 30 fps): the direction does not cover the film it authorizes", before a
+single frame is rendered.
+
+So, in plain words: **the receipt proves custody, not intent.** It proves the exact direction document
+was in hand and did not change between authorization and render. It does not prove the film follows that
+direction, because the direction states nothing to follow. The films themselves are not wrong - they
+render from the scene and the props, which carry the content. What is wrong is the document that claims
+to have directed them.
+
+The six heatpump films stay unpaired and the package stays at twelve. Writing six more directions of the
+same kind would grow the package by the mechanism this section indicts.

@@ -150,6 +150,45 @@ def probe_encoded_artifact(path: Path) -> EncodedArtifact:
     )
 
 
+def direction_interval_problem(
+    direction: object, *, language: str, frames: int, fps: float
+) -> str | None:
+    """Say why a direction does not cover the film it would authorize, or None when it does.
+
+    A visual-language direction is supposed to direct the film: its selected option must carry a
+    graphic for this language, and that graphic must span the whole film. A direction that carries
+    nothing for the language, or an interval that ends before the film does, binds a document that
+    describes less than the artifact the authorization covers.
+    """
+    options = list(getattr(direction, "options", []) or [])
+    selected = getattr(direction, "selected_option_id", None)
+    option = next((item for item in options if getattr(item, "option_id", None) == selected), None)
+    if option is None:
+        return "the direction has no selected option to direct this film"
+    graphics = [
+        graphic
+        for graphic in getattr(option, "motion_graphics", []) or []
+        if getattr(graphic, "template", None) == "visual_language"
+        and getattr(getattr(graphic, "parameters", None), "visual_language", None) == language
+    ]
+    if not graphics:
+        return (
+            f"the direction carries no visual_language graphic for {language}: "
+            "it directs nothing this film renders"
+        )
+    film_us = int(round(frames / fps * 1_000_000))
+    best = max(graphics, key=lambda graphic: getattr(graphic.interval, "output_end_us", None) or 0)
+    end_us = getattr(best.interval, "output_end_us", None)
+    start_us = getattr(best.interval, "output_start_us", None) or 0
+    if end_us is None or start_us > 0 or end_us < film_us:
+        return (
+            f"the direction's {language} graphic covers {start_us}..{end_us} us of a film that runs "
+            f"{film_us} us ({frames} frames at {fps:g} fps): the direction does not cover the film it "
+            "authorizes"
+        )
+    return None
+
+
 def plan_render(
     *,
     root: Path,
@@ -172,6 +211,12 @@ def plan_render(
 
     if direction.direction_id != film_input.direction_id or canonical_digest(direction) != film_input.direction_sha256:
         raise MediaError("visual language direction digest does not match the film input")
+
+    problem = direction_interval_problem(
+        direction, language=film_input.language, frames=film_input.frame_count, fps=film_input.fps
+    )
+    if problem is not None:
+        raise MediaError(problem)
 
     catalog = MotionCatalog.load()
     if catalog.fingerprint() != film_input.catalog_fingerprint:

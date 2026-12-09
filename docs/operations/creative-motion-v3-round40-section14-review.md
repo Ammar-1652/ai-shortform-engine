@@ -139,3 +139,23 @@ composition is built around a descending chain with the label and fact plate in 
 block. A time baseline puts five blocks side by side across 912 px, so there is no column for the
 labels. It would need its own label placement (above or below five slots about 180 px wide) and its
 own gates. It was not built.
+
+### Directions that do not direct the film, and the content the languages cannot carry
+
+One next-tranche question, four parts. The first three are grammar width and were recorded earlier:
+the boxed insert, whiteboard tall, and iso's time baseline. The fourth is the one that makes the other
+three worth fixing, because without it a direction can be issued for a film it does not describe:
+
+- **A direction whose beats and evidence are the content set's own sentences.** Today's twelve
+  directions are one fixture re-saved under new ids: placeholder beat text, an 8-second graphic
+  interval on films that run 17.8 to 32.6 seconds, and no statement of what the film is for. The
+  production path reads the direction only for its id, digest and source hash, so the receipt proves
+  custody, not intent. The fix is a direction built from the content set's own statements and
+  evidence, and a production path that reads them.
+- **A gate that refuses a direction that does not cover its film.** Built in this round
+  (`direction_interval_problem`, called from `plan_render`): a direction whose visual-language graphic
+  for the film's language does not span the whole film is refused before anything renders. All twelve
+  delivered films fail it, which is the finding stated with numbers rather than adjectives.
+
+The three grammar parts and this one are the same question - what the languages can express and what
+a direction must state - and they should be answered together.
