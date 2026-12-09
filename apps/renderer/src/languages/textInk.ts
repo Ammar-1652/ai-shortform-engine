@@ -39,3 +39,35 @@ export function inkOverflowViolations(input: InkBoxInput): string[] {
   }
   return violations;
 }
+
+
+export type GlyphBoxInput = {
+  name: string;
+  /** The box the glyph is drawn in, in px. */
+  boxWidth: number;
+  boxHeight: number;
+  /** The ink band's height in the glyph's own units, where 100 units map to the box's width. */
+  bandHeight: number;
+  tolerance?: number;
+};
+
+/** A glyph's box must be as tall as its ink, not as tall as its viewBox.
+ *
+ *  The share archetype's ink is a 50 unit band. A 138.6 x 138.6 box reserves 69.3 px of height that
+ *  carries no information and reads as if it did, which is the same defect as a bar that never
+ *  encoded its number. This compares the box's height with the height the ink actually needs. */
+export function glyphBoxViolations(input: GlyphBoxInput): string[] {
+  const tolerance = input.tolerance ?? 1;
+  const needed = (input.boxWidth * input.bandHeight) / 100;
+  const spare = input.boxHeight - needed;
+  if (spare > tolerance) {
+    return [
+      `${input.name}: the box is ${input.boxHeight.toFixed(1)} px tall for ${needed.toFixed(1)} px of ink, ` +
+        `reserving ${spare.toFixed(1)} px of height that encodes nothing`,
+    ];
+  }
+  if (spare < -tolerance) {
+    return [`${input.name}: the ink needs ${needed.toFixed(1)} px but the box gives ${input.boxHeight.toFixed(1)}`];
+  }
+  return [];
+}

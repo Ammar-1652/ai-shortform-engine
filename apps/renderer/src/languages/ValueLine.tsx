@@ -55,6 +55,15 @@ export function assertDeclaredSize(language: LanguageId, size: number, unitSize:
  *  of the row empty on the right and both Arabic labels reading as clipped against the paper edge.
  *  Every clearance and margin gate passed, because every box was inside its own limit. The mapping
  *  is inverted here, and the anchoring check below is what a gate can measure to catch it. */
+/** The floor between two elements: the cap height of the smaller one, read from the note size.
+ *
+ *  One number, one home. The value line used 0.75 of the note size between its number, unit and
+ *  label, and whiteboard used 12 px between its label and its line, which is 7.5 px under the same
+ *  rule: a floor applied at one site and not another is the same defect as a gate nothing calls. */
+export function separationFloor(noteSize: number): number {
+  return noteSize * 0.75;
+}
+
 export function crossAxisAlign(align: "left" | "right" | "center", rtl: boolean): string {
   if (align === "center") return "center";
   const end = rtl ? "flex-start" : "flex-end";
@@ -125,7 +134,7 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
   // 26 px note the old 0.18 em gap drew 17.3 px between the number and its unit and 17.2 px between
   // the unit and the label, under a 19 px floor twice inside one line, and the suite said nothing
   // because the line's children were not obstacles and so were never a pair. They are obstacles now.
-  const innerGap = Math.max(size * 0.18, unitSize * 0.75);
+  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
   return (
     <div
       data-value-line={quantity.metric}

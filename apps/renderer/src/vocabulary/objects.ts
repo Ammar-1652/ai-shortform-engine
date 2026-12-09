@@ -476,3 +476,30 @@ function transform(base: Primitive[], style: PresentationStyle, state: ObjectSta
       throw new Error(`unknown presentation style: ${style}`);
   }
 }
+
+
+/** The vertical band the drawn primitives actually occupy, in their own 0..100 space.
+ *
+ *  A glyph box that is square because the viewBox is square reserves whatever the ink does not use,
+ *  and that empty height looks like it encodes something. The band is what the drawing needs: the
+ *  share archetype is two rects at y 25..75, so its band is 50 units tall and a box that is 138.6
+ *  wide only needs to be 69.3 tall. Computed from the primitives rather than declared per archetype,
+ *  so a new drawing cannot reintroduce the empty square.
+ */
+export function inkBand(primitives: Primitive[]): { top: number; bottom: number } {
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  const take = (a: number, b: number) => {
+    top = Math.min(top, a);
+    bottom = Math.max(bottom, b);
+  };
+  for (const item of primitives) {
+    if (item.shape === "rect") take(item.y, item.y + item.h);
+    else if (item.shape === "line") take(Math.min(item.y1, item.y2), Math.max(item.y1, item.y2));
+    else if (item.shape === "circle") take(item.cy - item.r, item.cy + item.r);
+    else if (item.shape === "text") take(item.y - 8, item.y + 2);
+    else take(0, 100);
+  }
+  if (!Number.isFinite(top) || !Number.isFinite(bottom) || bottom <= top) return { top: 0, bottom: 100 };
+  return { top, bottom };
+}

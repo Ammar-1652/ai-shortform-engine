@@ -7,10 +7,10 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
-import { ValueLine } from "./ValueLine.js";
+import { ValueLine, separationFloor } from "./ValueLine.js";
 import { cell, makeGrid, progress, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
-import { present, shareFraction } from "../vocabulary/objects.js";
+import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type WhiteboardProps = {
@@ -45,6 +45,13 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
   // cards' height, so the drawing keeps the size it had and the board gains 110 px of title band.
   const CARD_TOP = 330;
   const ROW_GAP = 65;
+  // The lettering box holds the worst case it can be asked to hold: a two-line label at 38 px, the
+  // separation floor, and the value line at body size, plus 8 px of padding top and bottom. It is
+  // derived from the type rather than declared as a fraction of the card, because the fraction is
+  // what made it 145.2 px for 158.22 px of content. The drawing pays the difference, and the crop of
+  // its box to the ink's own band is what makes that affordable.
+  const LABEL_PADDING = 8;
+  const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + t.type.body * 1.08 + 2 * LABEL_PADDING;
   const boxAt = (index: number) => {
     // With an odd number of nodes the last row holds one box, and left-aligned it left the right
     // half of that row empty: the composition read as unfinished. The odd node out is centred in
@@ -227,19 +234,29 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         const start = 10 + index * stepFrames + Math.round(stepFrames * 0.3);
         const p = progress(frame, start, Math.max(8, Math.round(stepFrames * 0.8)));
         if (p <= 0) return null;
-        const size = Math.min(box.width * 0.46, box.height * 0.42);
         const primitives = drawingFor(node.object, barScale(node));
         const shown = primitives.slice(0, Math.max(1, Math.ceil(primitives.length * p)));
+        // The glyph's width is the scale, and its height is its own ink's band. A square box drew the
+        // share's two rects, a 50 unit band, inside 100 units of height and reserved 69.3 px that
+        // carried nothing. Read from the whole drawing, not the part revealed so far, so the box does
+        // not resize as the strokes draw on.
+        const glyphWidth = Math.min(box.width * 0.46, box.height * 0.42);
+        const band = inkBand(primitives);
+        const bandHeight = band.bottom - band.top;
+        const glyphHeight = glyphWidth * (bandHeight / 100);
+        const zoneTop = box.y + box.height * 0.08;
+        const zoneBottom = box.y + box.height - LABEL_BOX_H;
+        const glyphTop = zoneTop + Math.max(0, (zoneBottom - zoneTop - glyphHeight) / 2);
         return (
           <div
             key={`drawing-${node.id}`}
             data-obstacle={`glyph-${node.id}`}
             style={{
               position: "absolute",
-              left: box.x + (box.width - size) / 2,
-              top: box.y + box.height * 0.08,
-              width: size,
-              height: size,
+              left: box.x + (box.width - glyphWidth) / 2,
+              top: glyphTop,
+              width: glyphWidth,
+              height: glyphHeight,
               transform: "rotate(-1.2deg)",
             }}
           >
@@ -247,7 +264,9 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
               primitives={shown}
               left={0}
               top={0}
-              size={size}
+              size={glyphWidth}
+              height={glyphHeight}
+              viewBox={`0 ${band.top} 100 ${bandHeight}`}
               ink={index === 0 ? signal : ink}
               strokeWidth={6}
             />
@@ -271,21 +290,20 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
             style={{
               position: "absolute",
               left: box.x,
-              top: box.y + box.height * 0.54,
+              top: box.y + box.height - LABEL_BOX_H,
               width: box.width,
-              height: box.height * 0.44,
+              height: LABEL_BOX_H,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: 12,
+              gap: separationFloor(t.type.note),
               opacity: reveal,
               color: ink,
-              // The padding comes down from 20 to 8 so the card can hold a one-line label and the
-              // value line without shrinking either: 145.2 px of box less 16 px of padding is 129.2
-              // usable, against 45.6 px of label, a 12 px gap and 47.52 px of value line, 105.12,
-              // leaving 24.08. The padding is air; the type sizes are untouched.
-              padding: 8,
+              // Padding is air and the type is not, so the air pays first: 8 px, not 20. The gap
+              // above is the same separation floor the value line uses inside itself, 19.5 px, and
+              // not the 12 px this card carried before, which was 7.5 px under that floor.
+              padding: LABEL_PADDING,
             }}
           >
             <div
