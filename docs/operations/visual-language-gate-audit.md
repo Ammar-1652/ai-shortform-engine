@@ -620,3 +620,29 @@ it reads available memory and counts live renderer processes, and if memory is u
 than 40 renderers are alive it exits 3 with the numbers and a sentence saying the failure would be a
 fact about the machine, not about the film. Defunct processes are not counted: 669 of them were
 sitting on the box and none of them held memory.
+
+## The authorized route was broken for every film at HEAD, and the matrix could not see it
+
+The authorized production route is the round's central rebuild: plan the immutable inputs, issue the
+authorization, render with it in hand, verify the encoded file, write the output receipt. Running it
+at `5ca1290` on the GPS swiss film stopped at the renderer with "composition renders 569 frames, the
+authorization expects 182". The script derived the authorized length from the beat rule
+(`required_film_frames`: one beat per node and statement plus a tail, 182 frames for this scene),
+and since the reading schedule (section 11) a film is as long as its text needs, 569 frames here. No
+film at HEAD could go through the authorized route.
+
+The eighteen-film matrix never caught it because measuring a film and authorizing a film are two
+different paths. The matrix drives the composition and reads its own duration; the route computes a
+number from a rule that no longer describes the composition. A check can pass because it is not the
+check anyone believes it is, which is the same class as the gates in this document that passed
+because they measured the wrong box.
+
+The renderer's refusal was the only thing between this defect and a set of authorizations that
+describe nothing: a film authorized at 182 frames and rendered at 569 would have carried an
+authorization for a film that does not exist. The refusal held; nothing else would have.
+
+Fixed in `c0f3052`: a film whose captions follow the reading schedule takes its length from the
+frame-by-frame preflight measurement of those exact props, a preflight that does not cover its own
+composition is refused, the beat rule stays as the floor, and the renderer still refuses any film
+whose duration differs from the authorization. Proof run: swiss-motion on the GPS set, planned 569
+frames, authorized 2026-12-09 08:21:54 UTC, rendered 08:22:56 UTC, ffprobe 569 frames at 1080x1920.
