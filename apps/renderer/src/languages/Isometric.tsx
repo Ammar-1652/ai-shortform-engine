@@ -647,7 +647,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               bottom: 160,
               display: "flex",
               flexDirection: "column",
-              gap: 40,
+              // The gap is between boxes, and the boxes are taller than their ink: at 40 px of box
+              // gap the statement's ink sat 20 px under the number's, below the floor. The gap is
+              // the separation plus the leading the two line boxes keep inside themselves, so it
+              // is set from the measured ink and not from the intent.
+              gap: 58,
             }}
           >
             {headline ? (
