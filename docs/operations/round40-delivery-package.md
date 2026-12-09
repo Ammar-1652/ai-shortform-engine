@@ -155,3 +155,29 @@ overwrote them.
 Known duplicate, recorded and not collapsed mid-package: `apps/renderer/src/languages/demo-scene.generated.json`
 and `demo-gps-scene.generated.json` have identical content, the same `scene_id` and the same `scene_sha256`.
 The GPS films in this package were rendered from `demo-gps-scene.generated.json`.
+
+## Reading check on the swiss spacing film: the two statement rows
+
+Checked at full resolution on the delivered `spacing-swiss-motion.mp4` (frame 300, cropped at 150-220%
+and read edge by edge), after the package was written. Two questions, both answered:
+
+**Are the two rows different strings, or one string reordered?** Different strings. The content set carries
+them as `scene.statements[0]` and `scene.statements[1]`:
+
+- `[0]` "سنة 1885 قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، والفجوة المثلى 20-40% من مدة التأجيل."
+- `[1]` "تحليل تلوي لـ Cepeda وزملائه 2006: 839 قياسا في 317 تجربة، التذكر مع التكرار المتباعد مقابل الحشو."
+
+So row 2 is a shorter, differently worded sentence, not row 1 scrambled.
+
+**Is the second row's mixed Arabic-Latin-digit run being reordered?** No. Both rows render in correct
+right-to-left visual order with the colon in the right place: in each row the rightmost token is the sentence
+start, and the sequence reads "…وزملائه 2006: 839 قياسا في 317 تجربة…" from right to left, with 2006 to the
+right of the colon and 839 to its left. The same mixed run renders the same way in `spacing-iso-infographic.mp4`,
+so it is not a per-language accident. What makes row 2 look scrambled is reading a right-to-left line from
+the left, plus the fact that its first line ends at the left edge with "قياسا في" while its second line starts
+at the right edge with "317". No bidi defect was found in either film.
+
+What the check does confirm is the duplicate already parked for the owner: row 1 and row 2 both carry
+"839 قياسا في 317 تجربة" with the Cepeda 2006 citation, because `statements[0]` contains that clause and
+`statements[1]` is a second sentence built around it. That is a content-set defect visible in the delivered
+output, not a rendering one.
