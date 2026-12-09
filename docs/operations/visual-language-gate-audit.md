@@ -162,3 +162,33 @@ carries both numbers (`value`, `value_second`) and the Arabic unit, but the side
 the English `comparison` string ("spaced versus massed"). The air distribution in swiss's third row
 is undecided and cannot be settled from numbers: a top-aligned 96 px line leaves 177.3 px of void,
 which is the empty-lower-third shape this round exists to remove. Both need a decision and a still.
+
+## The render isolation wrapper
+
+The dead box was the harness. Every render leaks chrome children, PID 1 in the container does not
+reap orphans, and a night of films ended with 15,516 zombies against a 15,672 process limit with no
+browser able to start. `scripts/run-render-isolated.py` is the fix: a PID namespace per render would
+be cleaner and is refused here (`unshare: unshare failed: Operation not permitted`), so the wrapper
+sets `PR_SET_CHILD_SUBREAPER`, puts the render in its own process group, kills that group when the
+render ends and reaps until no children remain. It stays outside the group so it survives the kill,
+mirrors the render's death signal, and handles SIGTERM and SIGINT in a `finally` so a harness stop
+does not leak either.
+
+**Proven against a real render killed in flight, not only a stand-in.** On the clean box, under the
+wrapper: chrome came up at 14 s, and at the kill there were 11 chrome processes and a node process
+live. SIGTERM at 24 s, the wrapper exited 143, and afterwards chrome 0, crashpad 0, node 0, zombies 0,
+no wrapper left, and no report file, which is how the kill is known to have landed mid-render rather
+than before chrome started. The process count read 65 to 66 on that run; it was repeated rather than
+explained away, and the repeat read 65 to 65 with a full process-list diff before and after showing
+only kernel worker churn and the diff's own `ps`. Nothing chrome-related reparented to PID 1 and the
+render left no zombies. The two bash zombies on that box come from its own process substitutions.
+
+**The one figure not reproduced is the +1 on the first run.** The second run is the clean reading and
+the first is recorded beside it rather than dropped, because a count that moved once and not again is
+the same shape as a gate that passed by luck.
+
+**The plant.** `tests/test_render_isolation.py` runs the producer without the wrapper first and
+requires it to leave a live child; without that the wrapper test would pass against a wrapper that
+did nothing. Measured here: plain producer 15,618 to 15,619 with the orphan surviving, the same
+producer under the wrapper 15,619 to 15,619 with zero orphans, a tree that kills itself leaving zero
+children and the wrapper exiting -9, and a SIGTERM to the wrapper leaving no child behind.
