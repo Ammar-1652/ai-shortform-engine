@@ -6,6 +6,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
+import { ValueLine } from "./ValueLine.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { ARCHETYPES, present } from "../vocabulary/objects.js";
@@ -60,7 +61,17 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
   // centre at 1360 - 72 - 199 = 1089 closes the pitch by 14.5 px per row and leaves a 32 px strip
   // at the band's foot: the rows are no longer spread to fill the band, which is what the clearance
   // costs. Fitting the band was what put the lowest label inside the floor.
-  const LABEL_INK_BELOW_CENTRE = 199;
+  // The label's ink below the centre, measured on a settled frame, plus the value line that now sits
+  // under the headline node's label at the language's body size with a 12 px gap. The rows are placed
+  // from the clearance under the lowest label, so a taller label column closes the pitch rather than
+  // pushing the last row into the caption's floor: 383 to 360.32 with three rows, 766 to 720.64 with
+  // two. Nothing comes from the type size and nothing from the 72 px floor.
+  const headlineNode = scene.headline_quantity
+    ? scene.nodes.find((node) => node.id === scene.headline_quantity)
+    : undefined;
+  const headline = headlineNode?.quantity;
+  const VALUE_LINE_H = t.type.body * 1.08;
+  const LABEL_INK_BELOW_CENTRE = 199 + (headline ? VALUE_LINE_H + 12 : 0);
   const CAPTION_INK_TOP = 1360;
   const CLEARANCE_FLOOR = 72;
   const lastRowCy = CAPTION_INK_TOP - CLEARANCE_FLOOR - LABEL_INK_BELOW_CENTRE;
@@ -162,27 +173,48 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
               />
             </div>
             <div
-              data-obstacle={`label-${node.id}`}
-              data-label={`label-${node.id}`}
               // The label names the glyph above it and its ink meets the glyph's box by a few
-              // pixels: they are one object, declared rather than treated as a collision.
-              data-label-owner={`glyph-${node.id}`}
+              // pixels: they are one object, declared rather than treated as a collision. The value
+              // line hangs under the label in the same column, so the glyph, its name and its number
+              // read as one thing and the column grows downward instead of being positioned twice.
               style={{
                 position: "absolute",
                 left: spot.cx - 150,
                 top: spot.cy + GLYPH / 2 + 8,
                 width: 300,
-                textAlign: "center",
-                fontFamily: fontFor("pictogram-motion", node.label),
-                fontSize: 30,
-                lineHeight: 1.2,
-                color: INK,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 12,
                 opacity: step,
-                direction: /[\u0600-\u06FF]/.test(node.label) ? "rtl" : "ltr",
-                unicodeBidi: "plaintext",
               }}
             >
-              {node.label}
+              <div
+                data-obstacle={`label-${node.id}`}
+                data-label={`label-${node.id}`}
+                data-label-owner={`glyph-${node.id}`}
+                style={{
+                  textAlign: "center",
+                  fontFamily: fontFor("pictogram-motion", node.label),
+                  fontSize: 30,
+                  lineHeight: 1.2,
+                  color: INK,
+                  direction: /[\u0600-\u06FF]/.test(node.label) ? "rtl" : "ltr",
+                  unicodeBidi: "plaintext",
+                }}
+              >
+                {node.label}
+              </div>
+              {headline && node.id === headlineNode?.id ? (
+                <ValueLine
+                  language="pictogram-motion"
+                  quantity={headline}
+                  size={t.type.body}
+                  unitSize={t.type.note}
+                  align="center"
+                  rtl={/[\u0600-\u06FF]/.test(headline.unit_ar ?? "")}
+                />
+              ) : null}
             </div>
           </div>
         );
