@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "bf861c3efc78ff85c07cb0b12a89b19521e80550253842e04132cc3e7c98ae80";
+export const SPACING_SCENE_SHA256 = "c282248e89593ebb99b2698fd4508c02dc7dc792375fdcdb62becefae4d1bd2b";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -80,7 +80,7 @@ export const SPACING_SCENE: Scene = {
     },
     {
       "id": "meta",
-      "label": "التذكر مع التكرار المتباعد مقابل الحشو",
+      "label": "التذكر",
       "kind": "measurement",
       "semantic_role": "recall after spaced versus massed study",
       "style": "number",

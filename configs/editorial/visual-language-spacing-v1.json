@@ -58,7 +58,7 @@
     },
     {
       "id": "meta",
-      "label_ar": "التذكر مع التكرار المتباعد مقابل الحشو",
+      "label_ar": "التذكر",
       "label_en": "47.3% recall after spaced study against 36.7% after massed study",
       "kind": "measurement",
       "semantic_role": "recall after spaced versus massed study",

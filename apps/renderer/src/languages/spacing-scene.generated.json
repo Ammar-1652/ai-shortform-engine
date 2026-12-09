@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-spacing-v1",
-  "scene_sha256": "bf861c3efc78ff85c07cb0b12a89b19521e80550253842e04132cc3e7c98ae80",
+  "scene_sha256": "c282248e89593ebb99b2698fd4508c02dc7dc792375fdcdb62becefae4d1bd2b",
   "scene": {
     "scene_id": "visual-language-spacing-v1",
     "title": "لماذا يتفوق التكرار المتباعد على الحشو",
@@ -76,7 +76,7 @@
       },
       {
         "id": "meta",
-        "label": "التذكر مع التكرار المتباعد مقابل الحشو",
+        "label": "التذكر",
         "kind": "measurement",
         "semantic_role": "recall after spaced versus massed study",
         "style": "number",
