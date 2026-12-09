@@ -438,3 +438,55 @@ at all, is a content decision. The lesson for the gate is the one this round kee
 scene can cite a real paper and still misattribute a number to it, and no check here compares a
 statement's claim to the source behind it. That comparison is not automatable today, which is why it
 belongs in this document rather than in a test.
+## A figure written from memory, under a fixture that called itself source-grounded
+
+While building the integration fixture I wrote a spoken sentence into it - "the best gap between two
+sessions was about ten to twenty percent of the delay" - from memory, and it would have shipped
+underneath a fixture whose whole purpose was to demonstrate that claims are grounded in sources. Ten
+to twenty percent is in neither Cepeda paper. The 2006 review states no ratio at all and the 2008
+paper states 20 to 40% of a one-week delay falling to 5 to 10% of a year.
+
+It was caught because the same sentence was compared against a film caption and the two disagreed,
+and one of them had to be wrong. That is the entire mechanism, and it is not a check: two artefacts
+that happened to state the same fact disagreed, and a person looked.
+
+This belongs in the same class as the seven gates that passed while the artwork was wrong. A number
+written from memory and a check that measures the wrong box are the same mistake at different ends of
+the pipeline: something asserted confidently, verified against nothing, and then repeated by every
+artefact downstream. The remedy here was to regenerate the speech from a sentence that quotes the
+paper's abstract, and to record in the fixture's TimeMap which sentence changed and why.
+
+## What a claim-versus-source check could and could not do
+
+This round found three ways a scene can be grounded in appearance and wrong in fact: a source with no
+locator (now refused by the schema), a statement whose source does not support it (the 20-40% ratio
+attributed to the 2006 review), and a statement whose source contradicts it (4.9 metres against "a
+metre or two"). None of them is caught by anything in this repository, and no check was built this
+round: it is scope, not a task.
+
+What such a check could do, honestly:
+
+- Require, per statement, the passage the statement rests on - a quoted span and its locator - so the
+  evidence is a quotation rather than an index into a list. That is a contract change, and it is
+  mechanical: a statement without a quotation is refused, the way a source without a locator now is.
+- Compare the numbers. A statement that carries a quantity can be checked against the numbers in its
+  own quoted passage: 4.9 against "a metre or two" is a mismatch a machine can see, and so is 20-40%
+  attributed to a passage that contains no percentage. This catches a whole class - wrong figure,
+  wrong attribution - without understanding anything.
+- Refuse a quantity whose passage contains no number at all, which is exactly the 2006 case.
+
+What it could not do:
+
+- It cannot tell whether a quotation is used in good faith. A paper that says "spacing does not always
+  help" can be quoted accurately and cited to support the opposite.
+- It cannot check that the quotation exists in the source unless something fetches the source, and
+  fetching is the one step that cannot be guaranteed: links rot, papers sit behind paywalls, and the
+  repository has no network contract for research at render time. A check that trusts a stored
+  quotation verifies only that the quotation is stable, not that it is real.
+- It cannot judge whether the source is any good, whether it is current, or whether the statement
+  over-reaches what the paper measured. That judgement stays with a person, and the honest version of
+  the check says so in its own report rather than implying the claim is now verified.
+
+The narrow, buildable version is therefore: every statement carries a quoted passage and a locator,
+every number in the statement appears in the passage, and the report states plainly that this proves
+attribution and arithmetic and nothing about truth.
