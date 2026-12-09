@@ -6,6 +6,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { cell, makeGrid, progress, snap, type Scene } from "./scene.js";
+import { ValueLine } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type SwissMotionProps = {
@@ -16,6 +17,10 @@ export type SwissMotionProps = {
   showGrid?: boolean;
 };
 
+function valueRuleInk(t: ReturnType<typeof tokens>, activeIndex: number): string {
+  return activeIndex >= 2 ? t.ink : t.quiet;
+}
+
 export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMotionProps) {
   const frame = useCurrentFrame();
   const t = tokens("swiss-motion");
@@ -23,6 +28,19 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
 
   // The signal colour is allowed on exactly one element: the rule counter bar.
   const activeIndex = Math.min(scene.statements.length - 1, Math.floor(frame / beatFrames));
+
+  // Placement B: the band keeps three rows, two statements and one value. The value row is the third,
+  // and the statement that used to hold it is the price of the film stating its own number. The line
+  // is centred in the row rather than dropped at its top: a 96 px line at the top of a 318 px row
+  // leaves 177 px of void under it, and an empty lower third is the shape this round exists to remove.
+  const BAND_TOP = 600 + 294;
+  const BAND_BOTTOM = 1920 - 72;
+  const ROW_H = (BAND_BOTTOM - BAND_TOP) / 3;
+  const headlineNode = scene.headline_quantity
+    ? scene.nodes.find((node) => node.id === scene.headline_quantity)
+    : undefined;
+  const headline = headlineNode?.quantity;
+  const valueRowIndex = headline ? 2 : -1;
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
@@ -132,7 +150,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
       })()}
 
       {/* Statements as caption rows: a hairline above, small note type, each word revealed on its beat. */}
-      {scene.statements.map((statement, index) => {
+      {scene.statements.slice(0, valueRowIndex >= 0 ? valueRowIndex : scene.statements.length).map((statement, index) => {
         // Two grid rows per statement. One row held the GPS captions, which are one or two lines,
         // but the spacing captions run to three and the container's overflow:hidden sliced their
         // last line against the rule below. The rows are given the height the text needs instead of
@@ -140,10 +158,7 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
         // The rows divide the band, matching the regions the props declare: headline zone bottom to
         // the frame's bottom margin, in three equal rows. On the 12-row grid they sat in its bottom
         // half and left the top of their own band empty.
-        const bandTop = 600 + 294;
-        const bandBottom = 1920 - 72;
-        const rowH = (bandBottom - bandTop) / 3;
-        const row = { x: grid.left, y: bandTop + index * rowH, width: grid.width, height: rowH };
+        const row = { x: grid.left, y: BAND_TOP + index * ROW_H, width: grid.width, height: ROW_H };
         const start = index * beatFrames;
         const reveal = snap(progress(frame, start, 12));
         if (reveal <= 0) return null;
@@ -204,6 +219,53 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
           </div>
         );
       })}
+
+      {/* The value line: the scene's headline quantity, in the quantity ink, centred in the third row.
+          Its air is split above and below rather than left as a void under a top-aligned figure, and
+          the row's own rule stays where the caption rows put theirs. */}
+      {headline ? (
+        (() => {
+          const reveal = snap(progress(frame, valueRowIndex * beatFrames, 12));
+          if (reveal <= 0) return null;
+          const rtlValue = /[\u0600-\u06FF]/.test(headline.metric) || /[\u0600-\u06FF]/.test(headline.unit_ar ?? "");
+          return (
+            <div
+              style={{
+                position: "absolute",
+                left: grid.left,
+                top: BAND_TOP + valueRowIndex * ROW_H,
+                width: grid.width,
+                height: ROW_H,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                clipPath: `inset(${(1 - reveal) * 100}% 0 0 0)`,
+                opacity: reveal,
+              }}
+            >
+              <div
+                data-obstacle={`value-rule`}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: t.stroke.rule,
+                  backgroundColor: valueRuleInk(t, activeIndex),
+                }}
+              />
+              <ValueLine
+                language="swiss-motion"
+                quantity={headline}
+                size={t.type.headline}
+                unitSize={t.type.note}
+                align={rtlValue ? "right" : "left"}
+                rtl={rtlValue}
+              />
+            </div>
+          );
+        })()
+      ) : null}
 
       {/* The one signal-colour element: a counter column in the right margin, clear of every text box. */}
       {scene.statements.map((_, index) => (
