@@ -8,7 +8,7 @@ import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
 import { Pictogram, type PictogramProps } from "./Pictogram.js";
-import { MAX_EMPTY_STRIP, type LanguageId } from "./tokens.js";
+import { fontFor, MAX_EMPTY_STRIP, tokens, type LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
 export type VisualLanguageProps = {
@@ -28,7 +28,59 @@ export type VisualLanguageProps = {
    * factor and the type sizes that follow from it instead of guessing.
    */
   box?: { x: number; y: number; width: number; height: number };
+  /**
+   * A slate mark burned into every frame of a fixture proof.
+   *
+   * It is drawn by the composition rather than stamped onto an encoded file, so every frame, every
+   * extracted PNG and every comparison sheet carries it because it was never separable. Metadata does
+   * not survive a screenshot; this does. The six production films pass no slate, so nothing they
+   * produced changes.
+   */
+  slate?: { label: string };
 };
+
+/**
+ * The slate: a signal square, quiet words, and a hairline rule around the full frame.
+ *
+ * The rule is not decoration. Cropping the corner text removes the border with it, so a frame that has
+ * lost its label is visibly wrong on its own rather than quietly unlabelled.
+ */
+function Slate({ label, language }: { label: string; language: LanguageId }) {
+  const t = tokens(language);
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <div
+        data-slate-rule="frame"
+        style={{ position: "absolute", inset: 0, boxSizing: "border-box", border: `2px solid ${t.ink}` }}
+      />
+      <div
+        data-slate-mark="label"
+        style={{
+          position: "absolute",
+          left: 72,
+          bottom: 22,
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <div style={{ width: 14, height: 14, backgroundColor: t.signal }} />
+        <span
+          style={{
+            color: t.ink,
+            fontFamily: fontFor(language, label),
+            fontSize: t.type.note,
+            lineHeight: 1,
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+          }}
+        >
+          {label}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 const IMPLEMENTED: LanguageId[] = [
   "swiss-motion",
@@ -118,7 +170,12 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
 const FRAME = { width: 1080, height: 1920 } as const;
 
 export function VisualLanguage(props: VisualLanguageProps) {
-  const content = <VisualLanguageFrame {...props} />;
+  const content = (
+    <AbsoluteFill>
+      <VisualLanguageFrame {...props} />
+      {props.slate ? <Slate label={props.slate.label} language={props.language} /> : null}
+    </AbsoluteFill>
+  );
   const box = props.box;
   if (!box) return content;
   // Uniform fit, never a crop and never a reflow: the smaller of the two ratios is the scale, and
