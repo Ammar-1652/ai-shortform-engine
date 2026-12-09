@@ -25,6 +25,17 @@ PYTHONPATH=src .venv/bin/python3 -m pytest \
   tests/test_visual_language_render.py tests/test_visual_language_render_guard.py \
   tests/test_visual_language_scene_contract.py tests/test_render_isolation.py -q \
   --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region
+echo "== film checks (presence and absence) =="
+# The film is not built by this gate, so the check runs only where a film exists, and says so when it
+# does not rather than passing quietly: a skipped check printed as nothing is a check nobody misses.
+if [ -f /tmp/probe/film/film-A.mp4 ] && [ -f /tmp/probe/demo2/props-A.json ]; then
+  PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py \
+    --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate > /tmp/film-checks.log 2>&1 \
+    && echo "film A: every check passed" \
+    || { echo "film A: checks failed, see /tmp/film-checks.log" >&2; exit 1; }
+else
+  echo "skipped: no rendered film on this box (scripts/render_fixture_film.mjs builds one)"
+fi
 echo "== refusals fire =="
 # A refusal that stops biting is a gate that is no longer a gate: each row of this sweep plants the
 # thing one refusal exists to catch and fails if the build compiles it.
