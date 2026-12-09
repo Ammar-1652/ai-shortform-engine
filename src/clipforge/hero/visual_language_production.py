@@ -12,14 +12,22 @@ playable, not that the authorization caused it. This module splits the path the 
 A substituted MP4 with the same dimensions and frame count fails, because the execution record
 names the hash the renderer wrote and the token the authorization issued. An authorization issued
 after the fact fails too, because its creation time must precede the execution's start.
+
+The last step decodes the encoded file rather than repeating the renderer's record of it. A
+renderer that wrote a correct execution record and an encoder that dropped frames still disagree
+about the file, and only the decode says which one the artifact is.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from fractions import Fraction
 from pathlib import Path
 
 from clipforge.editorial.knowledge import KnowledgeLibrary
@@ -33,6 +41,7 @@ from clipforge.hero.visual_language_render import (
     required_film_frames,
 )
 from clipforge.media.hashing import sha256_file
+from clipforge.media.tools import resolve_ffprobe
 from clipforge.schemas.advanced import advanced_fingerprint
 from clipforge.schemas.direction import DirectionDocument
 from clipforge.schemas.visual_language import (
@@ -53,6 +62,74 @@ def _canonical_scene_digest(scene: dict) -> str:
 
 def _write(root: Path, destination: Path, document) -> None:
     publish_json(destination, document, root, root / f".{destination.name}.{uuid.uuid4().hex}.partial")
+
+
+@dataclass(frozen=True)
+class EncodedArtifact:
+    """What the encoded file holds, read by decoding it rather than by asking the renderer."""
+
+    frames: int
+    width: int
+    height: int
+    fps: float
+    codec: str
+    duration_us: int | None
+
+
+def probe_encoded_artifact(path: Path) -> EncodedArtifact:
+    """Decode every frame of the encoded film and report what is actually in it.
+
+    ``nb_read_frames`` comes from ``-count_frames``, which decodes the stream. A file whose header
+    claims 182 frames and whose body holds 145 is reported as 145 here, which is the number the
+    receipt needs: the renderer's execution record is a claim about a render, not a measurement of
+    an encode.
+    """
+    result = subprocess.run(
+        [
+            resolve_ffprobe(),
+            "-v",
+            "error",
+            "-count_frames",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=nb_read_frames,width,height,avg_frame_rate,codec_name:format=duration",
+            "-of",
+            "json",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise MediaError(f"the encoded film could not be decoded: {result.stderr.strip()[-400:]}")
+    try:
+        payload = json.loads(result.stdout or "{}")
+    except json.JSONDecodeError as exc:
+        raise MediaError(f"the encoded film's probe returned malformed JSON: {exc}") from exc
+    streams = payload.get("streams") or []
+    if not streams:
+        raise MediaError("the encoded film has no video stream")
+    stream = streams[0]
+    read = stream.get("nb_read_frames")
+    if read in (None, "N/A"):
+        raise MediaError("the encoded film did not report a decoded frame count")
+    rate = stream.get("avg_frame_rate") or "0/0"
+    try:
+        fps = float(Fraction(rate))
+    except (ValueError, ZeroDivisionError) as exc:
+        raise MediaError(f"the encoded film reports an unreadable frame rate {rate!r}") from exc
+    if fps <= 0:
+        raise MediaError(f"the encoded film reports an unreadable frame rate {rate!r}")
+    duration = (payload.get("format") or {}).get("duration")
+    return EncodedArtifact(
+        frames=int(read),
+        width=int(stream.get("width") or 0),
+        height=int(stream.get("height") or 0),
+        fps=fps,
+        codec=str(stream.get("codec_name") or "unknown"),
+        duration_us=int(float(duration) * 1_000_000) if duration not in (None, "N/A") else None,
+    )
 
 
 def plan_render(
@@ -189,6 +266,7 @@ def verify_output(
     output: Path,
     caption_report: dict | None,
     caption_report_path: Path | None,
+    probe: Callable[[Path], EncodedArtifact] = probe_encoded_artifact,
 ) -> VisualLanguageOutputReceipt:
     """Bind the encoded artifact to the authorization that preceded it."""
     root = root.resolve()
@@ -228,6 +306,32 @@ def verify_output(
     if plan.plan_digest != authorization.plan_digest:
         raise MediaError("the authorization was issued for a different plan")
 
+    measured = probe(output)
+    if measured.frames != authorization.expected_frames:
+        raise MediaError(
+            f"the encoded film decodes to {measured.frames} frames, the authorization expected "
+            f"{authorization.expected_frames}"
+        )
+    if (measured.width, measured.height) != (plan.expected_width, plan.expected_height):
+        raise MediaError(
+            f"the encoded film decodes at {measured.width}x{measured.height}, the plan declared "
+            f"{plan.expected_width}x{plan.expected_height}"
+        )
+    if abs(measured.fps - plan.expected_fps) > 0.01:
+        raise MediaError(
+            f"the encoded film decodes at {measured.fps:g} fps, the plan declared {plan.expected_fps}"
+        )
+    if (measured.frames, measured.width, measured.height) != (
+        execution.frames,
+        execution.width,
+        execution.height,
+    ):
+        raise MediaError(
+            "the renderer's execution record describes a different file: it claims "
+            f"{execution.frames} frames at {execution.width}x{execution.height}, the encoded film "
+            f"decodes to {measured.frames} at {measured.width}x{measured.height}"
+        )
+
     if caption_report is None or caption_report_path is None:
         raise MediaError("visual language output has no caption evidence")
     if caption_report.get("language") != plan.film_input.language:
@@ -247,10 +351,12 @@ def verify_output(
         render_token=authorization.render_token,
         output_path=str(output),
         output_sha256=actual,
-        frames=execution.frames,
-        width=execution.width,
-        height=execution.height,
-        fps=execution.fps,
+        frames=measured.frames,
+        width=measured.width,
+        height=measured.height,
+        fps=round(measured.fps),
+        encoded_codec=measured.codec,
+        renderer_reported_frames=execution.frames,
         caption_report_sha256=sha256_file(Path(caption_report_path)),
         caption_report_scene_sha256=caption_report.get("scene_sha256") or authorization.scene_sha256,
         caption_report_props_sha256=caption_report.get("props_sha256") or authorization.props_sha256,

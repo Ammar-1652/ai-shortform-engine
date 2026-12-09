@@ -106,7 +106,13 @@ class VisualLanguageRenderExecution(Versioned):
 
 
 class VisualLanguageOutputReceipt(Versioned):
-    """The output receipt: an encoded artifact bound to the authorization that caused it."""
+    """The output receipt: an encoded artifact bound to the authorization that caused it.
+
+    ``frames``, ``width``, ``height`` and ``fps`` are measured by decoding the encoded file, so they
+    describe the artifact rather than the renderer's record of it. ``renderer_reported_frames``
+    keeps that record's claim beside the measurement, where a disagreement is visible instead of
+    being resolved by trusting one of them.
+    """
 
     receipt_id: str = Field(min_length=1, max_length=120)
     authorization_id: str = Field(min_length=1, max_length=120)
@@ -118,6 +124,8 @@ class VisualLanguageOutputReceipt(Versioned):
     width: int = Field(ge=1)
     height: int = Field(ge=1)
     fps: int = Field(ge=1)
+    encoded_codec: str = Field(min_length=1, max_length=40)
+    renderer_reported_frames: int = Field(ge=1)
     caption_report_sha256: str = Field(pattern=_SHA)
     caption_report_scene_sha256: str = Field(pattern=_SHA)
     caption_report_props_sha256: str = Field(pattern=_SHA)
