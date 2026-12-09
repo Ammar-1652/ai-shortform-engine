@@ -242,6 +242,12 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // higher up the frame, and a band tuned to the shorter one left the drawing 27.6 px from the
   // words, under the 72 px standard.
   const BAND_BOTTOM = 1440;
+  // The statement's ink draws below its last line box by the descender this face sets: measured on the
+  // spacing film, the caption's box foot sits at 1760 and its ink at 1779.2. A column anchored to the
+  // region's own foot would spend that much of the region below the foot, so it is anchored this much
+  // higher instead. Rounded up from the measurement, not to it: a box that lands on the region's edge
+  // is the shape this round exists to remove.
+  const CAPTION_INK_OVERSHOOT = 20;
   const bandW = 1080 - 2 * SAFE;
   const bandH = BAND_BOTTOM - BAND_TOP;
   // The composition is the blocks *and* their labels: the labels hang off the right of the chain,
@@ -642,9 +648,15 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               position: "absolute",
               left: 84,
               right: 84,
-              // Below the plot: at 470 the closing caption drew over the block faces in the
-              // later frames. 160 puts it under the diagram's measured bottom with clearance.
-              bottom: 160,
+              // Anchored to the foot of the statement region declared for this language (the frame's
+              // safe margin, 1920 - 72), not to a hand-set offset above it. At 160 the column sat
+              // 68.8 px above that foot, which spent the slack the value line needs: on the spacing
+              // film the longest caption pushed the value line's ink 39.9 px past the band's foot into
+              // the drawing, and on the shorter captions the same line sat 12.9 px below the foot,
+              // under the 20 px floor its placement declares. The value line's floor below the band's
+              // foot and above the caption's ink is checked on every frame of the pass, so this anchor
+              // is what gives the line the room the declaration already promised it.
+              bottom: SAFE + CAPTION_INK_OVERSHOOT,
               display: "flex",
               flexDirection: "column",
               // The gap is between boxes, and the boxes are taller than their ink: at 40 px of box
