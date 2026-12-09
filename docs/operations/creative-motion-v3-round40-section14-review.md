@@ -104,3 +104,38 @@ was changed on this pass:
 Whether the motion communicates the idea across a whole film, whether the beat timing helps, and
 whether a simpler treatment would serve any of the six: each needs the film watched end to end, and
 none was watched end to end in this pass.
+
+## Limitations of this round, looked at and left
+
+These were rendered, looked at, and left as they ship. They are not open tasks. They are one
+question: the grammar of these languages is too narrow to express this content legibly at small
+sizes, and widening it is per-language layout work, which belongs to the next tranche together with
+the boxed-insert scope.
+
+### whiteboard: the curve reads as a triangle
+The glyph is already at the maximum its card's drawing zone allows (a larger glyph re-rendered
+byte-identically, sha256 eae50bd6290b). The board has a fixed extent: cards start at y 330, because
+the title band is already at its minimum, and the caption must end inside the band at 1544. That
+leaves 1120 px for three rows of cards and two gaps.
+
+- shipped: 3 x 330 + 2 x 65 = 1120. The shipped card spends it exactly.
+- 390 px card: 3 x 390 + 2 x 65 = 1300 before the caption moves, and in the render the block ended 86 px
+  past the foot of its band. The curve read as a curve, and the render failed its own gates (843
+  violations, 841 of them caption-region overflow). It cannot ship.
+- 354 px card with 28 px gaps is the largest that fits. Looked at: the rows nearly touch, the
+  connectors between rows are cramped, and the curve is a triangle again, because the zone is the
+  card minus a 158 px lettering box and 24 px of height does not buy enough. No gates were run on
+  this render.
+- one card per row: 2703 violations, 1860 label collisions; the leaders assume two columns.
+
+A taller card is not available inside this board. A two-row board or three narrower cards is a new
+layout, not a re-derivation.
+
+### iso-infographic: the projection is decorative, and a time baseline is a new composition
+The five stations descend a dashed route in 30 degree projection while the content is five
+separate facts. Swapping the projection for a flat one renders a blank frame: the station number
+step throws on a settled block whose left face, the depth face, has collapsed to zero width. The
+composition is built around a descending chain with the label and fact plate in a column beside each
+block. A time baseline puts five blocks side by side across 912 px, so there is no column for the
+labels. It would need its own label placement (above or below five slots about 180 px wide) and its
+own gates. It was not built.
