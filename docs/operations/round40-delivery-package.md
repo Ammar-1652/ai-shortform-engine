@@ -128,9 +128,9 @@ receipts should read this paragraph with them.
 
 | asked for | state |
 |---|---|
-| Updated source and integration ledger | partial: the round's working records are `visual-language-round40-twelve-film-table.md`, `round40-section6-capability-comparison.md`, `round40-third-content-set.md`, `round40-reading-time-diagnostic.md`, `creative-motion-v3-round40-section14-review.md` and `visual-language-gate-audit.md`; no single consolidated integration ledger was written this round |
+| Updated source and integration ledger | yes: `round40-integration-ledger.md` ties the round's records together - what each proves and what it does not - and carries the Round 39 archive reconciliation |
 | Exact-head validation results | yes: the matrix above at `af537d1`, 18 of 18 clean; `tsc` and the pytest suite ran inside `push_round40.sh` on every commit of this session |
-| Reconciled archive manifest | exists from Round 39 (`creative-motion-v3-round39-archive-manifest.md/.json`); not re-reconciled this round |
+| Reconciled archive manifest | yes, as a written comparison in `round40-integration-ledger.md`: the manifest's table and JSON twin agree on all twelve rows, and the archive's own hashes cannot be re-verified on this box because the zip and the films are not here. Nothing Round 39 was modified or regenerated |
 | Actual input and output hashes | yes: `manifest.json`, per film, plus the props and preflight report hashes |
 | Genuine pre-render authorizations | yes: twelve, each `authorized_at` strictly before its `rendered_at` |
 | Verified encoded-output receipts | yes: twelve, each output sha256 recomputed from the file on disk by the manifest builder |
