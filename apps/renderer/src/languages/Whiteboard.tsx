@@ -8,7 +8,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { drawOn, strokeLine, strokeRect } from "./handDrawn.js";
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { ValueLine, separationFloor, valueLineHeight } from "./ValueLine.js";
-import { cell, makeGrid, progress, type Scene } from "./scene.js";
+import { cell, makeGrid, progress, valueLine, type Scene } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
@@ -61,7 +61,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
   const labelRowWidth = boxWidth - 2 * LABEL_PADDING;
   const worstValueLine = scene.nodes.reduce((tallest, node) => {
     if (!node.quantity) return tallest;
-    return Math.max(tallest, valueLineHeight("whiteboard", node.quantity, labelRowWidth, t.type.body, t.type.note));
+    return Math.max(tallest, valueLineHeight("whiteboard", valueLine(node.quantity), labelRowWidth, t.type.body, t.type.note));
   }, 0);
   const LABEL_BOX_H = 2 * 38 * 1.2 + separationFloor(t.type.note) + worstValueLine + 2 * LABEL_PADDING;
   const boxAt = (index: number) => {

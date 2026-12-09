@@ -6,7 +6,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
-import { progress, type Scene, type SceneQuantity } from "./scene.js";
+import { progress, valueLine, type Scene, type SceneQuantity } from "./scene.js";
 import { separationFloor, ValueLine, valueLineHeight } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
@@ -150,7 +150,7 @@ function place(scene: Scene, sheet: { left: number; top: number; width: number; 
     // separation the column keeps above it. `body * 1.08 * rows` reserved one row for a comparison
     // that draws two, and a side that wraps makes a row taller than its number's line box.
     const lineHeight =
-      valueLineHeight("blueprint", headlineQuantity, cellW - 30, tokens("blueprint").type.body, tokens("blueprint").type.note) +
+      valueLineHeight("blueprint", valueLine(headlineQuantity), cellW - 30, tokens("blueprint").type.body, tokens("blueprint").type.note) +
       separationFloor(tokens("blueprint").type.note);
     rowBands[headlineRow] = (rowBands[headlineRow] ?? 0) + lineHeight;
   }

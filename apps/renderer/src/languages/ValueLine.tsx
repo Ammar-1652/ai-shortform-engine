@@ -12,7 +12,7 @@
 
 import { UNIT_ADVANCE } from "./unit-advance.generated.js";
 import { quantityInk, tokens, type LanguageId } from "./tokens.js";
-import { valueLine, type SceneQuantity } from "./scene.js";
+import { valueLine, type SceneQuantity, type ValueLine as ValueLineData } from "./scene.js";
 
 export type ValueLineProps = {
   language: LanguageId;
@@ -132,15 +132,23 @@ const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
   "pictogram-motion": { one: 47.52, two: 119.67 },
 };
 
-export function valueLineHeight(language: LanguageId, quantity: SceneQuantity, rowWidth: number, size: number, unitSize: number): number {
-  const line = valueLine(quantity);
+/** The height a value line will need, predicted from the strings it is about to draw.
+ *
+ *  The line itself is passed in, not a quantity or a metric: the caller has already resolved what the
+ *  film draws, so there is nothing here that can resolve a different string than the one on screen.
+ *  An earlier probe of this function keyed the measured table by metric and matched blueprint's
+ *  demo-gps unit against the English one, which is how a table keyed by anything but the string
+ *  itself tells you 86.4 px for a line that draws 43. */
+export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWidth: number, size: number, unitSize: number): number {
   const unit = line.unit ?? "";
   const bodyBox = size * 1.08;
   const measured = MEASURED_LINE_HEIGHT[language];
   const floor = line.rows.length === 1 ? measured.one : measured.two;
   // Total by construction: this runs inside layout, so it may never throw. A string the table does
   // not carry falls back to the measured floor, and the per-film check reports the missing string as
-  // a violation, which is where a missing number belongs.
+  // a violation, which is where a missing number belongs. Do not restore a throw here for tidiness:
+  // a hard error in this function turned a wrong number into a missing film, and four films stopped
+  // rendering behind a prediction that was only ever going to be a wrong height.
   const advances = UNIT_ADVANCE[language]?.widths ?? {};
   const advanceOf = (text: string): number | null => advances[text] ?? null;
   // A comparison row allocates the row between the unit and the side, and what the browser does there
