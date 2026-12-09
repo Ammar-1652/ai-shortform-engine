@@ -29,14 +29,25 @@ export type VisualLanguageProps = {
    */
   box?: { x: number; y: number; width: number; height: number };
   /**
-   * A slate mark burned into every frame of a fixture proof.
+   * A slate mark burned into every frame of a fixture proof, and nothing else.
    *
    * It is drawn by the composition rather than stamped onto an encoded file, so every frame, every
-   * extracted PNG and every comparison sheet carries it because it was never separable. Metadata does
-   * not survive a screenshot; this does. The six production films pass no slate, so nothing they
-   * produced changes.
+   * extracted PNG, every contact sheet and every comparison image comes off the full canvas with the
+   * mark already in it, and no step in this chain crops. That is the property. It is not crop
+   * resistance: a hand crop to the paper removes the label and the edge rule together, and against a
+   * hand crop there is no technical defence, only the fact that the mark sits where a careless crop
+   * leaves a trace.
+   *
+   * The provenance fields are required, not decorative. The mark means "this film was built on a
+   * declared alignment of this audio", so a slate without one is refused here rather than drawn on a
+   * film that cannot claim it. The six production films pass no slate at all.
    */
-  slate?: { label: string };
+  slate?: {
+    label: string;
+    declaredAlignmentId: string;
+    audioSha256: string;
+    verificationSha256: string;
+  };
 };
 
 /**
@@ -58,7 +69,10 @@ function Slate({ label, language }: { label: string; language: LanguageId }) {
         style={{
           position: "absolute",
           left: 72,
-          bottom: 22,
+          // The ground band is the 72 px margin under the paper. The label is centred in that band
+          // rather than pushed to its edge, so it sits on the grid instead of looking placed by
+          // accident. Nothing is shrunk to make it fit: the type stays at the language's note size.
+          bottom: (72 - t.type.note) / 2,
           display: "flex",
           alignItems: "center",
           gap: 10,
@@ -170,6 +184,16 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
 const FRAME = { width: 1080, height: 1920 } as const;
 
 export function VisualLanguage(props: VisualLanguageProps) {
+  if (props.slate) {
+    const missing = (["declaredAlignmentId", "audioSha256", "verificationSha256"] as const).filter(
+      (field) => !props.slate?.[field],
+    );
+    if (missing.length) {
+      throw new Error(
+        `a slate mark is only for a film built on a declared alignment; missing ${missing.join(", ")}`,
+      );
+    }
+  }
   const content = (
     <AbsoluteFill>
       <VisualLanguageFrame {...props} />
