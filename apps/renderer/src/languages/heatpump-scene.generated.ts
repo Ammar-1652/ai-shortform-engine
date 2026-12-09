@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const HEATPUMP_SCENE_ID = "visual-language-heatpump-v1";
 
-export const HEATPUMP_SCENE_SHA256 = "db3344fc1e84ee046626afc45d51ed3ac70e167aca2201ea708f373c42c44a10";
+export const HEATPUMP_SCENE_SHA256 = "a41271a0ac8f10f55bc3f621038ade9f9021e61f2db86d4e6d49febc46afe7ac";
 
 export const HEATPUMP_SCENE: Scene = {
   "scene_id": "visual-language-heatpump-v1",
@@ -30,7 +30,7 @@ export const HEATPUMP_SCENE: Scene = {
     },
     {
       "id": "efficiency",
-      "label": "⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
+      "label": "الكفاءة مقابل غلاية الغاز",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",
       "style": "number",

@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_GPS_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_GPS_SCENE_SHA256 = "a7bd4aa97ee893894462637318a8238b24a89519e71b7b72d79f74435da580ad";
+export const DEMO_GPS_SCENE_SHA256 = "0b54bc1d3248a0f9e091e4f35398b24fa37301fa6608f47ba5626ec3efa11f94";
 
 export const DEMO_GPS_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -80,7 +80,7 @@ export const DEMO_GPS_SCENE: Scene = {
     },
     {
       "id": "offset",
-      "label": "38 ميكروثانية يوميا",
+      "label": "انحراف الساعة اليومي",
       "kind": "quantity",
       "semantic_role": "measured clock error",
       "style": "number",

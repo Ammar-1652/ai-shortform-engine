@@ -18,7 +18,7 @@
     },
     {
       "id": "efficiency",
-      "label_ar": "⁦3-5⁩ أضعاف كفاءة غلاية الغاز",
+      "label_ar": "الكفاءة مقابل غلاية الغاز",
       "label_en": "3-5x a gas boiler",
       "kind": "quantity",
       "semantic_role": "efficiency against a natural gas boiler",

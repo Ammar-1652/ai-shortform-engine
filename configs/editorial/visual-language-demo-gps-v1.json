@@ -59,7 +59,7 @@
     },
     {
       "id": "offset",
-      "label_ar": "38 ميكروثانية يوميا",
+      "label_ar": "انحراف الساعة اليومي",
       "label_en": "38 microseconds a day",
       "kind": "quantity",
       "semantic_role": "measured clock error",
