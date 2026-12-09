@@ -1,0 +1,95 @@
+# Round 40 section 14: review of the encoded output, six languages
+
+Section 14 asks for the encoded artifact to be inspected, not the props or the source, and for
+visible defects to be repaired before a scene is called reviewed. This records what was looked at,
+what each frame shows, and the defects found.
+
+## What was inspected
+
+One frame from each of the six spacing films, from the head render pass at commit `4930ae1`
+(`/downloads/stills-caption2/`): swiss-motion frame 965, iso-infographic 916, dark-keynote 935,
+blueprint 948, pictogram-motion 900, whiteboard 948. Also the whiteboard and keynote repair stills
+(`/downloads/stills-fix2/`) and the boxed-insert pair at frame 150 (`/downloads/stills-box/`).
+
+Not inspected: a multi-beat sweep of any film, the encoded audio, and motion at frame granularity.
+The eighteen-film measurement pass at `4930ae1` measured frame counts, caption counts and violations
+for every film in one run; that is evidence about structure, not about meaning. Where a judgement
+below depends on motion, it says so.
+
+## Defects found, per language
+
+### pictogram-motion (frame 900) - the language's defining element is missing
+The four solid blocks are plain yellow rectangles with nothing drawn in them. This language is
+defined as flat two-tone pictograms on a grid; in this frame the pictograms are empty boxes, so the
+frame shows a layout with no symbols in it. The forgetting curve above is drawn properly, which makes
+the empty blocks more conspicuous. The `20-40%` dimension glyph is a small bracket with its label
+detached below it. The caption is four lines and sits close to the bottom edge; the safe area needs
+checking against the caption band rather than by eye.
+
+### whiteboard (frame 948) - named object not drawn, dimension unreadable
+The box labelled "منحنى النسيان" (forgetting curve) contains a small triangle, not a curve: the label
+names an object the drawing does not show. The `فجوة 20-40%` box carries a dimension glyph too small
+to read as a dimension, so the box relies on its text. Arrowheads terminate inside their target
+boxes, which is the repair from `1b4bddd` holding in the encoded frame.
+
+### swiss-motion (frame 965) - the same fact twice, and a contradiction inside one film
+Statement row 1 and statement row 2 both give Cepeda's numbers (839 measurements, 317 experiments),
+and row 2 restates the spaced-versus-crammed comparison that row 1 already made. Two rows, one fact:
+the page spends its second statement repeating the first.
+Worse, row 1 attributes the optimal gap of 20-40% of the delay to Cepeda 2006, while the film's own
+caption says "وفي 2008: 1354 مشاركا، وأفضل فجوة بين جلستين نحو 20-40% من مدة التأجيل". One film, two
+attributions for one figure, and the 2006 review states no percentage ratio at all (audit entry,
+locators recorded). This is the parked misattribution showing up in the encoded output, not only in
+the content file.
+
+### iso-infographic (frame 916) - the projection promises a system the content does not have
+Five stations descend a dashed route in 30-degree projection, numbered 01 to 05, each with a glyph
+and a label. The projection says "these parts relate spatially"; the content is five separate facts
+(a curve, an hour, a month, a comparison, a gap). The depth is doing decorative work here, which is
+exactly what section 14 asks about. The glyphs beside each station are small and carry less
+information than their labels.
+
+### dark-keynote (frame 935) - a card titled one thing and filled with another
+Card 04 is titled "التذكر" (recall) but its body is the meta-analysis comparison, 47.3 against 36.7
+with the two study labels. The title names the concept; the content is a different fact. The card's
+inner label "التكرار المتباعد" wraps to two lines and sits tight against "بالمئة تذكر", which is
+legible but crowded at full frame and would not survive the box scale.
+
+### blueprint (frame 948) - dense, and the smallest type is the part that carries the evidence
+Five windowed cards, a hatched panel, a dimension with its label, a two-row table of 47.3 and 36.7,
+a title block with SHEET, SCALE and REV, and a three-line caption. Everything in it is relevant, and
+the dimension measures a real gap between two panels rather than decorating. The problem is scale:
+the title block and the table rows are the smallest type in the frame, and they are also where the
+numbers and the revision live. At the box scale of 0.5208 they disappear.
+
+## Repairs made in this round
+
+| defect | repair | state |
+| --- | --- | --- |
+| whiteboard arrowheads overshooting their target box | arrowheads terminate inside the box; the ink gate measures painted ink, not element boxes | pushed, `1b4bddd` |
+| keynote pointer parked in frame with nothing to point at | removed; the cursor appears only when it clicks | pushed, `1b4bddd` |
+| obstacle gate measured element rectangles, not the ink a drawing paints | gate measures the union of element rect and SVG bounding box | pushed, `1b4bddd` |
+| a language given a box drew at full frame and overflowed it | laid out at its own frame and fitted; scale published as `data-language-scale` | pushed, `943fba6` |
+
+## Defects found here and not repaired
+
+Each of these needs a decision about the content set or the scene model, not a styling fix, so none
+was changed on this pass:
+
+1. pictogram-motion draws no pictograms in the inspected frame. Either the scene model does not carry
+   pictogram identities for these nodes, or the language is not reading them.
+2. whiteboard names a forgetting curve and draws a triangle.
+3. swiss-motion repeats one fact across two statement rows.
+4. The 20-40% gap is attributed to Cepeda 2006 in swiss-motion's statement row and to 2008 in every
+   film's caption. One of them is wrong in the encoded output. The owner has not ruled on the source
+   question, so this stays open rather than being edited.
+5. iso-infographic's projection implies a relation the content does not have.
+6. dark-keynote's card 04 title does not describe its content.
+7. Nothing in this review checks readability inside a box in motion. At 0.5208 the type is 52% of
+   its designed size; per-language box layout would address it and is the owner's scope decision.
+
+## What this review cannot say
+
+Whether the motion communicates the idea across a whole film, whether the beat timing helps, and
+whether a simpler treatment would serve any of the six: each needs the film watched end to end, and
+none was watched end to end in this pass.
