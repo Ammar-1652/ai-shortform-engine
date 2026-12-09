@@ -55,12 +55,23 @@ with the two study labels. The title names the concept; the content is a differe
 inner label "التكرار المتباعد" wraps to two lines and sits tight against "بالمئة تذكر", which is
 legible but crowded at full frame and would not survive the box scale.
 
-### blueprint (frame 948) - dense, and the smallest type is the part that carries the evidence
+### blueprint (frame 948) - dense, and the finding as first written was wrong
 Five windowed cards, a hatched panel, a dimension with its label, a two-row table of 47.3 and 36.7,
-a title block with SHEET, SCALE and REV, and a three-line caption. Everything in it is relevant, and
-the dimension measures a real gap between two panels rather than decorating. The problem is scale:
-the title block and the table rows are the smallest type in the frame, and they are also where the
-numbers and the revision live. At the box scale of 0.5208 they disappear.
+a title block with TITLE, SHEET, SCALE and REV, and a three-line caption. Everything in it is
+relevant, and the dimension measures a real gap between two panels rather than decorating.
+
+Correction, 2026-12-09. This entry first said the smallest type in the frame was the part that
+carries the evidence, naming the table rows and the title block together. That was wrong. The film's
+figures, 47.3 and 36.7, are drawn large and orange in the body of the sheet. What sits in the smallest
+type is the title block, which is sheet metadata: it names the drawing and records a revision, and
+neither belongs to the fact the film is about. It is furniture. Its loss at the box scale of 0.5208
+is acceptable. Whether the whole composition is legible at a small box is the boxed-insert question,
+which is the owner's, not a blueprint defect.
+
+Two layout proposals for the block were rendered on the spacing film and discarded: a short sheet
+code in the TITLE row (clean, 0 violations, but the code wraps to two lines and the sheet stops
+naming the film in words), and a block across two cells (0 violations, but it drops the 20-40% plate,
+the film's headline drawing, so a fact leaves the sheet). The shipped 18 px state stays.
 
 ## Repairs made in this round
 
