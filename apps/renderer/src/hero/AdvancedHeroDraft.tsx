@@ -1105,7 +1105,12 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
         const width = graphic.width ?? 420;
         const height = graphic.height ?? 300;
         const maxGraphicBottom = platformResilientPortrait ? 1320 : 1480;
-        if (x < 48 || y < 270 || width < 220 || height < 180 || x + width > 1032 || y + height > maxGraphicBottom) {
+        // 320x240 is the smallest box a visual language inset may declare; the other templates keep
+        // their own floor. The renderer enforces the same number the plan does, on the graphic it is
+        // about to draw rather than on a copy of it.
+        const minWidth = graphic.template === "visual_language" ? 320 : 220;
+        const minHeight = graphic.template === "visual_language" ? 240 : 180;
+        if (x < 48 || y < 270 || width < minWidth || height < minHeight || x + width > 1032 || y + height > maxGraphicBottom) {
           throw new Error("motion graphic geometry is outside the production graphic region");
         }
         const graphicText = (graphic.display_text ?? "").replace(/\s+/g, " ").trim().toLowerCase();

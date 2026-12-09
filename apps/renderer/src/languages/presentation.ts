@@ -47,6 +47,18 @@ export type InsetLayout = "boxed-insert" | "compact-graphic";
 /** No text that must be read renders below this many px in the delivered 1080-wide frame. */
 export const MIN_READABLE_PX = 40;
 
+/**
+ * The smallest box a plan may declare for an inset, in frame px: 320x240.
+ *
+ * The floor is a share of the frame, not only a type size. At 220x180 the compact claim met the 40 px
+ * type floor and still read as a postage stamp in the corner of a dark field, because what failed was
+ * the element's share of the picture rather than its letters. 320x240 is 116x87 px at 390 display,
+ * the smallest size at which the graphic reads as an element instead of a speck; the compact
+ * presentation is designed at this size first and grows from it. A plan that declares less is refused
+ * with its numbers, the same way content that does not fit is refused.
+ */
+export const MIN_INSET_BOX = { width: 320, height: 240 } as const;
+
 /** The width every frame is judged at as well as its own, in px. 40 px at 1080 is 14.4 here. */
 export const PHONE_WIDTH = 390;
 
@@ -266,6 +278,17 @@ export function boxedRequirement(language: LanguageId, box: Box, content: InsetC
  * it. A language with no boxed layout goes straight to compact and the reason says so.
  */
 export function chooseInset(language: LanguageId, box: Box, content: InsetContent): InsetDecision {
+  if (box.width < MIN_INSET_BOX.width || box.height < MIN_INSET_BOX.height) {
+    const required = {
+      width: MIN_INSET_BOX.width,
+      height: MIN_INSET_BOX.height,
+      detail:
+        `the smallest declared box is ${MIN_INSET_BOX.width}x${MIN_INSET_BOX.height} px ` +
+        `(${Math.round((MIN_INSET_BOX.width * PHONE_WIDTH) / 1080)}x${Math.round((MIN_INSET_BOX.height * PHONE_WIDTH) / 1080)} px at 390), ` +
+        "because below it the graphic is a speck in the frame however legible its type is",
+    };
+    throw new PresentationRefusal("compact-graphic", required, box, "the box is under the minimum an inset may declare");
+  }
   const t = tokens(language);
   const margin = insetMargin(box);
   const available = { width: box.width, height: box.height };

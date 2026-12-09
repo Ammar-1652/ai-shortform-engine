@@ -247,8 +247,12 @@ class MotionGraphicEvent(Versioned):
     presentation: Literal["full_frame", "inset"] | None = None
     x: int = Field(ge=0, le=812)
     y: int = Field(ge=0, le=1240)
-    width: int = Field(ge=220, le=_FRAME_W)
-    height: int = Field(ge=180, le=_FRAME_H)
+    # 320x240 is the smallest box an inset may declare, in step with MIN_INSET_BOX in
+    # apps/renderer/src/languages/presentation.ts: the floor is the graphic's share of the frame, not
+    # only its type size, because at 220x180 the type met the floor and the element still read as a
+    # speck. The two numbers move together or the plan and the renderer disagree about the floor.
+    width: int = Field(ge=320, le=_FRAME_W)
+    height: int = Field(ge=240, le=_FRAME_H)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)

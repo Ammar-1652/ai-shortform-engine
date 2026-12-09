@@ -345,8 +345,9 @@ class DirectionMotionGraphic(Versioned):
     presentation: Literal["full_frame", "inset"] | None = None
     x: int = Field(ge=0, le=812)
     y: int = Field(ge=0, le=1240)
-    width: int = Field(ge=220, le=1080)
-    height: int = Field(ge=180, le=1920)
+    # An inset declares at least 320x240; see MIN_INSET_BOX in the renderer's presentation.ts.
+    width: int = Field(ge=320, le=1080)
+    height: int = Field(ge=240, le=1920)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)

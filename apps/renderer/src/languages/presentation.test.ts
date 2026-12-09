@@ -52,8 +52,13 @@ describe("the presentation contract", () => {
     expect(decision.reason).toMatch(/too small for the composition/);
   });
 
+  it("refuses a box under the minimum an inset may declare, before any content question", () => {
+    const speck = box(220, 180);
+    expect(() => chooseInset("swiss-motion", speck, content)).toThrow(/under the minimum an inset may declare/);
+  });
+
   it("refuses the placement, with the numbers, when neither layout fits", () => {
-    const tiny = box(220, 180);
+    const tiny = box(320, 240);
     const long = {
       ...content,
       value: { quantity: { ...content.value!.quantity, value: 1234567 }, label: "التكرار المتباعد على الحشو في تحليل تلوي" },
@@ -65,13 +70,12 @@ describe("the presentation contract", () => {
       const refusal = error as PresentationRefusal;
       expect(refusal.message).toMatch(/presentation refused: compact-graphic needs \d+x\d+ px/);
       expect(refusal.box).toEqual(tiny);
-      // The width may fit; it is the height that does not, and the refusal states both.
       expect(Math.max(refusal.required.width / tiny.width, refusal.required.height / tiny.height)).toBeGreaterThan(1);
     }
   });
 
   it("never returns a compact type size under the floor", () => {
-    const sizes = [box(220, 180), box(420, 300), box(936, 1500), box(300, 220)].map((region) =>
+    const sizes = [box(320, 240), box(420, 300), box(936, 1500), box(400, 320)].map((region) =>
       compactValueSize("swiss-motion", region, "47.3", "التذكر"),
     );
     for (const size of sizes) {
@@ -115,6 +119,6 @@ describe("the presentation contract", () => {
       statements: ["جملة بلا رقم."],
     });
     expect(noClaim.value).toBeUndefined();
-    expect(() => chooseInset("swiss-motion", box(220, 180), noClaim)).toThrow(/no headline claim/);
+    expect(() => chooseInset("swiss-motion", box(320, 240), noClaim)).toThrow(/no headline claim/);
   });
 });
