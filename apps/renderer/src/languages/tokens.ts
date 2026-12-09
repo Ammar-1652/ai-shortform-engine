@@ -172,3 +172,32 @@ export function fontFor(language: LanguageId, text: string): string {
   const t = tokens(language);
   return isArabic(text) ? t.fontArabic : t.fontLatin;
 }
+
+/** The widest empty strip each language's own construction may leave between two of its elements, in
+ *  px.
+ *
+ *  A void is a hole in the picture that a fill ratio cannot see. The first rule for it was a share of
+ *  the band (10 percent), which is a number about the frame rather than about the composition: it
+ *  never fired on an iso frame that held a 60 percent empty bottom third, and on 9 December it fired
+ *  on iso's staircase, whose step between stations is 147 px on the heat-pump film and identical
+ *  between every pair of stations, because four stations in a 1248 px band leave more air than five
+ *  do. A share of the band cannot tell that apart from a missing station, and it reports clean about
+ *  whatever it does not measure.
+ *
+ *  So the limit belongs to the language, as a declared number the harness checks the drawn rows
+ *  against. Each figure is the widest strip that language drew on the eighteen films of 9 December,
+ *  rounded up to the next 10 px: swiss 529 (its statement rows are separated by design), iso 147,
+ *  keynote 97, blueprint 91, pictogram 78, whiteboard 35. A composition that opens a wider hole than
+ *  its own design has ever opened is what a missing or misplaced element looks like, and that is what
+ *  fires.
+ *
+ *  The plant that keeps this honest: declare a limit below the strip the film draws and the film must
+ *  fail, then restore it and the same film must pass. A number nobody can contradict is a comment. */
+export const MAX_EMPTY_STRIP: Record<LanguageId, number> = {
+  "swiss-motion": 560,
+  whiteboard: 40,
+  "iso-infographic": 160,
+  "dark-keynote": 110,
+  blueprint: 100,
+  "pictogram-motion": 90,
+};

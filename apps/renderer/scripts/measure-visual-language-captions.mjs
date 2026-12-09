@@ -101,6 +101,7 @@ for (const [propsPath, outPath] of pairs) {
         union: state.union_box ?? null,
         union_bottom_id: state.union_bottom_id ?? null,
         void_band: state.void_band ?? null,
+        max_empty_strip: state.max_empty_strip ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
         dimensions: state.dimensions ?? [],
       });
@@ -532,9 +533,14 @@ for (const [propsPath, outPath] of pairs) {
   if (glyphWorst.spare > 0) {
     violations.push({ frame: glyphWorst.frame, id: glyphWorst.id, kind: "glyph_box", detail: glyphWorst.detail });
   }
-  // A hole in the picture is a defect a fill ratio cannot see. The floor is a share of the band: an
-  // empty horizontal strip taller than this is the composition giving up its middle.
-  const VOID_FLOOR = 0.1;
+  // A hole in the picture is a defect a fill ratio cannot see, and the first rule for it was a share of
+  // the band (10 percent), which is a number about the frame rather than about the composition. It never
+  // fired on a frame holding a 60 percent empty bottom third, and on 9 December it fired on iso's
+  // staircase step: 147 px between two stations, identical between every pair of stations, because four
+  // stations in a 1248 px band leave more air than five do. A share of the band cannot tell that apart
+  // from a missing station. The limit belongs to the language, with a number attached: each composition
+  // publishes the widest empty strip its own construction may leave (MAX_EMPTY_STRIP in tokens.ts, read
+  // off the render as data-max-empty-strip), and this reads the drawn rows against that number.
   const worstVoid = measured.reduce((worst, entry) => {
     if (!entry.void_band) return worst;
     return entry.void_band.gap > worst.gap ? { ...entry.void_band, frame: entry.frame } : worst;
@@ -543,9 +549,16 @@ for (const [propsPath, outPath] of pairs) {
   // transit, so it is read on the settled frame exactly as fill is. Containment stays every frame:
   // a collision mid-entrance is still a collision.
   const settledVoid = settled?.void_band ?? { gap: 0, top: 0, bottom: 0 };
-  const settledBandHeight = settled ? bandFor(settled.frame).height : bandHeight;
-  if (sceneIsArtwork && settledVoid.gap > Math.round(settledBandHeight * VOID_FLOOR)) {
-    violations.push({ frame: settled.frame, id: "void", kind: "void_band", detail: `an empty band ${settledVoid.gap} px tall between y ${settledVoid.top} and ${settledVoid.bottom}, over the ${Math.round(settledBandHeight * VOID_FLOOR)} px floor` });
+  // The declared limit, read from the settled frame's own render. Absent is a violation: a composition
+  // that does not say how much air it may leave has no rule for a hole to break, and defaulting to a
+  // share of the band here is how the proxy survived the last round.
+  const settledVoidLimit = settled?.max_empty_strip ?? null;
+  if (sceneIsArtwork) {
+    if (settledVoidLimit === null) {
+      violations.push({ frame: settled?.frame ?? -1, id: "void", kind: "no_void_limit", detail: "the composition publishes no limit on the air between its own elements (data-max-empty-strip), so a hole in the picture has nothing to be measured against" });
+    } else if (settledVoid.gap > settledVoidLimit) {
+      violations.push({ frame: settled.frame, id: "void", kind: "void_band", detail: `an empty band ${settledVoid.gap} px tall between y ${settledVoid.top} and ${settledVoid.bottom}, over the ${settledVoidLimit} px the language declares between its own elements` });
+    }
   }
   const leaderSpread = measured.reduce((widest, entry) => {
     const lengths = entry.leaders ?? [];
@@ -815,6 +828,7 @@ for (const [propsPath, outPath] of pairs) {
     union_overflow: unionOverflow,
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
     void_band: worstVoid,
+    void_limit: settledVoidLimit,
     settled_void: settled?.void_band ?? null,
     settled: { frame: settled?.frame ?? -1, index: settledIndex },
     swiss_fill: swissFill,

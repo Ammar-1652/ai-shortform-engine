@@ -8,7 +8,7 @@ import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
 import { Pictogram, type PictogramProps } from "./Pictogram.js";
-import type { LanguageId } from "./tokens.js";
+import { MAX_EMPTY_STRIP, type LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
 export type VisualLanguageProps = {
@@ -30,6 +30,15 @@ const IMPLEMENTED: LanguageId[] = [
 ];
 
 export function VisualLanguage({ language, scene, beatFrames, showGrid, captionSchedule }: VisualLanguageProps) {
+  // The limit on the air between this language's own elements travels with the render, so the measure
+  // reads the number the composition declares rather than a share of the band it guessed. Published on
+  // every branch: a language whose composition does not publish it is a violation in the harness, not
+  // a default.
+  const air = { "data-max-empty-strip": String(MAX_EMPTY_STRIP[language]) } as const;
+  // A plain div, not a prop on AbsoluteFill: Remotion validates a composition's props against its own
+  // schema and drops what it does not know, so a data attribute handed to AbsoluteFill never reached the
+  // DOM and the harness read no limit at all. The wrapper is the same box AbsoluteFill draws.
+  const AIR_FILL = { position: "absolute", inset: 0 } as const;
   if (!IMPLEMENTED.includes(language)) {
     // Loud rather than a silent fallback: a language that is not built must not render
     // as some other language's layout.
@@ -38,48 +47,60 @@ export function VisualLanguage({ language, scene, beatFrames, showGrid, captionS
   if (language === "pictogram-motion") {
     const pictogramProps: PictogramProps = { scene, beatFrames, captionSchedule };
     return (
-      <AbsoluteFill>
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
         <Pictogram {...pictogramProps} />
       </AbsoluteFill>
+      </div>
     );
   }
   if (language === "blueprint") {
     const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
-      <AbsoluteFill>
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
         <Blueprint {...blueprintProps} />
       </AbsoluteFill>
+      </div>
     );
   }
   if (language === "dark-keynote") {
     const keynoteProps: KeynoteProps = { scene, beatFrames, captionSchedule };
     return (
-      <AbsoluteFill>
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
         <Keynote {...keynoteProps} />
       </AbsoluteFill>
+      </div>
     );
   }
   if (language === "iso-infographic") {
     const isoProps: IsometricProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
-      <AbsoluteFill>
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
         <Isometric {...isoProps} />
       </AbsoluteFill>
+      </div>
     );
   }
   if (language === "whiteboard") {
     const whiteboardProps: WhiteboardProps = { scene, stepFrames: beatFrames, captionSchedule };
     return (
-      <AbsoluteFill>
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
         <Whiteboard {...whiteboardProps} />
       </AbsoluteFill>
+      </div>
     );
   }
   const props: SwissMotionProps = { scene, beatFrames, showGrid };
   return (
-    <AbsoluteFill>
+    <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
       <SwissMotion {...props} />
     </AbsoluteFill>
+      </div>
   );
 }
 

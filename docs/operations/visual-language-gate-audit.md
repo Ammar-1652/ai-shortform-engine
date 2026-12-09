@@ -24,7 +24,8 @@ to a band fills that band by construction. It reported 0.939 on a frame with 532
 | `unequal_leaders` | leaders of different lengths, so the eye cannot read them as one set | no |
 | `obstacle_clearance` | a caption closer to a distinct element than the cap height of the smaller of the two types, hard minimum 20 px | yes - swiss at 27.6 / 29 / 29 px against a 32 px cap height, fixed by moving its band top to 894 and its row padding to 37; now 34 / 34 / 34 |
 | `frame_margin` (new) | a text box inside 72 px of a frame edge, margin furniture excluded | **proven on a film at frame 63.** The plant (pictogram caption column right 96 to 40) produced exactly one violation of this kind: "frame 63, id text-right, a text box sits 40 px from the right frame edge, inside the 72 px frame margin". The other 858 violations in that run were `region`, the statement overflowing its declared region by 56 px on the right, which is the edit's expected side effect and also shows the region gate is live. Reverted, same run: 0 violations, edges 114.7 / 442 / 96 / 99.5, floor 21, clearance 72. Until that run it sat **logic-proven, film-unproven** through a whole night of green reports: `frame-margin.test.mjs` showed a 40 px right edge producing one violation naming its frame (312) and 72.0 exactly passing, while this box could not launch a browser (15516 zombies against a 15672 process limit). The history line stays because the useful part of the record is how long it stood unproven while everything else was green |
-| `void_band` | an empty band inside the drawing taller than 10 percent of the band | not for an artwork language - the iso frame held a 60 percent empty bottom third for hours and this never fired, because the band ends where the caption region begins |
+| `void_band` | an empty band inside the drawing wider than the limit its own language declares, in px | **yes, on a film, 9 December.** iso heat-pump drew a 147 px strip between two stations and the language declared 100: "an empty band 147 px tall between y 1052 and 1199, over the 100 px the language declares between its own elements" (05:42). Restoring the declaration to 160 on the same film returned 0 violations (05:43). The rule it replaced - 10 percent of the band - never fired on the iso frame that held a 60 percent empty bottom third, and it fired on the staircase step itself, which is the design |
+| `no_void_limit` | a composition that publishes no limit on the air between its own elements | no - needs a language that renders without the declaration; until 9 December the absence would have been silent, because the rule was a share of the band computed by the harness alone |
 | `swiss_column`, `swiss_no_column` | statement rows not sharing one column | no |
 | `swiss_row_crossing` | statement ink crossing its own rule or the next one | no |
 | `swiss_numeral_baseline`, `swiss_no_numeral` | the numeral block ending inside the headline zone or the first rule | no |
@@ -260,3 +261,63 @@ requires it to leave a live child; without that the wrapper test would pass agai
 did nothing. Measured here: plain producer 15,618 to 15,619 with the orphan surviving, the same
 producer under the wrapper 15,619 to 15,619 with zero orphans, a tree that kills itself leaving zero
 children and the wrapper exiting -9, and a SIGTERM to the wrapper leaving no child behind.
+
+## What the gates learned on 9 December
+
+Seven entries, each a defect a green report could not see, with the figure that made it visible.
+
+**Measure the ink, not the boxes that contain it.** Boxes nest and ink does not, so a containment check
+written over boxes passes on exactly the cases that break. The instances, in the order they landed: the
+ink-in-box gate; a band that reserved line boxes rather than the ink they hold; pictogram's clamp, which
+put the box at the band's top while the ink ran past its foot; label boxes inside the band while the
+block that held them was not (pictogram spacing: labels inside, block 24.0 px past the band's top);
+blueprint's value line drawn from 1458 to 1591.6 under a band ending at 1440, 151.6 px past the foot,
+invisible to a row check because the row and the band disagreed by construction. The measure that
+replaced each of them is the same one: the drawn rect of the element, against the region the
+composition declared.
+
+**The constant written twice.** iso's caption zone top lived as a literal in `Isometric.tsx` and again
+in `CAPTION_REGIONS` in `scripts/build_visual_language_props.py`, and the two could drift without
+either side noticing. Open: the zone top should be read from the ink in one shared helper.
+
+**A silent clamp.** pictogram's block was clamped to the band's top, so every px of overflow landed at
+the foot, where the caption zone begins: 808 violations reported as 2, and the 6 px past the top plus
+31 px past the foot were never compared with each other. A clamp that hides overflow is worse than the
+overflow, because the drawing still renders and only the numbers changed.
+
+**The anchoring inversion.** `anchoredSide` read `flex-start` as "left" without inverting it for RTL, so
+every Arabic film in the eighteen reported a block drawn at the right as hanging from the left: nine
+films, one violation each, all of them the derivation and none of them the composition. Planted in both
+directions, because a derivation that answers "right" for everything would be the same bug wearing the
+fix. Its twin had the same shape from the other side: the harness recomputed flex-start instead of
+observing the side from the ink against its row, so the two copies could only ever agree. Agreement
+between copies is exactly what a bug shared by both copies produces.
+
+**A declaration that cannot be contradicted is a comment.** Every per-language claim - anchor side,
+value-line placement, band foot, caption zone, and now the air between elements - is checked against
+drawn geometry with numbers attached, and planted in both directions in the run that shows it passing.
+The caption-slack mode earned this one: it read as "by design" until the number said iso's ink sat 12.9
+px below the band's foot against a 20 px floor.
+
+**Layout that depends on the length of unrelated content.** iso's statement column was anchored at
+`bottom: 160`, a fixed offset, with the value line above the caption in the same column, so the value
+line's position was decided by how long the caption happened to be. On the spacing film's longest
+caption its ink ran 39.9 px past the band's foot into the drawing (1400.1 against 1440); on the shorter
+captions the same line sat 12.9 px below the foot, under the floor. One film, two findings - `block_fit`
+50.8 px past the foot and `containment` 12.9 px under the floor - and one cause. The column is now
+anchored to the foot of the region declared for it, less the descender the caption's ink draws below its
+last line box (measured 19.2, declared 20), which puts the caption's ink inside its own region and gives
+the value line the room its placement already promised. iso spacing re-measured clean at 05:35: 947
+frames, 844 captions, 0 violations.
+
+**A share of the band is a proxy.** The void rule was "an empty strip taller than 10 percent of the
+band": a number about the frame rather than about the composition. It never fired on a frame that held a
+60 percent empty bottom third, and on the heat-pump film it fired on iso's staircase step - 147 px
+between two stations, identical between every pair of stations, because four stations in a 1248 px band
+leave more air than five do. The limit now belongs to the language, in px, in `MAX_EMPTY_STRIP`
+(`tokens.ts`), published by the composition as `data-max-empty-strip` and read off the render, with
+`no_void_limit` a violation when a composition publishes none. The figures are the widest strip each
+language drew on the eighteen films, rounded up to the next 10 px (swiss 560, iso 160, keynote 110,
+blueprint 100, pictogram 90, whiteboard 40), so what fires is a hole wider than the language's own
+design has ever opened. Planted in both directions: iso declaring 100 on the heat-pump film reported the
+147 px strip at 05:42, and restoring 160 on the same film returned 0 violations at 05:43.

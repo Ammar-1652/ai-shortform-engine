@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { QUANTITY_INK_ON_DARK, QUANTITY_INK_ON_LIGHT, QUANTITY_INK_REJECTED, TOKENS } from "./tokens.js";
+import { MAX_EMPTY_STRIP, QUANTITY_INK_ON_DARK, QUANTITY_INK_ON_LIGHT, QUANTITY_INK_REJECTED, TOKENS } from "./tokens.js";
 
 function channel(value: number): number {
   const c = value / 255;
@@ -93,5 +93,18 @@ describe("the quantity ink", () => {
     const worst = Math.min(...Object.values(TOKENS).map((tokens) => contrast(QUANTITY_INK_REJECTED, ground(tokens))));
     expect(worst).toBeLessThan(4.5);
     expect(worst).toBeGreaterThan(3);
+  });
+});
+
+describe("the air a language may leave between its own elements", () => {
+  it("declares a limit for every language, as a positive whole number of px", () => {
+    for (const language of Object.keys(TOKENS) as (keyof typeof TOKENS)[]) {
+      const limit = MAX_EMPTY_STRIP[language];
+      expect(Number.isInteger(limit), `${language} declares ${limit}`).toBe(true);
+      expect(limit, `${language} declares ${limit}`).toBeGreaterThan(0);
+    }
+    // A limit that was a share of the band would be one number for every language; the measured strips
+    // span 35 px to 529 px, so the declaration has to be able to say both.
+    expect(MAX_EMPTY_STRIP["swiss-motion"]).toBeGreaterThan(MAX_EMPTY_STRIP["whiteboard"] * 10);
   });
 });

@@ -138,6 +138,16 @@ export async function openSeekPage({
     );
     return page.evaluate(() => {
       const root = document.querySelector('[data-creative-diagnostic="root"]');
+      // The widest empty strip the language itself allows between two of its elements, published by the
+      // composition (MAX_EMPTY_STRIP in tokens.ts). Read here, not inferred: a share of the band is a
+      // number about the frame, and it fired on iso's staircase step while never firing on a frame that
+      // was 60 percent empty at the foot. A language that publishes nothing comes back as null and is
+      // reported as a violation by the measure, never defaulted to a guess.
+      const maxEmptyStrip = (() => {
+        const element = document.querySelector("[data-max-empty-strip]");
+        const value = element ? Number(element.getAttribute("data-max-empty-strip")) : Number.NaN;
+        return Number.isFinite(value) ? value : null;
+      })();
       const describe = (element) => {
         const rect = element.getBoundingClientRect();
         const style = getComputedStyle(element);
@@ -715,6 +725,7 @@ export async function openSeekPage({
         obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
         void_band: voidBand,
+        max_empty_strip: maxEmptyStrip,
         union_bottom_id: [...sceneObstacles, ...labels].reduce(
           (lowest, entry) => (entry.bottom > lowest.bottom ? { bottom: entry.bottom, id: entry.id } : lowest),
           { bottom: Number.NEGATIVE_INFINITY, id: "" },
