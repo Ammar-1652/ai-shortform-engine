@@ -375,3 +375,66 @@ drawn. An element that enters should carry its own exit, or the composition shou
 element's presence is a function of the frame rather than of how far into its entrance it got. No
 check in this gate would notice the next one: the pointer was not a label, not a caption, not text, and
 it collided with nothing the checks measure.
+## The boxed insert: what it does, and where it stops
+
+A visual language can now be given a box. Absent, it owns the frame as it always did; present, the
+composition is laid out at its own 1080x1920 inside a viewport at that box and fitted by a uniform
+scale, centred, with nothing cropped and nothing reflowed. The scale is published on the wrapper as
+`data-language-scale`, so a report can state it instead of guessing.
+
+What it does not do is make a small insert readable. A 936x1000 box in a 1080x1920 frame fits at
+0.5208, and every type size in the composition is then drawn at 52% of the size it was designed and
+measured at. The geometry gates still pass at that size, because a uniform scale preserves every
+clearance the layout was measured for - which is exactly why passing them proves nothing about
+legibility. The type was not resized to compensate, and no language lays itself out for a box yet.
+
+Open work, and a decision rather than a task: legible inserts need each language to lay out for the
+box rather than be scaled into it, and that only makes sense once a smallest supported box size is
+chosen. Until then, an insert at this scale is honest evidence that the box is honoured and that the
+composition survives the reduction, and it is not evidence that a viewer can read it.
+
+## A statement the source contradicts, left standing on purpose
+
+demo-gps's third statement says a position "lands within a metre or two". The source that now
+supports the set's other claims - NIST, How Do You Measure Your Location Using GPS? - puts it at
+"within 4.9 meters (16 feet)", with the note that modern phones using additional signals and
+post-processing can do better. The citation made the claim checkable and the check disagrees with it.
+
+Two resolutions, and this document does not choose between them:
+
+- restate the statement to the sourced figure, so the film says what its own source says; or
+- find a source that supports metre-level accuracy - dual-frequency or post-processed receivers,
+  which is what "modern phones with advanced electronics" means in the NIST sentence - and cite
+  that instead, keeping the statement.
+
+Until one of them is chosen, the statement is a known defect in the content set, not a rendering
+defect, and no gate in this repository will catch it: every check here compares the film to its
+scene, and none compares the scene to the world.
+
+## A figure attributed to the wrong paper
+
+The spacing film's first statement reads: "Cepeda et al.'s 2006 meta-analysis: 839 assessments in 317
+experiments, the best gap 20-40% of the delay." The 20-40% figure is not in the 2006 paper.
+
+What the 2006 paper says, in its conclusion (Psychological Bulletin 132(3), 354-380, p. 371): that
+the optimal interstudy interval increases with the retention interval, that the ratio of the two
+decreases as the retention interval grows, and, in the authors' own words, that "we cannot say with
+certainty how long the ISI should be to optimize long-term retention". Read at
+https://wixtedlab.ucsd.edu/publications/wixted/Cepeda_et_al_(2006).pdf.
+
+The ratio is stated in the 2008 paper, in its abstract (Psychological Science 19(11), 1095-1102,
+p. 1095): "when measured as a proportion of test delay, the optimal gap declined from about 20 to 40%
+of a 1-week test delay to about 5 to 10% of a 1-year test delay". Read at
+http://www.yorku.ca/ncepeda/publications/CVRWP2008.pdf.
+
+The film's third statement already carries that figure with the right paper behind it. So the defect
+is narrow and exact: statement 1 hands the 2008 ratio to the 2006 review, whose evidence list it
+cites, and the scene's own note says in as many words that the ratio comes from the 2008 paper. The
+content set contains both the right attribution and the wrong one, and the wrong one is the one the
+caption reads first.
+
+Named, not repaired: which figure the first statement should carry, and whether it should carry one
+at all, is a content decision. The lesson for the gate is the one this round keeps relearning: a
+scene can cite a real paper and still misattribute a number to it, and no check here compares a
+statement's claim to the source behind it. That comparison is not automatable today, which is why it
+belongs in this document rather than in a test.
