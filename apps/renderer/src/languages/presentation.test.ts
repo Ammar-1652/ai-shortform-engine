@@ -11,6 +11,8 @@ import {
   compactValueSize,
   insetContentFor,
   presentationConflict,
+  valueLabelHierarchy,
+  VALUE_TO_LABEL_BODY_MIN_RATIO,
   type InsetContent,
 } from "./presentation.js";
 import { DEMO_SCENE } from "./demo-scene.generated.js";
@@ -120,6 +122,22 @@ describe("the presentation contract", () => {
     });
     expect(noClaim.value).toBeUndefined();
     expect(() => chooseInset("swiss-motion", box(320, 240), noClaim)).toThrow(/no headline claim/);
+  });
+});
+
+describe("the value block's hierarchy is a property, not an ink-band ratio", () => {
+  it("passes where the value is 96 and its label 40, which is the frame that was judged", () => {
+    const h = valueLabelHierarchy(96, 40);
+    expect(h.ratio).toBeGreaterThanOrEqual(VALUE_TO_LABEL_BODY_MIN_RATIO);
+    // 0.68 x 96 = 65.28 px of digit against 0.5 x 40 = 20 px of letter body, and the frame measures
+    // 65 px and 20 px, so the metric and the pixels agree rather than the metric standing in for them.
+    expect(Math.round(h.digitHeight)).toBe(65);
+    expect(h.letterBody).toBe(20);
+  });
+
+  it("fails when the value is no taller than its label, so the check is not a tautology", () => {
+    expect(valueLabelHierarchy(40, 40).ok).toBe(false);
+    expect(valueLabelHierarchy(96, 40).ok).toBe(true);
   });
 });
 

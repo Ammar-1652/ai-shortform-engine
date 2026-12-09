@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { cell, makeGrid, progress, snap, type Scene } from "./scene.js";
 import { ValueLine } from "./ValueLine.js";
+import { VALUE_TO_LABEL_BODY_MIN_RATIO, valueLabelHierarchy } from "./presentation.js";
 import { boxedLayout, insetContentFor } from "./presentation.js";
 import { fontFor, tokens } from "./tokens.js";
 
@@ -51,6 +52,15 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true, region }:
     ? scene.nodes.find((node) => node.id === scene.headline_quantity)
     : undefined;
   const headline = headlineNode?.quantity;
+  // The block's hierarchy, checked where its two sizes meet rather than left to the eye.
+  const hierarchy = valueLabelHierarchy(t.type.headline, t.type.note);
+  if (!hierarchy.ok) {
+    throw new Error(
+      `swiss value block: the value draws ${hierarchy.digitHeight.toFixed(1)} px of digits against a ` +
+        `${hierarchy.letterBody.toFixed(1)} px letter body, a ratio of ${hierarchy.ratio.toFixed(2)} under the ` +
+        `${VALUE_TO_LABEL_BODY_MIN_RATIO} the block needs to read as a value with a caption`,
+    );
+  }
   const valueRowIndex = headline ? 2 : -1;
 
   return (

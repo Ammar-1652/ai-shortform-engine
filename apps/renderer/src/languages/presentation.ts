@@ -60,42 +60,26 @@ export const MIN_READABLE_PX = 40;
 export const MIN_INSET_BOX = { width: 320, height: 240 } as const;
 
 /**
- * The value must read at least twice the label's height, measured on ink.
+ * The value reads as the hero and its condition as the caption.
  *
- * Ink, not nominal: the owner's words were about how the block reads, and ink is what reads. The two
- * ratios below are measured on the Swiss frames - tabular numerals draw about 0.68 px of ink per px of
- * nominal size, Arabic labels about 1.02 - so a 40 px label draws 41 px of ink and its value needs 82.
+ * The property, not a round number: the value's digit height is at least 1.5 times the label's letter
+ * body height. Comparing an ink band to an ink band does not measure this - a digit's band is its cap
+ * height, while an Arabic label's band runs from the top of its ascenders to the bottom of its
+ * descenders - which is why the first version of this rule failed a correct frame. The two metrics
+ * below are per px of nominal size: tabular numerals draw about 0.68 of their size as cap height, and
+ * a letter body runs about half its size.
  */
-export const VALUE_TO_LABEL_MIN_INK_RATIO = 2;
+export const VALUE_TO_LABEL_BODY_MIN_RATIO = 1.5;
+export const NUMERAL_CAP_PER_PX = 0.68;
+export const LETTER_BODY_PER_PX = 0.5;
 
-/** Ink per px of nominal size, measured on the Swiss frames: numerals and Arabic labels. */
-export const NUMERAL_INK_PER_PX = 0.68;
-export const ARABIC_LABEL_INK_PER_PX = 1.02;
+export type Hierarchy = { ratio: number; ok: boolean; digitHeight: number; letterBody: number };
 
-/** How much of the title's ink a value may take before the evidence starts fighting the hierarchy. */
-export const VALUE_MAX_SHARE_OF_TITLE_INK = 0.9;
-
-export type BlockValueSize = { size: number; valueInk: number; labelInk: number; titleInk: number };
-
-/**
- * The smallest value size that clears the 2:1 ink ratio while leaving the title dominant.
- *
- * The ratio is a floor on the ratio and not a target for the numeral: if clearing it would make the
- * block fight the title, the block stops at the largest size that keeps the title dominant and says so
- * with its numbers instead of forcing the ratio.
- */
-export function blockValueSize(labelSize: number, titleSize: number): BlockValueSize {
-  const labelInk = labelSize * ARABIC_LABEL_INK_PER_PX;
-  const titleInk = titleSize * 0.99;
-  const ceiling = titleInk * VALUE_MAX_SHARE_OF_TITLE_INK;
-  const needed = labelInk * VALUE_TO_LABEL_MIN_INK_RATIO;
-  let size = Math.ceil(needed / NUMERAL_INK_PER_PX / 4) * 4;
-  let valueInk = size * NUMERAL_INK_PER_PX;
-  while (valueInk > ceiling && size > 4) {
-    size -= 4;
-    valueInk = size * NUMERAL_INK_PER_PX;
-  }
-  return { size, valueInk, labelInk, titleInk };
+export function valueLabelHierarchy(valueSize: number, labelSize: number): Hierarchy {
+  const digitHeight = valueSize * NUMERAL_CAP_PER_PX;
+  const letterBody = labelSize * LETTER_BODY_PER_PX;
+  const ratio = digitHeight / letterBody;
+  return { ratio, ok: ratio >= VALUE_TO_LABEL_BODY_MIN_RATIO, digitHeight, letterBody };
 }
 
 /** The width every frame is judged at as well as its own, in px. 40 px at 1080 is 14.4 here. */

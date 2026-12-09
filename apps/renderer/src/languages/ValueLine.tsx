@@ -132,8 +132,20 @@ export function assertDeclaredSize(language: LanguageId, size: number, unitSize:
  *  label, and whiteboard used 12 px between its label and its line, which is 7.5 px under the same
  *  rule: a floor applied at one site and not another is the same defect as a gate nothing calls. */
 export function separationFloor(noteSize: number): number {
-  return noteSize * 0.75;
+  // Half the label's size, which is the rule the block is judged by: 20 px at a note of 40. The frame
+  // then shows an ink gap of about 24, because the numeral's side bearing and the label's last letter
+  // add to the box gap rather than filling it. Measured on the settled frame at 800: 24 px.
+  return noteSize * 0.5;
 }
+
+/**
+ * Extra space between a number and the label beside it, on top of the separation floor.
+ *
+ * Zero: the floor itself is the rule (half the label's size), and the frame is what says whether the
+ * ink gap it produces reads as one object or two. A first attempt added 14 px on a remembered 11 px
+ * ink gap and drew 48, well past the 24 the block is allowed, so the allowance is not a knob to keep.
+ */
+export const LABEL_INK_GAP_ALLOWANCE = 0;
 
 /** How many lines a side phrase takes in a value row. The side is drawn at the note size beside the
  *  number and its unit, so it has the row's width less what those two take and the two separation
@@ -182,7 +194,7 @@ const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
  *  same gap as the height, so the two cannot disagree about what a line costs. */
 export function valueLineWidth(language: LanguageId, line: ValueLineData, size: number, unitSize: number): number {
   const advances = UNIT_ADVANCE[language]?.widths ?? {};
-  const gap = Math.max(size * 0.18, separationFloor(unitSize));
+  const gap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   return Math.max(
     ...line.rows.map((row) => {
       const number = advances[row.number] ?? 0;
@@ -216,7 +228,7 @@ export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWi
   const numberAdvance = advanceOf(row.number);
   const unitAdvance = unit ? advanceOf(unit) : 0;
   if (numberAdvance === null || unitAdvance === null) return floor;
-  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
+  const innerGap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   const available = rowWidth - numberAdvance - (unitAdvance ? innerGap : 0);
   const unitLines = unitAdvance ? Math.max(1, Math.ceil(unitAdvance / Math.max(1, available))) : 1;
   // Measured against the drawn rows: dark-keynote's heat-pump row has 187.34 px for a 253.98 px unit
@@ -313,7 +325,7 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
   // 26 px note the old 0.18 em gap drew 17.3 px between the number and its unit and 17.2 px between
   // the unit and the label, under a 19 px floor twice inside one line, and the suite said nothing
   // because the line's children were not obstacles and so were never a pair. They are obstacles now.
-  const innerGap = Math.max(size * 0.18, separationFloor(unitSize));
+  const innerGap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   return (
     <div
       data-value-line={quantity.metric}
