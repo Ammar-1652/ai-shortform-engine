@@ -1,6 +1,12 @@
 /**
  * Dark Tech Keynote: near-black stage with a cool lift, hairline module grid, original rounded
- * windows, one luminous accent, and a cursor whose click snaps the windows into order.
+ * windows, one luminous accent, and a click beat the windows snap into order on.
+ *
+ * The composition used to park a white pointer glyph on the middle card: it travelled in, clicked,
+ * and never left, because its opacity was pinned to the frame that brought it in. Nothing else in the
+ * set draws a pointer, the brief asks for none, and a white arrow sitting on one card is a mark the
+ * reader has to explain. The settle is driven by the click frame, not by the glyph, so the windows
+ * still snap into order; only the arrow that used to sit on card 02 is gone.
  */
 
 import { AbsoluteFill, useCurrentFrame } from "remotion";
@@ -14,7 +20,7 @@ export type KeynoteProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
   captionSchedule?: "reading";
   scene: Scene;
-  /** Frame at which the cursor clicks and the windows settle. */
+  /** Frame at which the windows snap into order. */
   clickFrame?: number;
   /** Frames per beat, the rate the scene enters at; the reading schedule starts after it. */
   beatFrames?: number;
@@ -28,7 +34,6 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
   const surface = t.surfaces[1];
 
   const settle = snap(progress(frame, clickFrame, 26));
-  const cursorIn = snap(progress(frame, clickFrame - 26, 22));
 
   const cards = scene.nodes.slice(0, 6);
   const scattered = [
@@ -67,9 +72,6 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
       y: 430 + row * (CARD_H + 97),
     };
   });
-
-  const cursorFrom = { x: 820, y: 1420 };
-  const cursorTo = { x: 470, y: 760 };
 
   return (
     <AbsoluteFill style={{ backgroundColor: stage }}>
@@ -276,24 +278,6 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
           </div>
         );
       })}
-
-      {/* Cursor: travels to the subject window, clicks, and the windows settle. */}
-      {cursorIn > 0 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: cursorFrom.x + (cursorTo.x - cursorFrom.x) * cursorIn,
-            top: cursorFrom.y + (cursorTo.y - cursorFrom.y) * cursorIn,
-            width: 26,
-            height: 34,
-            opacity: cursorIn,
-          }}
-        >
-          <svg width={26} height={34} viewBox="0 0 26 34">
-            <path d="M2 2 L2 26 L9 20 L13 31 L18 29 L14 18 L23 18 Z" fill="#F4F6FA" stroke="#0A0B0D" strokeWidth={1.5} />
-          </svg>
-        </div>
-      ) : null}
 
       {/* Headline and the one accent number. The headline sits in a zone of its own: the height is
           the tallest headline this language can be asked to paint (two lines at 88 px, whose ink

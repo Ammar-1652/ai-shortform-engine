@@ -311,17 +311,56 @@ export async function openSeekPage({
           return null;
         }
       };
+      // An obstacle's footprint is the ink it paints, not the box that holds it. A drawing can paint
+      // outside its own element: whiteboard's glyph was fitted to its zone by shrinking the div while the
+      // svg inside kept its unscaled height, so the bar's ink ran 44 px below its box and the card's
+      // label was drawn across it - and every box-based check passed, because the boxes touched at an
+      // edge and the ink did not. The svg's own bounding box, mapped through its screen matrix, is
+      // unioned with the element's rect so the check sees what a reader sees.
+      const svgInk = (element) => {
+        const svg = element.querySelector ? element.querySelector("svg") : null;
+        if (!svg) return null;
+        try {
+          const box = svg.getBBox();
+          const matrix = svg.getScreenCTM();
+          if (!matrix || !(box.width > 0) || !(box.height > 0)) return null;
+          const corners = [
+            [box.x, box.y],
+            [box.x + box.width, box.y],
+            [box.x, box.y + box.height],
+            [box.x + box.width, box.y + box.height],
+          ].map(([x, y]) => [x * matrix.a + y * matrix.c + matrix.e, x * matrix.b + y * matrix.d + matrix.f]);
+          return {
+            left: Math.min(...corners.map(([x]) => x)),
+            right: Math.max(...corners.map(([x]) => x)),
+            top: Math.min(...corners.map(([, y]) => y)),
+            bottom: Math.max(...corners.map(([, y]) => y)),
+          };
+        } catch {
+          return null;
+        }
+      };
       const obstacles = Array.from(document.querySelectorAll("[data-obstacle]"))
         .filter(isDrawn)
         .map((element) => {
           const rect = element.getBoundingClientRect();
+          const ink = svgInk(element);
+          const box = ink
+            ? {
+                left: Math.min(rect.left, ink.left),
+                top: Math.min(rect.top, ink.top),
+                right: Math.max(rect.right, ink.right),
+                bottom: Math.max(rect.bottom, ink.bottom),
+              }
+            : rect;
           return {
             id: element.getAttribute("data-obstacle") || "",
             element,
-            left: rect.left,
-            top: rect.top,
-            right: rect.right,
-            bottom: rect.bottom,
+            left: box.left,
+            top: box.top,
+            right: box.right,
+            bottom: box.bottom,
+            element_rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
             points: pathSamples(element),
           };
         })

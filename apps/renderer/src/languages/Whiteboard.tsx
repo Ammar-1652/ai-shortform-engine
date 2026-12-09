@@ -288,8 +288,8 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
               primitives={shown}
               left={0}
               top={0}
-              size={glyphWidth}
-              height={glyphHeight}
+              size={fittedWidth}
+              height={fittedHeight}
               viewBox={`0 ${band.top} 100 ${bandHeight}`}
               ink={index === 0 ? signal : ink}
               strokeWidth={6}
