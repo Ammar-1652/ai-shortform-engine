@@ -53,6 +53,7 @@ describe("the value block hangs off the edge its composition hangs from", () => 
   it("fails the block packed against the wrong edge of its own row", () => {
     const violations = anchoringViolations({
       side: "right",
+      anchor: "frame",
       margin: 84,
       frameWidth: 1080,
       rowLeft: 84,
@@ -67,6 +68,7 @@ describe("the value block hangs off the edge its composition hangs from", () => 
   it("passes a block that meets the right margin and leaves its void on the left", () => {
     const violations = anchoringViolations({
       side: "right",
+      anchor: "frame",
       margin: 84,
       frameWidth: 1080,
       rowLeft: 84,
@@ -77,9 +79,26 @@ describe("the value block hangs off the edge its composition hangs from", () => 
     expect(violations).toEqual([]);
   });
 
+  // keynote and pictogram put the line inside the claim card and inside the label column: its edge
+  // meets the row's and sits nowhere near the frame margin, which is correct for them.
+  it("passes a block anchored to its own row when it is not at the frame margin", () => {
+    const violations = anchoringViolations({
+      side: "right",
+      anchor: "row",
+      margin: 84,
+      frameWidth: 1080,
+      rowLeft: 200,
+      rowRight: 600,
+      blockLeft: 260,
+      blockRight: 600,
+    });
+    expect(violations).toEqual([]);
+  });
+
   it("fails a block that is centred when the composition hangs from one edge", () => {
     const violations = anchoringViolations({
       side: "right",
+      anchor: "frame",
       margin: 84,
       frameWidth: 1080,
       rowLeft: 84,

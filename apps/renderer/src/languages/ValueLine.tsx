@@ -126,7 +126,14 @@ export function crossAxisAlign(align: "left" | "right" | "center", rtl: boolean)
 export type AnchoringInput = {
   /** The side the composition's ink hangs from. */
   side: "left" | "right";
-  /** The frame margin the composition uses, in px. */
+  /** What the block hangs from, declared once per language rather than inferred from the geometry.
+   *
+   *  swiss and iso hang their line from the frame's margin. keynote puts it inside the claim card and
+   *  pictogram inside the label column, where the frame margin is not the anchor at all: measured on
+   *  the twelve films, the frame check alone fails six correct ones. `row` therefore checks the block
+   *  against its row and skips the frame margin. */
+  anchor: "frame" | "row";
+  /** The frame margin the composition uses, in px. Read only when the anchor is the frame. */
   margin: number;
   frameWidth: number;
   /** The value block's own ink box. */
@@ -166,6 +173,7 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   if (farVoid < -tolerance) {
     violations.push(`the block runs ${Math.abs(farVoid).toFixed(1)} px past its row on the far side`);
   }
+  if (input.anchor === "row") return violations;
   const frameMargin = side === "right" ? input.frameWidth - nearEdge : nearEdge;
   if (Math.abs(frameMargin - input.margin) > tolerance + 8) {
     violations.push(
