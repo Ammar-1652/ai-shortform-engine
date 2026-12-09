@@ -40,6 +40,31 @@ export type ValueAnchor = {
   margin?: number;
 };
 
+/** Where a language's value line is allowed to sit, declared once per language.
+ *
+ *  A declaration is only worth having if it can be contradicted, so each mode is a claim the gate
+ *  checks against the drawn ink with numbers attached:
+ *
+ *  - "band": the line's row sits inside the language's band.
+ *  - "caption-slack": the line sits in the slack between the band's foot and the caption, at least
+ *    separationFloor below the foot and at least separationFloor above the caption's ink top. A
+ *    mode string that simply exempted a language from the band check would be a blanket permission
+ *    with a comment on it.
+ *  - "row": the line's ink sits inside its own row's ink bounds, with the floor on both sides.
+ *
+ *  iso and swiss place their line below the band on purpose - iso in the caption slack, swiss in a
+ *  caption row - and a gate that assumed the band for every language read both as overflow. */
+export type ValuePlacement = { mode: "band" | "caption-slack" | "row" };
+
+export const VALUE_PLACEMENT: Record<LanguageId, ValuePlacement> = {
+  "swiss-motion": { mode: "row" },
+  "iso-infographic": { mode: "caption-slack" },
+  "dark-keynote": { mode: "band" },
+  blueprint: { mode: "band" },
+  "pictogram-motion": { mode: "band" },
+  whiteboard: { mode: "band" },
+};
+
 export const VALUE_ANCHOR: Record<LanguageId, ValueAnchor> = {
   "swiss-motion": { mode: "frame", margin: 72 },
   "iso-infographic": { mode: "frame", margin: 84 },
@@ -298,6 +323,7 @@ export function ValueLine({ language, quantity, size, unitSize, align = "left", 
       data-value-align={align}
       data-value-align-item={alignItems}
       data-value-anchor={VALUE_ANCHOR[language].mode}
+      data-value-placement={VALUE_PLACEMENT[language].mode}
       data-value-side={anchoredSide(align, rtl)}
       data-value-margin={VALUE_ANCHOR[language].margin ?? ""}
       style={{

@@ -657,36 +657,46 @@ for (const [propsPath, outPath] of pairs) {
   // derivation and the drawing disagree. That is how blueprint spacing drew its value line from
   // 1458 to 1591.6 below a band ending at 1440, straight through the statement caption: the label
   // was given the whole row band, so the line started where the band ended.
+  // Containment, stated in ink against the placement the language declares. The first version of
+  // this compared the value line's ROW to the band, and a row box is not its ink: iso's row ran to
+  // 1760 while its ink ended at 1649.2, swiss's row ran to the frame's bottom margin at 1848 while
+  // its ink ended at 1740.8. Each mode is a claim with numbers attached, so it can be contradicted:
+  //
+  //   band          - the ink sits inside the band;
+  //   caption-slack - the ink sits at least the floor below the band's foot and at least the floor
+  //                   above the caption's ink top (iso draws its line there on purpose);
+  //   row           - the ink sits inside its own row's ink bounds with the floor on both sides.
+  const PLACEMENT_FLOOR = 20;
   let containmentEscapes = null;
   for (const entry of measured) {
+    const captionInkTop = (entry.captions ?? [])
+      .map((caption) => caption.ink_rect?.top ?? caption.text_rect?.top)
+      .filter((value) => typeof value === "number")
+      .reduce((lowest, value) => Math.min(lowest, value), Number.POSITIVE_INFINITY);
     for (const line of entry.value_lines ?? []) {
-      if (!line.row) continue;
-      // Every container, not just the band: a containment check at one level proves nothing about
-      // the level below it. The block sits in its row, the row sits in the band.
       const ink = line.ink;
-      const row = line.row;
+      if (!ink) continue;
+      const placement = line.placement ?? "band";
       const escapes = [];
-      if (ink && row) {
+      if (placement === "band") {
+        if (ink.top < bandTop - 0.5) escapes.push(`the value line's ink starts ${(bandTop - ink.top).toFixed(1)} px above the band's top (${ink.top.toFixed(1)} against ${bandTop})`);
+        if (ink.bottom > bandBottom + 0.5) escapes.push(`the value line's ink ends ${(ink.bottom - bandBottom).toFixed(1)} px below the band's foot (${ink.bottom.toFixed(1)} against ${bandBottom})`);
+      } else if (placement === "caption-slack") {
+        if (ink.top < bandBottom + PLACEMENT_FLOOR) {
+          escapes.push(`the value line's ink sits ${(ink.top - bandBottom).toFixed(1)} px below the band's foot, under the ${PLACEMENT_FLOOR} px floor (${ink.top.toFixed(1)} against ${bandBottom})`);
+        }
+        if (Number.isFinite(captionInkTop) && ink.bottom > captionInkTop - PLACEMENT_FLOOR) {
+          escapes.push(`the value line's ink comes within ${(captionInkTop - ink.bottom).toFixed(1)} px of the caption's ink, under the ${PLACEMENT_FLOOR} px floor (${ink.bottom.toFixed(1)} against ${captionInkTop.toFixed(1)})`);
+        }
+      } else if (placement === "row" && line.row) {
+        const row = line.row;
         if (ink.left < row.left - 0.5) escapes.push(`the block's ink starts ${(row.left - ink.left).toFixed(1)} px left of its row`);
         if (ink.right > row.right + 0.5) escapes.push(`the block's ink ends ${(ink.right - row.right).toFixed(1)} px past its row's right edge`);
-        if (ink.top < row.top - 0.5) escapes.push(`the block's ink starts ${(row.top - ink.top).toFixed(1)} px above its row`);
-        if (ink.bottom > row.bottom + 0.5) escapes.push(`the block's ink ends ${(ink.bottom - row.bottom).toFixed(1)} px below its row`);
+        if (ink.top < row.top + PLACEMENT_FLOOR - 0.5) escapes.push(`the block's ink starts within ${(ink.top - row.top).toFixed(1)} px of its row's top, under the ${PLACEMENT_FLOOR} px floor`);
+        if (ink.bottom > row.bottom - PLACEMENT_FLOOR + 0.5) escapes.push(`the block's ink ends within ${(row.bottom - ink.bottom).toFixed(1)} px of its row's bottom, under the ${PLACEMENT_FLOOR} px floor`);
       }
-      if (row.top < bandTop - 0.5) escapes.push(`the row starts ${(bandTop - row.top).toFixed(1)} px above the band`);
       if (escapes.length > 0) {
-        // One entry per film, not one per frame: the geometry is constant, and 939 copies of the
-        // same 4.9 px bury the number instead of reporting it.
         containmentEscapes = { frame: entry.frame, id: line.id || "value-line", detail: escapes.join(" | "), frames: (containmentEscapes?.frames ?? 0) + 1 };
-      }
-      const over = line.row.bottom - bandBottom;
-      if (over > 0.5) {
-        violations.push({
-          frame: entry.frame,
-          id: line.id || "value-line",
-          kind: "containment",
-          detail: `the value line's row ends ${over.toFixed(1)} px below the band bottom (${line.row.bottom.toFixed(1)} against ${bandBottom})`,
-        });
-        break;
       }
     }
   }

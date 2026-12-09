@@ -688,6 +688,7 @@ export async function openSeekPage({
           anchor: element.getAttribute("data-value-anchor") || "frame",
           side: element.getAttribute("data-value-side") || "right",
           margin: Number(element.getAttribute("data-value-margin") || 0),
+          placement: element.getAttribute("data-value-placement") || "band",
           ink: { left: Math.round(inkBox.left * 10) / 10, top: Math.round(inkBox.top * 10) / 10, right: Math.round(inkBox.right * 10) / 10, bottom: Math.round(inkBox.bottom * 10) / 10 },
           row: rowRect ? { left: Math.round(rowRect.left * 10) / 10, top: Math.round(rowRect.top * 10) / 10, right: Math.round(rowRect.right * 10) / 10, bottom: Math.round(rowRect.bottom * 10) / 10 } : null,
         };
