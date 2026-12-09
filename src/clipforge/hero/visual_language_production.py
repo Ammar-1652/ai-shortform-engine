@@ -34,6 +34,7 @@ from clipforge.editorial.knowledge import KnowledgeLibrary
 from clipforge.editorial.motion_catalog import MotionCatalog
 from clipforge.errors import MediaError
 from clipforge.hero.render_checkpoint import renderer_dependency_files
+from clipforge.paths import find_repo_root
 from clipforge.hero.visual_language_render import (
     _scene_beat_count,
     load_scene_artifact,
@@ -58,6 +59,23 @@ def _canonical_scene_digest(scene: dict) -> str:
     return hashlib.sha256(
         json.dumps(scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+
+
+FONT_SUFFIXES = {".ttf", ".otf", ".woff", ".woff2"}
+
+
+def staged_font_files() -> dict[str, str]:
+    """Every font binary the renderer can load, hashed.
+
+    ``renderer_dependency_files`` binds the code and the lockfile, and the type is what every film
+    is actually drawn in. A font swapped under a film changes every glyph of every frame, and the
+    authorization would still verify, so the fonts are bound here: the plan records their digest and
+    the receipt refuses a film whose fonts changed after the plan was authorized.
+    """
+    repo = find_repo_root()
+    fonts = repo / "apps" / "renderer" / "assets" / "fonts"
+    files = [path for path in sorted(fonts.rglob("*")) if path.suffix.lower() in FONT_SUFFIXES]
+    return {path.relative_to(repo).as_posix(): sha256_file(path) for path in files}
 
 
 def _write(root: Path, destination: Path, document) -> None:
@@ -204,6 +222,10 @@ def plan_render(
     if dependency_sha256 != film_input.renderer_dependency_sha256:
         raise MediaError("renderer dependencies changed since the film input was written")
 
+    fonts = staged_font_files()
+    if not fonts:
+        raise MediaError("no staged fonts found: a film cannot be authorized without the type it draws")
+
     plan = VisualLanguageRenderPlan(
         plan_id=f"plan-{film_input.film_id}",
         film_input=film_input,
@@ -216,6 +238,7 @@ def plan_render(
         expected_height=film_input.height,
         expected_fps=film_input.fps,
         caption_evidence_required=caption_evidence_required,
+        fonts_sha256=advanced_fingerprint(fonts),
         plan_digest="0" * 64,
     )
     digest = advanced_fingerprint(
@@ -248,6 +271,7 @@ def authorize_render(
         scene_sha256=plan.film_input.scene_sha256,
         direction_sha256=plan.film_input.direction_sha256,
         renderer_dependency_sha256=plan.film_input.renderer_dependency_sha256,
+        fonts_sha256=plan.fonts_sha256,
         expected_frames=plan.expected_frames,
         output_relative_path=plan.output_relative_path,
         authorized_by=actor,
@@ -305,6 +329,13 @@ def verify_output(
     plan = VisualLanguageRenderPlan.model_validate_json(plan_file.read_text(encoding="utf-8"))
     if plan.plan_digest != authorization.plan_digest:
         raise MediaError("the authorization was issued for a different plan")
+
+    fonts = staged_font_files()
+    if advanced_fingerprint(fonts) != authorization.fonts_sha256:
+        raise MediaError(
+            "the staged fonts changed after the plan was authorized: the film would be drawn in type "
+            "the authorization never bound"
+        )
 
     measured = probe(output)
     if measured.frames != authorization.expected_frames:

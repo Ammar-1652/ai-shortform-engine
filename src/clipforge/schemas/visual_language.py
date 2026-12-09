@@ -65,6 +65,7 @@ class VisualLanguageRenderPlan(Versioned):
     expected_height: int = Field(ge=1)
     expected_fps: int = Field(ge=1)
     caption_evidence_required: bool = True
+    fonts_sha256: str = Field(pattern=_SHA)
     plan_digest: str = Field(pattern=_SHA)
 
 
@@ -83,6 +84,7 @@ class VisualLanguageRenderAuthorization(Versioned):
     scene_sha256: str = Field(pattern=_SHA)
     direction_sha256: str = Field(pattern=_SHA)
     renderer_dependency_sha256: str = Field(pattern=_SHA)
+    fonts_sha256: str = Field(pattern=_SHA)
     expected_frames: int = Field(ge=1)
     output_relative_path: str = Field(min_length=1, max_length=512)
     authorized_by: str = Field(min_length=1, max_length=120)

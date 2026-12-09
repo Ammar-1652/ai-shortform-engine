@@ -17,6 +17,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from clipforge.errors import MediaError
+from clipforge.schemas.advanced import advanced_fingerprint
 from clipforge.hero.visual_language_production import (
     EncodedArtifact,
     authorize_render,
@@ -30,6 +31,16 @@ from clipforge.schemas.visual_language import (
 )
 
 SHA = "0" * 64
+
+# The staged fonts the production path hashes. Held still for every test here so a plan's
+# fonts_sha256 is a known value; the fonts test replaces it with a different set.
+FONT_FILES = {"apps/renderer/assets/fonts/concat/Test-Regular.ttf": "1" * 64}
+FONTS_SHA = advanced_fingerprint(FONT_FILES)
+
+
+@pytest.fixture(autouse=True)
+def _staged_fonts(monkeypatch):
+    monkeypatch.setattr("clipforge.hero.visual_language_production.staged_font_files", lambda: dict(FONT_FILES))
 
 
 def _film_input() -> VisualLanguageFilmInput:
@@ -69,6 +80,7 @@ def _write_plan(run_dir, *, props_sha=SHA, digest="a" * 64) -> VisualLanguageRen
         expected_height=1920,
         expected_fps=30,
         caption_evidence_required=True,
+        fonts_sha256=FONTS_SHA,
         plan_digest=digest,
     )
     (run_dir / "render-plan.json").write_text(plan.model_dump_json(indent=1), encoding="utf-8")
@@ -235,6 +247,20 @@ def _chain(tmp_path, *, execution_update=None):
     report = tmp_path / "caption.json"
     report.write_text(json.dumps(_caption()), encoding="utf-8")
     return authorization, execution, output, report
+
+
+def test_verify_rejects_fonts_that_changed_after_the_authorization(tmp_path, monkeypatch):
+    """The type is what every glyph of every frame is drawn in, and the code digest does not bind it."""
+    authorization, execution, output, report = _chain(tmp_path)
+    monkeypatch.setattr(
+        "clipforge.hero.visual_language_production.staged_font_files",
+        lambda: {"apps/renderer/assets/fonts/concat/Other-Regular.ttf": "f" * 64},
+    )
+    with pytest.raises(MediaError, match="staged fonts changed"):
+        verify_output(
+            root=tmp_path, run_dir=tmp_path, authorization=authorization, execution=execution, probe=_probe,
+            output=output, caption_report=_caption(), caption_report_path=report,
+        )
 
 
 def test_verify_rejects_an_encode_that_dropped_frames(tmp_path):
