@@ -53,7 +53,9 @@ def test_every_language_keeps_its_caption_inside_its_region(tmp_path: Path) -> N
     assert loader and loader.loader
     generator = importlib.util.module_from_spec(loader)
     loader.loader.exec_module(generator)
-    _, scene_document = generator.scene_document(root, Path(STRESS_CONTENT))
+    # The stress set predates the typed contract, so it goes through the builder that compiles the
+    # older shape rather than the typed one: scene_document reads kind, which this set never had.
+    scene_document = generator.stress_scene_document(root, Path(STRESS_CONTENT))
     scene = tmp_path / "caption-stress-scene.json"
     scene.write_text(json.dumps({"scene_id": "visual-language-caption-stress-v1",
                                  "scene_sha256": generator.scene_sha256(scene_document),

@@ -62,6 +62,52 @@ EDGE_KIND_BY_RELATION = {
 }
 
 
+STRESS_SOURCE = Path("configs/editorial/visual-language-caption-stress-v1.json")
+
+# The roles the layouts know, as the older content sets state them.
+LEGACY_ROLES = {"concept", "step", "quantity", "object", "label"}
+
+
+def stress_scene_document(root: Path, source: Path = STRESS_SOURCE) -> dict:
+    """Compile a content set that predates the typed contract into the artifact shape.
+
+    ``configs/editorial/visual-language-caption-stress-v1.json`` states nodes as
+    id/label/role/value and edges as from/to/kind. It has no archetype, semantic role, style or
+    evidence, so it cannot become a ``VisualLanguageScene`` without inventing the metadata the typed
+    contract exists to require, and a builder that guessed an archetype per label would be making
+    the content up. The caption fit test needs this set for its statements, which the older shape
+    states in full (163, 180 and 159 characters), so it is compiled here into the shape the props
+    builder reads and the typed path stays untouched.
+
+    The older ``value`` is dropped rather than promoted: it runs 1 to 5 down the nodes, which
+    sequences them, and a value a viewer could read needs a metric, unit, scope and comparison that
+    this set never states. A quantity invented from an ordinal is exactly the decorative encoding
+    this round is removing.
+    """
+    payload = json.loads((root / source).read_text(encoding="utf-8"))
+    nodes = []
+    for node in payload["nodes"]:
+        role = node.get("role")
+        if role not in LEGACY_ROLES:
+            raise ValueError(f"node {node.get('id')} states role {role!r}, which no layout knows")
+        entry = {"id": node["id"], "label": node["label_ar"], "role": role}
+        if node.get("label_en"):
+            entry["note"] = node["label_en"]
+        nodes.append(entry)
+    return {
+        "scene_id": payload["scene_id"],
+        "title": payload["title_ar"],
+        "subtitle": payload.get("title_en"),
+        "sources": payload.get("sources", []),
+        "nodes": nodes,
+        "edges": [
+            {"from": edge["from"], "to": edge["to"], "kind": edge.get("kind", "flow")}
+            for edge in payload.get("edges", [])
+        ],
+        "statements": payload["statements_ar"],
+    }
+
+
 def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
     payload = json.loads((root / source).read_text(encoding="utf-8"))
     typed = VisualLanguageScene(
