@@ -581,3 +581,23 @@ knows which of them a role name actually has to pass.
 
 So the boundary is enforced in code where delivery happens, not only declared. The place it is not
 checked is draft construction, by design, and a draft carries no delivery claim.
+
+## The advanced plan needs an alignment artifact, not the transcript's declared spans
+
+Asked and answered by reading the code, not by trying it: the plan stage cannot consume word spans
+the transcript declares.
+
+- `hero/advanced_service.py:979` reads `<hero run>/candidates/<candidate_id>/alignment.json` as a
+  `ForcedAlignmentDocument` and hash-matches it to the Hero draft.
+- `hero/advanced_service.py:987-988` refuses any word whose `alignment_quality` is not `forced`:
+  "advanced Hero refuses provisional timing".
+- `schemas/hero.py:72,179` types that field as `Literal["forced"]`, so the contract cannot express a
+  declared span as an alignment at all.
+- `hero/service.py:392` says the same on the Hero plan path.
+- `hero align` is what writes that file (`hero/service.py:457-488`), and it needs the alignment model.
+  `hero/align_worker.py:65-70` sets `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE` and
+  `HF_DATASETS_OFFLINE` whenever downloads are not allowed, which is this campaign's policy.
+
+So a fixture whose word timings are authored cannot reach an advanced plan without either an
+alignment model or a second constructed-artifact contract for alignments. The second is not built:
+it would be a new contract, and that is the owner's decision, not a worker's.
