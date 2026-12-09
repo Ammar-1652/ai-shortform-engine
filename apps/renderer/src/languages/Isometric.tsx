@@ -6,6 +6,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
+import { ValueLine } from "./ValueLine.js";
 import { progress, type Scene, type SceneNode } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
@@ -609,8 +610,19 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
           </div>
         );
       })()}
-      {/* Closing statement at the foot, ink on ground. */}
+      {/* The value line and the closing statement at the foot, ink on ground.
+          iso's caption region is the only declared slack this language has: the band stops at 1440
+          and the caption's ink bottom is 1760, so a one-line caption leaves 267.2 px between the
+          drawing and the words and a three-line caption leaves 161.6. The value line goes in that
+          slack above the caption, never below it, at the language's body size with the note size for
+          its unit, and the caption keeps 40 px of it rather than the 32 px floor, because a pass at
+          exactly the floor is the shape this round exists to remove. The column is anchored at the
+          foot, so the line sits 40 px above the caption whatever the caption wraps to. */}
       {(() => {
+        const headlineNode = scene.headline_quantity
+          ? scene.nodes.find((node) => node.id === scene.headline_quantity)
+          : undefined;
+        const headline = headlineNode?.quantity;
         const schedule = captionSchedule === "reading"
           ? scheduleFor("iso-infographic", scene.statements, scene.nodes.length, stepFrames ?? 19)
           : null;
@@ -621,8 +633,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
         // The caption carries both sources the scene draws from, so it is the first statement in
         // the content set: one caption that accounts for every node, not one source per stem.
         const line = segment ? segment.text : scene.statements[0] ?? scene.subtitle ?? "";
-        if (!line) return null;
+        if (!line && !headline) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
+        const valueRtl = /[\u0600-\u06FF]/.test(headline?.unit_ar ?? "");
         return (
           <div
             style={{
@@ -632,16 +645,36 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               // Below the plot: at 470 the closing caption drew over the block faces in the
               // later frames. 160 puts it under the diagram's measured bottom with clearance.
               bottom: 160,
-              opacity: reveal,
-              fontFamily: fontFor("iso-infographic", line),
-              fontSize: 44,
-              lineHeight: 1.2,
-              color: t.ink,
-              direction: rtl ? "rtl" : "ltr",
-              textAlign: rtl ? "right" : "left",
+              display: "flex",
+              flexDirection: "column",
+              gap: 40,
             }}
           >
-            <span data-caption-text="statement">{line}</span>
+            {headline ? (
+              <ValueLine
+                language="iso-infographic"
+                quantity={headline}
+                size={t.type.body}
+                unitSize={t.type.note}
+                align={valueRtl ? "right" : "left"}
+                rtl={valueRtl}
+              />
+            ) : null}
+            {line ? (
+              <div
+                style={{
+                  opacity: reveal,
+                  fontFamily: fontFor("iso-infographic", line),
+                  fontSize: 44,
+                  lineHeight: 1.2,
+                  color: t.ink,
+                  direction: rtl ? "rtl" : "ltr",
+                  textAlign: rtl ? "right" : "left",
+                }}
+              >
+                <span data-caption-text="statement">{line}</span>
+              </div>
+            ) : null}
           </div>
         );
       })()}
