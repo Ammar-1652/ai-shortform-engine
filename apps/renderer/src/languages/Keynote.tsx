@@ -6,6 +6,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
+import { ValueLine } from "./ValueLine.js";
 import { progress, snap, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 
@@ -129,6 +130,10 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
         const y = from.y + (to.y - from.y) * settle;
         const reveal = progress(frame, 8 + index * 6, 16);
         const isSubject = index === 0;
+        const isHeadlineNode = scene.headline_quantity === node.id;
+        // The subject card states the number and the supporting cards carry notes. The headline
+        // node's note is the value line's own fact in another language, so it comes out there and
+        // stays everywhere else: the inconsistency is the hierarchy, not a defect.
         return (
           <div
             key={node.id}
@@ -202,7 +207,17 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
                 >
                   {node.label}
                 </div>
-                {node.note ? (
+                {isHeadlineNode && node.quantity ? (
+                  <ValueLine
+                    language="dark-keynote"
+                    quantity={node.quantity}
+                    size={t.type.body}
+                    unitSize={t.type.note}
+                    align={/[\u0600-\u06FF]/.test(node.quantity.unit_ar ?? "") ? "right" : "left"}
+                    rtl={/[\u0600-\u06FF]/.test(node.quantity.unit_ar ?? "")}
+                  />
+                ) : null}
+                {node.note && !isHeadlineNode ? (
                   <div
                     style={{
                       fontFamily: t.fontLatin,
