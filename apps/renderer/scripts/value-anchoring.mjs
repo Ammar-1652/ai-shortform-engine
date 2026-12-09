@@ -18,12 +18,9 @@ export function anchoringViolations(input) {
   if (side === "centre") {
     const leftVoid = input.blockLeft - input.rowLeft;
     const rightVoid = input.rowRight - input.blockRight;
-    if (leftVoid < -tolerance) {
-      violations.push(`the block runs ${Math.abs(leftVoid).toFixed(1)} px past the left end of its row`);
-    }
-    if (rightVoid < -tolerance) {
-      violations.push(`the block runs ${Math.abs(rightVoid).toFixed(1)} px past the right end of its row`);
-    }
+    // Running past the row's ends is containment, and the pass asks it in the harness over the ink
+    // against every container the block sits in. Asking it here as well made a 4.9 px overhang
+    // arrive as an anchoring disagreement, which is a different question with a different fix.
     if (Math.abs(leftVoid - rightVoid) > tolerance) {
       violations.push(
         `the block is not centred in its row: ${leftVoid.toFixed(1)} px of void on the left and ` +
@@ -34,8 +31,6 @@ export function anchoringViolations(input) {
   }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
-  const farEdge = side === "right" ? input.blockLeft : input.blockRight;
-  const rowFar = side === "right" ? input.rowLeft : input.rowRight;
   const inkSideVoid = side === "right" ? rowEdge - nearEdge : nearEdge - rowEdge;
   if (Math.abs(inkSideVoid) > tolerance) {
     violations.push(
@@ -44,10 +39,7 @@ export function anchoringViolations(input) {
         `the composition hangs from the ${side}`,
     );
   }
-  const farVoid = side === "right" ? farEdge - rowFar : rowFar - farEdge;
-  if (farVoid < -tolerance) {
-    violations.push(`the block runs ${Math.abs(farVoid).toFixed(1)} px past its row on the far side`);
-  }
+  // The far-side overhang is containment too, measured in the harness over the ink.
   const frameMargin = side === "right" ? input.frameWidth - nearEdge : nearEdge;
   if (anchor === "frame" && Math.abs(frameMargin - input.margin) > tolerance + 8) {
     violations.push(

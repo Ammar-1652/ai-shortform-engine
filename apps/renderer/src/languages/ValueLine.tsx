@@ -223,12 +223,9 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   if (side === "centre") {
     const leftVoid = input.blockLeft - input.rowLeft;
     const rightVoid = input.rowRight - input.blockRight;
-    if (leftVoid < -tolerance) {
-      violations.push(`the block runs ${Math.abs(leftVoid).toFixed(1)} px past the left end of its row`);
-    }
-    if (rightVoid < -tolerance) {
-      violations.push(`the block runs ${Math.abs(rightVoid).toFixed(1)} px past the right end of its row`);
-    }
+    // Running past the row's ends is a containment question and the harness asks it there, over the
+    // ink against every container the block sits in. Asking it here as well made a 4.9 px overhang
+    // arrive as an anchoring disagreement, which is a different question and a different fix.
     if (Math.abs(leftVoid - rightVoid) > tolerance) {
       violations.push(
         `the block is not centred in its row: ${leftVoid.toFixed(1)} px of void on the left and ` +
@@ -239,8 +236,6 @@ export function anchoringViolations(input: AnchoringInput): string[] {
   }
   const nearEdge = side === "right" ? input.blockRight : input.blockLeft;
   const rowEdge = side === "right" ? input.rowRight : input.rowLeft;
-  const farEdge = side === "right" ? input.blockLeft : input.blockRight;
-  const rowFar = side === "right" ? input.rowLeft : input.rowRight;
   const inkSideVoid = side === "right" ? rowEdge - nearEdge : nearEdge - rowEdge;
   if (Math.abs(inkSideVoid) > tolerance) {
     violations.push(
@@ -249,10 +244,8 @@ export function anchoringViolations(input: AnchoringInput): string[] {
         `the composition hangs from the ${side}`,
     );
   }
-  const farVoid = side === "right" ? farEdge - rowFar : rowFar - farEdge;
-  if (farVoid < -tolerance) {
-    violations.push(`the block runs ${Math.abs(farVoid).toFixed(1)} px past its row on the far side`);
-  }
+  // The far-side overhang is containment too, and measured in the harness over the ink rather than
+  // inferred here from two edges.
   // The page margin is only a standard for a block that hangs off the page. A block inside a card or
   // a label column meets its row's edge, and comparing it to the frame margin would fail a correct
   // composition: keynote's line ends at 515 in a 1080 px frame and pictogram's at 930, both by design.

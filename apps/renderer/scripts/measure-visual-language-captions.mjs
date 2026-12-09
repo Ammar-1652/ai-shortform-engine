@@ -652,9 +652,27 @@ for (const [propsPath, outPath] of pairs) {
   // derivation and the drawing disagree. That is how blueprint spacing drew its value line from
   // 1458 to 1591.6 below a band ending at 1440, straight through the statement caption: the label
   // was given the whole row band, so the line started where the band ended.
+  let containmentEscapes = null;
   for (const entry of measured) {
     for (const line of entry.value_lines ?? []) {
       if (!line.row) continue;
+      // Every container, not just the band: a containment check at one level proves nothing about
+      // the level below it. The block sits in its row, the row sits in the band.
+      const ink = line.ink;
+      const row = line.row;
+      const escapes = [];
+      if (ink && row) {
+        if (ink.left < row.left - 0.5) escapes.push(`the block's ink starts ${(row.left - ink.left).toFixed(1)} px left of its row`);
+        if (ink.right > row.right + 0.5) escapes.push(`the block's ink ends ${(ink.right - row.right).toFixed(1)} px past its row's right edge`);
+        if (ink.top < row.top - 0.5) escapes.push(`the block's ink starts ${(row.top - ink.top).toFixed(1)} px above its row`);
+        if (ink.bottom > row.bottom + 0.5) escapes.push(`the block's ink ends ${(ink.bottom - row.bottom).toFixed(1)} px below its row`);
+      }
+      if (row.top < bandTop - 0.5) escapes.push(`the row starts ${(bandTop - row.top).toFixed(1)} px above the band`);
+      if (escapes.length > 0) {
+        // One entry per film, not one per frame: the geometry is constant, and 939 copies of the
+        // same 4.9 px bury the number instead of reporting it.
+        containmentEscapes = { frame: entry.frame, id: line.id || "value-line", detail: escapes.join(" | "), frames: (containmentEscapes?.frames ?? 0) + 1 };
+      }
       const over = line.row.bottom - bandBottom;
       if (over > 0.5) {
         violations.push({
@@ -666,6 +684,9 @@ for (const [propsPath, outPath] of pairs) {
         break;
       }
     }
+  }
+  if (containmentEscapes) {
+    violations.push({ frame: containmentEscapes.frame, id: containmentEscapes.id, kind: "containment", detail: `${containmentEscapes.detail} (on ${containmentEscapes.frames} frames)` });
   }
   // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
   // frame edge and is not a separation standard: applying a page margin to the gap between two
