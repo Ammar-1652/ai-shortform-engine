@@ -67,6 +67,7 @@ def _scene(root: Path, module, source: str) -> VisualLanguageScene:
         statements=payload["statements_ar"],
         statement_evidence=payload["statement_evidence"],
         sources=payload["sources"],
+        headline_quantity=payload.get("headline_quantity"),
     )
 
 
@@ -179,3 +180,54 @@ def test_the_heat_pump_labels_say_each_fact_once() -> None:
     root, module = _generator()
     scene = _scene(root, module, "configs/editorial/visual-language-heatpump-v1.json")
     assert len(scene.nodes) == 4
+
+
+def _quantified(node_id: str = "offset", **quantity) -> SceneNode:
+    return SceneNode(
+        id=node_id, label="38 microseconds a day", kind="quantity", semantic_role="drift",
+        style="number", object="bar", evidence=[0],
+        quantity=SceneQuantity(metric="clock offset", unit="microseconds per day", value=38,
+                               scope="on orbit", comparison="approximate", **quantity),
+    )
+
+
+def _scene_with(nodes, headline):
+    return VisualLanguageScene(
+        scene_id="s", title="t", nodes=nodes, edges=[], statements=["s"], statement_evidence=[[0]],
+        sources=["src"], headline_quantity=headline,
+    )
+
+
+def test_a_scene_that_carries_a_quantity_must_name_its_headline() -> None:
+    """An optional headline is the original defect wearing a schema: the film would state no value
+    and every gate would stay green."""
+    with pytest.raises(ValidationError, match="declares no headline_quantity"):
+        _scene_with([_quantified()], None)
+
+
+def test_a_headline_must_be_a_quantified_node() -> None:
+    plain = SceneNode(id="fix", label="Your position", kind="state", semantic_role="outcome", style="label",
+                      object="receiver", evidence=[0])
+    with pytest.raises(ValidationError, match="not a quantified node"):
+        _scene_with([_quantified(), plain], "fix")
+
+
+def test_a_scene_without_quantities_may_omit_the_headline_and_may_not_invent_one() -> None:
+    plain = SceneNode(id="fix", label="Your position", kind="state", semantic_role="outcome", style="label",
+                      object="receiver", evidence=[0])
+    assert _scene_with([plain], None).headline_quantity is None
+    with pytest.raises(ValidationError, match="carries no quantity"):
+        _scene_with([plain], "fix")
+
+
+def test_a_comparison_must_name_both_sides_in_the_films_language() -> None:
+    with pytest.raises(ValidationError, match="name both sides"):
+        SceneQuantity(metric="recall", unit="percent recall", value=47.3, value_second=36.7,
+                      scope="839 assessments", comparison="spaced versus massed", unit_ar="بالمئة تذكر")
+
+
+def test_two_sides_without_a_second_value_are_refused() -> None:
+    with pytest.raises(ValidationError, match="states only one value"):
+        SceneQuantity(metric="recall", unit="percent recall", value=47.3, scope="839 assessments",
+                      comparison="spaced versus massed",
+                      comparison_ar={"first": "التكرار المتباعد", "second": "الحشو"})

@@ -68,6 +68,11 @@ what the films measured; they are not reproducible evidence at HEAD, and each of
 `round40-gps-*.json` extracts carries `props_command_reproduces_props: false` with that reason.
 Blueprint's GPS row reproduces and is unmarked, and all six spacing rows reproduce.
 
+**Since then the artifacts were regenerated.** `headline_quantity` and `comparison_ar` changed all
+three content sets, so the spacing rows joined the GPS ones: no row in this table rebuilds from the
+current tree. The single measurement pass at the end of the round replaces all eighteen figures;
+until it runs, every row here is historical.
+
 ## A defect these rows were hiding until 23:09
 
 The numeral-agreement check (a frame that states one fact twice must derive both renderings from one

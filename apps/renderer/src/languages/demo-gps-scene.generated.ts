@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const DEMO_GPS_SCENE_ID = "visual-language-demo-gps-v1";
 
-export const DEMO_GPS_SCENE_SHA256 = "49eeb7745c7441bf919cf3eea0b062fe0dd133f56ed89e2a6a9ad0a5f14b825f";
+export const DEMO_GPS_SCENE_SHA256 = "20d35428c9f239cb95069f05f3e5c3438d604ad68eb31eb8f30836d20119543d";
 
 export const DEMO_GPS_SCENE: Scene = {
   "scene_id": "visual-language-demo-gps-v1",
@@ -34,7 +34,9 @@ export const DEMO_GPS_SCENE: Scene = {
         "scope": "minimum for a three-dimensional fix, per the interface specification",
         "comparison": "minimum",
         "unit_ar": "أقمار",
-        "value_max": null
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
       }
     },
     {
@@ -58,7 +60,9 @@ export const DEMO_GPS_SCENE: Scene = {
         "scope": "one per satellite in this explanation",
         "comparison": "exact",
         "unit_ar": "ساعة ذرية",
-        "value_max": null
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
       }
     },
     {
@@ -94,7 +98,9 @@ export const DEMO_GPS_SCENE: Scene = {
         "scope": "on-orbit clock relative to a ground clock",
         "comparison": "approximate",
         "unit_ar": "ميكروثانية يوميا",
-        "value_max": null
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
       }
     },
     {
@@ -172,5 +178,6 @@ export const DEMO_GPS_SCENE: Scene = {
       0,
       1
     ]
-  ]
+  ],
+  "headline_quantity": "offset"
 } as Scene;

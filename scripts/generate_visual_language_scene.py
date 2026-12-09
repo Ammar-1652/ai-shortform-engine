@@ -143,6 +143,7 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         statements=payload["statements_ar"],
         statement_evidence=payload["statement_evidence"],
         sources=payload["sources"],
+        headline_quantity=payload.get("headline_quantity"),
     )
     nodes = []
     for node in typed.nodes:
@@ -184,6 +185,8 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         "statements": typed.statements,
         "statement_evidence": typed.statement_evidence,
     }
+    if typed.headline_quantity is not None:
+        scene["headline_quantity"] = typed.headline_quantity
     return payload, scene
 
 

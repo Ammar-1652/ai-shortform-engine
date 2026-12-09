@@ -70,7 +70,11 @@
         "scope": "839 assessments in 317 experiments, spaced 47.3% against massed 36.7%",
         "comparison": "spaced versus massed",
         "unit_ar": "بالمئة تذكر",
-        "value_second": 36.7
+        "value_second": 36.7,
+        "comparison_ar": {
+          "first": "التكرار المتباعد",
+          "second": "الحشو"
+        }
       },
       "evidence": [
         1
@@ -158,5 +162,6 @@
     [
       2
     ]
-  ]
+  ],
+  "headline_quantity": "meta"
 }

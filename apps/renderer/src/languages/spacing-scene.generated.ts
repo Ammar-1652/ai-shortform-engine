@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "d29223245ce66b007d178e6742761820ac88466f12364f3db313883fe377a90c";
+export const SPACING_SCENE_SHA256 = "99a08f850949a5e898d1a15f9e4de2c36b2bc0d9b4c51fed583a98c2dbd5c73e";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -49,7 +49,8 @@ export const SPACING_SCENE: Scene = {
         "comparison": "approximate",
         "unit_ar": "من الأصل",
         "value_max": null,
-        "value_second": null
+        "value_second": null,
+        "comparison_ar": null
       }
     },
     {
@@ -73,7 +74,8 @@ export const SPACING_SCENE: Scene = {
         "comparison": "approximate",
         "unit_ar": "من الأصل",
         "value_max": null,
-        "value_second": null
+        "value_second": null,
+        "comparison_ar": null
       }
     },
     {
@@ -97,7 +99,12 @@ export const SPACING_SCENE: Scene = {
         "comparison": "spaced versus massed",
         "unit_ar": "بالمئة تذكر",
         "value_max": null,
-        "value_second": 36.7
+        "value_second": 36.7,
+        "comparison_ar": {
+          "schema_version": "1.0.0",
+          "first": "التكرار المتباعد",
+          "second": "الحشو"
+        }
       }
     },
     {
@@ -121,7 +128,8 @@ export const SPACING_SCENE: Scene = {
         "comparison": "range 20-40%",
         "unit_ar": "بالمئة من مدة التأجيل",
         "value_max": 40.0,
-        "value_second": null
+        "value_second": null,
+        "comparison_ar": null
       }
     }
   ],
@@ -174,5 +182,6 @@ export const SPACING_SCENE: Scene = {
     [
       2
     ]
-  ]
+  ],
+  "headline_quantity": "meta"
 } as Scene;

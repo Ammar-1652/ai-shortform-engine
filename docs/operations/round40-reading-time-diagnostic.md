@@ -90,3 +90,9 @@ they were measured (their `scene_sha256` is 42f49249…, today's build produces 
 ten carry `props_command_reproduces_props: false` and a note that their numbers are historical.
 Any figure taken from them, here or in the twelve-film table, is labelled at the point of
 citation rather than only in the extract.
+
+**Since then the scene artifacts were regenerated.** `headline_quantity` and `comparison_ar` changed
+all three content sets, so every artifact carries a new `scene_sha256` and none of the eighteen
+extracts rebuilds against the current tree, including the six spacing ones that did. That is
+deliberate: the round ends with one measurement pass over all eighteen films, and until that pass
+replaces them, every figure above is historical.

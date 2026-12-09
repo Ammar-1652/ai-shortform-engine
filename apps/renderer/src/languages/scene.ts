@@ -29,6 +29,8 @@ export type SceneQuantity = {
   /** The upper bound when the source states a range. Absent for a point value. */
   value_max?: number;
   value_second?: number;
+  /** The two sides of a comparison, named in the film's language. Required with value_second. */
+  comparison_ar?: { first: string; second: string };
   scope: string;
   comparison: string;
 };
@@ -77,6 +79,8 @@ export type Scene = {
   statement_evidence?: number[][];
   /** The sources the scene cites, in the order its evidence indices refer to. */
   sources?: string[];
+  /** The node whose quantity the film's claim turns on, and therefore what the value line states. */
+  headline_quantity?: string;
 };
 
 /** A deterministic grid. Columns and rows are derived from the content, never random. */

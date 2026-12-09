@@ -55,6 +55,19 @@ OBJECT_ARCHETYPES: frozenset[str] = frozenset(
 )
 
 
+class ComparisonSides(Versioned):
+    """The two sides of a comparison, named in the film's language.
+
+    ``comparison`` states the comparison in English ("spaced versus massed"), which is the right
+    place for the meaning and the wrong place for the value line: a film in Arabic that prints two
+    numbers has to say which is which in Arabic, and taking those words out of the statement prose
+    would be a second rendering of the same fact. One field, two sides, so the line can be read.
+    """
+
+    first: str = Field(min_length=1, max_length=60)
+    second: str = Field(min_length=1, max_length=60)
+
+
 class SceneQuantity(Versioned):
     """A number with the meaning that makes it comparable."""
 
@@ -73,11 +86,20 @@ class SceneQuantity(Versioned):
     # range's upper end: 47.3% spaced against 36.7% massed is a comparison, not a span from 36.7 to
     # 47.3, so it cannot ride on value_max.
     value_second: float | None = None
+    # The two sides named in the film's language, required with value_second and refused without it.
+    comparison_ar: ComparisonSides | None = None
 
     @model_validator(mode="after")
     def a_range_has_two_ends(self) -> Self:
         if self.value_max is not None and self.value_max < self.value:
             raise ValueError(f"quantity {self.metric!r}: value_max {self.value_max} is below value {self.value}")
+        if self.value_second is not None and self.comparison_ar is None:
+            raise ValueError(
+                f"quantity {self.metric!r} states two values and must name both sides in the film's "
+                "language: a value line printing two numbers without saying which is which is not readable"
+            )
+        if self.value_second is None and self.comparison_ar is not None:
+            raise ValueError(f"quantity {self.metric!r} names two sides but states only one value")
         return self
 
 
@@ -155,6 +177,32 @@ class VisualLanguageScene(Versioned):
     statements: list[str] = Field(min_length=1, max_length=8)
     statement_evidence: list[list[int]] = Field(min_length=1, max_length=8)
     sources: list[str] = Field(min_length=1, max_length=12)
+    # Which quantity the film's claim turns on, and therefore which one the value line states.
+    # Required whenever the scene carries a quantity: an optional field here is the original defect
+    # wearing a schema, because the films would keep not stating their value and every gate would
+    # stay green. Absent is legal only for a scene that carries no quantity at all.
+    headline_quantity: str | None = None
+
+    @model_validator(mode="after")
+    def a_scene_with_a_quantity_names_its_headline(self) -> Self:
+        quantified = [node.id for node in self.nodes if node.quantity is not None]
+        if not quantified:
+            if self.headline_quantity is not None:
+                raise ValueError(
+                    f"scene {self.scene_id} declares headline_quantity {self.headline_quantity!r} but carries no quantity"
+                )
+            return self
+        if self.headline_quantity is None:
+            raise ValueError(
+                f"scene {self.scene_id} carries {len(quantified)} quantities and declares no headline_quantity: "
+                f"one of {', '.join(quantified)} is the quantity the film's claim turns on"
+            )
+        if self.headline_quantity not in quantified:
+            raise ValueError(
+                f"scene {self.scene_id} declares headline_quantity {self.headline_quantity!r}, which is not a "
+                f"quantified node; quantified nodes are {', '.join(quantified)}"
+            )
+        return self
 
     @model_validator(mode="after")
     def the_scene_is_internally_grounded(self) -> Self:
