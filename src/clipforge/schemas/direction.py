@@ -338,10 +338,15 @@ class DirectionMotionGraphic(Versioned):
     source_evidence_ids: list[EntityId] = Field(min_length=1)
     purpose: MotionPurpose
     display_text: str = Field(min_length=1, max_length=100)
-    x: int = Field(ge=48, le=812)
-    y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=984)
-    height: int = Field(ge=180, le=560)
+    # A visual language graphic declares whether it owns the frame or occupies its box. Optional at
+    # parse time so every historical direction stays readable; the plan refuses a visual language
+    # graphic that never declared one, because the renderer has no default to fall back to and the
+    # box it used to ignore was never a presentation decision.
+    presentation: Literal["full_frame", "inset"] | None = None
+    x: int = Field(ge=0, le=812)
+    y: int = Field(ge=0, le=1240)
+    width: int = Field(ge=220, le=1080)
+    height: int = Field(ge=180, le=1920)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)

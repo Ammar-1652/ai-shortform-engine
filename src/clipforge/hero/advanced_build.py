@@ -539,6 +539,14 @@ def _motion_graphics(
         return []
     option = next(item for item in direction.options if item.option_id == direction.selected_option_id)
     for graphic in option.motion_graphics:
+        if graphic.template == "visual_language" and graphic.presentation is None:
+            # The renderer used to draw every visual language graphic full-frame and ignore the box
+            # the plan had declared, so a plan without a presentation decision is not a plan the
+            # renderer can honour. Refuse it here rather than pick a default the author never made.
+            raise MediaError(
+                f"visual language graphic {graphic.graphic_id} declares no presentation; "
+                "declare full_frame or inset before it can be rendered"
+            )
         if graphic.template == "visual_language" and graphic.scene is None:
             # The renderer keeps a demo scene as a diagnostic fallback. A production graphic that
             # reached it would show content the direction never authorized, so refuse here instead.
@@ -554,6 +562,7 @@ def _motion_graphics(
             purpose=graphic.purpose,
             source_evidence_ids=graphic.source_evidence_ids,
             display_text=graphic.display_text,
+            presentation=graphic.presentation,
             x=graphic.x,
             y=graphic.y,
             width=graphic.width,

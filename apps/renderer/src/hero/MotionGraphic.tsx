@@ -1,6 +1,7 @@
 import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { frameAtOrAfter } from "./program-frames.js";
 import { VisualLanguage } from "../languages/VisualLanguageComposition.js";
+import { presentationConflict } from "../languages/presentation.js";
 import { resolveVisualLanguageGraphic } from "./visualLanguageDispatch.js";
 import type { Scene } from "../languages/scene.js";
 import type { LanguageId } from "../languages/tokens.js";
@@ -74,6 +75,14 @@ export type MotionGraphic = {
   purpose?: string;
   source_evidence_ids?: string[];
   display_text?: string;
+  /**
+   * Whether a visual language graphic owns the frame or occupies its box.
+   *
+   * Declared by the plan, never inferred from whether geometry happens to be present. The renderer
+   * used to receive a box here and draw full-frame anyway, so the plan-time geometry check approved
+   * numbers the renderer never read; `presentationConflict` makes that state unrenderable.
+   */
+  presentation?: "full_frame" | "inset";
   x?: number;
   y?: number;
   width?: number;
@@ -139,6 +148,22 @@ export function MotionGraphicCard({ graphic, accent, fontFamily, showLabel = tru
     // The scene comes from the graphic, and the language renders on its own event clock: inside the
     // Sequence its frame 0 is this card's first frame, not the film's.
     const resolved = resolveVisualLanguageGraphic(graphic);
+    const declaredBox =
+      graphic.x === undefined && graphic.y === undefined && graphic.width === undefined && graphic.height === undefined
+        ? undefined
+        : { x: graphic.x ?? 0, y: graphic.y ?? 0, width: graphic.width ?? 0, height: graphic.height ?? 0 };
+    // A box is honoured or the graphic is refused. The one thing that must not happen is a box the
+    // plan approved and the picture ignores, which is what every visual language insert did until now.
+    const fullFrameBox =
+      declaredBox && declaredBox.x === 0 && declaredBox.y === 0 && declaredBox.width === 1080 && declaredBox.height === 1920;
+    const conflict = presentationConflict(
+      graphic.presentation,
+      graphic.presentation === "full_frame" && fullFrameBox ? undefined : declaredBox,
+    );
+    if (conflict) {
+      throw new Error(`visual language graphic ${graphic.event_id ?? "(no event id)"}: ${conflict}`);
+    }
+    const box = graphic.presentation === "inset" ? declaredBox : undefined;
     return (
       <AbsoluteFill>
         <Sequence from={start} durationInFrames={duration}>
@@ -146,6 +171,7 @@ export function MotionGraphicCard({ graphic, accent, fontFamily, showLabel = tru
             language={resolved.language}
             scene={resolved.scene}
             beatFrames={resolved.beatFrames}
+            box={box}
           />
         </Sequence>
       </AbsoluteFill>

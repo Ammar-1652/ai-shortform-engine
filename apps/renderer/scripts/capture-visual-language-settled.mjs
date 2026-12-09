@@ -46,6 +46,14 @@ for (const item of manifest) {
     const frame = Number.isFinite(item.frame) ? Math.min(item.frame, composition.durationInFrames - 1) : composition.durationInFrames - 1;
     await page.seek(frame);
     const png = await page.capture();
+    // A composition that throws draws nothing, and a blank frame on disk is indistinguishable from a
+    // design that chose a blank page. The page keeps every error and console error it saw, so a
+    // still that failed to draw fails the capture instead of being written and looked at later as if
+    // it were the composition's answer. This is how a refused presentation was found: it rendered as
+    // an empty frame, which is the defect a refusal must never look like.
+    if (page.errors.length) {
+      throw new Error(`${item.out} did not draw: ${page.errors.join(" | ")}`);
+    }
     writeFileSync(path.join(outDir, `${item.out}.png`), png);
     console.log(`${item.out} ${frame} ${png.length}`);
   } finally {

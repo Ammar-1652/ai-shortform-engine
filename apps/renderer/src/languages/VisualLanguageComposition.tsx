@@ -9,6 +9,8 @@ import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
 import { Pictogram, type PictogramProps } from "./Pictogram.js";
 import { FixtureSwiss, type FixtureBeat } from "./FixtureSwiss.js";
+import { CompactGraphic } from "./CompactGraphic.js";
+import { chooseInset, insetContentFor, type Box } from "./presentation.js";
 import { fontFor, MAX_EMPTY_STRIP, tokens, type LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
@@ -115,7 +117,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio, quiets }: VisualLanguageProps) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio, quiets, region }: VisualLanguageProps & { region?: { width: number; height: number } }) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -193,7 +195,7 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
       </div>
     );
   }
-  const props: SwissMotionProps = { scene, beatFrames, showGrid };
+  const props: SwissMotionProps = { scene, beatFrames, showGrid, region };
   return (
     <div {...air} style={AIR_FILL}>
         <AbsoluteFill>
@@ -202,9 +204,6 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
       </div>
   );
 }
-
-/** The composition's own canvas. Every language lays out against this frame. */
-const FRAME = { width: 1080, height: 1920 } as const;
 
 export function VisualLanguage(props: VisualLanguageProps) {
   if (props.slate) {
@@ -225,15 +224,19 @@ export function VisualLanguage(props: VisualLanguageProps) {
   );
   const box = props.box;
   if (!box) return content;
-  // Uniform fit, never a crop and never a reflow: the smaller of the two ratios is the scale, and
-  // what does not fill the box is centred in it. A box narrower than the frame shrinks the type by
-  // the same factor, which is a readability question the caller has to answer with a box size - the
-  // scale is published here so that question can be asked with a number attached.
-  const scale = Math.min(box.width / FRAME.width, box.height / FRAME.height);
+  // A box is not a smaller picture of the frame. It is a region this language either has a layout for
+  // or does not, and the answer is decided by arithmetic before anything is drawn: the boxed
+  // composition if the region holds it at design type, one claim if it holds that instead, and a
+  // refusal with the numbers when it holds neither. The scale this used to apply - 0.5208 at a
+  // 936x1000 box, which drew a 26 px note at 13.5 px - is gone, and with it the idea that legibility
+  // is a question the caller answers after the fact.
+  const decision = chooseInset(props.language, box as Box, insetContentFor(props.scene));
   return (
     <div
       data-language-box=""
-      data-language-scale={scale.toFixed(4)}
+      data-presentation={decision.layout}
+      data-presentation-reason={decision.reason}
+      data-presentation-required={`${Math.ceil(decision.required.width)}x${Math.ceil(decision.required.height)}`}
       style={{
         position: "absolute",
         left: box.x,
@@ -243,19 +246,17 @@ export function VisualLanguage(props: VisualLanguageProps) {
         overflow: "hidden",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          left: (box.width - FRAME.width * scale) / 2,
-          top: (box.height - FRAME.height * scale) / 2,
-          width: FRAME.width,
-          height: FRAME.height,
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
-        }}
-      >
-        {content}
-      </div>
+      {decision.layout === "boxed-insert" ? (
+        <VisualLanguageFrame {...props} region={{ width: box.width, height: box.height }} />
+      ) : (
+        <CompactGraphic
+          language={props.language}
+          scene={props.scene}
+          width={box.width}
+          height={box.height}
+          value={insetContentFor(props.scene).value}
+        />
+      )}
     </div>
   );
 }

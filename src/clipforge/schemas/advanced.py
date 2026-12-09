@@ -239,10 +239,16 @@ class MotionGraphicEvent(Versioned):
     purpose: MotionPurpose
     source_evidence_ids: list[EntityId] = Field(min_length=1)
     display_text: str = Field(min_length=1, max_length=100)
-    x: int = Field(ge=_SAFE_X, le=812)
-    y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=984)
-    height: int = Field(ge=180, le=560)
+    # Whether a visual language graphic owns the frame or sits inside a box. Declared, never inferred
+    # from whether geometry happens to be set: the renderer ignored a declared box for a whole round
+    # while the plan-time geometry check approved the numbers it was never given. A full_frame graphic
+    # carries the frame's own box and nothing else, so "declared a box and drew full-frame" cannot be
+    # expressed; an inset must carry a real region. Other templates are unaffected and declare none.
+    presentation: Literal["full_frame", "inset"] | None = None
+    x: int = Field(ge=0, le=812)
+    y: int = Field(ge=0, le=1240)
+    width: int = Field(ge=220, le=_FRAME_W)
+    height: int = Field(ge=180, le=_FRAME_H)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)
@@ -299,10 +305,29 @@ class MotionGraphicEvent(Versioned):
             }
         ):
             self.parameters = MotionGraphicParameters(parameter_set=self.template)
-        if self.x + self.width > _FRAME_W - _SAFE_X:
-            raise ValueError("motion graphic extends past the safe area width")
-        if self.y + self.height > 1480:
-            raise ValueError("motion graphic extends into the reserved caption lane")
+        if self.template == "visual_language":
+            if self.presentation is None:
+                raise ValueError(
+                    "a visual language graphic must declare its presentation: full_frame owns the "
+                    "frame, inset occupies its declared box"
+                )
+            if self.presentation == "full_frame":
+                if (self.x, self.y, self.width, self.height) != (0, 0, _FRAME_W, _FRAME_H):
+                    raise ValueError(
+                        "a full_frame graphic owns the frame, so its box must be the frame itself; a "
+                        "region on a full_frame graphic is a contradiction, not a smaller drawing"
+                    )
+            elif self.x + self.width > _FRAME_W - _SAFE_X:
+                raise ValueError("inset motion graphic extends past the safe area width")
+            elif self.y + self.height > 1480:
+                raise ValueError("inset motion graphic extends into the reserved caption lane")
+        else:
+            if self.presentation is not None:
+                raise ValueError("only a visual language graphic declares a presentation")
+            if self.x + self.width > _FRAME_W - _SAFE_X:
+                raise ValueError("motion graphic extends past the safe area width")
+            if self.y + self.height > 1480:
+                raise ValueError("motion graphic extends into the reserved caption lane")
         if self.recipe_id is None:
             if any(
                 value is not None

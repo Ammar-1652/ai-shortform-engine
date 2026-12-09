@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { cell, makeGrid, progress, snap, type Scene } from "./scene.js";
 import { ValueLine } from "./ValueLine.js";
+import { boxedLayout, insetContentFor } from "./presentation.js";
 import { fontFor, tokens } from "./tokens.js";
 
 export type SwissMotionProps = {
@@ -15,14 +16,24 @@ export type SwissMotionProps = {
   beatFrames?: number;
   /** Show the construction grid, as the upstream grammar does while building. */
   showGrid?: boolean;
+  /**
+   * The region this language draws in, when it is an inset rather than the film.
+   *
+   * Absent, the language owns the frame at 1080x1920 and every constant below is the one it was
+   * measured at. Present, the same composition is laid out FOR the region at the same type sizes:
+   * the box is the viewport, the margin and the rows come from `boxedLayout`, and nothing is scaled.
+   * The region a language cannot hold is refused before it reaches here, by `chooseInset`.
+   */
+  region?: { width: number; height: number };
 };
 
 function valueRuleInk(t: ReturnType<typeof tokens>, activeIndex: number): string {
   return activeIndex >= 2 ? t.ink : t.quiet;
 }
 
-export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMotionProps) {
+export function SwissMotion({ scene, beatFrames = 24, showGrid = true, region }: SwissMotionProps) {
   const frame = useCurrentFrame();
+  if (region) return <SwissInset scene={scene} region={region} frame={frame} beatFrames={beatFrames} />;
   const t = tokens("swiss-motion");
   const grid = makeGrid({ width: 1080, height: 1920 }, { columns: 6, rows: 12, margin: 72, gutter: 20 });
 
@@ -297,6 +308,103 @@ export function SwissMotion({ scene, beatFrames = 24, showGrid = true }: SwissMo
           }}
         />
       ))}
+    </AbsoluteFill>
+  );
+}
+
+/**
+ * The same composition, laid out for a region instead of the frame.
+ *
+ * Every number here comes from `boxedLayout`, which is also what the chooser measured before it
+ * picked this presentation, so the layout a box was approved for is the layout that is drawn. The
+ * type sizes are the language's own: the headline at 96, the statements at 44, the value line at 96
+ * with its 26 px note. Nothing is multiplied by a fit factor, which is the whole difference between
+ * this and scaling a 1080x1920 picture into the box.
+ *
+ * The elements that do not survive the reduction are gone rather than shrunk: the rule numeral, the
+ * grid ruling, the signal counter column and the margin furniture. They are the film's own apparatus,
+ * not the claim, and an inset is carrying the claim.
+ */
+function SwissInset({
+  scene,
+  region,
+  frame,
+  beatFrames,
+}: {
+  scene: Scene;
+  region: { width: number; height: number };
+  frame: number;
+  beatFrames: number;
+}) {
+  const t = tokens("swiss-motion");
+  const content = insetContentFor(scene);
+  const layout = boxedLayout("swiss-motion", { x: 0, y: 0, ...region }, content);
+  const rtlTitle = /[\u0600-\u06FF]/.test(scene.title);
+  return (
+    <AbsoluteFill style={{ backgroundColor: t.surfaces[1] }}>
+      <div
+        data-obstacle="inset-headline"
+        style={{
+          position: "absolute",
+          left: layout.margin,
+          top: layout.titleTop,
+          width: layout.innerWidth,
+          fontFamily: fontFor("swiss-motion", scene.title),
+          fontSize: t.type.headline,
+          lineHeight: 1.08,
+          fontWeight: 700,
+          letterSpacing: "-0.02em",
+          color: t.ink,
+          direction: rtlTitle ? "rtl" : "ltr",
+          textAlign: rtlTitle ? "right" : "left",
+        }}
+      >
+        {scene.title}
+      </div>
+      {layout.rows.map((row) => {
+        const statement = scene.statements[row.index] ?? "";
+        const rtl = /[\u0600-\u06FF]/.test(statement);
+        const reveal = snap(progress(frame, row.index * beatFrames, 12));
+        return (
+          <div key={`inset-row-${row.index}`} style={{ position: "absolute", left: layout.margin, top: row.top, width: layout.innerWidth, height: row.height }}>
+            <div
+              data-obstacle={`inset-rule-${row.index}`}
+              style={{ position: "absolute", left: 0, right: 0, top: 0, height: t.stroke.rule, backgroundColor: t.ink }}
+            />
+            <div
+              data-caption-text={`inset-statement-${row.index}`}
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 15,
+                fontFamily: fontFor("swiss-motion", statement),
+                fontSize: t.type.body,
+                lineHeight: 1.4,
+                color: t.ink,
+                direction: rtl ? "rtl" : "ltr",
+                textAlign: rtl ? "right" : "left",
+                clipPath: `inset(${(1 - reveal) * 100}% 0 0 0)`,
+                opacity: reveal,
+              }}
+            >
+              {statement}
+            </div>
+          </div>
+        );
+      })}
+      {content.value && layout.valueTop !== null ? (
+        <div style={{ position: "absolute", left: layout.margin, top: layout.valueTop, width: layout.innerWidth, height: layout.valueHeight }}>
+          <ValueLine
+            language="swiss-motion"
+            quantity={content.value.quantity}
+            size={t.type.headline}
+            unitSize={t.type.note}
+            align={rtlTitle ? "right" : "left"}
+            rtl={rtlTitle}
+          />
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 }
