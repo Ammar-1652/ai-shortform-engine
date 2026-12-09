@@ -31,6 +31,21 @@ HEAD=$(git rev-parse --short HEAD)
 OUT=${1:-${PASS_OUT_DIR:-/tmp/probe/pass-$HEAD}}
 FILM_TIMEOUT=${PASS_FILM_TIMEOUT:-240}
 FONTS=${CLIPFORGE_CAPTION_FONT_DIR:-/home/sandbox/fonts-staged}
+# Preflight: the machine, not the film. On 2026-12-09 three whiteboard films "failed" at frame 503
+# with a closed page target; the box had 669 leftover chrome processes and 0 MB available of 2 GB, so
+# the harness lost the page and the only symptom was a film that did not measure. A measurement
+# harness that can lose a film to memory pressure is one refactor away from reporting a film clean
+# without measuring it, so this refuses to start in that state and names the environment.
+AVAIL_MB=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+LIVE_RENDERERS=$(ps -eo stat=,comm= | awk '$2 ~ /chrome|headless_shell/ && $1 !~ /^Z/ {count++} END {print count+0}')
+if [ "${AVAIL_MB:-0}" -lt 700 ] || [ "${LIVE_RENDERERS:-0}" -gt 40 ]; then
+  echo "refusing to start: this box is not in a state to measure films" >&2
+  echo "  available memory ${AVAIL_MB} MB (floor 700), ${LIVE_RENDERERS} live renderer processes (ceiling 40)" >&2
+  echo "  a film that failed here would be a fact about the machine, not about the film" >&2
+  echo "  close the stray browsers and re-run; a finished film is never re-measured" >&2
+  exit 3
+fi
+
 mkdir -p "$OUT/props" "$OUT/films" || exit 2
 echo "visual-language pass at $HEAD, out $OUT, per-film cap ${FILM_TIMEOUT}s, fonts $FONTS"
 

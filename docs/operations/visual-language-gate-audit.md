@@ -601,3 +601,22 @@ the transcript declares.
 So a fixture whose word timings are authored cannot reach an advanced plan without either an
 alignment model or a second constructed-artifact contract for alignments. The second is not built:
 it would be a new contract, and that is the owner's decision, not a worker's.
+
+## A harness that can lose a film to the machine
+
+On 2026-12-09 the eighteen-film pass at `7b6ad09` reported three whiteboard films as unmeasured.
+They had not failed as films. Each died at frame 503 with "Protocol error (Runtime.callFunctionOn):
+Target closed", and the box was holding 669 leftover chrome processes with 0 MB available of about
+2 GB: the renderer page was closed for it. The same three films measured clean once the stray
+browsers were killed.
+
+The failure mode is the dangerous part. The pass script's only symptom for this is a film that did
+not measure, and a film that did not measure looks like a film that failed. One refactor that turned
+"missing" into "no violations found" would report a film clean without having measured it, which is
+the exact defect this round exists to remove, one layer further down.
+
+`scripts/measure_visual_language_pass.sh` now refuses to start in that state. Before the first film
+it reads available memory and counts live renderer processes, and if memory is under 700 MB or more
+than 40 renderers are alive it exits 3 with the numbers and a sentence saying the failure would be a
+fact about the machine, not about the film. Defunct processes are not counted: 669 of them were
+sitting on the box and none of them held memory.
