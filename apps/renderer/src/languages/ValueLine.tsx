@@ -192,7 +192,46 @@ const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
  *  dark-keynote spacing put the ink 4.9 px left of a row that starts at 561. The container is the
  *  donor, so the caller asks for this width and takes it out of its own padding. Same table and the
  *  same gap as the height, so the two cannot disagree about what a line costs. */
+/** The keys a value line needs from the advance table, in the order it draws them. */
+export function advancesNeeded(line: ValueLineData): string[] {
+  const needed: string[] = [];
+  for (const row of line.rows) {
+    needed.push(row.number);
+    if (line.unit) needed.push(line.unit);
+    if (row.side) needed.push(row.side);
+  }
+  return needed;
+}
+
+/**
+ * Refuse a value line whose strings are not in the advance table, naming them.
+ *
+ * A missing key used to become an estimate here - a height from the measured floor and a width of
+ * zero - so a string nobody had measured drew as though it had been, and a number with no width is a
+ * number missing from the frame while the frame reports success. The table is regenerated
+ * deterministically by measure-unit-advance.mjs, so a missing key means the table is stale, not that
+ * the string is unusual: the film refuses and says which key to regenerate.
+ */
+export function assertAdvances(language: LanguageId, line: ValueLineData): void {
+  const widths = UNIT_ADVANCE[language]?.widths;
+  if (!widths) {
+    throw new Error(
+      `no advance table for ${language}: its value line would be drawn from an estimate. ` +
+        `Regenerate with apps/renderer/scripts/measure-unit-advance.mjs.`,
+    );
+  }
+  const missing = advancesNeeded(line).filter((text) => widths[text] === undefined);
+  if (missing.length) {
+    throw new Error(
+      `advance table for ${language} has no entry for ${missing.map((m) => JSON.stringify(m)).join(", ")}: ` +
+        `the line would be drawn from an estimate rather than a measurement. ` +
+        `Regenerate with apps/renderer/scripts/measure-unit-advance.mjs.`,
+    );
+  }
+}
+
 export function valueLineWidth(language: LanguageId, line: ValueLineData, size: number, unitSize: number): number {
+  assertAdvances(language, line);
   const advances = UNIT_ADVANCE[language]?.widths ?? {};
   const gap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   return Math.max(
@@ -216,7 +255,9 @@ export function valueLineHeight(language: LanguageId, line: ValueLineData, rowWi
   // a violation, which is where a missing number belongs. Do not restore a throw here for tidiness:
   // a hard error in this function turned a wrong number into a missing film, and four films stopped
   // rendering behind a prediction that was only ever going to be a wrong height.
-  const advances = UNIT_ADVANCE[language]?.widths ?? {};
+  assertAdvances(language, line);
+  // assertAdvances above has already refused a language with no table, so the entry is here.
+  const advances = UNIT_ADVANCE[language]!.widths;
   const advanceOf = (text: string): number | null => advances[text] ?? null;
   // A comparison row allocates the row between the unit and the side, and what the browser does there
   // is measured rather than derived: on dark-keynote's spacing film a 254 px row gives the unit 59.91
@@ -318,6 +359,7 @@ export function anchoringViolations(input: AnchoringInput): string[] {
 export function ValueLine({ language, quantity, size, unitSize, align = "left", rtl = false }: ValueLineProps) {
   assertDeclaredSize(language, size, unitSize);
   const line = valueLine(quantity);
+  assertAdvances(language, line);
   const ink = quantityInk(language);
   const alignItems = crossAxisAlign(align, rtl);
   // The gap between the number, its unit and its label is the separation floor for the smallest of

@@ -60,12 +60,14 @@
     "apps/renderer/src/languages/heatpump-scene.generated.json": "scripts/generate_visual_language_scene.py",
     "apps/renderer/src/languages/unit-advance.generated.ts": "apps/renderer/scripts/measure-unit-advance.mjs",
     "apps/renderer/src/hero/emoji-glyphs.generated.ts": "scripts/build_emoji_glyphs.py",
-    "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py"
+    "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
+    "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs"
   },
-  "generated_without_generator": [
+  "generated_without_generator": [],
+  "generated_inputs_missing": [
     {
       "file": "apps/renderer/src/languages/label-ink.generated.ts",
-      "reason": "named generated and written by hand from measurement reports at 9e00fa8; measure-label-ink.mjs prints JSON that nothing writes into it. Building that generator is the next commit; until then this entry is the reason the audit is not green."
+      "reason": "the writer exists now, but the 30 committed reading-time reports carry no label_boxes, so a harvest from them is empty and the writer refuses to write. Regenerating needs those reports produced again from rendered films; until then the committed numbers stand and the hour label's new key is missing."
     }
   ]
 }

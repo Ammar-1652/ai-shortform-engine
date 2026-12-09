@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { anchoredSide, anchoringViolations, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
+import { anchoredSide, anchoringViolations, assertAdvances, assertDeclaredSize, crossAxisAlign } from "./ValueLine.js";
 import { tokens } from "./tokens.js";
 // @ts-ignore - the plain-JS twin carries no type declarations; it is the pass's copy.
 import { observedSide } from "../../scripts/value-anchoring.mjs";
@@ -118,5 +118,18 @@ describe("the side a value line hangs from is derived from the alignment it is d
     expect(anchoredSide("right", true)).not.toBe(anchoredSide("left", true));
     expect(anchoredSide("left", false)).not.toBe(anchoredSide("right", false));
     expect(anchoredSide("center", true)).toBe("centre");
+  });
+});
+
+describe("a string with no measured advance is a refusal, not an estimate", () => {
+  it("names the missing key and the table it looked in", () => {
+    const line = { rows: [{ number: "⁦99.9⁩", side: "كلمة لم تُقس" }] } as unknown as Parameters<typeof assertAdvances>[1];
+    expect(() => assertAdvances("swiss-motion", line)).toThrow(/no entry for "⁦99.9⁩"/);
+    expect(() => assertAdvances("swiss-motion", line)).toThrow(/measure-unit-advance/);
+  });
+
+  it("passes a line whose strings are all measured", () => {
+    const line = { rows: [{ number: "⁦47.3%⁩", side: "الحشو" }] } as unknown as Parameters<typeof assertAdvances>[1];
+    expect(() => assertAdvances("swiss-motion", line)).not.toThrow();
   });
 });
