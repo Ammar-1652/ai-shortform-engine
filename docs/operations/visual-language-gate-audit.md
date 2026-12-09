@@ -490,3 +490,71 @@ What it could not do:
 The narrow, buildable version is therefore: every statement carries a quoted passage and a locator,
 every number in the statement appears in the passage, and the report states plainly that this proves
 attribution and arithmetic and nothing about truth.
+
+## What the transcript contract now permits, and what a constructed transcript is not
+
+The transcript contract gains exactly one new engine value, `constructed`. It exists so an
+integration fixture can carry a transcript that a program authored from a TimeMap, without any
+document claiming that an ASR engine produced it.
+
+What it permits: a `Transcript` whose `engine` is `constructed`, carrying a construction block -
+the TimeMap file's sha256, the construction rule, the sample rate, each segment's measured span and
+the word count - and carrying no engine identity at all. Every ASR identity field is forbidden, not
+left null: a null field is a slot that invites someone to fill it. A validator refuses evidence that
+disagrees with the segments, and refuses construction evidence on any other engine. The transcript
+sidecar mirrors the same split, and a sidecar written before this change carries no `engine` key,
+defaults to `faster-whisper` and validates unchanged.
+
+What it is not: a fixture's alignment is authored, not measured. No engine listened to the audio,
+no model chose a word boundary, and no detected language exists to read. A reader can recompute the
+evidence block from the fixture's own files, and that is all the block claims.
+
+Consumers decide, rather than falling through:
+
+- Hero forced alignment refuses a constructed transcript with a reason and the TimeMap digest,
+  because it selects its acoustic model from the transcript's detected language and no engine
+  detected one. It proceeds only when the caller declares the language explicitly.
+- Candidate mining accepts it: it reads words and the declared spans, and asserts nothing about how
+  they were measured.
+- `transcript show` labels it constructed instead of printing a language.
+- `transcript verify` reports it in words: "CONSTRUCTED, not transcribed ... the alignment is
+  authored, not measured by any engine."
+- The transcription cache never treats a constructed sidecar as a hit, so a constructed transcript
+  can never be reused as if it were a transcription result.
+- A constructed transcript's producing job must be kind `transcript`; a job claiming `transcribe`
+  fails, because that is a claim that an engine ran.
+
+Proved three ways on the fixture: verify passes and says constructed; the same transcript with
+`detected_language` planted fails with that field named; and a real faster-whisper transcript,
+including a legacy sidecar with no `engine` key, still validates untouched.
+
+### The consumer list, so the next reader knows where this stops
+
+- **Refused: hero forced alignment.** `hero/service.py::_select_aligner` raises
+  `ConstructedTranscriptRefused` with the TimeMap digest and the reason: alignment chooses its
+  acoustic model from the transcript's detected language, and no engine detected one here. It
+  proceeds only when the caller declares the language, and then the language is declared, not
+  detected.
+- **Accepted: candidate mining** (`candidates/inputs.py`). It reads the words and the spans the
+  transcript declares and records the transcript file's own digest. Nothing in candidate planning
+  asserts that a model measured those spans.
+- **Accepted: `transcript show`.** Display only, and it prints a `provenance: CONSTRUCTED from a
+  TimeMap, not transcribed` line in place of a language.
+- **Accepted: `transcript verify`.** Reports the constructed evidence in words and passes.
+- **Accepted, and deliberately never a hit: the transcription cache.** A constructed sidecar cannot
+  satisfy `cache_identity_matches`, so a constructed transcript can never be reused as if it were a
+  transcription result.
+- **Accepted: transcript job verification** (`jobs/service.py`). A constructed transcript's
+  producing job must be kind `transcript`; a job claiming `transcribe` fails, because that claims an
+  engine ran.
+- **Not affected: hero integrity** (`hero/integrity.py`). It compares the hero manifest's own
+  `asr_audio_sha256` to the current ASR audio, not to the transcript, so it reads no transcript
+  identity at all.
+
+### One place the fixture's provenance differs beyond the transcript
+
+The fixture path **declares** its language (English) and does not detect it. That declaration is
+recorded as declared in the receipt a reader sees, not only in the code path that passes it. If a
+later stage of the fixture turns out to need a detected language rather than a declared one, that
+stage stops and is reported; planting a `detected_language` to get past it is exactly the failure
+the second proof exists to catch.

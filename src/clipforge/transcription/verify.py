@@ -30,6 +30,7 @@ from clipforge.storage import (
 )
 from clipforge.transcription.cache import read_transcript_cache
 from clipforge.transcription.constants import KIND_TRANSCRIPT, RECIPE_NAME, RECIPE_VERSION
+from clipforge.transcription.constructed import CONSTRUCTED_ENGINE
 from clipforge.transcription.integrity import document_sidecar_problems, producer_binding_problems
 from clipforge.transcription.io import read_text
 from clipforge.transcription.models import model_is_cached
@@ -240,6 +241,19 @@ def _check_transcript(
         )
     if problems:
         lines.append(VerifyLine("FAIL", "transcript", "; ".join(problems)))
+        return
+    if document.engine == CONSTRUCTED_ENGINE and document.construction is not None:
+        evidence = document.construction
+        lines.append(
+            VerifyLine(
+                "PASS",
+                "transcript",
+                f"CONSTRUCTED, not transcribed: sha256 {digest[:12]}, {len(document.segments)} segments, "
+                f"{evidence.word_count} words authored from TimeMap sha256 {evidence.timemap_sha256[:12]} "
+                f"at {evidence.sample_rate} Hz under the rule \"{evidence.rule}\". No ASR engine ran; "
+                "the alignment is authored, not measured by any engine.",
+            )
+        )
         return
     lines.append(
         VerifyLine(

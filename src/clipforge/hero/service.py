@@ -134,7 +134,21 @@ def _select_aligner(
 ) -> ForcedAlignmentBackend:
     if alignment_backend is not None:
         return alignment_backend
-    detected = inputs.pair.transcript.detected_language
+    transcript = inputs.pair.transcript
+    detected = transcript.detected_language
+    if transcript.engine == "constructed":
+        from clipforge.transcription.constructed import ConstructedTranscriptRefused
+
+        # The aligner picks its acoustic model from the transcript's detected language. A constructed
+        # transcript has none, because no engine listened. Accepting the caller's declared language is
+        # fine; silently falling back to a default is not, so an undeclared language refuses.
+        if not language:
+            raise ConstructedTranscriptRefused(
+                "hero forced alignment takes its acoustic model language from the transcript's detected "
+                "language, and this transcript is constructed: no engine detected one. Pass the "
+                "language explicitly instead of letting alignment pick a default."
+            )
+        return production_alignment_backend(language, allow_model_download=allow_model_download)
     if language and detected:
         from clipforge.language.providers import normalized_language
 

@@ -35,6 +35,7 @@ from clipforge.storage import (
 )
 from clipforge.storage.repository import ArtifactRow
 from clipforge.transcription.cache import read_transcript_cache
+from clipforge.transcription.constructed import CONSTRUCTED_ENGINE
 from clipforge.transcription.constants import KIND_TRANSCRIPT
 from clipforge.transcription.integrity import document_sidecar_problems, producer_binding_problems
 from clipforge.transcription.io import read_text
@@ -167,6 +168,12 @@ def _load_transcript(
         asr_sha = sha256_file(asr_path)
     except (OSError, ValidationError, UnicodeError, MediaError) as exc:
         raise MediaError(f"current transcript could not be read: {exc}") from exc
+    if document.engine == CONSTRUCTED_ENGINE:
+        # Accepted on purpose. Candidate mining reads the words and the segment spans the transcript
+        # declares; it never asserts that a model measured them, and it records the transcript file's
+        # own digest as its input. The construction evidence travels in the transcript and every
+        # artifact downstream of it is labelled with the project's fixture label.
+        pass
     if digest != record.artifact_sha256 or path.stat().st_size != record.size_bytes:
         raise MediaError(
             "transcript bytes do not match the transcript sidecar. "

@@ -3,6 +3,9 @@
 RECIPE_NAME = "transcription"
 RECIPE_VERSION = "1"
 JOB_TRANSCRIBE = "transcribe"
+# A constructed transcript is produced by a job that is deliberately not a transcribe job:
+# no ASR engine ran, so claiming transcribe would be a false identity.
+JOB_CONSTRUCT_TRANSCRIPT = "transcript"
 KIND_TRANSCRIPT = "transcript_json"
 DEFAULT_MODEL = "small.en"
 DEFAULT_LANGUAGE = "en"

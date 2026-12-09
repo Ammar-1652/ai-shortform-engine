@@ -47,7 +47,12 @@ def format_transcript(document: Transcript, *, as_json: bool) -> str:
     header = [
         f"source_asset_id: {document.source_asset_id}",
         f"transcript_id: {document.transcript_id}",
-        f"language: {document.detected_language or document.language_requested}",
+        (
+            "provenance: CONSTRUCTED from a TimeMap, not transcribed: no ASR engine ran and the "
+            "alignment is authored"
+            if document.engine == CONSTRUCTED_ENGINE
+            else f"language: {document.detected_language or document.language_requested}"
+        ),
         f"model: {document.asr_model}",
         f"revision: {document.model_revision}",
         f"device: {document.device}",
