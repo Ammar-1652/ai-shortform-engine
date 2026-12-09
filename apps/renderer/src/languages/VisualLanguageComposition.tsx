@@ -8,6 +8,7 @@ import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
 import { Pictogram, type PictogramProps } from "./Pictogram.js";
+import { FixtureSwiss, type FixtureBeat } from "./FixtureSwiss.js";
 import { fontFor, MAX_EMPTY_STRIP, tokens, type LanguageId } from "./tokens.js";
 import type { Scene } from "./scene.js";
 
@@ -42,6 +43,10 @@ export type VisualLanguageProps = {
    * declared alignment of this audio", so a slate without one is refused here rather than drawn on a
    * film that cannot claim it. The six production films pass no slate at all.
    */
+  /** The fixture variant's beats: intervals, display policy and frame mode, per beat. */
+  beats?: FixtureBeat[];
+  /** The number's size in a solo frame, in px. Chosen by eye; see FixtureSwiss. */
+  soloNumberSize?: number;
   slate?: {
     label: string;
     declaredAlignmentId: string;
@@ -98,6 +103,7 @@ function Slate({ label, language }: { label: string; language: LanguageId }) {
 
 const IMPLEMENTED: LanguageId[] = [
   "swiss-motion",
+  "swiss-motion-fixture",
   "whiteboard",
   "iso-infographic",
   "dark-keynote",
@@ -105,7 +111,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule }: VisualLanguageProps) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize }: VisualLanguageProps) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -119,6 +125,18 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
     // Loud rather than a silent fallback: a language that is not built must not render
     // as some other language's layout.
     throw new Error(`visual language not implemented: ${language}`);
+  }
+  if (language === "swiss-motion-fixture") {
+    if (!beats || !beats.length) {
+      throw new Error("swiss-motion-fixture needs the compiled beats; it draws from the direction, not the scene");
+    }
+    return (
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
+          <FixtureSwiss scene={scene} beats={beats} soloNumberSize={soloNumberSize} />
+        </AbsoluteFill>
+      </div>
+    );
   }
   if (language === "pictogram-motion") {
     const pictogramProps: PictogramProps = { scene, beatFrames, captionSchedule };

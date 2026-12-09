@@ -49,6 +49,7 @@ class CompiledBeat(Versioned):
     display_mode: Literal["number_only", "sentence", "none"]
     display_text: str = ""
     comparison: Literal["none", "pair"] = "pair"
+    frame_mode: Literal["stacked", "solo"] = "stacked"
     node_ids: list[str] = Field(default_factory=list)
     edge_ids: list[str] = Field(default_factory=list)
     graphic_id: EntityId | None = None
@@ -170,6 +171,7 @@ def compile_fixture_props(
                 graphic_start_us=beat.graphic.start_us if beat.graphic else None,
                 graphic_end_us=beat.graphic.end_us if beat.graphic else None,
                 comparison=beat.comparison,
+                frame_mode=beat.frame_mode,
                 node_ids=nodes,
                 edge_ids=edges,
             )

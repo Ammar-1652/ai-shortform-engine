@@ -92,7 +92,12 @@ export function HeroRoot() {
         // With a reading schedule the film is as long as its own script needs: the scene enters on
         // its beats, then each statement is held for exactly the time its text takes to read. The
         // fixed formula below stays for the films built before that existed.
-        durationInFrames: props.captionSchedule === "reading"
+        // The fixture variant's length is its own beats': the direction says when each beat runs, so
+        // the film cannot be a formula over the scene's statements. A film that outran its beats would
+        // hold the last frame through silence that was never declared.
+        durationInFrames: props.language === "swiss-motion-fixture" && props.beats?.length
+          ? Math.max(...props.beats.map((beat) => beat.end_frame_exclusive)) + 30
+          : props.captionSchedule === "reading"
           ? scheduleFor(
             props.language,
             props.scene.statements,

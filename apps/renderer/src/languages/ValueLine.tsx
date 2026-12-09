@@ -58,6 +58,7 @@ export type ValuePlacement = { mode: "band" | "caption-slack" | "row" };
 
 export const VALUE_PLACEMENT: Record<LanguageId, ValuePlacement> = {
   "swiss-motion": { mode: "row" },
+  "swiss-motion-fixture": { mode: "row" },
   "iso-infographic": { mode: "caption-slack" },
   "dark-keynote": { mode: "band" },
   blueprint: { mode: "band" },
@@ -67,6 +68,7 @@ export const VALUE_PLACEMENT: Record<LanguageId, ValuePlacement> = {
 
 export const VALUE_ANCHOR: Record<LanguageId, ValueAnchor> = {
   "swiss-motion": { mode: "frame", margin: 72 },
+  "swiss-motion-fixture": { mode: "frame", margin: 72 },
   "iso-infographic": { mode: "frame", margin: 84 },
   "dark-keynote": { mode: "row" },
   "pictogram-motion": { mode: "row" },
@@ -157,6 +159,7 @@ export function sideLines(sideAdvance: number, longestWordAdvance: number, avail
  *  than any measured here comes back as a taller line rather than as ink outside the band. */
 const MEASURED_LINE_HEIGHT: Record<LanguageId, { one: number; two: number }> = {
   "swiss-motion": { one: 103.67, two: 207.34 },
+  "swiss-motion-fixture": { one: 103.67, two: 207.34 },
   whiteboard: { one: 49.67, two: 126.14 },
   "iso-infographic": { one: 45.36, two: 90.72 },
   "dark-keynote": { one: 47.52, two: 144.31 },

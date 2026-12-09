@@ -34,7 +34,8 @@
       "relation_note": "",
       "display_mode": "none",
       "display_number": "",
-      "comparison": "pair"
+      "comparison": "pair",
+      "frame_mode": "stacked"
     },
     {
       "beat_id": "B2",
@@ -63,7 +64,8 @@
       },
       "display_mode": "sentence",
       "display_number": "",
-      "comparison": "pair"
+      "comparison": "pair",
+      "frame_mode": "stacked"
     },
     {
       "beat_id": "B3",
@@ -93,7 +95,8 @@
       },
       "display_mode": "number_only",
       "display_number": "60%",
-      "comparison": "none"
+      "comparison": "none",
+      "frame_mode": "solo"
     },
     {
       "beat_id": "B4",
@@ -121,7 +124,8 @@
       },
       "display_mode": "number_only",
       "display_number": "10% مقابل أكثر من 40% غاز",
-      "comparison": "pair"
+      "comparison": "pair",
+      "frame_mode": "stacked"
     },
     {
       "beat_id": "B5",
@@ -142,7 +146,8 @@
       "graphic": null,
       "display_mode": "sentence",
       "display_number": "",
-      "comparison": "pair"
+      "comparison": "pair",
+      "frame_mode": "stacked"
     }
   ],
   "quiet_intervals": [

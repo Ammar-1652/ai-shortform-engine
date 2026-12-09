@@ -177,6 +177,7 @@ class DirectionBeatSpec(Versioned):
     display_mode: Literal["number_only", "sentence", "none"] = "number_only"
     display_number: str = ""
     comparison: Literal["none", "pair"] = "pair"
+    frame_mode: Literal["stacked", "solo"] = "stacked"
     draws: str = Field(min_length=1, max_length=300)
     must_not_draw: list[str] = Field(default_factory=list)
     graphic: DirectionGraphic | None = None

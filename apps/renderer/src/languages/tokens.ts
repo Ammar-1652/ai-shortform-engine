@@ -10,7 +10,8 @@ export type LanguageId =
   | "iso-infographic"
   | "dark-keynote"
   | "blueprint"
-  | "pictogram-motion";
+  | "pictogram-motion"
+  | "swiss-motion-fixture";
 
 export type LanguageTokens = {
   /** Page and surface colours, back to front. */
@@ -70,6 +71,19 @@ export const QUANTITY_INK_REJECTED = "#CC6A22";
 
 export const TOKENS: Record<LanguageId, LanguageTokens> = {
   "swiss-motion": {
+    surfaces: ["#EAE9E5", "#FFFFFF"],
+    ink: "#111111",
+    signal: "#E30613",
+    quiet: "#9A9893",
+    type: { display: 320, headline: 96, body: 44, note: 26 },
+    fontLatin: '"Archivo", "Inter", "Noto Sans", sans-serif',
+    fontArabic: '"Noto Sans Arabic", "Noto Kufi Arabic", sans-serif',
+    stroke: { hair: 1, rule: 3, heavy: 12 },
+    radius: 0,
+    dark: false,
+  },
+  // The fixture variant inherits swiss tokens unchanged: same palette, same type scale, same grid.
+  "swiss-motion-fixture": {
     surfaces: ["#EAE9E5", "#FFFFFF"],
     ink: "#111111",
     signal: "#E30613",
@@ -218,4 +232,6 @@ export const MAX_EMPTY_STRIP: Record<LanguageId, number> = {
   "dark-keynote": 110,
   blueprint: 100,
   "pictogram-motion": 90,
+  // The fixture variant is not measured by the eighteen-film pass; the limit is its own.
+  "swiss-motion-fixture": 560,
 };
