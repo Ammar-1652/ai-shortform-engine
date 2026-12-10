@@ -4,6 +4,7 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 
 import { SwissMotion, type SwissMotionProps } from "./SwissMotion.js";
 import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
+import { BoardBeats, type BoardBeat } from "./BoardBeats.js";
 import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
@@ -52,6 +53,11 @@ export type VisualLanguageProps = {
    */
   /** The fixture variant's beats: intervals, display policy and frame mode, per beat. */
   beats?: FixtureBeat[];
+  /**
+   * The board's beats, as the direction declares them: order, kind, values, points, spans, caption.
+   * Present, the whiteboard is rendered from this and not from the scene at all.
+   */
+  board?: BoardBeat[];
   /** The number's size in a solo frame, in px. Chosen by eye; see FixtureSwiss. */
   soloNumberSize?: number;
   /** A file in public/, the fixture's own audio. Absent means a silent film, which is what a still is. */
@@ -122,7 +128,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, soloNumberSize, audio, quiets, region }: VisualLanguageProps & { region?: { width: number; height: number } }) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, board, soloNumberSize, audio, quiets, region }: VisualLanguageProps & { region?: { width: number; height: number } }) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -187,6 +193,17 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
         <AbsoluteFill>
         <Isometric {...isoProps} />
       </AbsoluteFill>
+      </div>
+    );
+  }
+  if (language === "whiteboard" && board?.length) {
+    // The direction's board: the scene is not read, no card grid is drawn, and a beat that needs
+    // something the direction cannot say draws nothing rather than borrowing a word from here.
+    return (
+      <div {...air} style={AIR_FILL}>
+        <AbsoluteFill>
+          <BoardBeats beats={board} />
+        </AbsoluteFill>
       </div>
     );
   }

@@ -25,7 +25,36 @@
       ],
       "graphic_id": "g2-curve",
       "min_frames": 143,
-      "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد"
+      "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد",
+      "graphic_data": {
+        "kind": "curve",
+        "points": [
+          {
+            "label": "19 دقيقة",
+            "value": 58.2
+          },
+          {
+            "label": "63 دقيقة",
+            "value": 44.2
+          },
+          {
+            "label": "يوم",
+            "value": 33.8
+          },
+          {
+            "label": "يومان",
+            "value": 27.8
+          },
+          {
+            "label": "ستة أيام",
+            "value": 25.2
+          },
+          {
+            "label": "31 يومًا",
+            "value": 21.1
+          }
+        ]
+      }
     },
     {
       "beat_id": "b3-pooled",
@@ -38,7 +67,20 @@
       ],
       "graphic_id": "g3-pair",
       "min_frames": 91,
-      "caption": "14,811 مشاركًا في 254 دراسة"
+      "caption": "14,811 مشاركًا في 254 دراسة",
+      "graphic_data": {
+        "kind": "share_pair",
+        "values": [
+          {
+            "value": "47.3",
+            "label": "متباعد"
+          },
+          {
+            "value": "36.7",
+            "label": "محشو"
+          }
+        ]
+      }
     },
     {
       "beat_id": "b4-gap",
@@ -51,7 +93,22 @@
       ],
       "graphic_id": "g4-range",
       "min_frames": 101,
-      "caption": "1354 مشاركًا في تجارب سيبيدا 2008"
+      "caption": "1354 مشاركًا في تجارب سيبيدا 2008",
+      "graphic_data": {
+        "kind": "range",
+        "spans": [
+          {
+            "label": "20–40% من تأخير أسبوع",
+            "from_share": 0.2,
+            "to_share": 0.4
+          },
+          {
+            "label": "5–10% من تأخير سنة",
+            "from_share": 0.05,
+            "to_share": 0.1
+          }
+        ]
+      }
     },
     {
       "beat_id": "b5-close",

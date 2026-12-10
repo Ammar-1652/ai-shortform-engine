@@ -47,6 +47,50 @@ from clipforge.schemas.common import EntityId, Versioned
 _SHA = r"^[0-9a-f]{64}$"
 
 
+class BoardPoint(Versioned):
+    """One point the curve passes through: the interval it was measured at, and the value."""
+
+    label: str = Field(min_length=1, max_length=40)
+    value: float
+
+
+class BoardValue(Versioned):
+    """One side of a drawn comparison: the value, and the words that say what it counts."""
+
+    value: str = Field(min_length=1, max_length=40)
+    label: str = Field(min_length=1, max_length=40)
+
+
+class BoardSpan(Versioned):
+    """One span of a range, as a share of the axis, with the words that say what it measures."""
+
+    label: str = Field(min_length=1, max_length=60)
+    from_share: float = Field(ge=0, le=1)
+    to_share: float = Field(ge=0, le=1)
+
+
+class BoardData(Versioned):
+    """What a graphic beat draws, as data the direction declares rather than words a component invents."""
+
+    kind: Literal["curve", "share_pair", "range"]
+    points: list[BoardPoint] = Field(default_factory=list)
+    values: list[BoardValue] = Field(default_factory=list)
+    spans: list[BoardSpan] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def the_kind_has_what_it_draws(self) -> Self:
+        if self.kind == "curve" and len(self.points) < 2:
+            raise ValueError("a curve needs at least two points")
+        if self.kind == "share_pair" and len(self.values) != 2:
+            raise ValueError("a share pair is two values")
+        if self.kind == "range" and not self.spans:
+            raise ValueError("a range needs at least one span")
+        for span in self.spans:
+            if span.to_share <= span.from_share:
+                raise ValueError(f"span {span.label!r} ends before it starts")
+        return self
+
+
 class BeatScreenState(Versioned):
     """One beat, as the film shows it: the cards on screen and the objects this beat draws.
 
@@ -64,6 +108,7 @@ class BeatScreenState(Versioned):
     # beat is measured, so a flat pitch has to be earned beat by beat instead of inherited.
     min_frames: int = Field(default=1, ge=1)
     caption: str = Field(default="", max_length=300)
+    graphic_data: BoardData | None = None
 
     @model_validator(mode="after")
     def a_graphic_frame_names_what_it_draws(self) -> Self:

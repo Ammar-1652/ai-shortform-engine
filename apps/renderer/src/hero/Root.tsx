@@ -96,7 +96,9 @@ export function HeroRoot() {
         // the film cannot be a formula over the scene's statements. A film that outran its beats would
         // hold the last frame through silence that was never declared, and a film padded past its last
         // word would be a film with a tail nobody asked for: 816 frames is 27.2 s is the fixture audio.
-        durationInFrames: props.language === "swiss-motion-fixture" && props.beats?.length
+        durationInFrames: props.language === "whiteboard" && props.board?.length
+          ? props.board.reduce((total, beat) => total + beat.frames, 0)
+          : props.language === "swiss-motion-fixture" && props.beats?.length
           ? Math.max(...props.beats.map((beat) => beat.end_frame_exclusive))
           : props.captionSchedule === "reading"
           ? scheduleFor(
