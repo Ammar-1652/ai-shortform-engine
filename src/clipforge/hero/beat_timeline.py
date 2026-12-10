@@ -150,16 +150,24 @@ class BeatTimelineDirection(Versioned):
         return self
 
 
-def reading_frames(text: str, fps: int = 30) -> int:
+def reading_frames(text: str, fps: int = 30, lines: int = 1) -> int:
     """Frames a beat needs on the screen to be read once at 390, by the film's own reading rule.
 
     The rule is the caption schedule's (core/render/readcheck.mjs at 439b98a): a caption needs
     cjk/4.5 + other/15 + 1.5 seconds, continuously and fully visible. One rule, stated once, so a
     beat's budget is derived from what it says rather than inherited from a flat pitch.
+
+    Line-aware: the 1.5 s the rule charges is the allowance for taking the caption in once, and a
+    caption that wraps to two lines is taken in as two lines, so every line past the first costs one
+    more allowance (1.5 s = 45 frames at 30 fps). The line count is the caption's measured wrap at
+    the floor size in its own lane, not an estimate from the character count: the budget follows the
+    drawing. A caption whose lane cannot hold the lines it wraps to is a lane that has to grow, and
+    the budget grows with it.
     """
     cjk = sum(1 for char in text if "\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af")
     other = sum(1 for char in text if not char.isspace() and not ("\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af"))
-    return int(-(-(cjk / 4.5 + other / 15 + 1.5) * fps // 1))
+    returns = max(0, lines - 1)
+    return int(-(-(cjk / 4.5 + other / 15 + 1.5 + returns * 1.5) * fps // 1))
 
 
 def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, int]]:
@@ -170,7 +178,18 @@ def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, 
     being checked, so an object drawn early moves no boundary and has nowhere to hide.
     """
     frames = ledger["frame_count"]
-    drawing_beats = [beat for beat in beats if beat.drawn_ids]
+    # The direction declares each beat's budget, and a budget that adds up to the film's own length
+    # is the partition the direction authorised: the windows are then the declared budgets laid end
+    # to end from frame 0, and an object drawn a beat late falls outside its window. The measured
+    # anchor-and-median-pitch path below is kept for a film whose budgets do not add up to it (the
+    # flat-pitch film this contract was first written against), and it says so when it is used.
+    if sum(beat.min_frames for beat in beats) == frames:
+        windows: list[tuple[int, int]] = []
+        cursor = 0
+        for beat in beats:
+            windows.append((cursor, cursor + beat.min_frames))
+            cursor += beat.min_frames
+        return windows
     anchor = ledger["first_drawn_frame"]
     pitch = ledger["pitch_frames"]
     windows: list[tuple[int, int]] = []
@@ -195,9 +214,11 @@ def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, 
     return windows
 
 
-def check_beat_timeline(direction: BeatTimelineDirection, content_set: dict, ledger: dict) -> list[str]:
+def check_beat_timeline(
+    direction: BeatTimelineDirection, content_set: dict, ledger: dict, provenance: dict | None = None
+) -> list[str]:
     """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
-    problems: list[str] = list(check_evidence_coverage(direction, content_set))
+    problems: list[str] = list(check_evidence_coverage(direction, content_set, provenance))
     shortfalls: list[str] = []
 
     frames = ledger["frame_count"]
@@ -228,11 +249,16 @@ def check_beat_timeline(direction: BeatTimelineDirection, content_set: dict, led
             firsts = drawn_frames.get(object_id)
             if firsts and not (start <= firsts[0] < end):
                 facts.append(f"{object_id} first drawn on frame {firsts[0]}, outside its window [{start},{end})")
-        if index > 0:
-            previous = direction.beats[index - 1]
-            if starts[index] <= starts[index - 1]:
+        # A beat that draws nothing has no start of its own: it holds the screen the film already
+        # has, so there is no drawing that could have arrived before the beat above it.
+        previous_index = index - 1
+        while previous_index >= 0 and not direction.beats[previous_index].drawn_ids:
+            previous_index -= 1
+        if index > 0 and beat.drawn_ids and previous_index >= 0:
+            previous = direction.beats[previous_index]
+            if starts[index] <= starts[previous_index]:
                 facts.append(
-                    f"starts at frame {starts[index]}, not after {previous.beat_id} at frame {starts[index - 1]}"
+                    f"starts at frame {starts[index]}, not after {previous.beat_id} at frame {starts[previous_index]}"
                 )
         if facts:
             problems.append(f"E: {beat.beat_id} " + "; ".join(facts))

@@ -24,13 +24,15 @@ def main() -> int:
     parser.add_argument("--direction", required=True)
     parser.add_argument("--ledger", required=True)
     parser.add_argument("--content", default="configs/editorial/visual-language-spacing-v1.json")
+    parser.add_argument("--provenance", default="configs/editorial/visual-language-spacing-v1.provenance.json")
     args = parser.parse_args()
     direction = BeatTimelineDirection.model_validate_json(
         Path(args.direction).read_text(encoding="utf-8")
     )
     ledger = json.loads(Path(args.ledger).read_text(encoding="utf-8"))
     content_set = json.loads(Path(args.content).read_text(encoding="utf-8"))
-    problems = check_beat_timeline(direction, content_set, ledger)
+    provenance = json.loads(Path(args.provenance).read_text(encoding="utf-8"))
+    problems = check_beat_timeline(direction, content_set, ledger, provenance)
     rule_e = [problem for problem in problems if problem.startswith("E: ")]
     budget = [problem for problem in problems if problem.startswith("BUDGET: ")]
     coverage = [problem for problem in problems if not problem.startswith(("E: ", "BUDGET: "))]

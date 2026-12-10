@@ -29,6 +29,11 @@ def build_ledger(report: dict) -> dict:
         present = sorted(entry.get("obstacle_ids") or [])
         cards = [name for name in present if name.startswith(CARD_PREFIX)]
         drawn = [name for name in present if not name.startswith(CARD_PREFIX)]
+        # The direction's own drawn ids, when the report carries them: rule E checks a direction
+        # against a direction, and a DOM id (glyph-curve, value-number-0) is a name no beat declares.
+        declared = sorted(entry.get("drawn_ids") or [])
+        if declared:
+            drawn = declared
         for card in cards:
             cards_on_screen[card] = cards_on_screen.get(card, 0) + 1
         for object_id in drawn:

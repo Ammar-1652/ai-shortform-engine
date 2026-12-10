@@ -42,12 +42,23 @@ BOARD_AIR = 40
 CAPTION_LINE = round(39 * 1.3)  # 51
 CAPTION_TWO = CAPTION_LINE * 2  # 102
 CURVE_CAPTION = 118  # the curve's caption, measured at the floor in the board's 888 px column
+# The sentence lane stacks: the film states two sentences and both stay on the board, so the lane
+# is the sum of their measured heights plus the air between them (340 + 40 + 340), and every lane
+# under it moves down by the difference. The budget follows the lane.
+SENTENCE_LINE = 340
+SENTENCE_LANE = SENTENCE_LINE * 2 + BOARD_AIR  # 720
+CURVE_FIELD = 284
+# The closing sentence has its own lane at the board's foot (1484..1824), reserved from frame 0 and
+# sized to its measured height; the top lane holds the hook alone. Between them the drawing lanes
+# take the remainder, in the same arithmetic: a lane is its rows plus the air plus its caption's
+# lines, and the foot lane is the board's bottom margin until it is written.
 LANES = {
-    "sentence": {"top": 96, "height": 464, "caption_top": 0, "caption_height": 0},
-    "curve": {"top": 600, "height": 529 + BOARD_AIR + CURVE_CAPTION, "caption_top": 529 + BOARD_AIR, "caption_height": CURVE_CAPTION},
-    "share_pair": {"top": 1327, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
-    "range": {"top": 1592, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    "sentence": {"top": 96, "height": SENTENCE_LINE, "caption_top": 0, "caption_height": 0},
+    "curve": {"top": 476, "height": CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, "caption_top": CURVE_FIELD + BOARD_AIR, "caption_height": CURVE_CAPTION},
+    "share_pair": {"top": 958, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    "range": {"top": 1223, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
 }
+FOOT_LANE_TOP = 1484
 
 
 def caption_regions(beats: list[dict]) -> list[dict]:
@@ -77,6 +88,10 @@ def beats_from(direction: dict) -> list[dict]:
             "beat_id": beat["beat_id"],
             "frames": beat["min_frames"],
             "caption": beat.get("caption", ""),
+            # The ids the direction declares for this beat, carried to the component so the object it
+            # draws publishes the direction's own id. Rule E compares a direction against a direction;
+            # a DOM id is a name no beat declares.
+            "drawn_ids": list(beat.get("drawn_ids") or []),
         }
         if not data:
             if sentence_index >= len(sentences):
@@ -86,6 +101,18 @@ def beats_from(direction: dict) -> list[dict]:
                 )
             entry["kind"] = "sentence"
             entry["text"] = sentences[sentence_index]
+            # The first sentence is the hook and holds the top lane; the last is the closing line and
+            # has its own lane at the board's foot. A middle sentence has no lane, and the board would
+            # have to invent one, so it is refused rather than stacked into a lane sized for another.
+            if sentence_index == 0:
+                entry["lane"] = "top"
+            elif sentence_index == len(sentences) - 1:
+                entry["lane"] = "foot"
+            else:
+                raise SystemExit(
+                    f"{beat['beat_id']} is the {sentence_index + 1}th of {len(sentences)} sentences: "
+                    "the board has a lane for the hook and a lane for the closing line, and none between"
+                )
             sentence_index += 1
         elif data["kind"] == "curve":
             entry["kind"] = "curve"

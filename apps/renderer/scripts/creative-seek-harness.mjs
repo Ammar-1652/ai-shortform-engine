@@ -265,6 +265,14 @@ export async function openSeekPage({
             ? { left: ink.left, top: ink.top, right: ink.right, bottom: ink.bottom, width: ink.right - ink.left, height: ink.bottom - ink.top }
             : null,
           ink_lines: inkLines.length,
+          // The rects themselves, not only how many: a caption's last line is judged against the
+          // lane it wraps in, and that needs the drawn width of the line, not a count of fragments.
+          line_rects: inkLines.map((rect) => ({
+            left: Math.round(rect.left * 10) / 10,
+            top: Math.round(rect.top * 10) / 10,
+            right: Math.round(rect.right * 10) / 10,
+            bottom: Math.round(rect.bottom * 10) / 10,
+          })),
           region_rect: region ? { left: region.left, top: region.top, width: region.width, height: region.height } : null,
           declared_region: declared,
           overflow: region
@@ -366,8 +374,18 @@ export async function openSeekPage({
                 bottom: Math.max(rect.bottom, ink.bottom),
               }
             : rect;
+          // The obstacle ancestors of this element. A row that publishes an id and the number inside
+          // it are both obstacles, and one is drawn inside the other: without this, every pair of a
+          // row and its own child reads as an overlap. The overlap check compares objects that are
+          // drawn beside each other, not the boxes a layout nests.
+          const ancestorIds = [];
+          for (let node = element.parentElement; node; node = node.parentElement) {
+            const ancestorId = node.getAttribute && node.getAttribute("data-obstacle");
+            if (ancestorId) ancestorIds.push(ancestorId);
+          }
           return {
             id: element.getAttribute("data-obstacle") || "",
+            ancestors: ancestorIds,
             element,
             left: box.left,
             top: box.top,
@@ -712,9 +730,19 @@ export async function openSeekPage({
         .sort((a, b) => a.top - b.top);
       let covered = rows.length > 0 ? rows[0].bottom : 0;
       let voidBand = { gap: 0, top: 0, bottom: 0 };
+      // A lane the layout declares as reserved is margin until it is written into: the strip above it
+      // is the board's bottom margin, not a hole between two drawn rows. The strip is recorded with
+      // the layout's own reason rather than dropped, so a declared margin is a measurement and not a
+      // silence.
+      let reservedMargin = null;
       for (const entry of rows.slice(1)) {
         const gap = entry.top - covered;
-        if (gap > voidBand.gap) {
+        const reserved = entry.element && entry.element.getAttribute && entry.element.getAttribute("data-reserved-lane");
+        if (reserved) {
+          if (!reservedMargin || gap > reservedMargin.gap) {
+            reservedMargin = { gap: Math.round(gap), top: Math.round(covered), bottom: Math.round(entry.top), reason: reserved };
+          }
+        } else if (gap > voidBand.gap) {
           voidBand = { gap: Math.round(gap), top: Math.round(covered), bottom: Math.round(entry.top) };
         }
         covered = Math.max(covered, entry.bottom);
@@ -788,14 +816,21 @@ export async function openSeekPage({
         numerals: numeralChecks,
         leader_lengths: leaderLengths,
         obstacle_ids: Array.from(new Set(obstacles.map((entry) => entry.id))).slice(0, 40),
+        // The ids the direction declares, published by the component on the object it draws. The
+        // obstacle ids above are the DOM's own names for the same elements; rule E reads these,
+        // because an id the direction does not own cannot be checked against the direction.
+        drawn_ids: Array.from(
+          new Set(Array.from(document.querySelectorAll("[data-drawn-id]")).map((element) => element.getAttribute("data-drawn-id"))),
+        ).filter(Boolean).sort(),
         // Rects, not only ids: a collision report names two boxes and leaves the question of where
         // the third thing is. These are the drawn footprints the checks actually used.
         label_boxes: labels.map((entry) => ({ id: entry.id, text: entry.text, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom), owners: entry.owners, box: entry.box, declared: entry.declared })),
         glyphs,
         dimensions,
-        obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
+        obstacle_boxes: obstacles.map((entry) => ({ id: entry.id, ancestors: entry.ancestors ?? [], left: Math.round(entry.left), top: Math.round(entry.top), right: Math.round(entry.right), bottom: Math.round(entry.bottom) })),
         union_box: Number.isFinite(unionBox.left) ? unionBox : null,
         void_band: voidBand,
+        reserved_margin: reservedMargin,
         max_empty_strip: maxEmptyStrip,
         refusal_text: refusalText,
         union_bottom_id: [...sceneObstacles, ...labels].reduce(

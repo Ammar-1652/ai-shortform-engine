@@ -98,6 +98,7 @@ for (const [propsPath, outPath] of pairs) {
         label_boxes: state.label_boxes ?? [],
         glyphs: state.glyphs ?? [],
         obstacle_boxes: state.obstacle_boxes ?? [],
+        reserved_margin: state.reserved_margin ?? null,
         leaders: state.leader_lengths ?? [],
         union: state.union_box ?? null,
         union_bottom_id: state.union_bottom_id ?? null,
@@ -105,6 +106,8 @@ for (const [propsPath, outPath] of pairs) {
         max_empty_strip: state.max_empty_strip ?? null,
         refusal_text: state.refusal_text ?? null,
         obstacle_ids: state.obstacle_ids ?? [],
+        drawn_ids: state.drawn_ids ?? [],
+        obstacle_boxes: state.obstacle_boxes ?? [],
         dimensions: state.dimensions ?? [],
       });
     }
@@ -884,6 +887,78 @@ for (const [propsPath, outPath] of pairs) {
   // the vacuous ones per film instead, so a pass cannot report "0 px clearance" for a film where no
   // clearance was ever measured. The rulings that made this necessary: a vacuous case must be named
   // as vacuous rather than reported as a zero.
+  // PAIRWISE OBSTACLE OVERLAP, every drawn obstacle against every other, on every frame. Two
+  // sentences sat on top of each other for 149 frames while this report read zero violations: the
+  // checks that existed measured each object against its lane and its neighbour in the same column,
+  // and neither of them compares two objects that share a column. The overlap is named with both
+  // ids, both rects and the overlapping area, so the defect cannot be read as a rounding.
+  const overlaps = [];
+  for (const entry of measured) {
+    const boxes = (entry.obstacle_boxes ?? []).filter((box) => box && box.id);
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i];
+        const b = boxes[j];
+        // A box drawn inside another is one object, not two: the row and the number it carries are
+        // the same drawing, and their nesting is the layout's, not an overlap.
+        if ((a.ancestors ?? []).includes(b.id) || (b.ancestors ?? []).includes(a.id)) continue;
+        const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (width >= 1 && height >= 1) {
+          overlaps.push({ frame: entry.frame, a: a.id, b: b.id, width: Math.round(width), height: Math.round(height), a_rect: a, b_rect: b });
+        }
+      }
+    }
+  }
+  if (overlaps.length > 0) {
+    const first = overlaps[0];
+    violations.push({
+      frame: first.frame,
+      id: first.a,
+      kind: "obstacle_overlap",
+      detail: `${overlaps.length} overlapping obstacle pairs over ${new Set(overlaps.map((entry) => entry.frame)).size} frames; first at frame ${first.frame}: ${first.a} and ${first.b} share ${first.width} x ${first.height} px`,
+      overlaps: overlaps.slice(0, 20),
+    });
+  }
+  // A CAPTION'S LINES ARE BALANCED. A last line shorter than a third of the lane it wraps in is a
+  // violation named with both numbers: a one-word last line is a caption the layout did not lay out,
+  // and the fix is the text or the lane, never dropping a word to make the count fit.
+  const unbalanced = [];
+  for (const entry of measured) {
+    for (const caption of entry.captions ?? []) {
+      const rects = caption.line_rects ?? [];
+      if (rects.length === 0 || (caption.lines ?? 0) < 2) continue;
+      const rows = [];
+      for (const rect of rects.slice().sort((a, b) => a.top - b.top)) {
+        const row = rows.find((candidate) => Math.abs(candidate.top - rect.top) <= 14);
+        if (row) {
+          row.left = Math.min(row.left, rect.left);
+          row.right = Math.max(row.right, rect.right);
+          row.bottom = Math.max(row.bottom, rect.bottom);
+        } else {
+          rows.push({ ...rect });
+        }
+      }
+      if (rows.length < 2) continue;
+      const lane = caption.declared_region?.width ?? caption.text_rect?.width ?? 0;
+      const last = rows[rows.length - 1];
+      const lastWidth = Math.round(last.right - last.left);
+      if (lane > 0 && lastWidth < lane / 3) {
+        unbalanced.push({ frame: entry.frame, id: caption.id, lane: Math.round(lane), last_line: lastWidth, floor: Math.round(lane / 3), lines: rows.length });
+      }
+    }
+  }
+  if (unbalanced.length > 0) {
+    const first = unbalanced[0];
+    violations.push({
+      frame: first.frame,
+      id: first.id,
+      kind: "caption_last_line",
+      detail: `a caption's last line is ${first.last_line} px in a ${first.lane} px lane, under the ${first.floor} px floor (one third): ${unbalanced.length} caption frames`,
+      unbalanced: unbalanced.slice(0, 20),
+    });
+  }
+
   const vacuous = [];
   if (!Number.isFinite(report.min_obstacle_clearance)) vacuous.push("min_obstacle_clearance: no caption measured an obstacle clearance");
   if (report.leader_length_spread === null || report.leader_length_spread === undefined) vacuous.push("leader_length_spread: the film draws no leaders");
@@ -894,6 +969,9 @@ for (const [propsPath, outPath] of pairs) {
   if (report.swiss_fill === null || report.swiss_fill === undefined) vacuous.push("swiss_fill: not a swiss composition");
   if (report.frame_ink === null || report.frame_ink === undefined) vacuous.push("frame_ink: no ink was sampled");
   report.vacuous = vacuous;
+  // The rules above are evaluated after the report object is built, so its own clean flag was read
+  // before they ran. Recompute it from the violations that actually exist.
+  report.clean = violations.length === 0;
   writeFileSync(outPath, JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ language: report.language, frames: measured.length, captions: captionsMeasured, violations: violations.length, clean: report.clean, vacuous }));
 }

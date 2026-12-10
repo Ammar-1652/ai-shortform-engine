@@ -24,6 +24,8 @@ export type BoardBeat = {
   frames: number;
   /** A sentence beat's line. */
   text?: string;
+  /** Which lane a sentence beat draws in: the hook's at the top, the closing line's at the foot. */
+  lane?: "top" | "foot";
   /** The caption under the beat, drawn verbatim from the direction. */
   caption?: string;
   /** A share pair: the two sides, each with the label that says what it counts. */
@@ -32,15 +34,21 @@ export type BoardBeat = {
   points?: { label: string; value: number }[];
   /** A range: the spans it draws, each with its own words. */
   spans?: { label: string; from: number; to: number }[];
+  /**
+   * The ids the direction declares for this beat, in order: the drawing first, its caption second.
+   * The component publishes these rather than the DOM's own names, because rule E asks a direction
+   * whether the objects it declared were drawn, and a DOM id is a name no beat declares.
+   */
+  drawn_ids?: string[];
 };
 
 export type BoardBeatsProps = { beats: BoardBeat[] };
 
 /**
  * Every region sits inside the band the board is drawn in (192 to 876 of 1920), so nothing runs past
- * the foot. The sentence lane is shared: a sentence beat replaces the sentence before it, because two
- * statements held at once read as a paragraph nobody wrote. The drawings accumulate in their own
- * slots, which is what the whiteboard does.
+ * the foot. The sentence lane stacks: a sentence stays on the board when the next one arrives, one
+ * line-height plus the board's air below it, and the lane is sized for both. The drawings accumulate
+ * in their own slots, which is what the whiteboard does.
  */
 /** The board's own air, in px: the strip every pair of consecutive rows leaves between them. It is
  *  the number the board declares to the measurement (data-max-empty-strip), and the lanes below are
@@ -53,6 +61,16 @@ const CAPTION_LINE = Math.round(BOARD_CAPTION_SIZE * 1.3); // 51
 const CAPTION_TWO = CAPTION_LINE * 2; // 102
 /** The curve's caption, measured: 118 px at the floor in the board's 888 px column. */
 const CURVE_CAPTION = 118;
+// The curve's field, in px, after the sentence lane took the two sentences' height. The field is the
+// drawing's box: its zero baseline is the box's floor, so a 284 px field draws 284 px of axis.
+export const CURVE_FIELD = 284;
+// The sentence lane's arithmetic, exported so the props builder and a check can compare them.
+export const SENTENCE_LINE = 340;
+// The closing sentence has its own lane at the board's foot, reserved from the first frame and
+// sized to its measured height, with the board's air above it. A closing line at the foot reads as a
+// closing line; a blank band under the title reads as a hole, and stacking both sentences at the top
+// took the curve from 529 px to 284 by putting 720 px of text above it.
+export const FOOT_LANE = { top: 1484, height: SENTENCE_LINE };
 
 /** Where each beat draws, and where its caption sits inside that lane.
  *
@@ -71,18 +89,21 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
   // inherits the old card grid's band, because this board has no card grid.
   // The sentence lane and the drawing lanes do not overlap: a sentence held while the next beat draws
   // is the board's own accumulation, and accumulation that collides is not a board, it is a pile.
-  sentence: { top: 96, height: 464, captionTop: 0, captionHeight: 0 },
+  // The sentence lane stacks: the film states two sentences and neither is taken off the board, so
+  // the lane is the sum of their measured heights plus the air between them (340 + 40 + 340 = 720),
+  // and the drawing lanes under it move down by the difference. The budget follows the lane.
+  sentence: { top: 96, height: SENTENCE_LINE, captionTop: 0, captionHeight: 0 },
   // The curve's field runs from the sentence lane's foot, one air below it, to the air above the pair
   // lane: 529 px of drawing, then the air, then its caption's two lines, then the air again.
   // The curve's caption is the one that wraps: measured at the floor it draws 118 px in the 888 px
   // column, so its lane is 118 and not the two lines the floor was expected to need. A lane declared
   // smaller than the ink it carries is a declaration the drawing contradicts.
-  curve: { top: 600, height: 529 + BOARD_AIR + CURVE_CAPTION, captionTop: 529 + BOARD_AIR, captionHeight: CURVE_CAPTION },
+  curve: { top: 476, height: CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, captionTop: CURVE_FIELD + BOARD_AIR, captionHeight: CURVE_CAPTION },
   // The pair's rows draw 53 px each with 28 between them, 134 in all: the lane is the drawn height,
   // not the height the row was told to be, because a caption placed from a guess leaves 42 px where
   // the board declares 40. The range's two rows are 130.
-  share_pair: { top: 1327, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
-  range: { top: 1592, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  share_pair: { top: 958, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  range: { top: 1223, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
 };
 
 export function BoardBeats({ beats }: BoardBeatsProps) {
@@ -97,16 +118,37 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
   const paper = "#fbfaf6";
   const ink = "#141414";
   const accent = "#1f5f8b";
+  // The foot lane is the board's bottom margin until the closing sentence is written into it, so it
+  // is declared and drawn as a reserved lane from frame 0 rather than left as a hole the empty-strip
+  // measure has to explain. It is not drawn once the sentence is there: a lane and the sentence
+  // inside it are one object, not two boxes on top of each other.
+  const footStart = beats.reduce((start, candidate, candidateIndex) => {
+    if (candidate.kind !== "sentence" || candidate.lane !== "foot") return start;
+    const offset = beats.slice(0, candidateIndex).reduce((sum, earlier) => sum + earlier.frames, 0);
+    return Math.min(start, offset);
+  }, Number.POSITIVE_INFINITY);
 
   return (
     <AbsoluteFill style={{ backgroundColor: paper, color: ink }}>
+      {frame < footStart ? (
+        <div
+          data-obstacle="close-lane"
+          data-reserved-lane="the closing sentence's own lane at the board's foot, held from the first frame so the board's bottom margin is declared rather than measured as a hole"
+          style={{ position: "absolute", left: 96, top: FOOT_LANE.top, width: 888, height: FOOT_LANE.height }}
+        />
+      ) : null}
       {beats.map((beat, index) => {
         const start = starts[index] ?? 0;
         const visible = frame >= start;
         if (!visible) return null;
         const region = REGIONS[beat.kind];
-        const latestSentence = beats.reduce((last, candidate, candidateIndex) => (candidate.kind === "sentence" && candidateIndex <= index ? candidateIndex : last), -1);
-        if (beat.kind === "sentence" && index !== latestSentence) return null;
+        // The sentence lane stacks. The film states its claim in two sentences and neither is taken
+        // off the board, so the second sits one line-height plus the board's air below the first,
+        // inside a lane sized for both. The filter that kept only the latest sentence is what put the
+        // closing sentence on top of the hook sentence: both were drawn, both at the lane's foot.
+        const footLane = beat.kind === "sentence" && beat.lane === "foot";
+        const laneTop = footLane ? FOOT_LANE.top : region.top;
+        const laneHeight = footLane ? FOOT_LANE.height : region.height;
         const rtl = /[\u0600-\u06FF]/.test(beat.text ?? beat.caption ?? "");
         return (
           <div key={beat.beat_id}>
@@ -114,9 +156,9 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               style={{
                 position: "absolute",
                 left: 96,
-                top: region.top,
+                top: laneTop,
                 width: 888,
-                height: region.height,
+                height: laneHeight,
               }}
             >
               {beat.kind === "sentence" && beat.text ? (
@@ -125,7 +167,10 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                 <div
                   style={{
                     position: "absolute",
-                    inset: 0,
+                    left: 0,
+                    top: 0,
+                    width: 888,
+                    height: laneHeight,
                     display: "flex",
                     // A column, so the vertical placement below is the main axis: with the default row
                     // direction justify-content moves the line sideways, which is how the first
@@ -139,6 +184,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   }}
                 >
                   <div
+                    data-drawn-id={beat.drawn_ids?.[0]}
                     data-obstacle={`${beat.beat_id}-sentence`}
                     style={{
                       fontFamily: fontFor("whiteboard", beat.text),
@@ -154,11 +200,18 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               ) : null}
 
               {beat.kind === "curve" && beat.points?.length ? (
-                <Curve points={beat.points} ink={ink} accent={accent} width={888} height={region.captionTop - BOARD_AIR} />
+                <Curve
+                  points={beat.points}
+                  ink={ink}
+                  accent={accent}
+                  width={888}
+                  height={region.captionTop - BOARD_AIR}
+                  drawnId={beat.drawn_ids?.[0]}
+                />
               ) : null}
 
               {beat.kind === "share_pair" && beat.values?.length === 2 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+                <div data-drawn-id={beat.drawn_ids?.[0]} style={{ display: "flex", flexDirection: "column", gap: 28 }}>
                   {beat.values.map((side) => (
                     <div
                       key={side.value}
@@ -181,7 +234,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               ) : null}
 
               {beat.kind === "range" && beat.spans?.length ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+                <div data-drawn-id={beat.drawn_ids?.[0]} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
                   {beat.spans.map((span, spanIndex) => (
                     <div key={span.label} style={{ position: "relative", height: 54 }}>
                       <div
@@ -199,7 +252,11 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                         data-label={`span-label-${spanIndex}`}
                         style={{
                           position: "absolute",
-                          right: 0,
+                          // Adjacent to its own span, not at the opposite margin: the label sits just
+                          // past the span's far end, so the pair reads as one row. The span's x is its
+                          // share of the axis measured from the axis origin (left edge, 0%), so 20% of
+                          // the axis is 20% in and the label follows the bar rather than the margin.
+                          left: `calc(${span.to * 100}% + 16px)`,
                           top: 0,
                           fontFamily: fontFor("whiteboard", span.label),
                           fontSize: t.type.note,
@@ -220,6 +277,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   // air around any other row. Without this the strip between the curve's foot and the
                   // pair read as one 182 px hole with a caption floating in it.
                   data-obstacle={`${beat.beat_id}-caption-row`}
+                  data-drawn-id={beat.drawn_ids?.[1]}
                   style={{
                     position: "absolute",
                     left: 0,
@@ -232,6 +290,10 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     color: "#3a3a3a",
                     direction: rtl ? "rtl" : "ltr",
                     textAlign: rtl ? "right" : "left",
+                    // A caption's lines are balanced: the browser distributes the words over the
+                    // lines it wraps to, so a last line of one word cannot be left alone at the
+                    // lane's far edge. Where balance is unavailable the text wraps as it always did.
+                    textWrap: "balance",
                   }}
                 >
                   {beat.caption}
@@ -296,12 +358,14 @@ function Curve({
   accent,
   width,
   height,
+  drawnId,
 }: {
   points: { label: string; value: number }[];
   ink: string;
   accent: string;
   width: number;
   height: number;
+  drawnId?: string;
 }) {
   const plotted = plotCurve(points, width, height);
   const problems = curveDirectionProblems(points, plotted);
@@ -313,7 +377,13 @@ function Curve({
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`)
     .join(" ");
   return (
-    <svg data-obstacle="glyph-curve" width={width} height={height} style={{ display: "block" }}>
+    <svg
+      data-obstacle="glyph-curve"
+      data-drawn-id={drawnId}
+      width={width}
+      height={height}
+      style={{ display: "block" }}
+    >
       <path d={path} fill="none" stroke={accent} strokeWidth={6} strokeLinecap="round" />
     </svg>
   );

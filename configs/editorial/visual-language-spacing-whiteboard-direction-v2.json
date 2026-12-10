@@ -10,7 +10,9 @@
       "beat_id": "b1-hook",
       "screen_state": "the claim's first sentence alone on the board",
       "evidence_ids": [],
-      "drawn_ids": [],
+      "drawn_ids": [
+        "b1-hook-sentence"
+      ],
       "min_frames": 155,
       "caption": ""
     },
@@ -21,10 +23,11 @@
         "s0"
       ],
       "drawn_ids": [
-        "g2-curve"
+        "g2-curve",
+        "b2-caption"
       ],
       "graphic_id": "g2-curve",
-      "min_frames": 143,
+      "min_frames": 188,
       "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد",
       "graphic_data": {
         "kind": "curve",
@@ -63,7 +66,8 @@
         "s1"
       ],
       "drawn_ids": [
-        "g3-pair"
+        "g3-pair",
+        "b3-caption"
       ],
       "graphic_id": "g3-pair",
       "min_frames": 91,
@@ -89,7 +93,8 @@
         "s2"
       ],
       "drawn_ids": [
-        "g4-range"
+        "g4-range",
+        "b4-caption"
       ],
       "graphic_id": "g4-range",
       "min_frames": 101,
@@ -116,7 +121,9 @@
       "evidence_ids": [
         "s2"
       ],
-      "drawn_ids": [],
+      "drawn_ids": [
+        "b5-close-sentence"
+      ],
       "min_frames": 149,
       "caption": ""
     }
