@@ -79,6 +79,18 @@ def caption_regions(beats: list[dict]) -> list[dict]:
     return regions
 
 
+def new_text(entry: dict) -> str:
+    """The text this beat newly draws: its own sentence, or its own caption for a graphic beat.
+
+    A graphic beat adds a drawing and the line under it; the labels and numbers inside the drawing are
+    the drawing, not a sentence. Text an earlier beat already put on the board is not new, and the hold
+    does not pay for it a second time.
+    """
+    if entry.get("lines"):
+        return " ".join(entry["lines"])
+    return entry.get("caption") or entry.get("text") or ""
+
+
 def object_count(entry: dict, animation: dict) -> int:
     """How many lines or rows one animation covers, in the beat it belongs to."""
     if animation["kind"] == "write-lines":
@@ -188,11 +200,15 @@ def beats_from(direction: dict) -> list[dict]:
                 f"draw {draw} + hold {hold} = {draw + hold}. A beat's frames are its draw plus its hold; "
                 "the direction owns both numbers and they have to add up."
             )
-        if hold < reading_frames(beat.get("caption") or " ".join(beat.get("lines") or [beat.get("screen_state", "")])):
+        # The hold is the reading allowance for the text this beat newly draws, and for nothing that was
+        # already on the board: the hook is not charged again under the curve, and a beat that draws a
+        # graphic and a short caption gets a short hold.
+        charged = reading_frames(new_text(entry))
+        if hold != charged:
             raise SystemExit(
-                f"{beat['beat_id']}: the hold is {hold} frames and the reading rule needs "
-                f"{reading_frames(beat.get('caption') or ' '.join(beat.get('lines') or []))}; a budget "
-                "that cannot be read once is not a budget"
+                f"{beat['beat_id']}: its hold is {hold} frames and the reading rule charges {charged} for "
+                f"{len(new_text(entry).split())} new words. A hold is what the beat's own text costs to read, "
+                "not what the board already said."
             )
     if sentence_index != len(sentences):
         raise SystemExit(

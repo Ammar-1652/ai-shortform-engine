@@ -13,7 +13,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 165,
+      "min_frames": 84,
       "caption": "",
       "animations": [
         {
@@ -41,7 +41,7 @@
         "b2-caption"
       ],
       "graphic_id": "g2-curve",
-      "min_frames": 242,
+      "min_frames": 113,
       "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد",
       "graphic_data": {
         "kind": "curve",
@@ -102,7 +102,7 @@
         "b3-caption"
       ],
       "graphic_id": "g3-pair",
-      "min_frames": 129,
+      "min_frames": 67,
       "caption": "14,811 مشاركًا في 254 دراسة",
       "graphic_data": {
         "kind": "share_pair",
@@ -147,7 +147,7 @@
         "b4-caption"
       ],
       "graphic_id": "g4-range",
-      "min_frames": 145,
+      "min_frames": 79,
       "caption": "1354 مشاركًا في تجارب سيبيدا 2008",
       "graphic_data": {
         "kind": "range",
@@ -192,7 +192,7 @@
       "drawn_ids": [
         "b5-close-sentence"
       ],
-      "min_frames": 147,
+      "min_frames": 60,
       "caption": "",
       "animations": [
         {

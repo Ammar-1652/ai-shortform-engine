@@ -42,6 +42,10 @@ PROPS_BUILDER = Path("scripts/build_board_props.py")
 FRAME_RENDERER = Path("apps/renderer/scripts/render-board-frames.mjs")
 COMPOSITION_WIDTH = 1080
 MIN_DRAW_FRAMES = 8
+# The film has to move for at least this share of its frames. A hold is a declared still, so a film that
+# is mostly hold is a film that moves for two seconds and sits for eight, which is what the reviewer saw
+# and called garbage even though every frame of it was inside a declared hold.
+MIN_MOVING_SHARE = 0.40
 FOOT_LANE_TOP = 1597  # the closing sentence's lane, mirrored from build_board_props.py
 
 
@@ -184,6 +188,16 @@ def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: 
                 "nothing on the board changed between them"
             )
 
+    ordered = sorted(hashes)
+    pairs = len(ordered) - 1
+    identical = sum(1 for frame in ordered[1:] if hashes[frame] == hashes[frame - 1])
+    moving_share = (pairs - identical) / pairs if pairs else 0.0
+    if moving_share < MIN_MOVING_SHARE:
+        violations.append(
+            f"the film moves on {pairs - identical} of {pairs} frame pairs ({moving_share:.1%}), and the floor is "
+            f"{MIN_MOVING_SHARE:.0%}: a film whose declared holds cover most of its length is still a still film"
+        )
+
     for window in windows:
         if not all(frame in hashes for frame in range(window["start"], window["hold_end"])):
             continue
@@ -240,7 +254,13 @@ def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: 
             "longest_run": longest,
             "region": list(box),
         })
-    return {"violations": violations, "beats": beats}
+    return {
+        "violations": violations,
+        "beats": beats,
+        "frame_pairs": pairs,
+        "identical_pairs": identical,
+        "moving_share": round(moving_share, 4),
+    }
 
 
 def main() -> int:
@@ -301,7 +321,11 @@ def main() -> int:
         for violation in result["violations"]:
             print(f"  - {violation}")
         return 1
-    print(f"\nok: {total} frames, every beat draws for its declared frames and holds for the rest")
+    print(
+        f"\nok: {total} frames, every beat draws for its declared frames and holds for the rest; "
+        f"{result['frame_pairs'] - result['identical_pairs']} of {result['frame_pairs']} frame pairs differ "
+        f"({result['moving_share']:.1%})"
+    )
     return 0
 
 

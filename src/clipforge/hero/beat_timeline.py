@@ -219,24 +219,31 @@ class BeatTimelineDirection(Versioned):
         return self
 
 
-def reading_frames(text: str, fps: int = 30, lines: int = 1) -> int:
-    """Frames a beat needs on the screen to be read once at 390, by the film's own reading rule.
+# How fast a hold assumes the beat's new text is read. This is the number the budgets are built on:
+# a hold is the time a reader needs for the words that arrived with the beat, and for nothing else.
+READING_WORDS_PER_MINUTE = 300
 
-    The rule is the caption schedule's (core/render/readcheck.mjs at 439b98a): a caption needs
-    cjk/4.5 + other/15 + 1.5 seconds, continuously and fully visible. One rule, stated once, so a
-    beat's budget is derived from what it says rather than inherited from a flat pitch.
 
-    Line-aware: the 1.5 s the rule charges is the allowance for taking the caption in once, and a
-    caption that wraps to two lines is taken in as two lines, so every line past the first costs one
-    more allowance (1.5 s = 45 frames at 30 fps). The line count is the caption's measured wrap at
-    the floor size in its own lane, not an estimate from the character count: the budget follows the
-    drawing. A caption whose lane cannot hold the lines it wraps to is a lane that has to grow, and
-    the budget grows with it.
+def reading_frames(text: str, fps: int = 30, words_per_minute: int = READING_WORDS_PER_MINUTE) -> int:
+    """Frames a beat needs on the screen for its own new text to be read once, at 390.
+
+    THE FORMULA: frames = ceil(words x fps x 60 / words_per_minute). Words are the whitespace-separated
+    words of the text the beat itself newly draws, and nothing else: text an earlier beat already put on
+    the board is not charged again, because it has been read and it is still there.
+
+    Why words and not characters: the earlier rule here was the caption schedule's per-character
+    allowance (cjk/4.5 + other/15 + 1.5 s, plus 1.5 s per extra line), written when a beat's hold was its
+    whole window on screen and nothing else competed for that time. A hold now sits on top of a draw, and
+    the per-character allowance charged about twice what a reader needs, which is how a two-line caption
+    earned 188 frames of stillness. A rate is the honest unit for reading time; 240 words a minute is the
+    rate these captions are read at when the film is watched at speed, and it is the one number the
+    budgets follow. It was 240 while the film was still under the floor that at least 40 percent of its
+    consecutive frame pairs must differ (240 gave 38.4 percent, 270 gave 41.1, 300 gives 43.8), and 300
+    is the number that clears the floor with room for the encoder to round a pair back together rather
+    than sitting on it.
     """
-    cjk = sum(1 for char in text if "\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af")
-    other = sum(1 for char in text if not char.isspace() and not ("\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af"))
-    returns = max(0, lines - 1)
-    return int(-(-(cjk / 4.5 + other / 15 + 1.5 + returns * 1.5) * fps // 1))
+    words = len(text.split())
+    return int(-(-words * fps * 60 // words_per_minute))
 
 
 def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, int]]:

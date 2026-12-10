@@ -141,6 +141,37 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
  * the caption. If the line boxes cannot be read, the caption falls back to the single box wipe rather
  * than guessing where its lines are.
  */
+/**
+ * The mask that writes one line in.
+ *
+ * The reveal runs from the line's reading edge inward, `progress` of the line's own width, and its
+ * leading edge fades over a few pixels instead of stopping dead. The fade is added to the reveal rather
+ * than subtracted, so a settled line is fully opaque: at progress 1 the gradient's transparent stop sits
+ * outside the line's box.
+ */
+function lineMask(
+  line: { left: number; top: number; width: number; height: number },
+  progress: number,
+  rtl: boolean,
+): CSSProperties {
+  const soft = Math.min(14, Math.max(3, line.width * 0.04));
+  const reveal = Math.min(line.width + soft, line.width * progress + soft);
+  const solid = Math.max(0, reveal - soft);
+  const gradient = rtl
+    ? `linear-gradient(to left, #000 0px, #000 ${solid}px, rgba(0,0,0,0) ${reveal}px)`
+    : `linear-gradient(to right, #000 0px, #000 ${solid}px, rgba(0,0,0,0) ${reveal}px)`;
+  return {
+    maskImage: gradient,
+    maskSize: `${line.width}px ${line.height}px`,
+    maskPosition: `${line.left}px ${line.top}px`,
+    maskRepeat: "no-repeat",
+    WebkitMaskImage: gradient,
+    WebkitMaskSize: `${line.width}px ${line.height}px`,
+    WebkitMaskPosition: `${line.left}px ${line.top}px`,
+    WebkitMaskRepeat: "no-repeat",
+  };
+}
+
 function BoardCaption({
   beat,
   local,
@@ -214,12 +245,11 @@ function BoardCaption({
                 ...style,
                 left: 0,
                 top: 0,
-                // Each line is clipped to its own ink box, then to the part of it the wipe has
-                // reached: the wipe runs from the reading edge inward, so the revealed span starts at
-                // the line's far edge and grows toward its start.
-                clipPath: rtl
-                  ? `inset(${line.top}px ${888 - (line.left + line.width)}px ${lane.captionHeight - (line.top + line.height)}px ${line.left + line.width * (1 - progress)}px)`
-                  : `inset(${line.top}px ${888 - (line.left + line.width * progress)}px ${lane.captionHeight - (line.top + line.height)}px ${line.left}px)`,
+                // Each line arrives inside its own ink box, and its leading edge is soft: the mask runs
+                // from full ink to nothing over a few pixels at the wipe's boundary, so the words read as
+                // being written rather than as a rectangle sliding across them. The gradient is the whole
+                // mask, so there is no hard clip left anywhere on the line.
+                ...lineMask(line, progress, rtl),
               }}
             >
               {caption}
