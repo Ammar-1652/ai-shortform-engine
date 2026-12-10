@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-heatpump-v1",
-  "note": "Every number a statement states is quoted here with the place it was read, so the next person can check it without leaving the repo. All three quotes were read from the IEA executive summary page on 10 December 2026 at 20:39 EET and transcribed from the fetched page text by a script rather than retyped, so the characters are the page's own. The page sets the efficiency range with a U+2010 hyphen in the middle of the range and the content set records that word with an ASCII hyphen; the quote here keeps the page's characters. The three statements needed no change: each figure they state is carried by the source the statement names. The content set's note also carries three numerals from an internal Round 40 measurement (16 px of overflow, report rep212, frame 800); they are held against a fourth entry that says plainly it is our own measurement and not an external source, because every numeral in the note has to trace somewhere and none of those three comes from the IEA.",
+  "note": "Every number a statement states is quoted here with the place it was read, so the next person can check it without leaving the repo. All three quotes were read from the IEA executive summary page on 10 December 2026 at 20:39 EET and transcribed from the fetched page text by a script rather than retyped, so the characters are the page's own. The page sets the efficiency range with a U+2010 hyphen in the middle of the range and the content set records that word with an ASCII hyphen; the quote here keeps the page's characters. The three statements needed no change: each figure they state is carried by the source the statement names.",
   "sources": [
     {
       "source_index": 0,
@@ -32,17 +32,6 @@
         {
           "locator": "executive summary, share of buildings equipped with heat pumps in Norway, Sweden and Finland",
           "text": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%, undercutting the argument that heat pumps are unsuitable for cold climates."
-        }
-      ]
-    },
-    {
-      "source_index": 3,
-      "citation": "Internal: this content set's own Round 40 headline-gate measurement note. Not an external source, and not a figure the film draws.",
-      "locator": "the content set's note, the sentence on the Arabic title overflowing the keynote masthead zone",
-      "quotes": [
-        {
-          "locator": "visual-language-heatpump-v1.json, note, final sentence",
-          "text": "The Arabic title is kept short on purpose: the keynote masthead zone holds two lines at its declared size, and a three-line title overflowed it by 16 px into the cards (rep212, frame 800), which the headline gate refuses."
         }
       ]
     }
@@ -82,26 +71,6 @@
       "number": "40",
       "source_index": 2,
       "where": "the share of buildings equipped in Sweden and Finland, percent, stated as over 40"
-    },
-    {
-      "number": "16",
-      "source_index": 3,
-      "where": "the overflow of a three-line Arabic title past the keynote masthead zone, in px, from the internal measurement"
-    },
-    {
-      "number": "212",
-      "source_index": 3,
-      "where": "the Round 40 report that recorded the overflow, cited in the content set's note as rep212"
-    },
-    {
-      "number": "800",
-      "source_index": 3,
-      "where": "the frame the overflow was seen on, cited in the content set's note"
-    },
-    {
-      "number": "3-5",
-      "source_index": 0,
-      "where": "the efficiency range as the content set's note writes it: three to five times a gas boiler"
     }
   ]
 }

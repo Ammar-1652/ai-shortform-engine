@@ -64,9 +64,9 @@
       "command": "(cd apps/renderer && node scripts/check_inherited_text.mjs)"
     },
     {
-      "name": "note-numerals",
-      "file": "scripts/check_note_numerals.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_note_numerals.py"
+      "name": "drawn-numerals",
+      "file": "scripts/check_drawn_numerals.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_drawn_numerals.py"
     },
     {
       "name": "worst-case-width",
@@ -107,7 +107,7 @@
   "generated_without_generator": [
     {
       "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
-      "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+      "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/متباعد and 36.7/محشو; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
     }
   ],
   "generated_inputs_missing": [

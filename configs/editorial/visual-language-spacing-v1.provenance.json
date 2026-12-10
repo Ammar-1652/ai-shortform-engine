@@ -138,6 +138,11 @@
       "number": "26",
       "source_index": 2,
       "where": "method: 'There were 26 gap-by-RI combinations'"
+    },
+    {
+      "number": "31",
+      "source_index": 0,
+      "where": "the length of the closing interval in days: the board labels its last point 31 days, and the source gives that interval as the thirty-one-day interval whose average saving is 21.1 per cent"
     }
   ]
 }
