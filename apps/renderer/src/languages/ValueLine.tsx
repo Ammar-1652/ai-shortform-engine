@@ -417,6 +417,15 @@ export function ValueLineBody({ language, quantity, size, unitSize, align = "lef
   // because the line's children were not obstacles and so were never a pair. They are obstacles now.
   const innerGap = Math.max(size * 0.18, separationFloor(unitSize)) + LABEL_INK_GAP_ALLOWANCE;
   const stacked = valueLineStacks(language, line, rowWidth ?? 0, size, unitSize);
+  // A CENTRED BLOCK CENTRES ITS ROWS. The line declared align="center" and drew flush to the reading
+  // edge: the row's justify-content was "inherit", which resolves to flex-start, which in an RTL row
+  // is the physical right, so pictogram's value sat hard against the right of a 300 px column with all
+  // 52.5 px of its slack on the left and the anchoring judgement reported a declaration that disagreed
+  // with the drawing on 471 frames. The declaration was the fact the layout wanted - the label above
+  // the value is centred - so the drawing is what moves, and both readers now say the same thing
+  // because they read the same prop. A stacked row keeps flex-start: its rows are separate lines and
+  // centring each of them would move the number away from the unit it belongs to.
+  const justifyContent = stacked ? "flex-start" : align === "center" ? "center" : "inherit";
   return (
     <div
       data-value-line={quantity.metric}
@@ -440,7 +449,7 @@ export function ValueLineBody({ language, quantity, size, unitSize, align = "lef
         <div
           key={`value-${index}`}
           data-value-row={`${row.number}${row.side ? ` ${row.side}` : ""}`}
-          style={{ display: "flex", alignItems: "baseline", gap: innerGap, flexWrap: "wrap", justifyContent: stacked ? "flex-start" : "inherit" }}
+          style={{ display: "flex", alignItems: "baseline", gap: innerGap, flexWrap: "wrap", justifyContent }}
         >
           <span
             data-obstacle={`value-number-${index}`}
