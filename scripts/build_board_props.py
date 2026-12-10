@@ -45,20 +45,20 @@ CURVE_CAPTION = 118  # the curve's caption, measured at the floor in the board's
 # The sentence lane stacks: the film states two sentences and both stay on the board, so the lane
 # is the sum of their measured heights plus the air between them (340 + 40 + 340), and every lane
 # under it moves down by the difference. The budget follows the lane.
-SENTENCE_LINE = 340
+SENTENCE_LINE = 227
 SENTENCE_LANE = SENTENCE_LINE * 2 + BOARD_AIR  # 720
-CURVE_FIELD = 284
+CURVE_FIELD = 510
 # The closing sentence has its own lane at the board's foot (1484..1824), reserved from frame 0 and
 # sized to its measured height; the top lane holds the hook alone. Between them the drawing lanes
 # take the remainder, in the same arithmetic: a lane is its rows plus the air plus its caption's
 # lines, and the foot lane is the board's bottom margin until it is written.
 LANES = {
     "sentence": {"top": 96, "height": SENTENCE_LINE, "caption_top": 0, "caption_height": 0},
-    "curve": {"top": 476, "height": CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, "caption_top": CURVE_FIELD + BOARD_AIR, "caption_height": CURVE_CAPTION},
-    "share_pair": {"top": 958, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
-    "range": {"top": 1223, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    "curve": {"top": 363, "height": CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, "caption_top": CURVE_FIELD + BOARD_AIR, "caption_height": CURVE_CAPTION},
+    "share_pair": {"top": 1071, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    "range": {"top": 1336, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
 }
-FOOT_LANE_TOP = 1484
+FOOT_LANE_TOP = 1597
 
 
 def caption_regions(beats: list[dict]) -> list[dict]:

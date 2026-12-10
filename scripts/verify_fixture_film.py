@@ -10,7 +10,9 @@ belongs to rather than falling back to the first one.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -25,13 +27,30 @@ ROWS = {"row0": (894, 1188), "row1": (1188, 1482), "row2": (1482, 1776)}
 DRAWING_FIELD = (894, 1776)
 SOLO_ZONE = (700, 1250)
 INK = 120
+ROOT = Path(__file__).resolve().parents[1]
+RENDERER = ROOT / "apps" / "renderer"
+BROWSER = os.environ.get("CLIPFORGE_BROWSER", "/opt/google/chrome/google-chrome")
 
 
-def run(cmd: list[str]) -> str:
-    result = subprocess.run(cmd, capture_output=True, text=True)
+def run(cmd: list[str], cwd: Path | None = None) -> str:
+    result = subprocess.run(cmd, capture_output=True, text=True, cwd=None if cwd is None else str(cwd))
     if result.returncode != 0:
         raise RuntimeError(f"{' '.join(cmd)} failed: {result.stderr[-400:]}")
     return result.stdout
+
+
+def render_source_stills(props: Path, work: Path, frames: list[int]) -> dict[int, Path]:
+    """Render frames straight from the component, so the film's picture can be compared with itself.
+
+    A still is the picture; the delivered MP4 is that picture after coding. The quiet assertion is
+    about the picture, so it is made here, where no encoder stands between the component and the
+    comparison.
+    """
+    out = work / "source-stills"
+    out.mkdir(parents=True, exist_ok=True)
+    run(["node", str(RENDERER / "scripts" / "render-fixture-stills.mjs"), str(props), str(out),
+         ",".join(str(index) for index in frames), BROWSER], cwd=RENDERER)
+    return {index: out / f"source-{index}.png" for index in frames}
 
 
 def frame_at(film: Path, index: int, out: Path) -> Image.Image:
@@ -194,27 +213,71 @@ def main() -> int:
         presence.append(detail)
     record("every_beat_draws_what_it_declares", all(item["ok"] for item in presence), presence)
 
-    # 5. a quiet holds the frame of the beat it belongs to, byte for byte
+    # 5. a quiet holds the frame of the beat it belongs to. Two assertions, both required, because
+    #    either one alone can be satisfied by the wrong thing.
+    #
+    #    The first is on the component's own picture: the beat frame and the quiet frame are rendered
+    #    again with renderStill and compared byte for byte with no allowance at all. That is the
+    #    property the sentence claims, and it is the one thing an encoder cannot blur.
+    #
+    #    The second is on the delivered file, in content terms rather than pixel noise. What this
+    #    replaces counted decoded pixels differing by more than 8 grey levels and required fewer than
+    #    200 of them. Measured on a picture that does not change, this film decodes with 268 to 346
+    #    such pixels depending only on where a frame sits in the stream - 346 between frames 496 and
+    #    500, 0 to 9 between adjacent frames inside the quiet - so that threshold sat below the
+    #    encoder's own noise. It could fail a still frame and pass a real change that happened to code
+    #    cleanly, which is a check measuring the encoder wearing the name of a check measuring the
+    #    film. What is asserted instead is what a reader sees: every band carries the same ink in both
+    #    frames, a band that was empty is still empty, the slate is still there, and the element the
+    #    beat declares is present in the quiet frame on its own account.
     held = []
     for quiet in quiets:
         beat = next(item for item in beats if item["beat_id"] == quiet["beat_id"])
         beat_mid = (beat["start_frame"] + beat["end_frame_exclusive"]) // 2
         quiet_mid = (quiet["start_frame"] + quiet["end_frame"]) // 2
+
+        source = render_source_stills(Path(args.props), work, [beat_mid, quiet_mid])
+        source_identical = source[beat_mid].read_bytes() == source[quiet_mid].read_bytes()
+
         a = frame_at(film, beat_mid, work / f"hold-a-{quiet['quiet_id']}.png")
         b = frame_at(film, quiet_mid, work / f"hold-b-{quiet['quiet_id']}.png")
-        # Not byte equality: these are two frames of an h264 stream, and the encoder is free to
-        # quantise the same picture differently. What must hold is that the quiet frame still carries
-        # the beat's content, so the structural difference is what is measured, and the numeral the
-        # beat draws has to be present in the quiet frame on its own account.
-        delta = np.abs(np.asarray(a.convert("L"), dtype=np.int16) - np.asarray(b.convert("L"), dtype=np.int16))
-        structural = int((delta > 8).sum())
-        px = b.load()
-        solo_ink = ink(px, 80, 1000, SOLO_ZONE[0], SOLO_ZONE[1])
-        lower_rows = sum(ink(px, MARGIN, PAPER_RIGHT, y0 + 4, y1 - 4) for y0, y1 in list(ROWS.values())[1:])
-        holds = structural < 200 and (beat["frame_mode"] != "solo" or (solo_ink > 50000 and lower_rows == 0))
-        held.append({"quiet": quiet["quiet_id"], "beat": beat["beat_id"], "beat_frame": beat_mid,
-                     "quiet_frame": quiet_mid, "structural_diff_px": structural,
-                     "quiet_frame_solo_ink": solo_ink, "quiet_frame_lower_rows_ink": lower_rows, "holds": holds})
+        pa, pb = a.load(), b.load()
+        bands = {"solo": (80, 1000, SOLO_ZONE[0], SOLO_ZONE[1]),
+                 "slate": (60, 560, 1850, 1900),
+                 **{name: (MARGIN, PAPER_RIGHT, y0, y1) for name, (y0, y1) in ROWS.items()}}
+        band_ink = {name: {"beat": ink(pa, *box), "quiet": ink(pb, *box)} for name, box in bands.items()}
+        # A band may not appear or disappear, and its ink may not move by more than a tenth of one
+        # percent: a tenth of a percent of this film's smallest inked band is 94 px, against the 4 to
+        # 5 px the encoder moves the same picture, while a drawn element appearing or a numeral
+        # changing moves thousands.
+        same_ink = all(
+            (row["beat"] == 0) == (row["quiet"] == 0)
+            and abs(row["beat"] - row["quiet"]) <= max(1, round(0.001 * max(row["beat"], row["quiet"])))
+            for row in band_ink.values()
+        )
+
+        solo_ink = band_ink["solo"]["quiet"]
+        lower_rows = sum(ink(pb, MARGIN, PAPER_RIGHT, y0 + 4, y1 - 4) for y0, y1 in list(ROWS.values())[1:])
+        if beat["frame_mode"] == "solo":
+            own_element = solo_ink > 50000 and lower_rows == 0
+        elif beat["frame_mode"] == "graphic":
+            own_element = ink(pb, MARGIN, PAPER_RIGHT, DRAWING_FIELD[0], DRAWING_FIELD[1]) > 2000
+        else:
+            row_index = next((i for i, other in enumerate(row_beats) if other["beat_id"] == beat["beat_id"]), None)
+            own_element = False
+            if row_index is not None:
+                y0, y1 = list(ROWS.values())[row_index]
+                own_element = ink(pb, MARGIN, PAPER_RIGHT, y0 + 4, y1 - 4) > 400 and solo_ink < 20000
+
+        holds = source_identical and same_ink and own_element
+        held.append({"quiet": quiet["quiet_id"], "beat": beat["beat_id"],
+                     "beat_frame": beat_mid, "quiet_frame": quiet_mid,
+                     "source_stills_identical": source_identical,
+                     "source_sha256": [hashlib.sha256(source[beat_mid].read_bytes()).hexdigest()[:16],
+                                       hashlib.sha256(source[quiet_mid].read_bytes()).hexdigest()[:16]],
+                     "band_ink": band_ink, "same_ink": same_ink,
+                     "quiet_frame_solo_ink": solo_ink, "quiet_frame_lower_rows_ink": lower_rows,
+                     "own_element_present": own_element, "holds": holds})
     record("quiet_holds_its_beat", all(item["holds"] for item in held), held)
 
     # 6. the drawing survives the size it is watched at. A frame that only works at 1080 is not

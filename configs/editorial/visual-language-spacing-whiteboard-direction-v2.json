@@ -4,7 +4,7 @@
   "content_set_id": "visual-language-spacing-v1",
   "content_set_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
   "language": "whiteboard",
-  "claim": "الفرق بين التكرار المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. والمسافة بين المراجعات تُحدِّدها المدة التي تريد أن تتذكّرها.",
+  "claim": "الفرق بين المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. المسافة بين المراجعات تُحدِّدها مدة التذكّر.",
   "beats": [
     {
       "beat_id": "b1-hook",
@@ -13,7 +13,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 155,
+      "min_frames": 141,
       "caption": ""
     },
     {
@@ -124,7 +124,7 @@
       "drawn_ids": [
         "b5-close-sentence"
       ],
-      "min_frames": 149,
+      "min_frames": 123,
       "caption": ""
     }
   ],

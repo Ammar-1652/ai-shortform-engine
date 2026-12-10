@@ -1,5 +1,5 @@
 {
- "frame_count": 684,
+ "frame_count": 644,
  "frames": [
   {
    "frame": 0,
@@ -992,98 +992,126 @@
    "frame": 141,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 142,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 143,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 144,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 145,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 146,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 147,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 148,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 149,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 150,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 151,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 152,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 153,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
    "frame": 154,
    "cards": [],
    "drawn": [
-    "b1-hook-sentence"
+    "b1-hook-sentence",
+    "b2-caption",
+    "g2-curve"
    ]
   },
   {
@@ -2658,7 +2686,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2667,7 +2697,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2676,7 +2708,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2685,7 +2719,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2694,7 +2730,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2703,7 +2741,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2712,7 +2752,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2721,7 +2763,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2730,7 +2774,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2739,7 +2785,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2748,7 +2796,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2757,7 +2807,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2766,7 +2818,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -2775,7 +2829,9 @@
    "drawn": [
     "b1-hook-sentence",
     "b2-caption",
-    "g2-curve"
+    "b3-caption",
+    "g2-curve",
+    "g3-pair"
    ]
   },
   {
@@ -3632,8 +3688,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3643,8 +3701,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3654,8 +3714,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3665,8 +3727,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3676,8 +3740,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3687,8 +3753,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3698,8 +3766,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3709,8 +3779,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3720,8 +3792,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3731,8 +3805,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3742,8 +3818,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3753,8 +3831,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3764,8 +3844,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -3775,8 +3857,10 @@
     "b1-hook-sentence",
     "b2-caption",
     "b3-caption",
+    "b4-caption",
     "g2-curve",
-    "g3-pair"
+    "g3-pair",
+    "g4-range"
    ]
   },
   {
@@ -4918,6 +5002,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4931,6 +5016,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4944,6 +5030,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4957,6 +5044,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4970,6 +5058,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4983,6 +5072,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -4996,6 +5086,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5009,6 +5100,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5022,6 +5114,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5035,6 +5128,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5048,6 +5142,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5061,6 +5156,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5074,6 +5170,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -5087,6 +5184,7 @@
     "b2-caption",
     "b3-caption",
     "b4-caption",
+    "b5-close-sentence",
     "g2-curve",
     "g3-pair",
     "g4-range"
@@ -6617,566 +6715,6 @@
     "g3-pair",
     "g4-range"
    ]
-  },
-  {
-   "frame": 644,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 645,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 646,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 647,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 648,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 649,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 650,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 651,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 652,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 653,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 654,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 655,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 656,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 657,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 658,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 659,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 660,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 661,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 662,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 663,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 664,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 665,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 666,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 667,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 668,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 669,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 670,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 671,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 672,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 673,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 674,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 675,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 676,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 677,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 678,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 679,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 680,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 681,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 682,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
-  },
-  {
-   "frame": 683,
-   "cards": [],
-   "drawn": [
-    "b1-hook-sentence",
-    "b2-caption",
-    "b3-caption",
-    "b4-caption",
-    "b5-close-sentence",
-    "g2-curve",
-    "g3-pair",
-    "g4-range"
-   ]
   }
  ],
  "drawn_frames": {
@@ -7824,49 +7362,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "b2-caption": [
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
    155,
    156,
    157,
@@ -8355,49 +7867,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "g2-curve": [
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
    155,
    156,
    157,
@@ -8886,49 +8372,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "b3-caption": [
+   329,
+   330,
+   331,
+   332,
+   333,
+   334,
+   335,
+   336,
+   337,
+   338,
+   339,
+   340,
+   341,
+   342,
    343,
    344,
    345,
@@ -9229,49 +8689,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "g3-pair": [
+   329,
+   330,
+   331,
+   332,
+   333,
+   334,
+   335,
+   336,
+   337,
+   338,
+   339,
+   340,
+   341,
+   342,
    343,
    344,
    345,
@@ -9572,49 +9006,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "b4-caption": [
+   420,
+   421,
+   422,
+   423,
+   424,
+   425,
+   426,
+   427,
+   428,
+   429,
+   430,
+   431,
+   432,
+   433,
    434,
    435,
    436,
@@ -9824,49 +9232,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "g4-range": [
+   420,
+   421,
+   422,
+   423,
+   424,
+   425,
+   426,
+   427,
+   428,
+   429,
+   430,
+   431,
+   432,
+   433,
    434,
    435,
    436,
@@ -10076,49 +9458,23 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ],
   "b5-close-sentence": [
+   521,
+   522,
+   523,
+   524,
+   525,
+   526,
+   527,
+   528,
+   529,
+   530,
+   531,
+   532,
+   533,
+   534,
    535,
    536,
    537,
@@ -10227,56 +9583,16 @@
    640,
    641,
    642,
-   643,
-   644,
-   645,
-   646,
-   647,
-   648,
-   649,
-   650,
-   651,
-   652,
-   653,
-   654,
-   655,
-   656,
-   657,
-   658,
-   659,
-   660,
-   661,
-   662,
-   663,
-   664,
-   665,
-   666,
-   667,
-   668,
-   669,
-   670,
-   671,
-   672,
-   673,
-   674,
-   675,
-   676,
-   677,
-   678,
-   679,
-   680,
-   681,
-   682,
-   683
+   643
   ]
  },
  "cards_on_screen": {},
  "drawing_events": [
-  155,
-  343,
-  434,
-  535
+  141,
+  329,
+  420,
+  521
  ],
- "first_drawn_frame": 155,
+ "first_drawn_frame": 141,
  "pitch_frames": 101
 }

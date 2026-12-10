@@ -63,14 +63,17 @@ const CAPTION_TWO = CAPTION_LINE * 2; // 102
 const CURVE_CAPTION = 118;
 // The curve's field, in px, after the sentence lane took the two sentences' height. The field is the
 // drawing's box: its zero baseline is the box's floor, so a 284 px field draws 284 px of axis.
-export const CURVE_FIELD = 284;
+export const CURVE_FIELD = 510;
 // The sentence lane's arithmetic, exported so the props builder and a check can compare them.
-export const SENTENCE_LINE = 340;
+// The sentences' measured heights at the board's 84 px size in the 888 px column, after the reviewer
+// shortened both to two lines: 227 px each. A lane is its ink, so these are measured numbers, not
+// a guess with air added.
+export const SENTENCE_LINE = 227;
 // The closing sentence has its own lane at the board's foot, reserved from the first frame and
 // sized to its measured height, with the board's air above it. A closing line at the foot reads as a
 // closing line; a blank band under the title reads as a hole, and stacking both sentences at the top
 // took the curve from 529 px to 284 by putting 720 px of text above it.
-export const FOOT_LANE = { top: 1484, height: SENTENCE_LINE };
+export const FOOT_LANE = { top: 1597, height: SENTENCE_LINE };
 
 /** Where each beat draws, and where its caption sits inside that lane.
  *
@@ -98,12 +101,12 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
   // The curve's caption is the one that wraps: measured at the floor it draws 118 px in the 888 px
   // column, so its lane is 118 and not the two lines the floor was expected to need. A lane declared
   // smaller than the ink it carries is a declaration the drawing contradicts.
-  curve: { top: 476, height: CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, captionTop: CURVE_FIELD + BOARD_AIR, captionHeight: CURVE_CAPTION },
+  curve: { top: 363, height: CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, captionTop: CURVE_FIELD + BOARD_AIR, captionHeight: CURVE_CAPTION },
   // The pair's rows draw 53 px each with 28 between them, 134 in all: the lane is the drawn height,
   // not the height the row was told to be, because a caption placed from a guess leaves 42 px where
   // the board declares 40. The range's two rows are 130.
-  share_pair: { top: 958, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
-  range: { top: 1223, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  share_pair: { top: 1071, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  range: { top: 1336, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
 };
 
 export function BoardBeats({ beats }: BoardBeatsProps) {
