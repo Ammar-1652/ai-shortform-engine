@@ -67,6 +67,22 @@ DRAWN_HEIGHT = {"sentence": SENTENCE_LINE, "curve": CURVE_FIELD, "share_pair": 1
 CAPTION_HEIGHT = {"sentence": 0, "curve": CURVE_CAPTION, "share_pair": CAPTION_LINE, "range": CAPTION_LINE, "quantity": 0}
 
 
+RANGE_BAND = 60
+RANGE_LABEL_LINE = 56
+
+
+def drawn_height(beat: dict) -> int:
+    """What a beat draws, in board units.
+
+    A range that declares a band or a reference draws the band plus the line its labels take under it;
+    every other kind draws the height measured for it. The component derives the same number from the
+    same fields, and the lane the film uses is this one.
+    """
+    if beat["kind"] == "range" and (beat.get("thickness") or beat.get("reference")):
+        return RANGE_BAND + BOARD_AIR + RANGE_LABEL_LINE
+    return DRAWN_HEIGHT[beat["kind"]]
+
+
 def board_lanes(beats: list[dict]) -> list[dict]:
     if len(beats) == 1 and beats[0]["kind"] == "quantity":
         return [{"top": 72, "height": 1776, "caption_top": 0, "caption_height": 0}]
@@ -74,7 +90,7 @@ def board_lanes(beats: list[dict]) -> list[dict]:
     for beat in beats:
         caption_height = CAPTION_HEIGHT[beat["kind"]] if beat.get("caption") else 0
         rows.append({
-            "drawn": DRAWN_HEIGHT[beat["kind"]],
+            "drawn": drawn_height(beat),
             "caption_height": caption_height,
             "height": DRAWN_HEIGHT[beat["kind"]] + (BOARD_AIR + caption_height if caption_height else 0),
         })
@@ -174,6 +190,8 @@ def beats_from(direction: dict) -> list[dict]:
         }
         if beat.get("lines"):
             entry["lines"] = list(beat["lines"])
+        if beat.get("size"):
+            entry["size"] = beat["size"]
         if not data:
             if sentence_index >= len(sentences):
                 raise SystemExit(
@@ -212,6 +230,16 @@ def beats_from(direction: dict) -> list[dict]:
                 {"label": span["label"], "from": span["from_share"], "to": span["to_share"]}
                 for span in data["spans"]
             ]
+            if data.get("thickness"):
+                entry["thickness"] = data["thickness"]
+            if data.get("reference"):
+                # The unit the span is measured against, carried exactly as the direction states it:
+                # the board draws it on the same column by the same function as the span.
+                entry["reference"] = {
+                    "label": data["reference"]["label"],
+                    "from": data["reference"]["from_share"],
+                    "to": data["reference"]["to_share"],
+                }
         else:
             raise SystemExit(f"{beat['beat_id']} declares graphic kind {data['kind']!r}, which the board cannot draw")
         beats.append(entry)

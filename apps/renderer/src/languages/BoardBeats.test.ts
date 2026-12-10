@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boardLanes, curveDirectionProblems, plotCurve } from "./BoardBeats.js";
+import { boardLanes, curveDirectionProblems, plotCurve, rangeDrawnHeight, spanBar } from "./BoardBeats.js";
 
 const HELD = [
   { label: "19 minutes", value: 58.2 },
@@ -81,5 +81,24 @@ describe("the lanes a film's beats need", () => {
     expect(boardLanes([{ kind: "quantity" as const, caption: "" }])).toEqual([
       { top: 72, height: 1776, captionTop: 0, captionHeight: 0 },
     ]);
+  });
+});
+
+describe("the column a range is drawn on", () => {
+  // Both films read one definition: the column is measured from its left edge, zero at the left, and a
+  // span sits at its true position on it. The spacing film's two approved spans are the proof that the
+  // definition did not move, and the heatpump's two bars are the proof that a reference shares the zero.
+  it("places every span at its true position from the left edge", () => {
+    expect(spanBar({ from: 0.2, to: 0.4 })).toEqual({ right: 60, width: 20 });
+    expect(spanBar({ from: 0.05, to: 0.1 })).toEqual({ right: 90, width: 5 });
+    // the heatpump's 3 to 5 of a 0 to 5 column: the rightmost two fifths, its far end at the edge
+    expect(spanBar({ from: 0.6, to: 1 })).toEqual({ right: 0, width: 40 });
+    // the boiler at 1: the first fifth, hugging the zero the heat pump's span is measured from
+    expect(spanBar({ from: 0, to: 0.2 })).toEqual({ right: 80, width: 20 });
+  });
+
+  it("sizes a banded range by its band and the line under it, and leaves a plain range alone", () => {
+    expect(rangeDrawnHeight({ kind: "range", thickness: 60, reference: { label: "x", from: 0, to: 0.2 } })).toBe(156);
+    expect(rangeDrawnHeight({ kind: "range" })).toBe(0);
   });
 });

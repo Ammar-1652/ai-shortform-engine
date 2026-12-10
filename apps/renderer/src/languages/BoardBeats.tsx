@@ -45,6 +45,16 @@ export type BoardBeat = {
   points?: { label: string; value: number }[];
   /** A range: the spans it draws, each with its own words. */
   spans?: { label: string; from: number; to: number }[];
+  /** The band's thickness in board units: a bar a person reads as a quantity at phone size. */
+  thickness?: number;
+  /**
+   * The bar the span is measured against: the comparison's own unit, drawn on the same axis, in the
+   * same row, on the same base. A range with a span and no reference states a length that nothing on
+   * the board is the length of.
+   */
+  reference?: { label: string; from: number; to: number };
+  /** A sentence's type size, when the direction sets it rather than taking the board's default. */
+  size?: number;
   /** A single quantity: the value, the unit it is counted in, and the direction's source label. */
   value?: string;
   unit?: string;
@@ -162,7 +172,48 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
  * ever stops reproducing those five numbers, the derivation is wrong and the numbers are not to be
  * tuned until they match.
  */
-export function boardLanes(beats: { kind: BoardBeatKind; caption?: string }[]): {
+/** The band a range's bars are drawn in, and the line its labels take under them. */
+export const RANGE_BAND = 60;
+export const RANGE_LABEL_LINE = 56;
+
+/** The height a range beat draws, from what it declares: the band, and the labels under it if any. */
+export function rangeDrawnHeight(beat: {
+  kind: BoardBeatKind;
+  thickness?: number;
+  reference?: unknown;
+  spans?: unknown[];
+}): number {
+  if (beat.kind !== "range") return 0;
+  // A range with neither a band nor a reference draws in the approved layout, whose height the lane
+  // table owns; only a banded range measures itself here.
+  if (!beat.thickness && !beat.reference) return 0;
+  const labels = Boolean(beat.reference) || Boolean(beat.spans?.length);
+  return (beat.thickness ?? RANGE_BAND) + (labels ? BOARD_AIR + RANGE_LABEL_LINE : 0);
+}
+
+/**
+ * Where a span sits on the column, in percentages of its width.
+ *
+ * ONE DEFINITION, BOTH FILMS. The column is measured from its left edge, zero at the left, and a span
+ * is drawn at its true position on that column: a span from 0.2 to 0.4 covers the fifth of the column
+ * from 20 to 40 percent. A bar's right edge is its far end from the zero and stays fixed while the bar
+ * is written leftward, which is the reveal; it is not a statement about where the axis starts.
+ *
+ * Both films read this and nothing else, so a bar in one film cannot mean something the same numbers
+ * mean something else in the other. The reference bar - the unit a span is measured against - is drawn
+ * by the same function, which is what puts it on the same base as the span it is the unit of.
+ */
+export function spanBar(span: { from: number; to: number }): { right: number; width: number } {
+  return { right: (1 - span.to) * 100, width: (span.to - span.from) * 100 };
+}
+
+export function boardLanes(beats: {
+  kind: BoardBeatKind;
+  caption?: string;
+  thickness?: number;
+  reference?: unknown;
+  spans?: unknown[];
+}[]): {
   top: number;
   height: number;
   captionTop: number;
@@ -192,7 +243,7 @@ export function boardLanes(beats: { kind: BoardBeatKind; caption?: string }[]): 
   const rows = beats.map((beat) => {
     const hasCaption = Boolean(beat.caption);
     return {
-      drawn: drawn[beat.kind],
+      drawn: beat.kind === "range" && (beat.thickness || beat.reference) ? rangeDrawnHeight(beat) : drawn[beat.kind],
       captionHeight: hasCaption ? caption[beat.kind] : 0,
       height: drawn[beat.kind] + (hasCaption ? BOARD_AIR + caption[beat.kind] : 0),
     };
@@ -452,7 +503,17 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       // right edge, which is what writing on a board looks like. A fade would read as
                       // a caption appearing, not as a hand.
                       const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), lineIndex);
-                      return <BoardLine key={line} line={line} progress={progress} rtl={rtl} ink={ink} />;
+                      return (
+                        <BoardLine
+                          key={line}
+                          line={line}
+                          progress={progress}
+                          rtl={rtl}
+                          ink={ink}
+                          size={beat.size}
+                          fitWidth={beat.size ? 888 : undefined}
+                        />
+                      );
                     })}
                   </div>
                 </div>
@@ -549,6 +610,97 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               ) : null}
 
               {beat.kind === "range" && beat.spans?.length ? (
+                beat.thickness || beat.reference ? (
+                  <div
+                    data-drawn-id={beat.drawn_ids?.[0]}
+                    style={{ position: "relative", height: rangeDrawnHeight(beat) }}
+                  >
+                    {beat.reference ? (
+                      <>
+                        {/* The unit the span is measured against, drawn by the same function on the same
+                            base: the boiler at one, hugging the zero, so "three to five times" is a
+                            comparison with something on the board rather than a length on its own. */}
+                        <div
+                          data-obstacle="range-reference"
+                          style={{
+                            position: "absolute",
+                            right: `${spanBar(beat.reference).right}%`,
+                            width: `${spanBar(beat.reference).width}%`,
+                            top: 0,
+                            height: beat.thickness ?? RANGE_BAND,
+                            backgroundColor: ink,
+                            opacity: 0.32,
+                          }}
+                        />
+                        <div
+                          data-label="range-reference-label"
+                          style={{
+                            position: "absolute",
+                            left: 0,
+                            top: (beat.thickness ?? RANGE_BAND) + BOARD_AIR,
+                            fontFamily: fontFor("whiteboard", beat.reference.label),
+                            fontSize: t.type.note,
+                            direction: "rtl",
+                            textAlign: "left",
+                            color: ink,
+                          }}
+                        >
+                          {beat.reference.label}
+                        </div>
+                      </>
+                    ) : null}
+                    {beat.spans.map((span, spanIndex) => {
+                      const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), spanIndex);
+                      const box = spanBar(span);
+                      const thickness = beat.thickness ?? RANGE_BAND;
+                      // Each bar is named where it is: the span's label sits under the band on the side
+                      // its bar reaches, the reference's at the zero, so two bars on one base do not
+                      // write their names over each other.
+                      const atRightEdge = span.to >= 0.999;
+                      const atLeftEdge = !atRightEdge && span.from <= 0.001;
+                      return (
+                        <div key={span.label}>
+                          <Nib
+                            x={(span.to - (span.to - span.from) * progress) * 888}
+                            y={thickness / 2}
+                            progress={progress}
+                            ink={accent}
+                          />
+                          <div
+                            data-obstacle={`span-${spanIndex}`}
+                            style={{
+                              position: "absolute",
+                              right: `${box.right}%`,
+                              width: `${box.width * progress}%`,
+                              top: 0,
+                              height: thickness,
+                              backgroundColor: accent,
+                            }}
+                          />
+                          <div
+                            data-label={`span-label-${spanIndex}`}
+                            style={{
+                              position: "absolute",
+                              ...(atRightEdge
+                                ? { right: 0, textAlign: "right" as const }
+                                : atLeftEdge
+                                  ? { left: 0, textAlign: "left" as const }
+                                  : { left: `${(1 - span.to) * 100}%`, textAlign: "left" as const }),
+                              top: thickness + BOARD_AIR,
+                              fontFamily: fontFor("whiteboard", span.label),
+                              fontSize: t.type.note,
+                              direction: "rtl",
+                              color: ink,
+                              clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
+                            }}
+                          >
+                            {span.label}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div data-drawn-id={beat.drawn_ids?.[0]} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
                   {beat.spans.map((span, spanIndex) => {
                     const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), spanIndex);
@@ -616,6 +768,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     );
                   })}
                 </div>
+                )
               ) : null}
 
               {beat.caption ? (

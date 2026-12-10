@@ -1,0 +1,246 @@
+{
+  "document_kind": "beat_timeline_direction",
+  "direction_id": "round41-heatpump-whiteboard-direction-v1",
+  "content_set_id": "visual-language-heatpump-v1",
+  "content_set_sha256": "6d5141725adaa709de7b7f2b1f0f85a68816975e150a3b9623fca5ed2d5f796e",
+  "language": "whiteboard",
+  "claim": "المضخّة الحرارية تنقل الحرارة من الهواء أو الأرض إلى المبنى. 10% من تدفئة العالم في 2021، و60% من مباني النرويج بمضخّات.",
+  "beats": [
+    {
+      "beat_id": "b1-hook",
+      "screen_state": "the mechanism alone on the board: it moves heat, it does not burn fuel",
+      "evidence_ids": [],
+      "drawn_ids": [
+        "b1-hook-sentence"
+      ],
+      "min_frames": 96,
+      "caption": "",
+      "animations": [
+        {
+          "drawn_id": "b1-hook-sentence",
+          "kind": "write-lines",
+          "frames": 28,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 8
+        }
+      ],
+      "lines": [
+        "المضخّة الحرارية تنقل الحرارة",
+        "من الهواء أو الأرض إلى المبنى."
+      ]
+    },
+    {
+      "beat_id": "b2-efficiency",
+      "screen_state": "the efficiency as a range that starts well above the boiler and ends at the top of the column",
+      "evidence_ids": [
+        "s0"
+      ],
+      "drawn_ids": [
+        "g2-range",
+        "b2-caption"
+      ],
+      "graphic_id": "g2-range",
+      "min_frames": 80,
+      "caption": "وكالة الطاقة الدولية 2022، الملخّص التنفيذي",
+      "graphic_data": {
+        "kind": "range",
+        "spans": [
+          {
+            "label": "3–5 أضعاف كفاءة غلاية الغاز",
+            "from_share": 0.6,
+            "to_share": 1.0,
+            "denominator": "times the energy efficiency of a natural gas boiler, read on the board's column as zero to five times, IEA 2022"
+          }
+        ],
+        "thickness": 60,
+        "reference": {
+          "label": "غلاية الغاز = 1",
+          "from_share": 0,
+          "to_share": 0.2
+        }
+      },
+      "animations": [
+        {
+          "drawn_id": "g2-range",
+          "kind": "grow-x",
+          "frames": 27,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 0
+        },
+        {
+          "drawn_id": "b2-caption",
+          "kind": "wipe",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 26,
+          "stagger": 0
+        }
+      ]
+    },
+    {
+      "beat_id": "b3-shares",
+      "screen_state": "the two shares in one sentence, each with its own population, no pair",
+      "evidence_ids": [
+        "s1",
+        "s2"
+      ],
+      "drawn_ids": [
+        "b3-shares-sentence"
+      ],
+      "min_frames": 102,
+      "caption": "",
+      "animations": [
+        {
+          "drawn_id": "b3-shares-sentence",
+          "kind": "write-lines",
+          "frames": 28,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 8
+        }
+      ],
+      "lines": [
+        "10% من تدفئة العالم في 2021،",
+        "و60% من مباني النرويج بمضخّات."
+      ],
+      "size": 72
+    }
+  ],
+  "evidence_gaps": [
+    {
+      "gap_id": "gap-b1-hook",
+      "beat_id": "b1-hook",
+      "reason": "the hook states how a heat pump moves heat rather than making it, in the film's own two lines: the content set's statement says it in one sentence with the destination in it, and the board's sentence lane holds two lines at this size, so the film's sentence is shorter than the statement. The provenance record holds no sentence about the mechanism either way.",
+      "needed": "a held quote that states the mechanism, from the IEA's own 'How a heat pump works' page or another source, before the opening sentence can claim one. The film states it as framing and the record says so here rather than implying a quote."
+    }
+  ],
+  "quotes": [
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "Heat pumps currently available on the market are three‐to‐five times more energy efficient than natural gas boilers",
+      "locator": "executive summary, efficiency of heat pumps on the market against natural gas boilers",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-0",
+          "start_char": 0,
+          "end_char": 115,
+          "cited_by_beat": "b2-efficiency",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "Around 10% of space heating needs globally were met by heat pumps in 2021, but the pace of installation is growing rapidly.",
+      "locator": "executive summary, global share of space heating needs met by heat pumps, 2021",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s1-0",
+          "start_char": 0,
+          "end_char": 123,
+          "cited_by_beat": "b3-shares",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "but the pace of installation is growing rapidly",
+      "locator": "executive summary, the clause after the 2021 global share",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "o2-span",
+          "start_char": 0,
+          "end_char": 47,
+          "cited_by_beat": null,
+          "omitted_by": "o2"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s2",
+      "quoted_text": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%, undercutting the argument that heat pumps are unsuitable for cold climates.",
+      "locator": "executive summary, share of buildings equipped with heat pumps in Norway, Sweden and Finland",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s2-0",
+          "start_char": 0,
+          "end_char": 170,
+          "cited_by_beat": "b3-shares",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s2",
+      "quoted_text": "with Sweden and Finland at over 40%",
+      "locator": "executive summary, the Sweden and Finland clause of the same sentence",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "o1-span",
+          "start_char": 0,
+          "end_char": 35,
+          "cited_by_beat": null,
+          "omitted_by": "o1"
+        }
+      ]
+    }
+  ],
+  "omissions": [
+    {
+      "schema_version": "1.0.0",
+      "omission_id": "o1",
+      "evidence_id": "s2",
+      "dropped": "the share for Sweden and Finland, stated as over 40 percent.",
+      "reason": "the film draws Norway alone as the cold-climate example; a second country's share would need its own denominator and its own line, and 'over 40' is a bound rather than a measured figure the board can draw.",
+      "decided_by": "the direction, 22:29",
+      "quote_span_id": "o1-span"
+    },
+    {
+      "schema_version": "1.0.0",
+      "omission_id": "o2",
+      "evidence_id": "s1",
+      "dropped": "the clause saying the pace of installation is growing rapidly.",
+      "reason": "it is a trend, not a figure, and the board has no axis for a rate of growth; drawing it would be the same defect as a number that counts up, a movement that says change where the film states a level.",
+      "decided_by": "the direction, 22:29",
+      "quote_span_id": "o2-span"
+    }
+  ],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "x1",
+      "not_said": "No claim about running cost, household bills or emissions.",
+      "reason": "the held quotes state efficiency and shares; the source's own sentences about savings and CO2 are not drawn, so the film does not imply them.",
+      "evidence_id": "s0",
+      "decided_by": "the direction, 22:29"
+    },
+    {
+      "exclusion_id": "x2",
+      "not_said": "No claim that heat pumps are or are not suitable for cold climates.",
+      "reason": "the source's sentence ends by arguing that. The film draws Norway's share as the example and lets the number stand without the argument.",
+      "evidence_id": "s2",
+      "decided_by": "the direction, 22:29"
+    }
+  ],
+  "refusals": [
+    "The film will not draw the two shares as a pair. Ten percent of global space heating needs and sixty percent of Norway's buildings have different denominators, and one pair on one base would put them on the same scale.",
+    "The film will not draw the efficiency as a share. Three to five times a gas boiler is a multiple on a column read as zero to five times, the span's denominator says what the column is, and the label states the multiple rather than a percentage of it.",
+    "The film will not print the Sweden and Finland figure. The source states it as over forty percent, which is a bound, and the board draws measured figures.",
+    "The film will not draw the device. The board has no graphic for a machine, and an illustration of a heat pump would be a picture the sources do not carry."
+  ],
+  "constraints": [],
+  "authored_by": "Ammar (direction, 22:29: the range carries the efficiency, the sentence carries the two shares, no quantity kind), bound mechanically",
+  "provenance_note": "Bound to the provenance record's held quotes; no number appears that is not held there."
+}
