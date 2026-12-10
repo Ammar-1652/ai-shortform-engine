@@ -97,6 +97,17 @@ describe("the column a range is drawn on", () => {
     expect(spanBar({ from: 0, to: 0.2 })).toEqual({ right: 80, width: 20 });
   });
 
+  it("sizes a banded range's lane by the height it draws, not by the kind's table entry", () => {
+    // The defect this exists for: the lane height came from the table's 130 for a range while the beat
+    // drew 156, so the lane was 26 units short of its own beat and its caption sat past the lane's
+    // floor. It passed the bounds check only because 1.2 units is inside the measurement tolerance.
+    const lanes = boardLanes([
+      { kind: "range", thickness: 60, reference: { label: "x", from: 0, to: 0.2 }, caption: "c" },
+    ]);
+    expect(lanes[0]!.height).toBe(156 + 40 + 51);
+    expect(lanes[0]!.captionTop).toBe(156 + 40);
+  });
+
   it("sizes a banded range by its band and the line under it, and leaves a plain range alone", () => {
     expect(rangeDrawnHeight({ kind: "range", thickness: 60, reference: { label: "x", from: 0, to: 0.2 } })).toBe(156);
     expect(rangeDrawnHeight({ kind: "range" })).toBe(0);

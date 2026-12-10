@@ -189,6 +189,27 @@ def main() -> int:
         for item in outside(boxes["whole"], BOARD_LEFT, BOARD_RIGHT, BOARD_TOP, BOARD_BOTTOM, tolerance):
             violations.append(f"the finished frame's ink: {item}")
 
+    # The lane arithmetic, with no tolerance at all. The pixel test below is a measurement and carries
+    # the measurement's resolution; this is the declaration, and a caption region that does not fit the
+    # lane it is drawn in is not a measurement question. The defect this exists for: a lane sized from
+    # the kind's table entry while the beat drew 26 units more, leaving its caption 1.2 units past the
+    # lane's floor - inside the pixel tolerance, so the measured test passed a real mismatch.
+    regions = {region["id"]: region for region in props.get("captionRegions") or []}
+    for beat, lane in zip(beats, lanes):
+        if not beat.get("caption"):
+            continue
+        region = regions.get(f"{beat['beat_id']}-caption")
+        if not region:
+            violations.append(f"{beat['beat_id']} declares a caption and no caption region")
+            continue
+        bottom = region["top"] + region["height"]
+        lane_bottom = lane["top"] + lane["height"]
+        if region["top"] < lane["top"] or bottom > lane_bottom:
+            violations.append(
+                f"{beat['beat_id']}: its caption region {region['top']}..{bottom} does not fit its lane "
+                f"{lane['top']}..{lane_bottom}"
+            )
+
     measured = []
     for beat, lane, box in zip(beats, lanes, boxes["bands"]):
         name = ", ".join(beat.get("drawn_ids") or []) or beat.get("beat_id", "?")

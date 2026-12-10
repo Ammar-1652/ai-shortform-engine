@@ -242,10 +242,17 @@ export function boardLanes(beats: {
   };
   const rows = beats.map((beat) => {
     const hasCaption = Boolean(beat.caption);
+    // One number, used twice: a lane's height is the height the beat draws plus the air above its
+    // caption and the caption itself. A banded range measures itself (band plus label line), and using
+    // the table's 130 for its height while its drawn height was 156 left the lane 26 units short of
+    // the beat it holds - a mismatch the bounds check passed only because it fell inside the
+    // measurement tolerance.
+    const beatDrawn =
+      beat.kind === "range" && (beat.thickness || beat.reference) ? rangeDrawnHeight(beat) : drawn[beat.kind];
     return {
-      drawn: beat.kind === "range" && (beat.thickness || beat.reference) ? rangeDrawnHeight(beat) : drawn[beat.kind],
+      drawn: beatDrawn,
       captionHeight: hasCaption ? caption[beat.kind] : 0,
-      height: drawn[beat.kind] + (hasCaption ? BOARD_AIR + caption[beat.kind] : 0),
+      height: beatDrawn + (hasCaption ? BOARD_AIR + caption[beat.kind] : 0),
     };
   });
   const gaps = Math.max(0, rows.length - 1);

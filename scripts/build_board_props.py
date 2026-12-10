@@ -89,10 +89,14 @@ def board_lanes(beats: list[dict]) -> list[dict]:
     rows = []
     for beat in beats:
         caption_height = CAPTION_HEIGHT[beat["kind"]] if beat.get("caption") else 0
+        drawn = drawn_height(beat)
         rows.append({
-            "drawn": drawn_height(beat),
+            "drawn": drawn,
             "caption_height": caption_height,
-            "height": DRAWN_HEIGHT[beat["kind"]] + (BOARD_AIR + caption_height if caption_height else 0),
+            # One number, used twice: the lane is the height the beat draws plus the air above its
+            # caption and the caption itself. The table's height for the kind was used here while the
+            # drawn height came from drawn_height(), and a banded range drew 156 in a lane sized 130.
+            "height": drawn + (BOARD_AIR + caption_height if caption_height else 0),
         })
     gaps = max(0, len(rows) - 1)
     total = sum(row["height"] for row in rows)
