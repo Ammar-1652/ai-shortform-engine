@@ -31,6 +31,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, ".")
@@ -203,7 +204,12 @@ def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: 
             continue
         beat_id = window["beat_id"]
         box = changed_region(frames_dir, window["start"], window["hold_start"])
-        if box is None or box[2] - box[0] < 2 or box[3] - box[1] < 2:
+        # The smallest change that is real is one pixel: the region a beat's movement occupies has to be
+        # at least one pixel across in each direction. The threshold was two, which meant a beat whose
+        # whole movement was a one-pixel-wide wipe or a line moving a single pixel was recorded as
+        # "nothing changed" - a 5.5 board-unit blind spot at 390 in the check that decides whether the
+        # film moves at all.
+        if box is None or box[2] - box[0] < 1 or box[3] - box[1] < 1:
             violations.append(
                 f"{beat_id}: nothing on the board changed between its first frame and the frame it settled on; "
                 "the beat draws no movement at all"
@@ -263,6 +269,34 @@ def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: 
     }
 
 
+def plant_proof() -> tuple[bool, str]:
+    """A one-pixel-wide change has to count as movement.
+
+    The threshold this replaced was two pixels, so a beat whose whole movement was a one-pixel column -
+    a wipe, a line stepping one pixel - was reported as "nothing on the board changed". The plant is
+    two frames that differ in a single column: the rule must call that a change, and the box it reads
+    must be exactly one pixel wide.
+    """
+    from PIL import Image
+
+    workdir = Path(tempfile.mkdtemp(prefix="motion-plant-"))
+    width, height = 390, 693
+    for index, changed in enumerate((False, True)):
+        image = Image.new("RGB", (width, height), (255, 255, 255))
+        if changed:
+            for y in range(100, 200):
+                image.putpixel((50, y), (20, 20, 20))
+        image.save(workdir / f"element-{index:03d}.png")
+    box = changed_region(workdir, 0, 1)
+    if box is None:
+        return False, "a one-pixel column of change read as no change at all"
+    if box[2] - box[0] != 1:
+        return False, f"the changed region is {box[2] - box[0]} px wide, not the 1 px the plant drew"
+    if box[2] - box[0] < 1 or box[3] - box[1] < 1:
+        return False, "the rule still rejects a one-pixel change as movement"
+    return True, "a one-pixel column of change is counted as movement (the old threshold was two)"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--direction", type=Path, default=DIRECTION,
@@ -275,6 +309,8 @@ def main() -> int:
     parser.add_argument("--frames-dir", type=Path, default=None,
                         help="Judge frames already rendered here instead of rendering them.")
     parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument("--plant", action="store_true",
+                        help="require the movement rule to count a one-pixel change as movement")
     args = parser.parse_args()
 
     if not args.direction.exists():
@@ -310,6 +346,18 @@ def main() -> int:
     })
     if args.report:
         args.report.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if args.plant:
+        plant_ok, plant_note = plant_proof()
+        result["plant"] = plant_note
+        if args.report:
+            args.report.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"plant: {plant_note}")
+        if not plant_ok:
+            result["violations"].append(f"plant: {plant_note}")
+            for violation in result["violations"]:
+                print(f"  - {violation}")
+            return 1
 
     for beat in result["beats"]:
         print(
