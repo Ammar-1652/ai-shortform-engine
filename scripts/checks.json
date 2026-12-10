@@ -40,13 +40,20 @@
     {
       "name": "board-motion",
       "file": "scripts/check_board_motion.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_motion.py"
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_motion.py --plant",
+      "note": "--plant requires the movement rule to count a one-pixel column of change as movement; the threshold it replaced was two."
     },
     {
       "name": "board-bounds",
       "file": "scripts/check_board_bounds.py",
       "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_bounds.py --plant --report /tmp/board-bounds.json",
       "note": "renders the spacing film's finished frame and tests every beat's ink against the board's bounds and its own lane; --plant requires the rule to reject a box drawn past the edge."
+    },
+    {
+      "name": "caption-regions",
+      "file": "scripts/check_caption_regions.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_caption_regions.py --plant --report /tmp/caption-regions.json",
+      "note": "every caption's declared region must fit its lane and the column, computed from the props with no tolerance; --plant shifts one region ten units down and requires it to be rejected."
     },
     {
       "name": "fixture-film",
