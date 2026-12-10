@@ -32,12 +32,13 @@ def main() -> int:
     content_set = json.loads(Path(args.content).read_text(encoding="utf-8"))
     problems = check_beat_timeline(direction, content_set, ledger)
     rule_e = [problem for problem in problems if problem.startswith("E: ")]
-    coverage = [problem for problem in problems if not problem.startswith("E: ")]
+    budget = [problem for problem in problems if problem.startswith("BUDGET: ")]
+    coverage = [problem for problem in problems if not problem.startswith(("E: ", "BUDGET: "))]
     for problem in problems:
         print(problem)
     print(
-        f"{len(rule_e)} rule-E problems, {len(coverage)} evidence-coverage problems, "
-        f"{ledger['frame_count']} frames"
+        f"{len(rule_e)} rule-E problems, {len(budget)} beat-budget shortfalls (reported, not gated), "
+        f"{len(coverage)} evidence-coverage problems, {ledger['frame_count']} frames"
     )
     return 1 if rule_e else 0
 

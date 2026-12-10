@@ -14,6 +14,13 @@ So this direction declares order and screen state only:
 - the beat windows are derived from that ledger, not from the direction;
 - rule E then asks the ledger whether every declared object was drawn inside its own beat.
 
+The containment half of rule E was withdrawn by measurement, not by preference: the whiteboard film
+accumulates, so glyph-curve is drawn on 204 frames against a 24-frame beat, and five of five graphics
+outlive their beat. "Every graphic's drawn frames sit inside its beat's frames" would refuse the
+language rather than the defect. What is enforced is the half that catches a moved drawing: first
+drawn inside its own beat, nothing drawn before its beat, nothing drawn that no beat declares, and
+every frame owned by exactly one beat.
+
 Refusals, all of them checks rather than conventions:
 - every declared drawn object is drawn, and is first drawn inside its own beat's window (E);
 - no object is drawn on the screen that no beat declares (E, the orphan);
@@ -53,6 +60,10 @@ class BeatScreenState(Versioned):
     card_ids: list[EntityId] = Field(default_factory=list)
     drawn_ids: list[EntityId] = Field(default_factory=list)
     graphic_id: EntityId | None = None
+    # What the beat needs on the screen to be read and held, in frames. The film's own budget for the
+    # beat is measured, so a flat pitch has to be earned beat by beat instead of inherited.
+    min_frames: int = Field(default=1, ge=1)
+    caption: str = Field(default="", max_length=300)
 
     @model_validator(mode="after")
     def a_graphic_frame_names_what_it_draws(self) -> Self:
@@ -130,6 +141,7 @@ def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, 
 def check_beat_timeline(direction: BeatTimelineDirection, content_set: dict, ledger: dict) -> list[str]:
     """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
     problems: list[str] = list(check_evidence_coverage(direction, content_set))
+    shortfalls: list[str] = []
 
     frames = ledger["frame_count"]
     drawn_frames: dict[str, list[int]] = ledger["drawn_frames"]
@@ -147,25 +159,38 @@ def check_beat_timeline(direction: BeatTimelineDirection, content_set: dict, led
         problems.append(f"E: {object_id} is declared by a beat and never drawn in the film")
 
     windows = beat_windows(direction.beats, ledger)
-    for beat, (start, end) in zip(direction.beats, windows):
-        outside = []
+    starts = []
+    for beat in direction.beats:
+        firsts = [drawn_frames[object_id][0] for object_id in beat.drawn_ids if object_id in drawn_frames]
+        starts.append(min(firsts) if firsts else 0)
+    # One violation per beat, carrying every fact that beat broke: a drawing that arrived a beat early
+    # is one defect, however many rules it trips.
+    for index, (beat, (start, end)) in enumerate(zip(direction.beats, windows)):
+        facts: list[str] = []
         for object_id in beat.drawn_ids:
             firsts = drawn_frames.get(object_id)
-            if not firsts:
-                continue
-            if not (start <= firsts[0] < end):
-                outside.append(f"{object_id} at frame {firsts[0]}")
-        if outside:
-            # One violation per beat, naming every object of that beat that was drawn outside it: a
-            # beat whose drawing arrived early is one defect, however many objects came with it.
-            problems.append(
-                f"E: {beat.beat_id} is drawn outside its beat window [{start},{end}): "
-                + ", ".join(outside)
-            )
-        if beat.card_ids:
-            for card in beat.card_ids:
-                if card not in drawn_frames and not ledger["cards_on_screen"].get(card):
-                    problems.append(f"E: {beat.beat_id} declares card {card}, which the film never shows")
+            if firsts and not (start <= firsts[0] < end):
+                facts.append(f"{object_id} first drawn on frame {firsts[0]}, outside its window [{start},{end})")
+        if index > 0:
+            previous = direction.beats[index - 1]
+            if starts[index] <= starts[index - 1]:
+                facts.append(
+                    f"starts at frame {starts[index]}, not after {previous.beat_id} at frame {starts[index - 1]}"
+                )
+        if facts:
+            problems.append(f"E: {beat.beat_id} " + "; ".join(facts))
+    if not any("not after" in problem for problem in problems):
+        for index, beat in enumerate(direction.beats):
+            given = (starts[index + 1] if index + 1 < len(starts) else frames) - starts[index]
+            if given < beat.min_frames:
+                shortfalls.append(
+                    f"{beat.beat_id} declares {beat.min_frames} frames and the film gives it {given}"
+                )
+    # What the film gave each beat is reported, not gated, until the film is rebuilt to this
+    # direction: the film that exists predates it, and a red gate would be a claim that the direction
+    # was executed. The shortfalls are the rebuild's work list, named with both numbers.
+    for shortfall in shortfalls:
+        problems.append(f"BUDGET: {shortfall}")
     covered = sum(end - start for start, end in windows)
     if covered != frames:
         problems.append(

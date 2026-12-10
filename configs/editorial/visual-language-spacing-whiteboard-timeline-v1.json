@@ -19,7 +19,9 @@
       "drawn_ids": [],
       "evidence_ids": [
         "s0"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     },
     {
       "beat_id": "b2-curve",
@@ -34,7 +36,9 @@
       "graphic_id": "g2-curve",
       "evidence_ids": [
         "s0"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     },
     {
       "beat_id": "b3-hour",
@@ -48,7 +52,9 @@
       ],
       "evidence_ids": [
         "s0"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     },
     {
       "beat_id": "b4-month",
@@ -62,7 +68,9 @@
       ],
       "evidence_ids": [
         "s0"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     },
     {
       "beat_id": "b5-meta",
@@ -75,7 +83,9 @@
       ],
       "evidence_ids": [
         "s1"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     },
     {
       "beat_id": "b6-gap",
@@ -90,7 +100,9 @@
       "graphic_id": "g4-range",
       "evidence_ids": [
         "s2"
-      ]
+      ],
+      "min_frames": 24,
+      "caption": ""
     }
   ],
   "evidence_gaps": [
