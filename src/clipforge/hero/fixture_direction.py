@@ -276,16 +276,16 @@ def _beat_intervals(direction: FixtureDirection, words_by_beat: dict[str, list])
     }
 
 
-def check_direction(direction: FixtureDirection, content_set: dict, alignment) -> list[str]:
-    """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
+def check_evidence_coverage(direction, content_set: dict) -> list[str]:
+    """Every evidence item is used by name or dropped by name, for any direction shape.
+
+    This is the half of the contract that does not need words: a fixture direction and a beat
+    timeline declare the same evidence, the same quoted spans and the same omissions, so they run
+    the same check rather than two copies of it.
+    """
     problems: list[str] = []
     known_evidence = {f"s{index}" for index in range(len(content_set["sources"]))}
-    known_relations = {edge_id(edge) for edge in content_set["edges"]}
-    words_by_beat: dict[str, list] = {}
-    for word in alignment.words:
-        words_by_beat.setdefault(word.beat_id, []).append(word)
-    intervals = _beat_intervals(direction, words_by_beat)
-
+    quote_ids = {quote.evidence_id for quote in direction.quotes}
     gap_beats = {gap.beat_id for gap in direction.evidence_gaps}
     for beat in direction.beats:
         if not beat.evidence_ids and beat.beat_id not in gap_beats:
@@ -296,7 +296,6 @@ def check_direction(direction: FixtureDirection, content_set: dict, alignment) -
     # Span-level coverage: a quoted sentence is tiled by spans, and every span is either cited by a
     # beat or dropped by a named omission. The unit is the clause, not the evidence item, because a
     # sentence can be used for one clause and dropped for another.
-    quote_ids = {quote.evidence_id for quote in direction.quotes}
     span_owners = {span.omitted_by for quote in direction.quotes for span in quote.spans if span.omitted_by}
     for omission in direction.omissions:
         if not any(span.span_id == omission.quote_span_id for quote in direction.quotes for span in quote.spans):
@@ -327,6 +326,20 @@ def check_direction(direction: FixtureDirection, content_set: dict, alignment) -
         if evidence_id not in quote_ids:
             problems.append(f"A: evidence {evidence_id} is held by the content set but no quote covers it")
 
+    return problems
+
+
+def check_direction(direction: FixtureDirection, content_set: dict, alignment) -> list[str]:
+    """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
+    problems: list[str] = []
+    known_evidence = {f"s{index}" for index in range(len(content_set["sources"]))}
+    known_relations = {edge_id(edge) for edge in content_set["edges"]}
+    words_by_beat: dict[str, list] = {}
+    for word in alignment.words:
+        words_by_beat.setdefault(word.beat_id, []).append(word)
+    intervals = _beat_intervals(direction, words_by_beat)
+
+    problems.extend(check_evidence_coverage(direction, content_set))
     for beat in direction.beats:
         for relation_id in beat.relation_ids:
             if relation_id not in known_relations:

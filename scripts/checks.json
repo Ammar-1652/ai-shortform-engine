@@ -72,6 +72,12 @@
       "name": "advance-provenance",
       "file": "apps/renderer/scripts/check_advance_provenance.mjs",
       "command": "cd apps/renderer && node scripts/check_advance_provenance.mjs"
+    },
+    {
+      "name": "beat-timeline",
+      "file": "scripts/check_beat_timeline.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction configs/editorial/visual-language-spacing-whiteboard-timeline-v1.json --ledger configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json",
+      "note": "rule E for a film with no words: the ledger is measured from the render and every object a beat declares must first be drawn inside that beat's window. Exit 1 on a rule-E violation, so a moved graphic is a red gate. Evidence-coverage problems are printed and do not gate yet: the quotes are waiting on the direction's confirmation."
     }
   ],
   "generators": {
@@ -90,7 +96,8 @@
     "apps/renderer/src/languages/stress-fixture-scene.generated.ts": "scripts/generate_visual_language_scene.py",
     "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py",
     "apps/renderer/src/languages/unit-advance.provenance.generated.json": "apps/renderer/scripts/measure-unit-advance.mjs",
-    "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs"
+    "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs",
+    "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py"
   },
   "generated_without_generator": [],
   "generated_inputs_missing": [

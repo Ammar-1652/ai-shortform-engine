@@ -1,0 +1,124 @@
+{
+  "document_kind": "beat_timeline_direction",
+  "direction_id": "round41-spacing-whiteboard-timeline-v1",
+  "content_set_id": "visual-language-spacing-v1",
+  "content_set_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+  "language": "whiteboard",
+  "claim": "الفرق بين التكرار المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. والمسافة بين المراجعات تُحدِّدها المدة التي تريد أن تتذكّرها.",
+  "beats": [
+    {
+      "beat_id": "b1-hook",
+      "screen_state": "the five cards laid out and labelled, nothing drawn inside any of them",
+      "card_ids": [
+        "card-curve",
+        "card-hour",
+        "card-month",
+        "card-meta",
+        "card-gap"
+      ],
+      "drawn_ids": [],
+      "evidence_ids": [
+        "s0"
+      ]
+    },
+    {
+      "beat_id": "b2-curve",
+      "screen_state": "the curve card's drawing enters: the decay the curve beat cites",
+      "card_ids": [
+        "card-curve"
+      ],
+      "drawn_ids": [
+        "glyph-curve",
+        "label-curve"
+      ],
+      "graphic_id": "g2-curve",
+      "evidence_ids": [
+        "s0"
+      ]
+    },
+    {
+      "beat_id": "b3-hour",
+      "screen_state": "the hour card's drawing enters: the first retention figure the curve cites",
+      "card_ids": [
+        "card-hour"
+      ],
+      "drawn_ids": [
+        "glyph-hour",
+        "label-hour"
+      ],
+      "evidence_ids": [
+        "s0"
+      ]
+    },
+    {
+      "beat_id": "b4-month",
+      "screen_state": "the month card's drawing enters: the second retention figure the curve cites",
+      "card_ids": [
+        "card-month"
+      ],
+      "drawn_ids": [
+        "glyph-month",
+        "label-month"
+      ],
+      "evidence_ids": [
+        "s0"
+      ]
+    },
+    {
+      "beat_id": "b5-meta",
+      "screen_state": "the comparison card's name enters; its two values are on the screen from the first frame",
+      "card_ids": [
+        "card-meta"
+      ],
+      "drawn_ids": [
+        "label-meta"
+      ],
+      "evidence_ids": [
+        "s1"
+      ]
+    },
+    {
+      "beat_id": "b6-gap",
+      "screen_state": "the gap card's drawing enters: the span the rule is read from",
+      "card_ids": [
+        "card-gap"
+      ],
+      "drawn_ids": [
+        "glyph-gap",
+        "label-gap"
+      ],
+      "graphic_id": "g4-range",
+      "evidence_ids": [
+        "s2"
+      ]
+    }
+  ],
+  "evidence_gaps": [
+    {
+      "gap_id": "gap-b1-hook",
+      "beat_id": "b1-hook",
+      "reason": "the thesis is a reading of what the three sources measure together, not a sentence any one of them contains.",
+      "needed": "a single source that measures the same learners' retention across more than one spacing interval, so the comparison between spaced and massed presentation is made within one population and one test. The three sources each measure part of it and none states the joint claim."
+    }
+  ],
+  "quotes": [],
+  "omissions": [],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "x1",
+      "not_said": "No claim about which practice is easier, faster or more effortful to carry out.",
+      "reason": "The sources measure retention, not effort, and the film will not imply otherwise.",
+      "evidence_id": "s1",
+      "decided_by": "Ammar (direction, 05:17)"
+    }
+  ],
+  "refusals": [
+    "The film will not draw a single optimal interval in days. The 2008 source reports the gap as a proportion of the delay, so a number of days would be a fact the source does not contain.",
+    "The film will not present 47.3 against 36.7 as the result across the whole review. Those figures come from the pooled subset of 271 performance differences in 254 studies, not from all 839 assessments in 317 experiments.",
+    "The film will not draw the forgetting curve with axis values or data points, because the illustrative curve is not a measured series and a point would imply an observation nobody made.",
+    "The film will not state a retention figure for a specific interval that the source does not report."
+  ],
+  "constraints": [],
+  "authored_by": "Ammar (direction, 05:17), bound to the film's measured beats",
+  "provenance_note": "Beats and drawn objects read from the measured frame ledger; no timing is declared here."
+}

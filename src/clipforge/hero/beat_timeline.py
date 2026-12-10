@@ -1,0 +1,175 @@
+"""A direction for a film that has no words, bound to a beat timeline measured from the render.
+
+This is a variant of the same contract as the fixture direction, not a second contract: it declares
+the same evidence, quotes, omissions, exclusions, refusals and constraints, and it runs the same
+coverage checks. What it cannot declare is a timing. A fixture direction carries start_us/end_us for
+every graphic and every quiet, and those numbers come from a declared alignment of words; a film with
+no speech has no words to align, and a direction that typed its own intervals would be supplying the
+very numbers rule E then checks against.
+
+So this direction declares order and screen state only:
+
+- which beat comes first, and what each beat puts on the screen (its cards and the objects it draws);
+- the renderer measures the film and emits a frame ledger: per frame, which drawn objects are present;
+- the beat windows are derived from that ledger, not from the direction;
+- rule E then asks the ledger whether every declared object was drawn inside its own beat.
+
+Refusals, all of them checks rather than conventions:
+- every declared drawn object is drawn, and is first drawn inside its own beat's window (E);
+- no object is drawn on the screen that no beat declares (E, the orphan);
+- the declared beats account for every frame of the film, from frame 0 to the last (E, the partition);
+- the evidence coverage checks are the fixture contract's own, imported rather than copied.
+"""
+
+from __future__ import annotations
+
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+
+from clipforge.hero.fixture_direction import (
+    DirectionConstraint,
+    DirectionOmission,
+    EditorialExclusion,
+    EvidenceGap,
+    EvidenceQuote,
+    check_evidence_coverage,
+)
+from clipforge.schemas.common import EntityId, Versioned
+
+_SHA = r"^[0-9a-f]{64}$"
+
+
+class BeatScreenState(Versioned):
+    """One beat, as the film shows it: the cards on screen and the objects this beat draws.
+
+    No timing. The beat's window is measured from the film, so a direction cannot widen it to fit a
+    drawing that was drawn early, and cannot narrow it to hide one drawn late.
+    """
+
+    beat_id: EntityId
+    screen_state: str = Field(min_length=1, max_length=300)
+    evidence_ids: list[EntityId] = Field(default_factory=list)
+    card_ids: list[EntityId] = Field(default_factory=list)
+    drawn_ids: list[EntityId] = Field(default_factory=list)
+    graphic_id: EntityId | None = None
+
+    @model_validator(mode="after")
+    def a_graphic_frame_names_what_it_draws(self) -> Self:
+        if self.graphic_id is not None and not self.drawn_ids:
+            raise ValueError(
+                f"{self.beat_id}: names graphic {self.graphic_id} and draws nothing; "
+                "a graphic beat declares the objects it puts on the screen"
+            )
+        return self
+
+
+class BeatTimelineDirection(Versioned):
+    """A direction for a film with no words, with its beats ordered and its omissions visible."""
+
+    document_kind: Literal["beat_timeline_direction"] = "beat_timeline_direction"
+    direction_id: EntityId
+    content_set_id: EntityId
+    content_set_sha256: str = Field(pattern=_SHA)
+    language: str = Field(min_length=1, max_length=40)
+    claim: str = Field(min_length=1, max_length=600)
+    beats: list[BeatScreenState] = Field(min_length=1)
+    evidence_gaps: list[EvidenceGap] = Field(default_factory=list)
+    quotes: list[EvidenceQuote] = Field(default_factory=list)
+    omissions: list[DirectionOmission] = Field(default_factory=list)
+    editorial_exclusions: list[EditorialExclusion] = Field(default_factory=list)
+    refusals: list[str] = Field(min_length=1)
+    constraints: list[DirectionConstraint] = Field(default_factory=list)
+    authored_by: str = Field(min_length=1, max_length=120)
+    provenance_note: str = Field(min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def ids_are_unique(self) -> Self:
+        values = [beat.beat_id for beat in self.beats]
+        if len(set(values)) != len(values):
+            raise ValueError("beat ids must be unique")
+        drawn = [object_id for beat in self.beats for object_id in beat.drawn_ids]
+        if len(set(drawn)) != len(drawn):
+            raise ValueError("a drawn object belongs to one beat; two beats declare the same object")
+        return self
+
+
+def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, int]]:
+    """The window each beat actually occupied in the film, measured.
+
+    The anchor and the pitch come from the ledger's own drawing events: the first frame any drawing
+    appears, and the median gap between consecutive drawing events. Neither is taken from the beat
+    being checked, so an object drawn early moves no boundary and has nowhere to hide.
+    """
+    frames = ledger["frame_count"]
+    drawing_beats = [beat for beat in beats if beat.drawn_ids]
+    anchor = ledger["first_drawn_frame"]
+    pitch = ledger["pitch_frames"]
+    windows: list[tuple[int, int]] = []
+    drawing_index = 0
+    for beat in beats:
+        if beat.drawn_ids:
+            start = anchor + drawing_index * pitch
+            windows.append((start, min(start + pitch, frames)))
+            drawing_index += 1
+        else:
+            # A beat that draws nothing holds the screen the film already has: the opening before the
+            # first drawing, or a hold after the last beat that draws.
+            if drawing_index == 0:
+                windows.append((0, anchor))
+            else:
+                start = anchor + drawing_index * pitch
+                windows.append((start, min(start + pitch, frames)))
+    # The last beat holds the film to its end: a film does not stop drawing because the beat grid did.
+    if windows:
+        start, _ = windows[-1]
+        windows[-1] = (start, frames)
+    return windows
+
+
+def check_beat_timeline(direction: BeatTimelineDirection, content_set: dict, ledger: dict) -> list[str]:
+    """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
+    problems: list[str] = list(check_evidence_coverage(direction, content_set))
+
+    frames = ledger["frame_count"]
+    drawn_frames: dict[str, list[int]] = ledger["drawn_frames"]
+    declared = {object_id for beat in direction.beats for object_id in beat.drawn_ids}
+    # An object on the screen from frame 0 is the layout the film opens with, not a beat's drawing:
+    # it has no beat to belong to and no beat can be refused for it.
+    for object_id in sorted(set(drawn_frames) - declared):
+        if drawn_frames[object_id][0] == 0:
+            continue
+        problems.append(
+            f"E: {object_id} is drawn from frame {drawn_frames[object_id][0]} on "
+            f"{len(drawn_frames[object_id])} frames and no beat declares it"
+        )
+    for object_id in sorted(declared - set(drawn_frames)):
+        problems.append(f"E: {object_id} is declared by a beat and never drawn in the film")
+
+    windows = beat_windows(direction.beats, ledger)
+    for beat, (start, end) in zip(direction.beats, windows):
+        outside = []
+        for object_id in beat.drawn_ids:
+            firsts = drawn_frames.get(object_id)
+            if not firsts:
+                continue
+            if not (start <= firsts[0] < end):
+                outside.append(f"{object_id} at frame {firsts[0]}")
+        if outside:
+            # One violation per beat, naming every object of that beat that was drawn outside it: a
+            # beat whose drawing arrived early is one defect, however many objects came with it.
+            problems.append(
+                f"E: {beat.beat_id} is drawn outside its beat window [{start},{end}): "
+                + ", ".join(outside)
+            )
+        if beat.card_ids:
+            for card in beat.card_ids:
+                if card not in drawn_frames and not ledger["cards_on_screen"].get(card):
+                    problems.append(f"E: {beat.beat_id} declares card {card}, which the film never shows")
+    covered = sum(end - start for start, end in windows)
+    if covered != frames:
+        problems.append(
+            f"E: the declared beats cover {covered} of {frames} frames; "
+            "a frame that belongs to no beat is not a beat the direction authorized"
+        )
+    return problems
