@@ -60,6 +60,9 @@ export const DEFAULT_KIND: Record<string, { drawing: MotionKind; caption: Motion
   curve: { drawing: "draw-path", caption: "wipe" },
   share_pair: { drawing: "rise-ink", caption: "wipe" },
   range: { drawing: "grow-x", caption: "wipe" },
+  // A single quantity is written, not counted: the value arrives whole with the nib and then holds,
+  // and its label arrives after it the way a caption arrives after its graphic.
+  quantity: { drawing: "write-lines", caption: "wipe" },
 };
 
 /** How far short of the settled state a draw stays until its last frame. */

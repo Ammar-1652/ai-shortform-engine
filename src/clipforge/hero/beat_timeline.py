@@ -102,10 +102,16 @@ class BoardSpan(Versioned):
 class BoardData(Versioned):
     """What a graphic beat draws, as data the direction declares rather than words a component invents."""
 
-    kind: Literal["curve", "share_pair", "range"]
+    kind: Literal["curve", "share_pair", "range", "quantity"]
     points: list[BoardPoint] = Field(default_factory=list)
     values: list[BoardValue] = Field(default_factory=list)
     spans: list[BoardSpan] = Field(default_factory=list)
+    # A single quantity with no axis: the value, the unit it is counted in, and the direction's own
+    # words naming the source it came from. It draws no geometry, because a number with no second
+    # value has no shape to draw and a bar or a dial would invent one.
+    value: str = Field(default="", max_length=40)
+    unit: str = Field(default="", max_length=80)
+    label: str = Field(default="", max_length=200)
 
     @model_validator(mode="after")
     def the_kind_has_what_it_draws(self) -> Self:
@@ -115,6 +121,13 @@ class BoardData(Versioned):
             raise ValueError("a share pair is two values")
         if self.kind == "range" and not self.spans:
             raise ValueError("a range needs at least one span")
+        if self.kind == "quantity":
+            if not self.value or not self.unit:
+                raise ValueError("a quantity needs a value and the unit it is counted in")
+            if not self.label:
+                raise ValueError("a quantity needs a label naming the source it came from")
+            if self.points or self.values or self.spans:
+                raise ValueError("a quantity is one number: it carries no points, values or spans")
         for span in self.spans:
             if span.to_share <= span.from_share:
                 raise ValueError(f"span {span.label!r} ends before it starts")

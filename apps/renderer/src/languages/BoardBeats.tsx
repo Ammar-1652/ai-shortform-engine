@@ -10,7 +10,7 @@
  * board while the next beat arrives. Each beat owns a region so accumulation never means overlap.
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
   animationFor,
@@ -26,7 +26,7 @@ export { animationFor, animationsOf, progressAt as animationProgress };
 import { fontFor, tokens } from "./tokens.js";
 import { ValueLine } from "./ValueLine.js";
 
-export type BoardBeatKind = "sentence" | "curve" | "share_pair" | "range";
+export type BoardBeatKind = "sentence" | "curve" | "share_pair" | "range" | "quantity";
 
 export type BoardBeat = {
   beat_id: string;
@@ -45,6 +45,10 @@ export type BoardBeat = {
   points?: { label: string; value: number }[];
   /** A range: the spans it draws, each with its own words. */
   spans?: { label: string; from: number; to: number }[];
+  /** A single quantity: the value, the unit it is counted in, and the direction's source label. */
+  value?: string;
+  unit?: string;
+  label?: string;
   /**
    * The ids the direction declares for this beat, in order: the drawing first, its caption second.
    * The component publishes these rather than the DOM's own names, because rule E asks a direction
@@ -126,6 +130,12 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
   // the board declares 40. The range's two rows are 130.
   share_pair: { top: 1071, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
   range: { top: 1336, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  // A single quantity is the whole board: there is no second value to compare it with, so it takes
+  // the usable region and sits centred in it, value and unit on one line and the source label under.
+  // A single quantity is the whole board, so it is centred in the usable region rather than in a
+  // lane sized for a sentence: the frame is 72 to 1848 of 1920, and a number alone on it belongs in
+  // the middle of that, not at the top of it.
+  quantity: { top: 72, height: 1776, captionTop: 0, captionHeight: 0 },
 };
 
 /**
@@ -319,7 +329,12 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
         const footLane = beat.kind === "sentence" && beat.lane === "foot";
         const laneTop = footLane ? FOOT_LANE.top : region.top;
         const laneHeight = footLane ? FOOT_LANE.height : region.height;
-        const rtl = /[\u0600-\u06FF]/.test(beat.text ?? beat.caption ?? "");
+        // `||` and not `??`: a beat with an empty caption and a quantity graphic has a caption of "",
+        // which `??` would accept, and the board would then set an Arabic number line left to right -
+        // every glyph correct and the words in the wrong order.
+        const rtl = /[\u0600-\u06FF]/.test(
+          beat.text || beat.caption || `${beat.value ?? ""}${beat.unit ?? ""}${beat.label ?? ""}`,
+        );
         return (
           <div key={beat.beat_id}>
             <div
@@ -405,6 +420,51 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       />
                     </div>
                   ))}
+                </div>
+              ) : null}
+
+              {beat.kind === "quantity" && beat.value ? (
+                // The value arrives whole. There is no tally from zero and no rolling digits: this is
+                // a fixed offset between two clocks, stated by its source as one fact, and a number
+                // that climbed on screen would read as a quantity changing over time. It is written by
+                // the same nib and the same right-to-left wipe as a sentence, and once written it does
+                // not move. The label names the source and arrives after the number, the way a caption
+                // arrives after its graphic.
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    width: 888,
+                    height: laneHeight,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 24,
+                  }}
+                >
+                  <div data-drawn-id={beat.drawn_ids?.[0]} data-obstacle={`${beat.beat_id}-value`} style={{ width: "100%" }}>
+                    <BoardLine
+                      line={`${beat.value} ${beat.unit ?? ""}`.trim()}
+                      progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[0]))}
+                      rtl={rtl}
+                      ink={ink}
+                      size={t.type.display}
+                      fitWidth={888}
+                      wipeOnInk
+                    />
+                  </div>
+                  <div data-drawn-id={beat.drawn_ids?.[1]} data-obstacle={`${beat.beat_id}-label`} style={{ width: "100%" }}>
+                    <BoardLine
+                      line={beat.label ?? ""}
+                      progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[1]))}
+                      rtl={rtl}
+                      ink={ink}
+                      size={t.type.note}
+                      wipeOnInk
+                    />
+                  </div>
                 </div>
               ) : null}
 
@@ -591,13 +651,40 @@ function BoardLine({
   progress,
   rtl,
   ink,
+  size = 84,
+  fitWidth,
+  wipeOnInk = false,
 }: {
   line: string;
   progress: number;
   rtl: boolean;
   ink: string;
+  /** The type size this line is set at, in the board's 1080 coordinate space. */
+  size?: number;
+  /**
+   * Shrink to this width when the line is wider than it, and only then.
+   *
+   * The scale is measured, not chosen: the line is set at its size, its ink is measured, and the whole
+   * block is scaled by the ratio. The nib, the clip and the ink all live in the same scaled space, so
+   * they stay in step. A size picked by hand to make a long unit fit would be the guess the size was
+   * supposed to prove.
+   */
+  fitWidth?: number;
+  /**
+   * Spend the wipe's frames on the ink rather than on the line's box.
+   *
+   * A sentence's ink nearly fills its box, so a box wipe and an ink wipe are the same drawing and the
+   * board's sentences keep the wipe they were approved with. A short line - a number and its unit, a
+   * label - sits in the middle of a wide box, and a box wipe would cross empty space for most of its
+   * frames and stand still inside its own draw.
+   */
+  wipeOnInk?: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  // The size this line actually sets at, after the fit measurement. A transform would shrink the
+  // drawing but leave the clip box where it was, and the clip is what cuts a long unit off; the font
+  // size itself has to come down so the ink lands inside the box before anything clips it.
+  const [fitted, setFitted] = useState(size);
   const [box, setBox] = useState<{
     left: number;
     top: number;
@@ -606,7 +693,7 @@ function BoardLine({
     hostWidth: number;
   } | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element || !element.firstChild) return;
     const range = document.createRange();
@@ -625,22 +712,44 @@ function BoardLine({
       height: bottom - top,
       hostWidth: host.width,
     });
-  }, [line]);
+    if (fitWidth) {
+      const target = fitWidth * 0.96;
+      const measured = right - left;
+      if (measured > target * 1.01) {
+        setFitted(Math.max(12, fitted * (target / measured)));
+      }
+    }
+  }, [line, size, fitted, fitWidth]);
 
+  // The ink's own leading and trailing edges, in the box's coordinates, and the fraction of the wipe
+  // that happens inside them. Outside that range the line is empty or finished, so the boundary would
+  // be crossing nothing.
+  const inkStart = box ? box.left : 0;
+  const inkEnd = box ? box.left + box.width : 0;
+  // The declared frames of the wipe are spent on the ink, not on the blank box beside it: the
+  // boundary travels from the ink's leading edge to its last in the time the direction declared. A
+  // wipe that crossed the box first would stand still inside its own draw, which is the defect the
+  // motion check exists to catch.
+  const reveal = Math.min(1, Math.max(0, progress));
+  const boxBoundary = box ? (rtl ? box.hostWidth * (1 - reveal) : box.hostWidth * reveal) : 0;
+  const boundary = !wipeOnInk
+    ? // The board's sentences keep the wipe they were approved with: the boundary runs across the box
+      // and the nib is held inside the words, so it never floats in the empty lane beside them.
+      Math.min(Math.max(boxBoundary, inkStart), inkEnd)
+    : rtl
+      ? inkEnd - reveal * (inkEnd - inkStart)
+      : inkStart + reveal * (inkEnd - inkStart);
   return (
     <div style={{ position: "relative", width: "100%" }}>
       {box ? (
         <Nib
-          // The clip runs across the whole line box, so the boundary of what has been revealed is a
-          // fraction of the box, not of the ink. The nib sits on that boundary, held inside the words so
-          // it never floats in the empty lane beside them.
-          x={
-            rtl
-              ? Math.min(Math.max(box.hostWidth * (1 - progress), box.left), box.left + box.width)
-              : Math.min(Math.max(box.hostWidth * progress, box.left), box.left + box.width)
-          }
+          // The boundary runs across the ink, not across the box. A short line - a label, a number and
+          // its unit - sits in the middle of a wide box, so a wipe measured on the box spends most of
+          // its frames crossing blank space and the line stands still inside a draw the direction says
+          // is still moving. The boundary starts at the ink's own leading edge and ends at its last.
+          x={boundary}
           y={box.top + box.height / 2}
-          progress={progress}
+          progress={reveal}
           ink={ink}
         />
       ) : null}
@@ -648,14 +757,21 @@ function BoardLine({
         ref={ref}
         style={{
           fontFamily: fontFor("whiteboard", line),
-          fontSize: 84,
+          fontSize: fitted,
           lineHeight: 1.35,
           direction: rtl ? "rtl" : "ltr",
           textAlign: "center",
           whiteSpace: "nowrap",
-          clipPath: rtl
-            ? `inset(0 0 0 ${(1 - progress) * 100}%)`
-            : `inset(0 ${(1 - progress) * 100}% 0 0)`,
+          // The box wipe keeps its exact percentage: rounding it to three decimals moved the clip by a
+          // subpixel and changed 13 frames of an approved film. The ink wipe is a boundary in pixels,
+          // so it is expressed as a fraction of the box and nothing is lost.
+          clipPath: !wipeOnInk
+            ? rtl
+              ? `inset(0 0 0 ${(1 - reveal) * 100}%)`
+              : `inset(0 ${(1 - reveal) * 100}% 0 0)`
+            : rtl
+              ? `inset(0 0 0 ${(boundary / Math.max(1, box ? box.hostWidth : 1)) * 100}%)`
+              : `inset(0 ${100 - (boundary / Math.max(1, box ? box.hostWidth : 1)) * 100}% 0 0)`,
         }}
       >
         {line}

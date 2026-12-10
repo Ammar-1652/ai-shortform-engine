@@ -58,6 +58,10 @@ LANES = {
     "curve": {"top": 363, "height": CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, "caption_top": CURVE_FIELD + BOARD_AIR, "caption_height": CURVE_CAPTION},
     "share_pair": {"top": 1071, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
     "range": {"top": 1336, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    # A single quantity is the board: the value and its unit at display size with the label under
+    # them, centred in the whole usable region, because there is nothing else on the board to sit
+    # beside.
+    "quantity": {"top": 72, "height": 1776, "caption_top": 0, "caption_height": 0},
 }
 FOOT_LANE_TOP = 1597
 
@@ -88,6 +92,10 @@ def new_text(entry: dict) -> str:
     """
     if entry.get("lines"):
         return " ".join(entry["lines"])
+    if entry.get("value"):
+        # A single quantity draws its own words - the value, its unit and the label naming the source -
+        # and the hold pays to read them exactly as it pays for a sentence's.
+        return " ".join(part for part in (entry.get("value"), entry.get("unit"), entry.get("label")) if part)
     return entry.get("caption") or entry.get("text") or ""
 
 
@@ -164,6 +172,11 @@ def beats_from(direction: dict) -> list[dict]:
         elif data["kind"] == "share_pair":
             entry["kind"] = "share_pair"
             entry["values"] = [{"value": value["value"], "label": value["label"]} for value in data["values"]]
+        elif data["kind"] == "quantity":
+            entry["kind"] = "quantity"
+            entry["value"] = data["value"]
+            entry["unit"] = data["unit"]
+            entry["label"] = data["label"]
         elif data["kind"] == "range":
             entry["kind"] = "range"
             entry["spans"] = [

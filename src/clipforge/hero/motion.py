@@ -29,6 +29,7 @@ DEFAULT_KIND: dict[str, tuple[str, str]] = {
     "sentence": ("write-lines", "wipe"),
     "curve": ("draw-path", "wipe"),
     "share_pair": ("rise-ink", "wipe"),
+    "quantity": ("write-lines", "wipe"),
     "range": ("grow-x", "wipe"),
 }
 
