@@ -1,0 +1,53 @@
+{
+ "scene_id": "visual-language-spacing-whiteboard-pair-v1",
+ "note": "The direction's own comparison values, published as a scene so the advance harvest measures them: the board draws 47.3 labelled متباعد and 36.7 labelled محشو, and a value line refuses a string the advance table does not carry. Not a published scene; it exists for the table.",
+ "title": "",
+ "subtitle": "",
+ "sources": [],
+ "nodes": [
+  {
+   "id": "spaced",
+   "label": "متباعد",
+   "kind": "quantity",
+   "semantic_role": "pooled recall after spaced study",
+   "style": "number",
+   "object": "share",
+   "role": "quantity",
+   "evidence": [
+    1
+   ],
+   "quantity": {
+    "metric": "spaced",
+    "unit": "spaced",
+    "unit_ar": "متباعد",
+    "value": 47.3,
+    "scope": "pooled",
+    "comparison": "spaced vs massed"
+   }
+  },
+  {
+   "id": "massed",
+   "label": "محشو",
+   "kind": "quantity",
+   "semantic_role": "pooled recall after massed study",
+   "style": "number",
+   "object": "share",
+   "role": "quantity",
+   "evidence": [
+    1
+   ],
+   "quantity": {
+    "metric": "massed",
+    "unit": "massed",
+    "unit_ar": "محشو",
+    "value": 36.7,
+    "scope": "pooled",
+    "comparison": "spaced vs massed"
+   }
+  }
+ ],
+ "edges": [],
+ "statements": [],
+ "statement_evidence": [],
+ "headline_quantity": null
+}

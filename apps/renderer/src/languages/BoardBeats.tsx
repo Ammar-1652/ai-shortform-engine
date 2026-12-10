@@ -43,10 +43,15 @@ export type BoardBeatsProps = { beats: BoardBeat[] };
  * slots, which is what the whiteboard does.
  */
 const REGIONS: Record<BoardBeatKind, { top: number; height: number }> = {
-  sentence: { top: 200, height: 150 },
-  curve: { top: 360, height: 250 },
-  share_pair: { top: 640, height: 110 },
-  range: { top: 770, height: 90 },
+  // The usable region is the frame minus its margin: 72 to 1848 of 1920. A sentence beat is centred
+  // in it, the curve takes the upper half, and the pair and the range take the lower half. Nothing
+  // inherits the old card grid's band, because this board has no card grid.
+  // The sentence lane and the drawing lanes do not overlap: a sentence held while the next beat draws
+  // is the board's own accumulation, and accumulation that collides is not a board, it is a pile.
+  sentence: { top: 96, height: 640 },
+  curve: { top: 800, height: 560 },
+  share_pair: { top: 1400, height: 200 },
+  range: { top: 1640, height: 180 },
 };
 
 export function BoardBeats({ beats }: BoardBeatsProps) {
@@ -84,21 +89,33 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               }}
             >
               {beat.kind === "sentence" && beat.text ? (
+                // Centred in the whole usable region, at the largest size the line can carry across
+                // it: a sentence alone on a board is the board, not a caption on an empty page.
                 <div
                   style={{
-                    fontFamily: fontFor("whiteboard", beat.text),
-                    fontSize: 56,
-                    lineHeight: 1.35,
-                    direction: rtl ? "rtl" : "ltr",
-                    textAlign: rtl ? "right" : "left",
+                    position: "absolute",
+                    inset: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
-                  {beat.text}
+                  <div
+                    style={{
+                      fontFamily: fontFor("whiteboard", beat.text),
+                      fontSize: 84,
+                      lineHeight: 1.35,
+                      direction: rtl ? "rtl" : "ltr",
+                      textAlign: "center",
+                    }}
+                  >
+                    {beat.text}
+                  </div>
                 </div>
               ) : null}
 
               {beat.kind === "curve" && beat.points?.length ? (
-                <Curve points={beat.points} ink={ink} accent={accent} width={888} height={region.height} />
+                <Curve points={beat.points} ink={ink} accent={accent} width={888} height={region.height - 130} />
               ) : null}
 
               {beat.kind === "share_pair" && beat.values?.length === 2 ? (
@@ -158,7 +175,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   style={{
                     position: "absolute",
                     left: 0,
-                    top: region.height + 34,
+                    top: region.height - 96,
                     width: 888,
                     fontFamily: fontFor("whiteboard", beat.caption),
                     fontSize: 26,
@@ -179,7 +196,51 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
   );
 }
 
-/** The decay: a line through the declared points, no axis, no point labels, no interpolation marks. */
+/**
+ * The decay, plotted from the declared points and nothing else.
+ *
+ * Time runs left to right and retention runs up, which is the reading the film's own claim makes:
+ * the line must fall as it moves right. The first version plotted the points from the right edge for
+ * an RTL board and the line climbed to the right, so the picture said retention improves with time -
+ * the inverse of its own data. `curveDirectionProblems` is the check that catches that, and it is a
+ * test rather than a review note.
+ *
+ * There is no mark at the end. The last measured interval is thirty-one days and the table gives no
+ * point after it, so a mark or an arrow there would claim a continuation the source does not have.
+ */
+export function plotCurve(
+  points: { label: string; value: number }[],
+  width: number,
+  height: number,
+): { x: number; y: number }[] {
+  const max = Math.max(...points.map((point) => point.value));
+  const pad = 24;
+  const stepX = points.length > 1 ? width / (points.length - 1) : width;
+  return points.map((point, index) => ({
+    x: index * stepX,
+    y: height - pad - (point.value / max) * (height - 2 * pad),
+  }));
+}
+
+/** Every consecutive pair must move on the frame the way its value moved in the data. */
+export function curveDirectionProblems(
+  points: { label: string; value: number }[],
+  plotted: { x: number; y: number }[],
+): string[] {
+  const problems: string[] = [];
+  for (let index = 1; index < points.length; index += 1) {
+    const valueFell = points[index]!.value < points[index - 1]!.value;
+    const drawnFell = plotted[index]!.y > plotted[index - 1]!.y;
+    if (valueFell !== drawnFell) {
+      problems.push(
+        `${points[index - 1]!.label} -> ${points[index]!.label}: the value ${valueFell ? "falls" : "rises"} ` +
+          `and the drawing ${drawnFell ? "falls" : "rises"}; the graphic is the inverse of its own data`,
+      );
+    }
+  }
+  return problems;
+}
+
 function Curve({
   points,
   ink,
@@ -193,19 +254,18 @@ function Curve({
   width: number;
   height: number;
 }) {
-  const max = Math.max(...points.map((point) => point.value));
-  const stepX = width / (points.length - 1);
-  const path = points
-    .map((point, index) => {
-      const x = width - index * stepX;
-      const y = height - 40 - (point.value / max) * (height - 80);
-      return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
+  const plotted = plotCurve(points, width, height);
+  const problems = curveDirectionProblems(points, plotted);
+  if (problems.length) {
+    // A graphic that draws the inverse of its own data is refused rather than rendered.
+    throw new Error(`curve: ${problems[0]}`);
+  }
+  const path = plotted
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`)
     .join(" ");
   return (
     <svg data-obstacle="glyph-curve" width={width} height={height} style={{ display: "block" }}>
       <path d={path} fill="none" stroke={accent} strokeWidth={6} strokeLinecap="round" />
-      <circle cx={width} cy={height - 40 - ((points[0]?.value ?? 0) / max) * (height - 80)} r={9} fill={ink} />
     </svg>
   );
 }

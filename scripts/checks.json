@@ -99,7 +99,12 @@
     "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs",
     "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py"
   },
-  "generated_without_generator": [],
+  "generated_without_generator": [
+    {
+      "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
+      "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/متباعد and 36.7/محشو; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+    }
+  ],
   "generated_inputs_missing": [
     {
       "file": "apps/renderer/src/languages/label-ink.generated.ts",
