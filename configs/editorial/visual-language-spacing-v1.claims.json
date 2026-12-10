@@ -42,5 +42,15 @@
     "cepeda-2006-pooled",
     "cepeda-2008-ratio"
   ],
-  "repetitions": []
+  "repetitions": [],
+  "corrections": [
+    {
+      "claim_id": "ebbinghaus-1885",
+      "was": "Ebbinghaus measured the forgetting curve in 1885: half retained after an hour, about a fifth after a month",
+      "finding": "half retained after an hour is false against the source. The one-hour row (63 minutes) is 44.2 per cent saving; the half, 58.2, belongs to the nineteen-minute row. About a fifth after a month holds: 21.1 per cent at thirty-one days.",
+      "now": "the table's own values at the table's own intervals: 58.2 at 19 minutes, 44.2 at 63 minutes, 33.8 at one day, 25.2 at six days, 21.1 at 31 days. The film draws the table, and the fall is steepest in the first day.",
+      "decided_by": "Ammar (direction, 05:36)",
+      "recorded": "round 41, before any frame was drawn"
+    }
+  ]
 }

@@ -1,0 +1,316 @@
+{
+  "document_kind": "beat_timeline_direction",
+  "direction_id": "round41-spacing-whiteboard-direction-v2",
+  "content_set_id": "visual-language-spacing-v1",
+  "content_set_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+  "language": "whiteboard",
+  "claim": "الفرق بين التكرار المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. والمسافة بين المراجعات تُحدِّدها المدة التي تريد أن تتذكّرها.",
+  "beats": [
+    {
+      "beat_id": "b1-hook",
+      "screen_state": "the claim's first sentence alone on the board",
+      "evidence_ids": [],
+      "drawn_ids": [],
+      "min_frames": 155,
+      "caption": ""
+    },
+    {
+      "beat_id": "b2-curve",
+      "screen_state": "the table's savings drawn as a decay: steepest in the first day, flattening after",
+      "evidence_ids": [
+        "s0"
+      ],
+      "drawn_ids": [
+        "g2-curve"
+      ],
+      "graphic_id": "g2-curve",
+      "min_frames": 143,
+      "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد"
+    },
+    {
+      "beat_id": "b3-pooled",
+      "screen_state": "the two pooled conditions as a share pair, spaced 47.3 labelled متباعد, massed 36.7 labelled محشو",
+      "evidence_ids": [
+        "s1"
+      ],
+      "drawn_ids": [
+        "g3-pair"
+      ],
+      "graphic_id": "g3-pair",
+      "min_frames": 91,
+      "caption": "14,811 مشاركًا في 254 دراسة"
+    },
+    {
+      "beat_id": "b4-gap",
+      "screen_state": "the optimal gap as a range that narrows, no single value on the line",
+      "evidence_ids": [
+        "s2"
+      ],
+      "drawn_ids": [
+        "g4-range"
+      ],
+      "graphic_id": "g4-range",
+      "min_frames": 101,
+      "caption": "1354 مشاركًا في تجارب سيبيدا 2008"
+    },
+    {
+      "beat_id": "b5-close",
+      "screen_state": "the closing sentence alone, no number",
+      "evidence_ids": [
+        "s2"
+      ],
+      "drawn_ids": [],
+      "min_frames": 149,
+      "caption": ""
+    }
+  ],
+  "evidence_gaps": [
+    {
+      "gap_id": "gap-b1-hook",
+      "beat_id": "b1-hook",
+      "reason": "the thesis is a reading of what the three sources measure together, not a sentence any one of them contains.",
+      "needed": "a single source that measures the same learners' retention across more than one spacing interval, so the comparison between spaced and massed presentation is made within one population and one test. The three sources each measure part of it and none states the joint claim."
+    }
+  ],
+  "quotes": [
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "I. 19 minutes. 12 tests.  Learning and relearning at the time A.  m 1081 498 583 58.2  P.E.m=1",
+      "locator": "ch. 7, section 29, table 15, block I (19 minutes, 12 tests), mean of Q",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-0",
+          "start_char": 0,
+          "end_char": 94,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "II. 63 minutes. 16 tests.  The learning at the time A, the relearning at the time B.  m 1106 681 647 459 44.2  P.E.m=1",
+      "locator": "ch. 7, section 29, table 15, block II (63 minutes, 16 tests), mean of Q",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-1",
+          "start_char": 0,
+          "end_char": 118,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "The average of 45 savings of work expressed in per cents=21.1 (P.E.m=0.8).",
+      "locator": "ch. 7, section 29, table 22, the closing line of the thirty-one-day interval",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-2",
+          "start_char": 0,
+          "end_char": 74,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "IV. One day.  26 tests, of which 10 were at time A, 8 at time B (here as everywhere consisting of only 6 series each), 8 at time C.  m 1109 756 353 33.8  P.E.m=2",
+      "locator": "ch. 7, section 29, table 16, block IV (one day, 26 tests), mean of Q",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-3",
+          "start_char": 0,
+          "end_char": 161,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "The combination of the three average values of Q, which are stated in per cents and lie close to each other, for the 26 tests gives Q=27.8 (P.E.m=1.4).",
+      "locator": "ch. 7, section 29, table 19, block V (two days), the combined mean of Q",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-4",
+          "start_char": 0,
+          "end_char": 151,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s0",
+      "quoted_text": "VI. Six days.  26 tests, 10 at the time A, 8 at B, 8 at C.  m 1090 834 260 25.2  P.E.m=1.9",
+      "locator": "ch. 7, section 29, table 19, block VI (six days, 26 tests), mean of Q",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s0-5",
+          "start_char": 0,
+          "end_char": 90,
+          "cited_by_beat": "b2-curve",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "All retention intervals 36.7 47.3 1.1 271 254 14,811 t(540) ⫽ 6.6, p ⬍ .001",
+      "locator": "Table 1, page 359, row 'All retention intervals'",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s1-row",
+          "start_char": 0,
+          "end_char": 75,
+          "cited_by_beat": "b3-pooled",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s2",
+      "quoted_text": "However, when measured as a proportion of test delay, the optimal gap declined from about 20 to 40% of a 1-week test delay to about 5 to 10% of a 1-year test delay.",
+      "locator": "abstract, the optimal gap as a proportion of the test delay",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s2-prop",
+          "start_char": 0,
+          "end_char": 164,
+          "cited_by_beat": "b4-gap",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s2",
+      "quoted_text": "We now report the results of a more comprehensive set of learning episodes and tests involving 1,354 new subjects from our laboratory’s Internet Memory Research panel, which was formed for long-term repeat testing.",
+      "locator": "method, the sentence naming the participants the film counts",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "s2-pop",
+          "start_char": 0,
+          "end_char": 214,
+          "cited_by_beat": "b4-gap",
+          "omitted_by": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "This review found 839 assessments of distributed practice in 317 experiments located in 184 articles.",
+      "locator": "abstract",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "o4-span",
+          "start_char": 0,
+          "end_char": 101,
+          "cited_by_beat": null,
+          "omitted_by": "o4"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "Table 1 Percentage Correct on the Final Recall Test for Massed and Spaced Conditions, Number of Performance Differences and Studies, Total Number of Participants Summing Across All Study/Condition Combinations, and Statistical Analyses, for Spaced Versus Massed Presentations  % Correct                          No. of",
+      "locator": "Table 1, page 359, caption",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "o5-span",
+          "start_char": 0,
+          "end_char": 318,
+          "cited_by_beat": null,
+          "omitted_by": "o5"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "evidence_id": "s1",
+      "quoted_text": "% Correct No. of | performance No. of No. of | Retention interval Massed Spaced SE differences studies participants Statistical analysis",
+      "locator": "Table 1, page 359, column headings",
+      "spans": [
+        {
+          "schema_version": "1.0.0",
+          "span_id": "o6-span",
+          "start_char": 0,
+          "end_char": 136,
+          "cited_by_beat": null,
+          "omitted_by": "o6"
+        }
+      ]
+    }
+  ],
+  "omissions": [
+    {
+      "schema_version": "1.0.0",
+      "omission_id": "o4",
+      "evidence_id": "s1",
+      "dropped": "the counts of assessments, experiments and articles: 839, 317, 184.",
+      "reason": "neither drawn nor captioned: the film draws 36.7 and 47.3 and captions 14,811 in 254 studies, and the review's own scope would imply the comparison is the result across all of it.",
+      "decided_by": "Ammar (direction, 05:36)",
+      "quote_span_id": "o4-span"
+    },
+    {
+      "schema_version": "1.0.0",
+      "omission_id": "o5",
+      "evidence_id": "s1",
+      "dropped": "a descriptive table caption.",
+      "reason": "it carries no figure and nothing the film draws.",
+      "decided_by": "Ammar (direction, 05:36)",
+      "quote_span_id": "o5-span"
+    },
+    {
+      "schema_version": "1.0.0",
+      "omission_id": "o6",
+      "evidence_id": "s1",
+      "dropped": "the table's column headings.",
+      "reason": "they carry no figure; they are the table's furniture, not its result.",
+      "decided_by": "Ammar (direction, 05:36)",
+      "quote_span_id": "o6-span"
+    }
+  ],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "x1",
+      "not_said": "No claim about which practice is easier, faster or more effortful to carry out.",
+      "reason": "The sources measure retention, not effort, and the film will not imply otherwise.",
+      "evidence_id": "s1",
+      "decided_by": "Ammar (direction, 05:17)"
+    }
+  ],
+  "refusals": [
+    "The film will not draw a single optimal interval in days. The 2008 source reports the gap as a proportion of the delay, so a number of days would be a fact the source does not contain.",
+    "The film will not present 47.3 against 36.7 as the result across the whole review. Those figures come from the pooled subset of 271 performance differences in 254 studies, not from all 839 assessments in 317 experiments.",
+    "The film will not draw the forgetting curve with axis values or data points, because the illustrative curve is not a measured series and a point would imply an observation nobody made.",
+    "The film will not state a retention figure for a specific interval that the source does not report."
+  ],
+  "constraints": [],
+  "authored_by": "Ammar (direction, 05:17 and 05:36), bound mechanically",
+  "provenance_note": "Bound to the provenance record's held quotes; no number appears that is not held there."
+}

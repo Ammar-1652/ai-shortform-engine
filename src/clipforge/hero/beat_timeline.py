@@ -105,6 +105,18 @@ class BeatTimelineDirection(Versioned):
         return self
 
 
+def reading_frames(text: str, fps: int = 30) -> int:
+    """Frames a beat needs on the screen to be read once at 390, by the film's own reading rule.
+
+    The rule is the caption schedule's (core/render/readcheck.mjs at 439b98a): a caption needs
+    cjk/4.5 + other/15 + 1.5 seconds, continuously and fully visible. One rule, stated once, so a
+    beat's budget is derived from what it says rather than inherited from a flat pitch.
+    """
+    cjk = sum(1 for char in text if "\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af")
+    other = sum(1 for char in text if not char.isspace() and not ("\u3040" <= char <= "\u30ff" or "\u4e00" <= char <= "\u9fff" or "\uac00" <= char <= "\ud7af"))
+    return int(-(-(cjk / 4.5 + other / 15 + 1.5) * fps // 1))
+
+
 def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, int]]:
     """The window each beat actually occupied in the film, measured.
 

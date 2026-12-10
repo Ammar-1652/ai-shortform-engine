@@ -276,7 +276,16 @@ def _beat_intervals(direction: FixtureDirection, words_by_beat: dict[str, list])
     }
 
 
-def check_evidence_coverage(direction, content_set: dict) -> list[str]:
+def _held_quotes(provenance: dict) -> dict[str, list[tuple[str, str]]]:
+    """The verbatim sentences the provenance record holds, per source id, with their locators."""
+    held: dict[str, list[tuple[str, str]]] = {}
+    for source in provenance.get("sources", []):
+        evidence_id = f"s{source['source_index']}"
+        held[evidence_id] = [(row["text"], row["locator"]) for row in source.get("quotes", [])]
+    return held
+
+
+def check_evidence_coverage(direction, content_set: dict, provenance: dict | None = None) -> list[str]:
     """Every evidence item is used by name or dropped by name, for any direction shape.
 
     This is the half of the contract that does not need words: a fixture direction and a beat
@@ -315,7 +324,24 @@ def check_evidence_coverage(direction, content_set: dict) -> list[str]:
         for evidence_id in beat.evidence_ids:
             if evidence_id not in known_evidence and evidence_id not in quote_ids:
                 problems.append(f"A: beat {beat.beat_id} cites evidence {evidence_id}, which the content set does not hold")
+    held = _held_quotes(provenance) if provenance is not None else None
     for quote in direction.quotes:
+        if held is not None:
+            # The content set is a citation list and stays one. A quote with a locator is held in the
+            # provenance record, so that is what a direction's quotation is checked against: it has to
+            # be a substring of the held sentence, and it has to name the locator it was read at.
+            candidates = held.get(quote.evidence_id, [])
+            if not any(quote.quoted_text.strip("\"'") in text for text, _ in candidates):
+                problems.append(
+                    f"A: the quote recorded for {quote.evidence_id} is not in any sentence the provenance "
+                    "record holds for it; a direction may not invent a quotation"
+                )
+            elif not any(quote.locator.strip() == locator for _, locator in candidates):
+                problems.append(
+                    f"A: the quote for {quote.evidence_id} carries the locator {quote.locator!r}, which is "
+                    "not the locator its held sentence was read at"
+                )
+            continue
         source = next((text for index, text in enumerate(content_set["sources"]) if f"s{index}" == quote.evidence_id), None)
         if source is not None and quote.quoted_text.strip("\"'") not in source:
             problems.append(

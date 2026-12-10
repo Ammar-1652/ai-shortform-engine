@@ -1,118 +1,143 @@
 {
- "scene_id": "visual-language-spacing-v1",
- "note": "Every number a statement states is quoted here with the place it was read, so the next person can check it without leaving the repo.",
- "sources": [
-  {
-   "source_index": 0,
-   "citation": "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7.",
-   "locator": "chapter 7, retention after one hour and after one month",
-   "quotes": []
-  },
-  {
-   "source_index": 1,
-   "citation": "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354",
-   "locator": "abstract (scope counts); Table 1, page 359 (spaced against massed recall, pooled across all retention intervals)",
-   "quotes": [
+  "scene_id": "visual-language-spacing-v1",
+  "note": "Every number a statement states is quoted here with the place it was read, so the next person can check it without leaving the repo. The Ebbinghaus rows were read from the scanned tables 15-22 of the 1913 Ruger and Bussenius translation at 05:31 and transcribed here with their table and section, because the translation is not transcribed as text.",
+  "sources": [
     {
-     "locator": "abstract",
-     "text": "This review found 839 assessments of distributed practice in 317 experiments located in 184 articles."
+      "source_index": 0,
+      "citation": "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7.",
+      "locator": "chapter 7, retention after one hour and after one month",
+      "quotes": [
+        {
+          "locator": "ch. 7, section 29, table 15, block I (19 minutes, 12 tests), mean of Q",
+          "text": "I. 19 minutes. 12 tests.  Learning and relearning at the time A.  m 1081 498 583 58.2  P.E.m=1"
+        },
+        {
+          "locator": "ch. 7, section 29, table 15, block II (63 minutes, 16 tests), mean of Q",
+          "text": "II. 63 minutes. 16 tests.  The learning at the time A, the relearning at the time B.  m 1106 681 647 459 44.2  P.E.m=1"
+        },
+        {
+          "locator": "ch. 7, section 29, table 22, the closing line of the thirty-one-day interval",
+          "text": "The average of 45 savings of work expressed in per cents=21.1 (P.E.m=0.8)."
+        },
+        {
+          "locator": "ch. 7, section 29, table 16, block IV (one day, 26 tests), mean of Q",
+          "text": "IV. One day.  26 tests, of which 10 were at time A, 8 at time B (here as everywhere consisting of only 6 series each), 8 at time C.  m 1109 756 353 33.8  P.E.m=2"
+        },
+        {
+          "locator": "ch. 7, section 29, table 19, block V (two days), the combined mean of Q",
+          "text": "The combination of the three average values of Q, which are stated in per cents and lie close to each other, for the 26 tests gives Q=27.8 (P.E.m=1.4)."
+        },
+        {
+          "locator": "ch. 7, section 29, table 19, block VI (six days, 26 tests), mean of Q",
+          "text": "VI. Six days.  26 tests, 10 at the time A, 8 at B, 8 at C.  m 1090 834 260 25.2  P.E.m=1.9"
+        }
+      ]
     },
     {
-     "locator": "Table 1, page 359, caption",
-     "text": "Table 1 Percentage Correct on the Final Recall Test for Massed and Spaced Conditions, Number of Performance Differences and Studies, Total Number of Participants Summing Across All Study/Condition Combinations, and Statistical Analyses, for Spaced Versus Massed Presentations  % Correct                          No. of"
+      "source_index": 1,
+      "citation": "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354",
+      "locator": "abstract (scope counts); Table 1, page 359 (spaced against massed recall, pooled across all retention intervals)",
+      "quotes": [
+        {
+          "locator": "abstract",
+          "text": "This review found 839 assessments of distributed practice in 317 experiments located in 184 articles."
+        },
+        {
+          "locator": "Table 1, page 359, caption",
+          "text": "Table 1 Percentage Correct on the Final Recall Test for Massed and Spaced Conditions, Number of Performance Differences and Studies, Total Number of Participants Summing Across All Study/Condition Combinations, and Statistical Analyses, for Spaced Versus Massed Presentations  % Correct                          No. of"
+        },
+        {
+          "locator": "Table 1, page 359, column headings",
+          "text": "% Correct No. of | performance No. of No. of | Retention interval Massed Spaced SE differences studies participants Statistical analysis"
+        },
+        {
+          "locator": "Table 1, page 359, row 'All retention intervals'",
+          "text": "All retention intervals 36.7 47.3 1.1 271 254 14,811 t(540) ⫽ 6.6, p ⬍ .001",
+          "note": "The two glyphs at the end of the row are the PDF's substituted '=' and '<': the statistic reads t(540) = 6.6, p < .001."
+        }
+      ]
     },
     {
-     "locator": "Table 1, page 359, column headings",
-     "text": "% Correct No. of | performance No. of No. of | Retention interval Massed Spaced SE differences studies participants Statistical analysis"
-    },
-    {
-     "locator": "Table 1, page 359, row 'All retention intervals'",
-     "text": "All retention intervals 36.7 47.3 1.1 271 254 14,811 t(540) ⫽ 6.6, p ⬍ .001",
-     "note": "The two glyphs at the end of the row are the PDF's substituted '=' and '<': the statistic reads t(540) = 6.6, p < .001."
+      "source_index": 2,
+      "citation": "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11), 1095-1102. doi:10.1111/j.1467-9280.2008.02209.x",
+      "locator": "abstract (the optimal gap as a proportion of the test delay); method (the participant count)",
+      "quotes": [
+        {
+          "locator": "abstract, the optimal gap as a proportion of the test delay",
+          "text": "However, when measured as a proportion of test delay, the optimal gap declined from about 20 to 40% of a 1-week test delay to about 5 to 10% of a 1-year test delay."
+        },
+        {
+          "locator": "method, the sentence naming the participants the film counts",
+          "text": "We now report the results of a more comprehensive set of learning episodes and tests involving 1,354 new subjects from our laboratory’s Internet Memory Research panel, which was formed for long-term repeat testing."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "source_index": 2,
-   "citation": "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11), 1095-1102. doi:10.1111/j.1467-9280.2008.02209.x",
-   "locator": "abstract (the optimal gap as a proportion of the test delay); method (the participant count)",
-   "quotes": [
+  ],
+  "figures": [
     {
-     "locator": "abstract, the optimal gap as a proportion of the test delay",
-     "text": "However, when measured as a proportion of test delay, the optimal gap declined from about 20 to 40% of a 1-week test delay to about 5 to 10% of a 1-year test delay."
+      "number": "1885",
+      "source_index": 0,
+      "where": "the study's year"
     },
     {
-     "locator": "method, the sentence naming the participants the film counts",
-     "text": "We now report the results of a more comprehensive set of learning episodes and tests involving 1,354 new subjects from our laboratory’s Internet Memory Research panel, which was formed for long-term repeat testing."
+      "number": "0.5",
+      "source_index": 0,
+      "where": "retention after one hour"
+    },
+    {
+      "number": "0.2",
+      "source_index": 0,
+      "where": "retention after one month"
+    },
+    {
+      "number": "271",
+      "source_index": 1,
+      "where": "Table 1, pooled row, performance differences"
+    },
+    {
+      "number": "254",
+      "source_index": 1,
+      "where": "Table 1, pooled row, studies"
+    },
+    {
+      "number": "14,811",
+      "source_index": 1,
+      "where": "Table 1, pooled row, participants"
+    },
+    {
+      "number": "47.3",
+      "source_index": 1,
+      "where": "Table 1, pooled row, spaced percent correct"
+    },
+    {
+      "number": "36.7",
+      "source_index": 1,
+      "where": "Table 1, pooled row, massed percent correct"
+    },
+    {
+      "number": "1354",
+      "source_index": 2,
+      "where": "method: the sentence naming 1,354 new subjects"
+    },
+    {
+      "number": "20-40",
+      "source_index": 2,
+      "where": "abstract, optimal gap as a proportion of a 1-week delay"
+    },
+    {
+      "number": "5-10",
+      "source_index": 2,
+      "where": "abstract, optimal gap as a proportion of a 1-year delay"
+    },
+    {
+      "number": "23",
+      "source_index": 1,
+      "where": "results text: 'comparisons of retention accuracy and 23 effect sizes'"
+    },
+    {
+      "number": "26",
+      "source_index": 2,
+      "where": "method: 'There were 26 gap-by-RI combinations'"
     }
-   ]
-  }
- ],
- "figures": [
-  {
-   "number": "1885",
-   "source_index": 0,
-   "where": "the study's year"
-  },
-  {
-   "number": "0.5",
-   "source_index": 0,
-   "where": "retention after one hour"
-  },
-  {
-   "number": "0.2",
-   "source_index": 0,
-   "where": "retention after one month"
-  },
-  {
-   "number": "271",
-   "source_index": 1,
-   "where": "Table 1, pooled row, performance differences"
-  },
-  {
-   "number": "254",
-   "source_index": 1,
-   "where": "Table 1, pooled row, studies"
-  },
-  {
-   "number": "14,811",
-   "source_index": 1,
-   "where": "Table 1, pooled row, participants"
-  },
-  {
-   "number": "47.3",
-   "source_index": 1,
-   "where": "Table 1, pooled row, spaced percent correct"
-  },
-  {
-   "number": "36.7",
-   "source_index": 1,
-   "where": "Table 1, pooled row, massed percent correct"
-  },
-  {
-   "number": "1354",
-   "source_index": 2,
-   "where": "method: the sentence naming 1,354 new subjects"
-  },
-  {
-   "number": "20-40",
-   "source_index": 2,
-   "where": "abstract, optimal gap as a proportion of a 1-week delay"
-  },
-  {
-   "number": "5-10",
-   "source_index": 2,
-   "where": "abstract, optimal gap as a proportion of a 1-year delay"
-  },
-  {
-   "number": "23",
-   "source_index": 1,
-   "where": "results text: 'comparisons of retention accuracy and 23 effect sizes'"
-  },
-  {
-   "number": "26",
-   "source_index": 2,
-   "where": "method: 'There were 26 gap-by-RI combinations'"
-  }
- ]
+  ]
 }
