@@ -85,7 +85,11 @@ export function progressAt(local: number, animation: BoardAnimation | undefined,
   // it only executes what it was given, and the check is what refuses a film that declares none.
   if (!animation) return 1;
   const start = animation.offset + animation.stagger * index;
-  const raw = (local - start) / Math.max(1, animation.frames);
+  // The animation is done on its own last frame, not one frame after it: `frames` counts the frames it
+  // occupies, so the arrival completes at offset + frames - 1. That is what makes the last frame of a
+  // draw identical to the first frame of the hold that follows it - no ink still arriving, and no nib.
+  const span = Math.max(1, animation.frames - 1);
+  const raw = (local - start) / span;
   if (raw >= 1) return 1;
   const eased = animation.easing === "linear" ? easeLinear(raw) : easeOut(raw);
   // An eased draw reaches its settled state on its last frame, not before it. ease-out's final step is

@@ -359,24 +359,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       // right edge, which is what writing on a board looks like. A fade would read as
                       // a caption appearing, not as a hand.
                       const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), lineIndex);
-                      return (
-                        <div
-                          key={line}
-                          style={{
-                            fontFamily: fontFor("whiteboard", line),
-                            fontSize: 84,
-                            lineHeight: 1.35,
-                            direction: rtl ? "rtl" : "ltr",
-                            textAlign: "center",
-                            whiteSpace: "nowrap",
-                            clipPath: rtl
-                              ? `inset(0 0 0 ${(1 - progress) * 100}%)`
-                              : `inset(0 ${(1 - progress) * 100}% 0 0)`,
-                          }}
-                        >
-                          {line}
-                        </div>
-                      );
+                      return <BoardLine key={line} line={line} progress={progress} rtl={rtl} ink={ink} />;
                     })}
                   </div>
                 </div>
@@ -431,6 +414,12 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), spanIndex);
                     return (
                     <div key={span.label} style={{ position: "relative", height: 54 }}>
+                      <Nib
+                        x={(span.from + (span.to - span.from) * progress) * 888}
+                        y={27}
+                        progress={progress}
+                        ink={accent}
+                      />
                       <div
                         data-obstacle={`span-${spanIndex}`}
                         style={{
@@ -532,6 +521,146 @@ export function curveDirectionProblems(
   return problems;
 }
 
+/**
+ * The nib: the mark that lays the ink down.
+ *
+ * One look for every draw on the board - the same size, the same ink colour, the same shape - because it
+ * is one instrument, not a decoration per element. It sits on the boundary of what has been revealed and
+ * moves at the speed of the ink behind it, which means it stops when the draw stops. It is drawn only
+ * while its stroke is still running: at progress 0 and at progress 1 it is not on the board at all, so
+ * the frame a draw settles on carries no nib and is identical to the hold that follows it.
+ *
+ * 14 px at the board's 1080 width is 5.05 px at 390, which reads at the size the film is watched at.
+ */
+export const NIB_SIZE = 14;
+
+function Nib({ x, y, progress, ink }: { x: number; y: number; progress: number; ink: string }) {
+  if (!(progress > 0 && progress < 1)) return null;
+  return (
+    <div
+      data-nib="1"
+      style={{
+        position: "absolute",
+        left: x - NIB_SIZE / 2,
+        top: y - NIB_SIZE / 2,
+        width: NIB_SIZE,
+        height: NIB_SIZE,
+        borderRadius: "50%",
+        backgroundColor: ink,
+      }}
+    />
+  );
+}
+
+/** The point a fraction of the way along a polyline, in the polyline's own coordinates. */
+export function pointAlong(points: { x: number; y: number }[], progress: number): { x: number; y: number } {
+  if (points.length === 0) return { x: 0, y: 0 };
+  const lengths: number[] = [0];
+  for (let index = 1; index < points.length; index += 1) {
+    const dx = points[index]!.x - points[index - 1]!.x;
+    const dy = points[index]!.y - points[index - 1]!.y;
+    lengths.push(lengths[index - 1]! + Math.hypot(dx, dy));
+  }
+  const total = lengths[lengths.length - 1]!;
+  const target = Math.min(Math.max(progress, 0), 1) * total;
+  for (let index = 1; index < points.length; index += 1) {
+    if (target <= lengths[index]!) {
+      const span = lengths[index]! - lengths[index - 1]! || 1;
+      const ratio = (target - lengths[index - 1]!) / span;
+      return {
+        x: points[index - 1]!.x + (points[index]!.x - points[index - 1]!.x) * ratio,
+        y: points[index - 1]!.y + (points[index]!.y - points[index - 1]!.y) * ratio,
+      };
+    }
+  }
+  return points[points.length - 1]!;
+}
+
+/**
+ * One written line, and the nib that writes it.
+ *
+ * The line's ink box is measured after layout, so the nib rides the boundary of what has been revealed
+ * inside the words themselves rather than across the lane's full width. Where the text sits is a fact
+ * about the render, not an editorial decision, so it is measured here and never declared.
+ */
+function BoardLine({
+  line,
+  progress,
+  rtl,
+  ink,
+}: {
+  line: string;
+  progress: number;
+  rtl: boolean;
+  ink: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    hostWidth: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !element.firstChild) return;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 1 && rect.height > 1);
+    if (!rects.length) return;
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    const bottom = Math.max(...rects.map((rect) => rect.bottom));
+    const host = element.getBoundingClientRect();
+    setBox({
+      left: left - host.left,
+      top: top - host.top,
+      width: right - left,
+      height: bottom - top,
+      hostWidth: host.width,
+    });
+  }, [line]);
+
+  return (
+    <div style={{ position: "relative", width: "100%" }}>
+      {box ? (
+        <Nib
+          // The clip runs across the whole line box, so the boundary of what has been revealed is a
+          // fraction of the box, not of the ink. The nib sits on that boundary, held inside the words so
+          // it never floats in the empty lane beside them.
+          x={
+            rtl
+              ? Math.min(Math.max(box.hostWidth * (1 - progress), box.left), box.left + box.width)
+              : Math.min(Math.max(box.hostWidth * progress, box.left), box.left + box.width)
+          }
+          y={box.top + box.height / 2}
+          progress={progress}
+          ink={ink}
+        />
+      ) : null}
+      <div
+        ref={ref}
+        style={{
+          fontFamily: fontFor("whiteboard", line),
+          fontSize: 84,
+          lineHeight: 1.35,
+          direction: rtl ? "rtl" : "ltr",
+          textAlign: "center",
+          whiteSpace: "nowrap",
+          clipPath: rtl
+            ? `inset(0 0 0 ${(1 - progress) * 100}%)`
+            : `inset(0 ${(1 - progress) * 100}% 0 0)`,
+        }}
+      >
+        {line}
+      </div>
+    </div>
+  );
+}
+
 function Curve({
   points,
   ink,
@@ -558,7 +687,10 @@ function Curve({
   const path = plotted
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`)
     .join(" ");
+  const tip = pointAlong(plotted, progress);
   return (
+    <div style={{ position: "relative", width, height }}>
+    <Nib x={tip.x} y={tip.y} progress={progress} ink={accent} />
     <svg
       data-obstacle="glyph-curve"
       data-drawn-id={drawnId}
@@ -580,5 +712,6 @@ function Curve({
         strokeDashoffset={1 - progress}
       />
     </svg>
+    </div>
   );
 }
