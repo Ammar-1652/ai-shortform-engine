@@ -124,14 +124,35 @@ def plant_proof(tolerance: float) -> tuple[bool, str]:
     found = outside(planted, BOARD_LEFT, BOARD_RIGHT, BOARD_TOP, BOARD_BOTTOM, tolerance)
     if not any("right edge" in item for item in found):
         return False, "the bounds rule accepted a box drawn past the right edge"
-    return True, f"planted box past the right edge rejected ({'; '.join(found)})"
+    # And a box barely past the edge: this is the plant that only a measurement at the judging
+    # resolution can catch, so it is the one that says the tolerance is the resolution and not slack.
+    barely = {"left": 900.0, "top": 500.0, "right": BOARD_RIGHT + 1.5, "bottom": 560.0}
+    if not outside(barely, BOARD_LEFT, BOARD_RIGHT, BOARD_TOP, BOARD_BOTTOM, tolerance):
+        return False, (
+            f"a box {1.5} units past the right edge passed at a tolerance of {tolerance:.2f}; "
+            "the measurement is not being made at the resolution the rule is judged at"
+        )
+    return True, (
+        f"planted box past the right edge rejected ({'; '.join(found)}), and a box 1.5 units past it "
+        f"rejected at tolerance {tolerance:.2f}"
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Test every drawn element's ink against the board's bounds.")
     parser.add_argument("--props", help="board props JSON the frames were rendered from; built from the spacing direction when omitted")
     parser.add_argument("--frames", help="directory of rendered source stills; the film's last frame is rendered when omitted")
-    parser.add_argument("--width", type=int, default=390, help="the width the stills were rendered at")
+    parser.add_argument(
+        "--width",
+        type=int,
+        default=1080,
+        help=(
+            "the width the stills are rendered at. The default is the composition's own width, because "
+            "the bounds rule's tolerance is one render pixel and a measurement should be made at the "
+            "resolution it is judged at: at 390 that pixel is 2.77 board units, and an element could be "
+            "2.77 units past the board's edge and pass."
+        ),
+    )
     parser.add_argument("--report", help="write the result here")
     parser.add_argument("--plant", action="store_true", help="require the rule to reject a planted box")
     args = parser.parse_args()
