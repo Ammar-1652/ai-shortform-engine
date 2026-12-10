@@ -58,7 +58,7 @@
     },
     {
       "beat_id": "b3-pooled",
-      "screen_state": "the two pooled conditions as a share pair, spaced 47.3 labelled متباعد, massed 36.7 labelled محشو",
+      "screen_state": "the two pooled conditions as a share pair, spaced 47.3 labelled المتباعد, massed 36.7 labelled الحشو",
       "evidence_ids": [
         "s1"
       ],
@@ -73,11 +73,11 @@
         "values": [
           {
             "value": "47.3",
-            "label": "متباعد"
+            "label": "المتباعد"
           },
           {
             "value": "36.7",
-            "label": "محشو"
+            "label": "الحشو"
           }
         ]
       }

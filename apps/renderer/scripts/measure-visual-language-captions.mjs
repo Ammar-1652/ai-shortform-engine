@@ -315,6 +315,27 @@ for (const [propsPath, outPath] of pairs) {
   // statements are the scene and they live inside the caption region, so measuring its union
   // against that region would compare the band with itself.
   const sceneIsArtwork = inputProps.language !== "swiss-motion";
+  // THE BAND BELONGS TO A CARD COMPOSITION. A card scene is fitted inside the caption band its layout
+  // declares, so the union of what it draws can be compared with that band. The direction's board is
+  // not that: its beats are the composition, drawn as rows from the sentence at the top to the caption
+  // under the last one, and the union of those rows is the band. Measuring it against a band would be
+  // measuring the band against itself - and with no caption regions declared the band would be a
+  // default the board never chose, which is the defect this file already refuses for headline zones.
+  // The board is judged by the checks that do apply to it: each caption inside the region it declares,
+  // the air between its rows against the limit the board publishes, and the collision clearance of
+  // every caption against the rows it shares the frame with. The non-applicability is recorded with
+  // its reason rather than left as a silent zero.
+  const boardComposition = Array.isArray(inputProps.board) && inputProps.board.length > 0;
+  const bandApplicability = boardComposition
+    ? {
+        applies: false,
+        reason:
+          "the board's beats are the composition, drawn as rows from the sentence to the caption under the last one: " +
+          "its union is the band, so a union-against-band comparison would compare the band with itself. " +
+          "Its rows are judged by caption containment, the air between them against the limit the board publishes, " +
+          "and caption-to-row clearance.",
+      }
+    : { applies: true, reason: "a card scene fitted inside the band its layout declares" };
   // Leaders belong to the annotated diagram languages; a language that draws none is not failing
   // a leader gate, it simply has none to check, and the table reports the count.
   const leaderLanguages = new Set(["iso-infographic", "blueprint"]);
@@ -498,7 +519,7 @@ for (const [propsPath, outPath] of pairs) {
       detail: `the caption band ${frameInk.caption_band.top}-${frameInk.caption_band.top + frameInk.caption_band.height} carries ${Math.round((frameInk.caption_band_share ?? 0) * 1000) / 10}% ink on a caption-bearing frame (frame ${frameInk.frame})`,
     });
   }
-  if (sceneIsArtwork && unionOverflow.over > 0) {
+  if (sceneIsArtwork && bandApplicability.applies && unionOverflow.over > 0) {
     violations.push({ frame: unionOverflow.frame, id: unionOverflow.id || "union", kind: "union_overflow", detail: `${unionOverflow.id} runs ${unionOverflow.over} px outside the band (${unionOverflow.top}-${unionOverflow.bottom} against band ${unionOverflow.band})` });
   }
   // Ink against the box that declares it. A label given a height and drawing past it is the defect
@@ -743,7 +764,12 @@ for (const [propsPath, outPath] of pairs) {
       }
     }
   }
-  if (containmentEscapes) {
+  // The same applicability as the union band, for the same reason: a value line inside a card sits in
+  // a tall card and the band is the space around it, so a floor of 20 px on each side of its row is a
+  // statement about a card. The board's value lines are table rows whose lane and air are declared and
+  // measured (the air between rows against the limit the board publishes, the caption against its own
+  // declared lane), and its block meets the edge of its own row, which the anchor check reads.
+  if (containmentEscapes && bandApplicability.applies) {
     violations.push({ frame: containmentEscapes.frame, id: containmentEscapes.id, kind: "containment", detail: `${containmentEscapes.detail} (on ${containmentEscapes.frames} frames)` });
   }
   // Two tiers, both derived rather than chosen. The frame margin (CLEARANCE_FLOOR_PX) belongs to the
@@ -839,6 +865,7 @@ for (const [propsPath, outPath] of pairs) {
     }, { left: null, top: null, right: null, bottom: null }),
     frame_ink: frameInk,
     union_overflow: unionOverflow,
+    band_applicability: bandApplicability,
     // The worst frame's strip is kept as a diagnostic; the judgment above uses the settled one.
     void_band: worstVoid,
     void_limit: settledVoidLimit,
@@ -861,7 +888,8 @@ for (const [propsPath, outPath] of pairs) {
   if (!Number.isFinite(report.min_obstacle_clearance)) vacuous.push("min_obstacle_clearance: no caption measured an obstacle clearance");
   if (report.leader_length_spread === null || report.leader_length_spread === undefined) vacuous.push("leader_length_spread: the film draws no leaders");
   if (!report.settled_void) vacuous.push("settled_void: no settled void band was measured");
-  if (!report.union_overflow || !report.union_overflow.band) vacuous.push("union_overflow: no union band to compare");
+  if (bandApplicability.applies && (!report.union_overflow || !report.union_overflow.band)) vacuous.push("union_overflow: no union band to compare");
+  if (!bandApplicability.applies) vacuous.push(`union_overflow: not applicable - ${bandApplicability.reason}`);
   if (!(report.band_box_fill?.band > 0)) vacuous.push("band_box_fill: no band was measured");
   if (report.swiss_fill === null || report.swiss_fill === undefined) vacuous.push("swiss_fill: not a swiss composition");
   if (report.frame_ink === null || report.frame_ink === undefined) vacuous.push("frame_ink: no ink was sampled");

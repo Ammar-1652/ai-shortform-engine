@@ -42,16 +42,47 @@ export type BoardBeatsProps = { beats: BoardBeat[] };
  * statements held at once read as a paragraph nobody wrote. The drawings accumulate in their own
  * slots, which is what the whiteboard does.
  */
-const REGIONS: Record<BoardBeatKind, { top: number; height: number }> = {
+/** The board's own air, in px: the strip every pair of consecutive rows leaves between them. It is
+ *  the number the board declares to the measurement (data-max-empty-strip), and the lanes below are
+ *  laid out from it rather than the other way round, so a row that moves takes the air with it. */
+export const BOARD_AIR = 40;
+/** The caption floor. 39 px at 1080 is 14.08 px at 390, which is the smallest a caption may be on a
+ *  frame nobody can zoom; the lanes below carry two lines at this size. */
+export const BOARD_CAPTION_SIZE = 39;
+const CAPTION_LINE = Math.round(BOARD_CAPTION_SIZE * 1.3); // 51
+const CAPTION_TWO = CAPTION_LINE * 2; // 102
+/** The curve's caption, measured: 118 px at the floor in the board's 888 px column. */
+const CURVE_CAPTION = 118;
+
+/** Where each beat draws, and where its caption sits inside that lane.
+ *
+ *  THE LANES ARE DERIVED FROM THE AIR AND THE CAPTION FLOOR, not chosen: a lane's height is its rows
+ *  plus the air above the caption plus the caption's own lines, so the strip between any two rows is
+ *  the board's declared 40 px and no caption can be drawn on the row under it. The previous numbers
+ *  put b3's caption at 1568 while its second row ran to 1604, and the measurement found the overlap
+ *  on every frame from 298 on; a lane that carries its caption cannot do that.
+ *
+ *  Top to bottom: the sentence, the curve's field (which runs until the air above the lower lane is
+ *  the board's own air), the pair, the range. The curve's caption needs two lines at the floor, the
+ *  two numeric captions one each, so the lanes differ and the air between them does not. */
+const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: number; captionHeight: number }> = {
   // The usable region is the frame minus its margin: 72 to 1848 of 1920. A sentence beat is centred
   // in it, the curve takes the upper half, and the pair and the range take the lower half. Nothing
   // inherits the old card grid's band, because this board has no card grid.
   // The sentence lane and the drawing lanes do not overlap: a sentence held while the next beat draws
   // is the board's own accumulation, and accumulation that collides is not a board, it is a pile.
-  sentence: { top: 96, height: 640 },
-  curve: { top: 800, height: 560 },
-  share_pair: { top: 1400, height: 200 },
-  range: { top: 1640, height: 180 },
+  sentence: { top: 96, height: 464, captionTop: 0, captionHeight: 0 },
+  // The curve's field runs from the sentence lane's foot, one air below it, to the air above the pair
+  // lane: 529 px of drawing, then the air, then its caption's two lines, then the air again.
+  // The curve's caption is the one that wraps: measured at the floor it draws 118 px in the 888 px
+  // column, so its lane is 118 and not the two lines the floor was expected to need. A lane declared
+  // smaller than the ink it carries is a declaration the drawing contradicts.
+  curve: { top: 600, height: 529 + BOARD_AIR + CURVE_CAPTION, captionTop: 529 + BOARD_AIR, captionHeight: CURVE_CAPTION },
+  // The pair's rows draw 53 px each with 28 between them, 134 in all: the lane is the drawn height,
+  // not the height the row was told to be, because a caption placed from a guess leaves 42 px where
+  // the board declares 40. The range's two rows are 130.
+  share_pair: { top: 1327, height: 134 + BOARD_AIR + CAPTION_LINE, captionTop: 134 + BOARD_AIR, captionHeight: CAPTION_LINE },
+  range: { top: 1592, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
 };
 
 export function BoardBeats({ beats }: BoardBeatsProps) {
@@ -96,11 +127,19 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     position: "absolute",
                     inset: 0,
                     display: "flex",
+                    // A column, so the vertical placement below is the main axis: with the default row
+                    // direction justify-content moves the line sideways, which is how the first
+                    // attempt at this left the sentence centred and 102 px of empty lane under it.
+                    flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "center",
+                    // At the lane's foot, not its middle: the strip between a sentence and the beat
+                    // under it is the board's declared air, and centring the line in its lane left
+                    // 102 px of empty lane below it, which the measurement reads as a hole.
+                    justifyContent: "flex-end",
                   }}
                 >
                   <div
+                    data-obstacle={`${beat.beat_id}-sentence`}
                     style={{
                       fontFamily: fontFor("whiteboard", beat.text),
                       fontSize: 84,
@@ -115,13 +154,18 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               ) : null}
 
               {beat.kind === "curve" && beat.points?.length ? (
-                <Curve points={beat.points} ink={ink} accent={accent} width={888} height={region.height - 130} />
+                <Curve points={beat.points} ink={ink} accent={accent} width={888} height={region.captionTop - BOARD_AIR} />
               ) : null}
 
               {beat.kind === "share_pair" && beat.values?.length === 2 ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
                   {beat.values.map((side) => (
-                    <div key={side.value} data-value-line={`pair-${side.value}`} style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <div
+                      key={side.value}
+                      data-board-row={`pair-${side.value}`}
+                      data-obstacle={`${beat.beat_id}-value-${side.value}`}
+                      style={{ display: "flex", justifyContent: "flex-end" }}
+                    >
                       <ValueLine
                         language="whiteboard"
                         quantity={{ value: Number(side.value), metric: side.label, unit: side.label, unit_ar: side.label, scope: "", comparison: "" }}
@@ -172,13 +216,18 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
               {beat.caption ? (
                 <div
                   data-caption-text={`${beat.beat_id}-caption`}
+                  // A caption is a row of the board, so the air above and below it is measured like the
+                  // air around any other row. Without this the strip between the curve's foot and the
+                  // pair read as one 182 px hole with a caption floating in it.
+                  data-obstacle={`${beat.beat_id}-caption-row`}
                   style={{
                     position: "absolute",
                     left: 0,
-                    top: region.height - 96,
+                    top: region.captionTop,
                     width: 888,
+                    height: region.captionHeight,
                     fontFamily: fontFor("whiteboard", beat.caption),
-                    fontSize: 26,
+                    fontSize: BOARD_CAPTION_SIZE,
                     lineHeight: 1.3,
                     color: "#3a3a3a",
                     direction: rtl ? "rtl" : "ltr",

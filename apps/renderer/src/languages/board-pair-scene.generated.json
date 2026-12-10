@@ -7,7 +7,7 @@
  "nodes": [
   {
    "id": "spaced",
-   "label": "متباعد",
+   "label": "المتباعد",
    "kind": "quantity",
    "semantic_role": "pooled recall after spaced study",
    "style": "number",
@@ -19,7 +19,7 @@
    "quantity": {
     "metric": "spaced",
     "unit": "spaced",
-    "unit_ar": "متباعد",
+    "unit_ar": "المتباعد",
     "value": 47.3,
     "scope": "pooled",
     "comparison": "spaced vs massed"
@@ -27,7 +27,7 @@
   },
   {
    "id": "massed",
-   "label": "محشو",
+   "label": "الحشو",
    "kind": "quantity",
    "semantic_role": "pooled recall after massed study",
    "style": "number",
@@ -39,7 +39,7 @@
    "quantity": {
     "metric": "massed",
     "unit": "massed",
-    "unit_ar": "محشو",
+    "unit_ar": "الحشو",
     "value": 36.7,
     "scope": "pooled",
     "comparison": "spaced vs massed"

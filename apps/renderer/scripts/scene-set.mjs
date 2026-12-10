@@ -9,6 +9,10 @@
  */
 export const FIXTURES = new Map([
   [
+    "board-pair-scene.generated.json",
+    "Round 41 board pair: the direction's own two comparison values (47.3 labelled متباعد, 36.7 labelled محشو), hand-written so the advance harvest measures them. Not a published scene and not one of the film combinations: the board draws these from the direction's beats, and the scene exists only because the table can only carry a string something has drawn. Registered here rather than left unlisted so the set of scenes a verifier walks stays the published set, which is what it was for.",
+  ],
+  [
     "stress-fixture-scene.generated.json",
     "Round 41 worst-case width fixture: two invented items with no claim and no source, drawn only to be the widest content the value block can be asked to carry. Every item carries the widest value the block can carry and the widest unit string the published scenes carry, chosen by measurement in all six languages at their own note size ('percent of the test delay', 256.17 px at 24, 361.23 px at blueprint's 24): the same string wins in every language, so one fixture is each language's own worst case and six copies would be six identical files. Two items, not one, because a single-item scene is degenerate rather than hard, and because narrower blocks give the unit less room, not more. Its two quantity nodes declare an object with no data for the primitive to draw, so their fact plates render as empty frames at stations 02 and 03: a known limitation of a width fixture, not a layout defect, recorded so the empty boxes in the gate's stills are explained.",
   ],

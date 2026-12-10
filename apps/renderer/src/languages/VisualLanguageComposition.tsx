@@ -4,7 +4,7 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 
 import { SwissMotion, type SwissMotionProps } from "./SwissMotion.js";
 import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
-import { BoardBeats, type BoardBeat } from "./BoardBeats.js";
+import { BOARD_AIR, BoardBeats, type BoardBeat } from "./BoardBeats.js";
 import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
 import { Blueprint, type BlueprintProps } from "./Blueprint.js";
@@ -199,8 +199,11 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
   if (language === "whiteboard" && board?.length) {
     // The direction's board: the scene is not read, no card grid is drawn, and a beat that needs
     // something the direction cannot say draws nothing rather than borrowing a word from here.
+    // The air it publishes is its own: the strip every pair of its rows leaves between them, which its
+    // lanes are laid out from. Inheriting the card composition's number would be the board declaring a
+    // limit it never chose, which is the same defect as declaring none.
     return (
-      <div {...air} style={AIR_FILL}>
+      <div {...{ "data-max-empty-strip": String(BOARD_AIR) }} style={AIR_FILL}>
         <AbsoluteFill>
           <BoardBeats beats={board} />
         </AbsoluteFill>

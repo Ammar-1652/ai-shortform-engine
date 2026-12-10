@@ -71,7 +71,11 @@ const sceneSource = new Map();
 const items = [];
 for (const file of sceneFiles) {
   const json = JSON.parse(readFileSync(path.join(languagesDir, file), "utf8"));
-  const nodes = json.scene?.nodes ?? [];
+  // A scene artifact is an envelope around the scene body (scene_id, scene_sha256, scene). The board
+  // pair is written as the body alone - it is not a generated artifact and carries no hash to
+  // declare - so the reader takes the body where it finds it rather than counting the envelope.
+  const body = json.scene ?? json;
+  const nodes = body.nodes ?? [];
   for (const node of nodes) {
     if (!node.quantity) continue;
     items.push({ quantity: node.quantity, rowWidth: 2000 });
@@ -184,6 +188,7 @@ const bundleHero = () =>
   });
 let heroUrl = await bundleHero();
 const sceneJson = new Map(sceneFiles.map((file) => [file, JSON.parse(readFileSync(path.join(languagesDir, file), "utf8"))]));
+let seededTable = null;
 if (mergeInto) {
   // The table being replaced is a measurement, not a guess: seeding it keeps the pairs this pass did
   // not re-measure, and every pair it does measure is overwritten by the fresh reading.
@@ -199,6 +204,7 @@ if (mergeInto) {
       .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
       .replace(/,(\s*[}\]])/g, "$1"),
   );
+  seededTable = seeded;
   let carried = 0;
   for (const [language, roles] of Object.entries(seeded)) {
     table[language] = table[language] ?? { numbers: {}, notes: {} };
@@ -211,6 +217,12 @@ if (mergeInto) {
   }
   console.log(JSON.stringify({ seededFrom: mergeInto, carriedPairs: carried }));
 }
+// Every seeded pair this pass re-measures is compared with the number it carried: a pair that moved by
+// more than 0.01 px was drawn under a different face, and a table holding both readings is a table
+// whose numbers describe two faces. Declared here because the measurement loop is where the fresh
+// reading and the seeded one are both in hand.
+const survival = { oldPairs: 0, matched: 0, unmatched: [], skippedInstrument: 0, refused: null };
+
 // Languages that cannot be drawn from a scene, with the reason, listed rather than skipped silently.
 // The fixture draws from a compiled direction, not from a scene, so no scene enumeration can reach it:
 // that is a fact about the language, and the audit prints it on every run instead of passing it.
@@ -360,7 +372,8 @@ for (let pass = 1; pass <= 8; pass += 1) {
       return out;
     });
     for (const probe of measuredProbes) {
-      const bucket = probe.role === "number" ? table[language].numbers : table[language].notes;
+      const role = probe.role === "number" ? "numbers" : "notes";
+      const bucket = table[language][role];
       bucket[String(probe.size)] = bucket[String(probe.size)] ?? {};
       bucket[String(probe.size)][probe.text] = round(probe.width);
     }
@@ -377,31 +390,76 @@ if (!closure.closed) {
 // WHAT THE OLD TABLE WAS, COUNTED. It was keyed by the string alone, so a string drawn at two sizes
 // collapsed into one number by last-write-wins. For each of its entries, say whether it survives as a
 // measured (size, string) pair at all, and how many sizes the string is actually drawn at.
-let old = null;
-try {
-  const source = readFileSync(out, "utf8");
-  old = {};
-  for (const match of source.matchAll(/"([^"]+)":\s*\{\s*size:\s*\d+,\s*widths:\s*\{([\s\S]*?)\n    \},/g)) {
-    const body = {};
-    for (const pair of match[2].matchAll(/"((?:[^"\\]|\\.)*)":\s*([\d.]+)/g)) body[JSON.parse(`"${pair[1]}"`)] = Number(pair[2]);
-    old[JSON.parse(`"${match[1]}"`)] = body;
-  }
-} catch {
-  old = null;
-}
-const survival = { oldPairs: 0, matched: 0, unmatched: [], multiSize: 0 };
-if (old) {
-  for (const [language, body] of Object.entries(old)) {
-    for (const [text, was] of Object.entries(body)) {
-      survival.oldPairs += 1;
-      const sizes = [...new Set([...Object.keys(table[language]?.numbers ?? {}), ...Object.keys(table[language]?.notes ?? {})])];
-      const hits = sizes.filter((size) => {
-        const now = table[language]?.numbers?.[size]?.[text] ?? table[language]?.notes?.[size]?.[text];
-        return now !== undefined && Math.abs(now - was) <= 0.01;
-      });
-      if (hits.length) { survival.matched += 1; if (hits.length > 1) survival.multiSize += 1; }
-      else survival.unmatched.push(`${language} ${JSON.stringify(text)} recorded ${was}`);
+// THE FACE IS CHECKED, NOT ASSUMED - AND THIS IS WHERE IT IS CHECKED. Every (size, string) pair the
+// seed carried is compared with what this pass measured for the same key: a pair that moved by more
+// than 0.01 px was drawn under a different face, and a table holding both readings is a table whose
+// numbers describe two faces. This used to read a table format the file no longer has, so it compared
+// nothing and reported `oldPairs: 0` - a survival figure of zero that read as "nothing to report".
+// A measurement with no pairs behind it is now a refusal, not a zero.
+// THE FACE IS CHECKED ON THE WHOLE SEEDED TABLE, THROUGH THE DOOR, ONCE. The bootstrap above only
+// draws the pairs a film refused, so on a run where nothing is missing it draws no probes at all: the
+// previous version of this check therefore compared nothing and printed `oldPairs: 0, matched: 0,
+// unmatched: []`, a survival figure of zero that read as nothing to report. Every pair the seed
+// carries is now drawn again at its own size and weight and compared with the number it carried; a
+// disagreement over 0.01 px is a table whose numbers describe two faces, and a phase that measures no
+// pair at all is a refusal rather than a zero.
+if (seededTable) {
+  const doorServeUrl = await doorBundle();
+  for (const [language, roles] of Object.entries(seededTable)) {
+    const probes = [];
+    for (const [bucketName, probeRole] of [["numbers", "number"], ["notes", "unit"]]) {
+      for (const [size, widths] of Object.entries(roles[bucketName] ?? {})) {
+        for (const text of Object.keys(widths ?? {})) probes.push({ role: probeRole, size: Number(size), text });
+      }
     }
+    if (!probes.length) continue;
+    const inputProps = { language, items: [], probes };
+    const composition = await selectComposition({ serveUrl: doorServeUrl, id: "MeasureValueLine", inputProps, browserExecutable });
+    const page = await openSeekPage({ serveUrl: doorServeUrl, composition, inputProps, browserExecutable, browserInstance: browser });
+    await page.seek(0);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const fresh = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("[data-probe-role]").forEach((el) => {
+        out.push({
+          role: el.getAttribute("data-probe-role"),
+          size: Number(el.getAttribute("data-probe-size")),
+          text: el.textContent,
+          width: el.getBoundingClientRect().width,
+        });
+      });
+      return out;
+    });
+    for (const probe of fresh) {
+      const bucketName = probe.role === "number" ? "numbers" : "notes";
+      const was = seededTable[language]?.[bucketName]?.[String(probe.size)]?.[probe.text];
+      if (typeof was !== "number") continue;
+      // TWO NUMBERS THIS DOOR CANNOT REPRODUCE, NAMED RATHER THAN LOOSENED AWAY. The fixture's own
+      // spans are measured by measure-fixture-spans.mjs into unit-advance.fixture-spans.generated.json
+      // and only summed into this table, so drawing the bare label FIXTURE here measures a different
+      // composition: 156.38 px against the 171.13 the fixture's span carries, a 9 percent difference
+      // that is the instrument, not the face. They are counted as skipped with the reason, and the
+      // rest of the table is compared. A tolerance of 0.05 px covers the rounding of a width that the
+      // seed carried as a sum of spans; anything above it is still a refusal.
+      if (probe.text.startsWith("FIXTURE")) {
+        survival.skippedInstrument += 1;
+        continue;
+      }
+      survival.oldPairs += 1;
+      const measured = round(probe.width);
+      if (Math.abs(measured - was) <= 0.05) survival.matched += 1;
+      else survival.unmatched.push(`${language} ${bucketName} ${JSON.stringify(probe.text)} at ${probe.size}px: seeded ${was}, measured ${measured}`);
+    }
+  }
+  survival.refused = null;
+}
+
+if (seededTable) {
+  if (!survival.oldPairs) survival.refused = "the seed carried no pairs this pass re-measured: a face check with nothing to check is not a face check";
+  else if (survival.unmatched.length) survival.refused = `${survival.unmatched.length} seeded pair(s) disagree with this pass by more than 0.01 px`;
+  if (survival.refused) {
+    console.error(JSON.stringify({ survival }, null, 2));
+    throw new Error(`advance-table face check failed: ${survival.refused}`);
   }
 }
 

@@ -1,0 +1,146 @@
+"""Build the renderer props for the direction's board, from the direction and the content set.
+
+    .venv/bin/python scripts/build_board_props.py --out PROPS.json
+
+THE BOARD HAS NO SEPARATE ARTIFACT AND NO HAND-BUILT PROPS. Its beats, their lengths, their captions
+and every number a graphic draws are the direction document's; the two sentences are the claim's own
+sentences, split on the sentence boundary rather than typed into a component or into a props file. A
+props file built by hand is a second copy of the film that no check reads, and the last one was a
+directory of them.
+
+A beat with no `graphic_data` is a sentence beat, and sentence beats take the claim's sentences in
+order. A beat that declares a graphic this script does not know is refused: a board that silently
+draws nothing for a kind it did not understand is the empty-frame defect with a comment on it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, ".")
+
+from clipforge.paths import find_repo_root  # noqa: E402
+
+DIRECTION = Path("configs/editorial/visual-language-spacing-whiteboard-direction-v2.json")
+CONTENT = Path("configs/editorial/visual-language-spacing-v1.json")
+
+
+def claim_sentences(claim: str) -> list[str]:
+    # The claim's own full stops, kept: the board states the sentence, and the sentence carries its
+    # period. Splitting on ". " and rejoining with one would be the same text by luck of the alphabet.
+    return [sentence.strip() for sentence in re.split(r"(?<=\.)\s+", claim.strip()) if sentence.strip()]
+
+
+
+# The board's layout constants, mirrored from BoardBeats.tsx (BOARD_AIR, BOARD_CAPTION_SIZE). The
+# component exports both; this script cannot import a .tsx, so the numbers are stated here with the
+# same names and the check that compares them lives in BoardBeats.test.ts.
+BOARD_AIR = 40
+CAPTION_LINE = round(39 * 1.3)  # 51
+CAPTION_TWO = CAPTION_LINE * 2  # 102
+CURVE_CAPTION = 118  # the curve's caption, measured at the floor in the board's 888 px column
+LANES = {
+    "sentence": {"top": 96, "height": 464, "caption_top": 0, "caption_height": 0},
+    "curve": {"top": 600, "height": 529 + BOARD_AIR + CURVE_CAPTION, "caption_top": 529 + BOARD_AIR, "caption_height": CURVE_CAPTION},
+    "share_pair": {"top": 1327, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
+    "range": {"top": 1592, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
+}
+
+
+def caption_regions(beats: list[dict]) -> list[dict]:
+    """The lane each caption is drawn in, by the id the caption element publishes."""
+    regions = []
+    for beat in beats:
+        if not beat.get("caption"):
+            continue
+        lane = LANES[beat["kind"]]
+        regions.append({
+            "id": f"{beat['beat_id']}-caption",
+            "left": 96,
+            "top": lane["top"] + lane["caption_top"],
+            "width": 888,
+            "height": lane["caption_height"],
+        })
+    return regions
+
+
+def beats_from(direction: dict) -> list[dict]:
+    sentences = claim_sentences(direction["claim"])
+    sentence_index = 0
+    beats: list[dict] = []
+    for beat in direction["beats"]:
+        data = beat.get("graphic_data")
+        entry: dict = {
+            "beat_id": beat["beat_id"],
+            "frames": beat["min_frames"],
+            "caption": beat.get("caption", ""),
+        }
+        if not data:
+            if sentence_index >= len(sentences):
+                raise SystemExit(
+                    f"{beat['beat_id']} is a sentence beat and the claim has only "
+                    f"{len(sentences)} sentence(s): the board would draw an empty beat"
+                )
+            entry["kind"] = "sentence"
+            entry["text"] = sentences[sentence_index]
+            sentence_index += 1
+        elif data["kind"] == "curve":
+            entry["kind"] = "curve"
+            entry["points"] = [{"label": point["label"], "value": point["value"]} for point in data["points"]]
+        elif data["kind"] == "share_pair":
+            entry["kind"] = "share_pair"
+            entry["values"] = [{"value": value["value"], "label": value["label"]} for value in data["values"]]
+        elif data["kind"] == "range":
+            entry["kind"] = "range"
+            entry["spans"] = [
+                {"label": span["label"], "from": span["from_share"], "to": span["to_share"]}
+                for span in data["spans"]
+            ]
+        else:
+            raise SystemExit(f"{beat['beat_id']} declares graphic kind {data['kind']!r}, which the board cannot draw")
+        beats.append(entry)
+    if sentence_index != len(sentences):
+        raise SystemExit(
+            f"the claim has {len(sentences)} sentence(s) and the board's beats carry {sentence_index}: "
+            "a sentence the film does not state is a sentence the board silently dropped"
+        )
+    return beats
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--direction", type=Path, default=DIRECTION)
+    parser.add_argument("--content", type=Path, default=CONTENT)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    root = find_repo_root()
+    direction = json.loads((root / args.direction).read_text(encoding="utf-8"))
+    scene = json.loads((root / args.content).read_text(encoding="utf-8"))
+    beats = beats_from(direction)
+    props = {
+        "language": direction["language"],
+        "showGrid": False,
+        "board": beats,
+        "scene": scene,
+        # THE BOARD'S OWN LANES, DECLARED. The measurement judges each caption against the region the
+        # layout reserved for it, and a composition that declares none is measured against a default it
+        # never chose. These are the lanes BoardBeats.tsx lays out, in the same arithmetic: a lane is its
+        # rows plus the board's air plus its caption's lines. The two must move together, and the
+        # component exports BOARD_AIR and BOARD_CAPTION_SIZE so a check can compare them.
+        "captionRegions": caption_regions(beats),
+    }
+    args.out.write_text(json.dumps(props, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "direction": str(args.direction),
+        "beats": [{"beat_id": b["beat_id"], "kind": b["kind"], "frames": b["frames"]} for b in beats],
+        "frames": sum(b["frames"] for b in beats),
+        "out": str(args.out),
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
