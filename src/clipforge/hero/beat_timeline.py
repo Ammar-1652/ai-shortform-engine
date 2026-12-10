@@ -53,6 +53,12 @@ class BoardPoint(Versioned):
 
     label: str = Field(min_length=1, max_length=40)
     value: float
+    # What this value is measured against, in words. Every quantity on one axis has to be counted on
+    # the same base, and the base is declared here rather than assumed from the label: two shares of
+    # different populations drawn as one comparison is a graphic that says something its sources do
+    # not, and a reader cannot see the difference. check_shared_denominators.py holds every graphic
+    # in a direction to this.
+    denominator: str = Field(default="", max_length=200)
 
 
 class BoardValue(Versioned):
@@ -60,6 +66,9 @@ class BoardValue(Versioned):
 
     value: str = Field(min_length=1, max_length=40)
     label: str = Field(min_length=1, max_length=40)
+    # The base this side is a share of, declared for the same reason as BoardPoint.denominator: a
+    # pair of bars invites the eye to compare them, so their two bases have to be the same one.
+    denominator: str = Field(default="", max_length=200)
 
 
 class BoardSpan(Versioned):
@@ -68,6 +77,9 @@ class BoardSpan(Versioned):
     label: str = Field(min_length=1, max_length=60)
     from_share: float = Field(ge=0, le=1)
     to_share: float = Field(ge=0, le=1)
+    # The axis every span on this range is read against. Two spans on one axis are compared by the
+    # reader, so they have to be shares of the same thing.
+    denominator: str = Field(default="", max_length=200)
 
 
 class BoardData(Versioned):

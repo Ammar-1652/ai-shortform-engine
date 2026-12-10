@@ -69,6 +69,11 @@
       "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_drawn_numerals.py"
     },
     {
+      "name": "shared-denominators",
+      "file": "scripts/check_shared_denominators.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_shared_denominators.py"
+    },
+    {
       "name": "worst-case-width",
       "file": "apps/renderer/scripts/check_worst_case_width.mjs",
       "command": "cd apps/renderer && node scripts/check_worst_case_width.mjs"
