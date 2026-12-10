@@ -48,6 +48,20 @@ from clipforge.hero.motion import fill_default_animations
 _SHA = r"^[0-9a-f]{64}$"
 
 
+class BoardParameter(Versioned):
+    """The value of the axis this quantity sits at, when that value is part of what it means.
+
+    A share of a one-week delay and a share of a one-year delay are one base - same population, same
+    unit - read at two values of one parameter, and the reader can only tell them apart if each says
+    which value it was read at. `named_in_label` is the exact substring of the quantity's own label
+    that names the parameter, so the check can verify it is said rather than trusting the direction to
+    have said it. A parameter that is not in the label is a trend with its axis left off.
+    """
+
+    named_in_label: str = Field(min_length=1, max_length=40)
+    description: str = Field(min_length=1, max_length=200)
+
+
 class BoardPoint(Versioned):
     """One point the curve passes through: the interval it was measured at, and the value."""
 
@@ -59,6 +73,7 @@ class BoardPoint(Versioned):
     # not, and a reader cannot see the difference. check_shared_denominators.py holds every graphic
     # in a direction to this.
     denominator: str = Field(default="", max_length=200)
+    parameter: BoardParameter | None = None
 
 
 class BoardValue(Versioned):
@@ -69,6 +84,7 @@ class BoardValue(Versioned):
     # The base this side is a share of, declared for the same reason as BoardPoint.denominator: a
     # pair of bars invites the eye to compare them, so their two bases have to be the same one.
     denominator: str = Field(default="", max_length=200)
+    parameter: BoardParameter | None = None
 
 
 class BoardSpan(Versioned):
@@ -80,6 +96,7 @@ class BoardSpan(Versioned):
     # The axis every span on this range is read against. Two spans on one axis are compared by the
     # reader, so they have to be shares of the same thing.
     denominator: str = Field(default="", max_length=200)
+    parameter: BoardParameter | None = None
 
 
 class BoardData(Versioned):
