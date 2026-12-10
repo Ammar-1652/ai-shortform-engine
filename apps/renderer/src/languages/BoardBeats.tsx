@@ -415,7 +415,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     return (
                     <div key={span.label} style={{ position: "relative", height: 54 }}>
                       <Nib
-                        x={(span.from + (span.to - span.from) * progress) * 888}
+                        x={(span.to - (span.to - span.from) * progress) * 888}
                         y={27}
                         progress={progress}
                         ink={accent}
@@ -424,9 +424,12 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                         data-obstacle={`span-${spanIndex}`}
                         style={{
                           position: "absolute",
-                          left: `${span.from * 100}%`,
-                          // The bar is drawn from its own start x to its end x: its left edge is where
-                          // the span begins and the width is what grows.
+                          // The bar is anchored at its label and grows away from it. On this board the
+                          // label sits at the span's far end, which is its right edge, so the right edge
+                          // is fixed and the bar grows leftward: a bar that grew toward its own label
+                          // would grow into the words that name it, and the nib would lead at the end
+                          // nearest the number instead of writing the bar out from its origin.
+                          right: `${(1 - span.to) * 100}%`,
                           width: `${(span.to - span.from) * 100 * progress}%`,
                           top: 22,
                           height: 10,
