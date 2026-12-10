@@ -43,6 +43,12 @@
       "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_motion.py"
     },
     {
+      "name": "board-bounds",
+      "file": "scripts/check_board_bounds.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_bounds.py --plant --report /tmp/board-bounds.json",
+      "note": "renders the spacing film's finished frame and tests every beat's ink against the board's bounds and its own lane; --plant requires the rule to reject a box drawn past the edge."
+    },
+    {
       "name": "fixture-film",
       "file": "scripts/verify_fixture_film.py",
       "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate",

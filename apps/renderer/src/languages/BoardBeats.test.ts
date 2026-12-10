@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { curveDirectionProblems, plotCurve } from "./BoardBeats.js";
+import { boardLanes, curveDirectionProblems, plotCurve } from "./BoardBeats.js";
 
 const HELD = [
   { label: "19 minutes", value: 58.2 },
@@ -37,5 +37,49 @@ describe("the curve draws its own data", () => {
       { x: 10, y: 50 },
     ];
     expect(curveDirectionProblems(rising, plotted)).toHaveLength(1);
+  });
+});
+
+describe("the lanes a film's beats need", () => {
+  // The acceptance test for the derivation: the approved five-beat film's own numbers, which were
+  // arrived at one lane at a time and are not to be tuned. 227 + 40 + 668 + 40 + 225 + 40 + 221 + 40
+  // + 227 = 1728, the usable region exactly, so this film has no slack to distribute.
+  const spacing = [
+    { kind: "sentence" as const, caption: "" },
+    { kind: "curve" as const, caption: "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد" },
+    { kind: "share_pair" as const, caption: "14,811 مشاركًا في 254 دراسة" },
+    { kind: "range" as const, caption: "1354 مشاركًا في تجارب سيبيدا 2008" },
+    { kind: "sentence" as const, caption: "" },
+  ];
+
+  it("reproduces the approved spacing film's five lanes exactly", () => {
+    const lanes = boardLanes(spacing);
+    expect(lanes.map((lane) => lane.top)).toEqual([96, 363, 1071, 1336, 1597]);
+    expect(lanes.map((lane) => lane.height)).toEqual([227, 668, 225, 221, 227]);
+    expect(lanes[lanes.length - 1]!.top + lanes[lanes.length - 1]!.height).toBe(1824);
+  });
+
+  it("shares a short film's slack evenly into the gaps and still ends at the bottom margin", () => {
+    const lanes = boardLanes([
+      { kind: "sentence" as const, caption: "" },
+      { kind: "range" as const, caption: "وكالة الطاقة الدولية 2022" },
+      { kind: "sentence" as const, caption: "" },
+    ]);
+    const first = lanes[0]!;
+    const middle = lanes[1]!;
+    const last = lanes[2]!;
+    expect(first.top).toBe(96);
+    expect(last.top + last.height).toBe(1824);
+    const gapOne = middle.top - (first.top + first.height);
+    const gapTwo = last.top - (middle.top + middle.height);
+    expect(gapOne).toBeCloseTo(gapTwo, 6);
+    expect(gapOne).toBeGreaterThan(40);
+    expect(middle.height).toBe(221);
+  });
+
+  it("keeps a lone quantity in the region it was approved in", () => {
+    expect(boardLanes([{ kind: "quantity" as const, caption: "" }])).toEqual([
+      { top: 72, height: 1776, captionTop: 0, captionHeight: 0 },
+    ]);
   });
 });

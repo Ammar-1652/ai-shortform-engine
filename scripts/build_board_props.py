@@ -53,30 +53,59 @@ CURVE_FIELD = 510
 # sized to its measured height; the top lane holds the hook alone. Between them the drawing lanes
 # take the remainder, in the same arithmetic: a lane is its rows plus the air plus its caption's
 # lines, and the foot lane is the board's bottom margin until it is written.
-LANES = {
-    "sentence": {"top": 96, "height": SENTENCE_LINE, "caption_top": 0, "caption_height": 0},
-    "curve": {"top": 363, "height": CURVE_FIELD + BOARD_AIR + CURVE_CAPTION, "caption_top": CURVE_FIELD + BOARD_AIR, "caption_height": CURVE_CAPTION},
-    "share_pair": {"top": 1071, "height": 134 + BOARD_AIR + CAPTION_LINE, "caption_top": 134 + BOARD_AIR, "caption_height": CAPTION_LINE},
-    "range": {"top": 1336, "height": 130 + BOARD_AIR + CAPTION_LINE, "caption_top": 130 + BOARD_AIR, "caption_height": CAPTION_LINE},
-    # A single quantity is the board: the value and its unit at display size with the label under
-    # them, centred in the whole usable region, because there is nothing else on the board to sit
-    # beside.
-    "quantity": {"top": 72, "height": 1776, "caption_top": 0, "caption_height": 0},
-}
-FOOT_LANE_TOP = 1597
+# THE LANES A FILM'S BEATS NEED, DERIVED FROM THE BEATS. The numbers above are what each kind of row
+# draws; a lane is its row plus the air above its caption plus the caption's own lines, and the lanes
+# stack from the usable region's top margin. A film with fewer rows than the frame has room for would
+# otherwise end early and leave its bottom margin as a hole, so the leftover slack is shared evenly
+# into the gaps between lanes: the last lane ends at the bottom margin the first one started from and
+# no lane is stretched. The spacing film's five lanes come out at 96, 363, 1071, 1336 and 1597 with
+# the air at 40 and no slack at all, which is the arithmetic its approved stills were drawn against.
+# BoardBeats.tsx holds the same derivation in `boardLanes`; BoardBeats.test.ts holds the five values.
+USABLE_TOP = 96
+USABLE_BOTTOM = 1824
+DRAWN_HEIGHT = {"sentence": SENTENCE_LINE, "curve": CURVE_FIELD, "share_pair": 134, "range": 130, "quantity": 1776}
+CAPTION_HEIGHT = {"sentence": 0, "curve": CURVE_CAPTION, "share_pair": CAPTION_LINE, "range": CAPTION_LINE, "quantity": 0}
+
+
+def board_lanes(beats: list[dict]) -> list[dict]:
+    if len(beats) == 1 and beats[0]["kind"] == "quantity":
+        return [{"top": 72, "height": 1776, "caption_top": 0, "caption_height": 0}]
+    rows = []
+    for beat in beats:
+        caption_height = CAPTION_HEIGHT[beat["kind"]] if beat.get("caption") else 0
+        rows.append({
+            "drawn": DRAWN_HEIGHT[beat["kind"]],
+            "caption_height": caption_height,
+            "height": DRAWN_HEIGHT[beat["kind"]] + (BOARD_AIR + caption_height if caption_height else 0),
+        })
+    gaps = max(0, len(rows) - 1)
+    total = sum(row["height"] for row in rows)
+    slack = max(0, USABLE_BOTTOM - USABLE_TOP - total - BOARD_AIR * gaps)
+    gap = 0 if gaps == 0 else BOARD_AIR + slack / gaps
+    lanes = []
+    top = USABLE_TOP
+    for row in rows:
+        lanes.append({
+            "top": top,
+            "height": row["height"],
+            "caption_top": row["drawn"] + BOARD_AIR if row["caption_height"] else 0,
+            "caption_height": row["caption_height"],
+        })
+        top += row["height"] + gap
+    return lanes
 
 
 def caption_regions(beats: list[dict]) -> list[dict]:
     """The lane each caption is drawn in, by the id the caption element publishes."""
     regions = []
-    for beat in beats:
+    lanes = board_lanes(beats)
+    for beat, lane in zip(beats, lanes):
         if not beat.get("caption"):
             continue
-        lane = LANES[beat["kind"]]
         regions.append({
             "id": f"{beat['beat_id']}-caption",
             "left": 96,
-            "top": lane["top"] + lane["caption_top"],
+            "top": round(lane["top"] + lane["caption_top"]),
             "width": 888,
             "height": lane["caption_height"],
         })

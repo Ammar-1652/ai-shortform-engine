@@ -143,6 +143,78 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
 };
 
 /**
+ * The lanes a film's beats need, derived from the beats rather than from one film's stack.
+ *
+ * The five values above were right for the spacing film and were the only film: a range drew at 1336
+ * because the spacing film's range did, and a heatpump film with three beats inherited the same
+ * absolute tops, leaving a thousand pixels of empty board between its opening sentence and its bar.
+ * A lane's top now comes from what is above it: the usable region's top margin, then each beat's own
+ * drawn height plus the air above its caption, then the board's air.
+ *
+ * The slack is the point. A film with fewer rows than the frame has room for would otherwise end
+ * early and leave its bottom margin as a hole; the leftover is shared evenly into the gaps between
+ * lanes, so the last lane ends exactly at the bottom margin the first one started from and no lane is
+ * stretched to hide the difference.
+ *
+ * THE ACCEPTANCE TEST IS ARITHMETIC, NOT A FIT. The spacing film's five lanes come out at 96, 363,
+ * 1071, 1336 and 1597 with the air at 40 and no slack at all - 227 + 40 + 668 + 40 + 225 + 40 + 221 +
+ * 40 + 227 = 1728, the usable region exactly - so its 403 stills must stay byte-identical. If this
+ * ever stops reproducing those five numbers, the derivation is wrong and the numbers are not to be
+ * tuned until they match.
+ */
+export function boardLanes(beats: { kind: BoardBeatKind; caption?: string }[]): {
+  top: number;
+  height: number;
+  captionTop: number;
+  captionHeight: number;
+}[] {
+  const usableTop = 96;
+  const usableBottom = 1824;
+  // A single quantity is the whole board and keeps the region it was approved in: there is no second
+  // row to stack it against, and moving it would move the one film that draws nothing else.
+  if (beats.length === 1 && beats[0]!.kind === "quantity") {
+    return [{ top: 72, height: 1776, captionTop: 0, captionHeight: 0 }];
+  }
+  const drawn: Record<BoardBeatKind, number> = {
+    sentence: SENTENCE_LINE,
+    curve: CURVE_FIELD,
+    share_pair: 134,
+    range: 130,
+    quantity: 1776,
+  };
+  const caption: Record<BoardBeatKind, number> = {
+    sentence: 0,
+    curve: CURVE_CAPTION,
+    share_pair: CAPTION_LINE,
+    range: CAPTION_LINE,
+    quantity: 0,
+  };
+  const rows = beats.map((beat) => {
+    const hasCaption = Boolean(beat.caption);
+    return {
+      drawn: drawn[beat.kind],
+      captionHeight: hasCaption ? caption[beat.kind] : 0,
+      height: drawn[beat.kind] + (hasCaption ? BOARD_AIR + caption[beat.kind] : 0),
+    };
+  });
+  const gaps = Math.max(0, rows.length - 1);
+  const total = rows.reduce((sum, row) => sum + row.height, 0);
+  const slack = Math.max(0, usableBottom - usableTop - total - BOARD_AIR * gaps);
+  const gap = gaps === 0 ? 0 : BOARD_AIR + slack / gaps;
+  let top = usableTop;
+  return rows.map((row) => {
+    const lane = {
+      top,
+      height: row.height,
+      captionTop: row.captionHeight ? row.drawn + BOARD_AIR : 0,
+      captionHeight: row.captionHeight,
+    };
+    top += row.height + gap;
+    return lane;
+  });
+}
+
+/**
  * A caption, wiped line by line inside each line's own ink.
  *
  * The caption wraps in the browser, balanced, exactly as it always did; what changes is what the wipe
@@ -303,6 +375,9 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
   // is declared and drawn as a reserved lane from frame 0 rather than left as a hole the empty-strip
   // measure has to explain. It is not drawn once the sentence is there: a lane and the sentence
   // inside it are one object, not two boxes on top of each other.
+  const lanes = boardLanes(beats);
+  const closeIndex = beats.findIndex((candidate) => candidate.kind === "sentence" && candidate.lane === "foot");
+  const closeLane = closeIndex >= 0 ? lanes[closeIndex] : undefined;
   const footStart = beats.reduce((start, candidate, candidateIndex) => {
     if (candidate.kind !== "sentence" || candidate.lane !== "foot") return start;
     const offset = beats.slice(0, candidateIndex).reduce((sum, earlier) => sum + earlier.frames, 0);
@@ -311,18 +386,18 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
 
   return (
     <AbsoluteFill style={{ backgroundColor: paper, color: ink }}>
-      {frame < footStart ? (
+      {frame < footStart && closeLane ? (
         <div
           data-obstacle="close-lane"
           data-reserved-lane="the closing sentence's own lane at the board's foot, held from the first frame so the board's bottom margin is declared rather than measured as a hole"
-          style={{ position: "absolute", left: 96, top: FOOT_LANE.top, width: 888, height: FOOT_LANE.height }}
+          style={{ position: "absolute", left: 96, top: closeLane.top, width: 888, height: closeLane.height }}
         />
       ) : null}
       {beats.map((beat, index) => {
         const start = starts[index] ?? 0;
         const visible = frame >= start;
         if (!visible) return null;
-        const region = REGIONS[beat.kind];
+        const region = lanes[index] ?? REGIONS[beat.kind];
         // The frame this beat has been on the board. Every animation below is measured from it, so a
         // beat's motion starts when the beat starts and not when the film does.
         const local = frame - start;
@@ -330,9 +405,8 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
         // off the board, so the second sits one line-height plus the board's air below the first,
         // inside a lane sized for both. The filter that kept only the latest sentence is what put the
         // closing sentence on top of the hook sentence: both were drawn, both at the lane's foot.
-        const footLane = beat.kind === "sentence" && beat.lane === "foot";
-        const laneTop = footLane ? FOOT_LANE.top : region.top;
-        const laneHeight = footLane ? FOOT_LANE.height : region.height;
+        const laneTop = region.top;
+        const laneHeight = region.height;
         // `||` and not `??`: a beat with an empty caption and a quantity graphic has a caption of "",
         // which `??` would accept, and the board would then set an Arabic number line left to right -
         // every glyph correct and the words in the wrong order.
@@ -510,8 +584,24 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           // past the span's far end, so the pair reads as one row. The span's x is its
                           // share of the axis measured from the axis origin (left edge, 0%), so 20% of
                           // the axis is 20% in and the label follows the bar rather than the margin.
-                          left: `calc(${span.to * 100}% + 16px)`,
-                          top: 0,
+                          //
+                          // A span that ends at the column's own edge has no room past it, and the
+                          // label past the edge ran off the board entirely: on the heatpump film's
+                          // three-to-five range the words stacked down the frame's right side, outside
+                          // it. When the far end is within a fifth of the edge the label goes inside
+                          // the bar instead, ending where the bar ends, so a span that reaches the edge
+                          // still names itself on the board. The approved spacing film's spans end at
+                          // 20 and 40 percent and take the first branch unchanged.
+                          ...(span.to > 0.8
+                            ? {
+                                // Inside the span means under its bar as well as within it: the label's
+                                // line box is taller than the 10 px bar and at the bar's own y it drew
+                                // through the words. Below the bar it names, still inside the board.
+                                right: `calc(${(1 - span.to) * 100}% + 12px)`,
+                                top: 34,
+                                textAlign: "right" as const,
+                              }
+                            : { left: `calc(${span.to * 100}% + 16px)`, top: 0 }),
                           fontFamily: fontFor("whiteboard", span.label),
                           fontSize: t.type.note,
                           direction: "rtl",
