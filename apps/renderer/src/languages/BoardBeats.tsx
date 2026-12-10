@@ -80,6 +80,10 @@ export const BOARD_AIR = 40;
 /** The caption floor. 39 px at 1080 is 14.08 px at 390, which is the smallest a caption may be on a
  *  frame nobody can zoom; the lanes below carry two lines at this size. */
 export const BOARD_CAPTION_SIZE = 39;
+// A citation is one row of the board wherever it stands: under a curve, or under a number that came
+// from a source. The two films are one series, so the row that names the source is the same size and
+// the same grey in both, and neither may drift from the other.
+export const BOARD_CITATION_COLOR = "#3a3a3a";
 const CAPTION_LINE = Math.round(BOARD_CAPTION_SIZE * 1.3); // 51
 const CAPTION_TWO = CAPTION_LINE * 2; // 102
 /** The curve's caption, measured: 118 px at the floor in the board's 888 px column. */
@@ -227,7 +231,7 @@ function BoardCaption({
     fontFamily: fontFor("whiteboard", caption),
     fontSize: BOARD_CAPTION_SIZE,
     lineHeight: 1.3,
-    color: "#3a3a3a",
+    color: BOARD_CITATION_COLOR,
     direction: rtl ? "rtl" : "ltr",
     textAlign: rtl ? "right" : "left",
     // A caption's lines are balanced: the browser distributes the words over the lines it wraps to, so
@@ -462,7 +466,8 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[1]))}
                       rtl={rtl}
                       ink={ink}
-                      size={t.type.note}
+                      size={BOARD_CAPTION_SIZE}
+                      color={BOARD_CITATION_COLOR}
                       wipeOnInk
                     />
                   </div>
@@ -656,6 +661,7 @@ function BoardLine({
   fitWidth,
   wipeOnInk = false,
   emphasis,
+  color,
 }: {
   line: string;
   progress: number;
@@ -690,6 +696,11 @@ function BoardLine({
    * and setting them all at the smaller size would let the unit decide how big the number gets.
    */
   emphasis?: string;
+  /**
+   * The row's own colour. A citation states its source in the board's grey rather than its ink, and
+   * the number's label is a citation, so it takes the same grey the caption under a curve takes.
+   */
+  color?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   // The size this line actually sets at, after the fit measurement. A transform would shrink the
@@ -769,6 +780,7 @@ function BoardLine({
         style={{
           fontFamily: fontFor("whiteboard", line),
           fontSize: fitted,
+          color,
           lineHeight: 1.35,
           direction: rtl ? "rtl" : "ltr",
           textAlign: "center",
