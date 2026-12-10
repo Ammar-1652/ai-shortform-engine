@@ -10,7 +10,18 @@
  * board while the next beat arrives. Each beat owns a region so accumulation never means overlap.
  */
 
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import {
+  animationFor,
+  animationsOf,
+  progressAt,
+  type BoardAnimation,
+} from "../motion/timeline.js";
+
+/** The animation layer lives in ../motion/timeline: the direction drives it, this draws through it. */
+export type { BoardAnimation };
+export { animationFor, animationsOf, progressAt as animationProgress };
 
 import { fontFor, tokens } from "./tokens.js";
 import { ValueLine } from "./ValueLine.js";
@@ -40,6 +51,14 @@ export type BoardBeat = {
    * whether the objects it declared were drawn, and a DOM id is a name no beat declares.
    */
   drawn_ids?: string[];
+  /**
+   * How each declared object arrives, from the direction's own numbers: a kind, a duration in
+   * frames, an easing, an offset from the start of the beat, and a stagger between rows or lines.
+   * The component owns no durations; it executes these.
+   */
+  animations?: BoardAnimation[];
+  /** A sentence's own line breaks, as the direction set them: the board writes line by line. */
+  lines?: string[];
 };
 
 export type BoardBeatsProps = { beats: BoardBeat[] };
@@ -109,6 +128,121 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
   range: { top: 1336, height: 130 + BOARD_AIR + CAPTION_LINE, captionTop: 130 + BOARD_AIR, captionHeight: CAPTION_LINE },
 };
 
+/**
+ * A caption, wiped line by line inside each line's own ink.
+ *
+ * The caption wraps in the browser, balanced, exactly as it always did; what changes is what the wipe
+ * measures. A single clip across the lane's 888 px column finishes over blank space beside the shorter
+ * line, so the last frames of the wipe reveal nothing and the film stands still inside a draw the
+ * direction says is still moving. So the line boxes are measured after layout, from the rendered text
+ * itself, and each line wipes inside its own box: the wipe ends when that line's last ink appears.
+ *
+ * The boxes are a measurement, not an editorial field: the direction still declares one animation for
+ * the caption. If the line boxes cannot be read, the caption falls back to the single box wipe rather
+ * than guessing where its lines are.
+ */
+function BoardCaption({
+  beat,
+  local,
+  rtl,
+  lane,
+  progress,
+}: {
+  beat: BoardBeat;
+  local: number;
+  rtl: boolean;
+  lane: { captionTop: number; captionHeight: number };
+  progress: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [lines, setLines] = useState<{ left: number; top: number; width: number; height: number }[] | null>(null);
+  const caption = beat.caption ?? "";
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !element.firstChild) return;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const box = element.getBoundingClientRect();
+    const rects = Array.from(range.getClientRects())
+      .filter((rect) => rect.width > 1 && rect.height > 1)
+      .map((rect) => ({
+        left: rect.left - box.left,
+        top: rect.top - box.top,
+        width: rect.width,
+        height: rect.height,
+      }));
+    // One rect per line of text. A browser that reports the whole block as one rect tells us nothing
+    // the lane did not already say, so the fallback stays in place.
+    if (rects.length > 1) setLines(rects);
+  }, [caption]);
+
+  const style: CSSProperties = {
+    position: "absolute",
+    left: 0,
+    top: lane.captionTop,
+    width: 888,
+    height: lane.captionHeight,
+    fontFamily: fontFor("whiteboard", caption),
+    fontSize: BOARD_CAPTION_SIZE,
+    lineHeight: 1.3,
+    color: "#3a3a3a",
+    direction: rtl ? "rtl" : "ltr",
+    textAlign: rtl ? "right" : "left",
+    // A caption's lines are balanced: the browser distributes the words over the lines it wraps to, so
+    // a last line of one word cannot be left alone at the lane's far edge.
+    textWrap: "balance",
+  };
+
+  return (
+    <div
+      ref={ref}
+      data-caption-text={`${beat.beat_id}-caption`}
+      // A caption is a row of the board, so the air above and below it is measured like the air around
+      // any other row. Without this the strip between the curve's foot and the pair read as one 182 px
+      // hole with a caption floating in it.
+      data-obstacle={`${beat.beat_id}-caption-row`}
+      data-drawn-id={beat.drawn_ids?.[1]}
+      style={style}
+    >
+      {lines
+        ? lines.map((line, index) => (
+            <div
+              key={`${beat.beat_id}-line-${index}`}
+              aria-hidden={index > 0}
+              style={{
+                ...style,
+                left: 0,
+                top: 0,
+                // Each line is clipped to its own ink box, then to the part of it the wipe has
+                // reached: the wipe runs from the reading edge inward, so the revealed span starts at
+                // the line's far edge and grows toward its start.
+                clipPath: rtl
+                  ? `inset(${line.top}px ${888 - (line.left + line.width)}px ${lane.captionHeight - (line.top + line.height)}px ${line.left + line.width * (1 - progress)}px)`
+                  : `inset(${line.top}px ${888 - (line.left + line.width * progress)}px ${lane.captionHeight - (line.top + line.height)}px ${line.left}px)`,
+              }}
+            >
+              {caption}
+            </div>
+          ))
+        : (
+            <div
+              style={{
+                ...style,
+                left: 0,
+                top: 0,
+                // The fallback: one wipe across the lane, which is what the board did before the line
+                // boxes were read.
+                clipPath: rtl ? `inset(0 0 0 ${(1 - progress) * 100}%)` : `inset(0 ${(1 - progress) * 100}% 0 0)`,
+              }}
+            >
+              {caption}
+            </div>
+          )}
+    </div>
+  );
+}
+
 export function BoardBeats({ beats }: BoardBeatsProps) {
   const frame = useCurrentFrame();
   const t = tokens("whiteboard");
@@ -145,6 +279,9 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
         const visible = frame >= start;
         if (!visible) return null;
         const region = REGIONS[beat.kind];
+        // The frame this beat has been on the board. Every animation below is measured from it, so a
+        // beat's motion starts when the beat starts and not when the film does.
+        const local = frame - start;
         // The sentence lane stacks. The film states its claim in two sentences and neither is taken
         // off the board, so the second sits one line-height plus the board's air below the first,
         // inside a lane sized for both. The filter that kept only the latest sentence is what put the
@@ -186,18 +323,31 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     justifyContent: "flex-end",
                   }}
                 >
-                  <div
-                    data-drawn-id={beat.drawn_ids?.[0]}
-                    data-obstacle={`${beat.beat_id}-sentence`}
-                    style={{
-                      fontFamily: fontFor("whiteboard", beat.text),
-                      fontSize: 84,
-                      lineHeight: 1.35,
-                      direction: rtl ? "rtl" : "ltr",
-                      textAlign: "center",
-                    }}
-                  >
-                    {beat.text}
+                  <div data-drawn-id={beat.drawn_ids?.[0]} data-obstacle={`${beat.beat_id}-sentence`}>
+                    {(beat.lines?.length ? beat.lines : [beat.text]).map((line, lineIndex) => {
+                      // The direction sets the break and the stagger; the line wipes in from its own
+                      // right edge, which is what writing on a board looks like. A fade would read as
+                      // a caption appearing, not as a hand.
+                      const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), lineIndex);
+                      return (
+                        <div
+                          key={line}
+                          style={{
+                            fontFamily: fontFor("whiteboard", line),
+                            fontSize: 84,
+                            lineHeight: 1.35,
+                            direction: rtl ? "rtl" : "ltr",
+                            textAlign: "center",
+                            whiteSpace: "nowrap",
+                            clipPath: rtl
+                              ? `inset(0 0 0 ${(1 - progress) * 100}%)`
+                              : `inset(0 ${(1 - progress) * 100}% 0 0)`,
+                          }}
+                        >
+                          {line}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -210,17 +360,26 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   width={888}
                   height={region.captionTop - BOARD_AIR}
                   drawnId={beat.drawn_ids?.[0]}
+                  progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[0]))}
                 />
               ) : null}
 
               {beat.kind === "share_pair" && beat.values?.length === 2 ? (
                 <div data-drawn-id={beat.drawn_ids?.[0]} style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-                  {beat.values.map((side) => (
+                  {beat.values.map((side, rowIndex) => (
                     <div
                       key={side.value}
                       data-board-row={`pair-${side.value}`}
                       data-obstacle={`${beat.beat_id}-value-${side.value}`}
-                      style={{ display: "flex", justifyContent: "flex-end" }}
+                      style={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        // The row and everything in it - the number and its label - arrive as one
+                        // object: the row rises the direction's 12 px and comes to full ink, and the
+                        // second row starts its own 8 frames later.
+                        transform: `translateY(${(1 - progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), rowIndex)) * 12}px)`,
+                        opacity: progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), rowIndex),
+                      }}
                     >
                       <ValueLine
                         language="whiteboard"
@@ -238,14 +397,18 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
 
               {beat.kind === "range" && beat.spans?.length ? (
                 <div data-drawn-id={beat.drawn_ids?.[0]} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-                  {beat.spans.map((span, spanIndex) => (
+                  {beat.spans.map((span, spanIndex) => {
+                    const progress = progressAt(local, animationFor(beat, beat.drawn_ids?.[0]), spanIndex);
+                    return (
                     <div key={span.label} style={{ position: "relative", height: 54 }}>
                       <div
                         data-obstacle={`span-${spanIndex}`}
                         style={{
                           position: "absolute",
                           left: `${span.from * 100}%`,
-                          width: `${(span.to - span.from) * 100}%`,
+                          // The bar is drawn from its own start x to its end x: its left edge is where
+                          // the span begins and the width is what grows.
+                          width: `${(span.to - span.from) * 100 * progress}%`,
                           top: 22,
                           height: 10,
                           backgroundColor: accent,
@@ -264,43 +427,27 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           fontFamily: fontFor("whiteboard", span.label),
                           fontSize: t.type.note,
                           direction: "rtl",
+                          // The label arrives with its bar rather than before it: a label on the board
+                          // with no bar under it names nothing.
+                          clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
                         }}
                       >
                         {span.label}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : null}
 
               {beat.caption ? (
-                <div
-                  data-caption-text={`${beat.beat_id}-caption`}
-                  // A caption is a row of the board, so the air above and below it is measured like the
-                  // air around any other row. Without this the strip between the curve's foot and the
-                  // pair read as one 182 px hole with a caption floating in it.
-                  data-obstacle={`${beat.beat_id}-caption-row`}
-                  data-drawn-id={beat.drawn_ids?.[1]}
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    top: region.captionTop,
-                    width: 888,
-                    height: region.captionHeight,
-                    fontFamily: fontFor("whiteboard", beat.caption),
-                    fontSize: BOARD_CAPTION_SIZE,
-                    lineHeight: 1.3,
-                    color: "#3a3a3a",
-                    direction: rtl ? "rtl" : "ltr",
-                    textAlign: rtl ? "right" : "left",
-                    // A caption's lines are balanced: the browser distributes the words over the
-                    // lines it wraps to, so a last line of one word cannot be left alone at the
-                    // lane's far edge. Where balance is unavailable the text wraps as it always did.
-                    textWrap: "balance",
-                  }}
-                >
-                  {beat.caption}
-                </div>
+                <BoardCaption
+                  beat={beat}
+                  local={local}
+                  rtl={rtl}
+                  lane={region}
+                  progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[1]))}
+                />
               ) : null}
             </div>
           </div>
@@ -362,6 +509,7 @@ function Curve({
   width,
   height,
   drawnId,
+  progress = 1,
 }: {
   points: { label: string; value: number }[];
   ink: string;
@@ -369,6 +517,7 @@ function Curve({
   width: number;
   height: number;
   drawnId?: string;
+  progress?: number;
 }) {
   const plotted = plotCurve(points, width, height);
   const problems = curveDirectionProblems(points, plotted);
@@ -387,7 +536,19 @@ function Curve({
       height={height}
       style={{ display: "block" }}
     >
-      <path d={path} fill="none" stroke={accent} strokeWidth={6} strokeLinecap="round" />
+      <path
+        d={path}
+        fill="none"
+        stroke={accent}
+        strokeWidth={6}
+        strokeLinecap="round"
+        // Written along its own polyline from the first point to the last, stroke only: pathLength
+        // normalises the dash arithmetic to the path's own length, so the direction's frame count is
+        // the whole line whatever the path measures in pixels.
+        pathLength={1}
+        strokeDasharray={1}
+        strokeDashoffset={1 - progress}
+      />
     </svg>
   );
 }

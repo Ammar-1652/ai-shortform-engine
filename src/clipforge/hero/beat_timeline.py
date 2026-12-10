@@ -30,7 +30,7 @@ Refusals, all of them checks rather than conventions:
 
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -43,6 +43,7 @@ from clipforge.hero.fixture_direction import (
     check_evidence_coverage,
 )
 from clipforge.schemas.common import EntityId, Versioned
+from clipforge.hero.motion import fill_default_animations
 
 _SHA = r"^[0-9a-f]{64}$"
 
@@ -91,6 +92,24 @@ class BoardData(Versioned):
         return self
 
 
+class BoardAnimation(Versioned):
+    """How one declared object arrives, as the direction declares it.
+
+    The numbers live here and not in the component: a duration, an easing and an offset are editorial
+    decisions about how the board is written, the same kind of decision as the words and the budgets.
+    A component that picked its own 300 ms would be authoring the film.
+    """
+
+    drawn_id: EntityId
+    kind: Literal["draw-path", "write-lines", "rise-ink", "grow-x", "wipe"]
+    frames: int = Field(ge=1, le=120)
+    easing: Literal["linear", "ease-out"] = "ease-out"
+    offset: int = Field(default=0, ge=0, le=120)
+    # For the kinds that animate rows or lines rather than one shape: how far behind the previous row
+    # or line this one starts. Zero means everything in the object moves together.
+    stagger: int = Field(default=0, ge=0, le=60)
+
+
 class BeatScreenState(Versioned):
     """One beat, as the film shows it: the cards on screen and the objects this beat draws.
 
@@ -109,6 +128,40 @@ class BeatScreenState(Versioned):
     min_frames: int = Field(default=1, ge=1)
     caption: str = Field(default="", max_length=300)
     graphic_data: BoardData | None = None
+    # How each declared object arrives. Every drawn object carries exactly one: an object with no
+    # animation appears in a single frame, which is the defect this round exists to remove.
+    animations: list[BoardAnimation] = Field(default_factory=list)
+    # A sentence's own line breaks, as the direction sets them. The board writes line by line, so the
+    # break is an editorial decision and is declared rather than left to the browser's wrapping.
+    lines: list[str] = Field(default_factory=list)
+    # Where this beat's motion came from: the direction, or the default table because the direction
+    # declared none. Recorded rather than hidden, so a film whose beats all fell back is visible as
+    # such in the ledger instead of looking like a directed film.
+    motion_source: Literal["declared", "default", "mixed"] = "declared"
+
+    @model_validator(mode="before")
+    @classmethod
+    def a_beat_with_no_motion_still_moves(cls, values: Any) -> Any:
+        """Fill an undeclared animation from the default table, and say that it was filled.
+
+        The direction owns the numbers; this is only what happens when it writes none. A beat that
+        declares motion keeps every number it wrote, and a beat that declares none moves at the
+        table's floor instead of appearing in one frame.
+        """
+        if not isinstance(values, dict):
+            return values
+        drawn_ids = list(values.get("drawn_ids") or [])
+        declared = list(values.get("animations") or [])
+        if not drawn_ids:
+            return values
+        filled = fill_default_animations(values)
+        before = {animation.get("drawn_id") for animation in declared}
+        after = {animation.get("drawn_id") for animation in filled.get("animations") or []}
+        if before == after:
+            return filled
+        out = dict(filled)
+        out["motion_source"] = "default" if not declared else "mixed"
+        return out
 
     @model_validator(mode="after")
     def a_graphic_frame_names_what_it_draws(self) -> Self:
@@ -117,6 +170,22 @@ class BeatScreenState(Versioned):
                 f"{self.beat_id}: names graphic {self.graphic_id} and draws nothing; "
                 "a graphic beat declares the objects it puts on the screen"
             )
+        return self
+
+    @model_validator(mode="after")
+    def every_drawn_object_is_animated_once(self) -> Self:
+        animated = [animation.drawn_id for animation in self.animations]
+        if len(set(animated)) != len(animated):
+            raise ValueError(f"{self.beat_id}: an object is animated twice")
+        missing = [drawn for drawn in self.drawn_ids if drawn not in animated]
+        if missing:
+            raise ValueError(
+                f"{self.beat_id}: {', '.join(missing)} is declared and has no animation; an object "
+                "with no animation appears in one frame"
+            )
+        orphan = [drawn for drawn in animated if drawn not in self.drawn_ids]
+        if orphan:
+            raise ValueError(f"{self.beat_id}: animates {', '.join(orphan)}, which the beat does not draw")
         return self
 
 

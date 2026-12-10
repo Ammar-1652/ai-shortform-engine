@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 
+from clipforge.hero.beat_timeline import reading_frames  # noqa: E402
 from clipforge.paths import find_repo_root  # noqa: E402
 
 DIRECTION = Path("configs/editorial/visual-language-spacing-whiteboard-direction-v2.json")
@@ -78,6 +79,32 @@ def caption_regions(beats: list[dict]) -> list[dict]:
     return regions
 
 
+def object_count(entry: dict, animation: dict) -> int:
+    """How many lines or rows one animation covers, in the beat it belongs to."""
+    if animation["kind"] == "write-lines":
+        return len(entry.get("lines") or []) or 1
+    if animation["kind"] == "rise-ink":
+        return len(entry.get("values") or []) or 1
+    if animation["kind"] == "grow-x":
+        return len(entry.get("spans") or []) or 1
+    return 1
+
+
+def beat_budget(entry: dict, beat: dict) -> tuple[int, int]:
+    """The beat's frames split into the draw and the hold, from the direction's own numbers.
+
+    The draw is the longest animation in the beat plus its offset: the last frame on which anything in
+    the beat is still moving. Everything after that is the hold, which is the reading allowance. The
+    split is derived here so that a direction cannot buy a longer animation by shortening the time the
+    beat is legible.
+    """
+    draw = 0
+    for animation in entry["animations"]:
+        count = object_count(entry, animation)
+        draw = max(draw, animation["offset"] + animation["frames"] + animation["stagger"] * max(0, count - 1))
+    return draw, entry["frames"] - draw
+
+
 def beats_from(direction: dict) -> list[dict]:
     sentences = claim_sentences(direction["claim"])
     sentence_index = 0
@@ -92,7 +119,12 @@ def beats_from(direction: dict) -> list[dict]:
             # draws publishes the direction's own id. Rule E compares a direction against a direction;
             # a DOM id is a name no beat declares.
             "drawn_ids": list(beat.get("drawn_ids") or []),
+            # How each object arrives, exactly as the direction declares it. Nothing about motion is
+            # defaulted here: an object the direction does not animate is refused by the model.
+            "animations": [dict(animation) for animation in beat.get("animations") or []],
         }
+        if beat.get("lines"):
+            entry["lines"] = list(beat["lines"])
         if not data:
             if sentence_index >= len(sentences):
                 raise SystemExit(
@@ -129,6 +161,39 @@ def beats_from(direction: dict) -> list[dict]:
         else:
             raise SystemExit(f"{beat['beat_id']} declares graphic kind {data['kind']!r}, which the board cannot draw")
         beats.append(entry)
+        # A caption cannot land before the last thing it captions. The rule is arithmetic on the
+        # direction's own numbers, so a direction that shortens a drawing or lengthens a caption's
+        # delay cannot leave a beat whose caption has finished writing while its subject is still
+        # arriving. The check is here rather than in the component because the component must not be
+        # the thing that decides whether the direction is coherent.
+        if entry.get("caption"):
+            caption_animations = [a for a in entry["animations"] if a["kind"] == "wipe"]
+            others = [a for a in entry["animations"] if a["kind"] != "wipe"]
+            if caption_animations:
+                latest = max(
+                    a["offset"] + a["frames"] + a["stagger"] * max(0, object_count(entry, a) - 1)
+                    for a in others
+                ) if others else 0
+                earliest = min(a["offset"] for a in caption_animations)
+                if earliest < latest - 1:
+                    raise SystemExit(
+                        f"{beat['beat_id']}: its caption starts at frame {earliest} and the last object it "
+                        f"captions is still arriving until frame {latest}; a caption cannot appear before the "
+                        "thing it captions has finished arriving"
+                    )
+        draw, hold = beat_budget(entry, beat)
+        if entry["frames"] != draw + hold:
+            raise SystemExit(
+                f"{beat['beat_id']}: the direction budgets {entry['frames']} frames, and the rule gives "
+                f"draw {draw} + hold {hold} = {draw + hold}. A beat's frames are its draw plus its hold; "
+                "the direction owns both numbers and they have to add up."
+            )
+        if hold < reading_frames(beat.get("caption") or " ".join(beat.get("lines") or [beat.get("screen_state", "")])):
+            raise SystemExit(
+                f"{beat['beat_id']}: the hold is {hold} frames and the reading rule needs "
+                f"{reading_frames(beat.get('caption') or ' '.join(beat.get('lines') or []))}; a budget "
+                "that cannot be read once is not a budget"
+            )
     if sentence_index != len(sentences):
         raise SystemExit(
             f"the claim has {len(sentences)} sentence(s) and the board's beats carry {sentence_index}: "

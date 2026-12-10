@@ -13,8 +13,22 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 141,
-      "caption": ""
+      "min_frames": 165,
+      "caption": "",
+      "animations": [
+        {
+          "drawn_id": "b1-hook-sentence",
+          "kind": "write-lines",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 6
+        }
+      ],
+      "lines": [
+        "الفرق بين المتباعد والحشو",
+        "يُقاس بما يبقى، لا بما يُذاكَر."
+      ]
     },
     {
       "beat_id": "b2-curve",
@@ -27,7 +41,7 @@
         "b2-caption"
       ],
       "graphic_id": "g2-curve",
-      "min_frames": 188,
+      "min_frames": 242,
       "caption": "إبنجهاوس 1885/1913، فصل 7، مقاطع لا معنى لها، مُختبَر واحد",
       "graphic_data": {
         "kind": "curve",
@@ -57,7 +71,25 @@
             "value": 21.1
           }
         ]
-      }
+      },
+      "animations": [
+        {
+          "drawn_id": "g2-curve",
+          "kind": "draw-path",
+          "frames": 36,
+          "easing": "ease-out",
+          "offset": 0,
+          "stagger": 0
+        },
+        {
+          "drawn_id": "b2-caption",
+          "kind": "wipe",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 35,
+          "stagger": 0
+        }
+      ]
     },
     {
       "beat_id": "b3-pooled",
@@ -70,7 +102,7 @@
         "b3-caption"
       ],
       "graphic_id": "g3-pair",
-      "min_frames": 91,
+      "min_frames": 129,
       "caption": "14,811 مشاركًا في 254 دراسة",
       "graphic_data": {
         "kind": "share_pair",
@@ -84,7 +116,25 @@
             "label": "الحشو"
           }
         ]
-      }
+      },
+      "animations": [
+        {
+          "drawn_id": "g3-pair",
+          "kind": "rise-ink",
+          "frames": 12,
+          "easing": "ease-out",
+          "offset": 0,
+          "stagger": 8
+        },
+        {
+          "drawn_id": "b3-caption",
+          "kind": "wipe",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 19,
+          "stagger": 0
+        }
+      ]
     },
     {
       "beat_id": "b4-gap",
@@ -97,7 +147,7 @@
         "b4-caption"
       ],
       "graphic_id": "g4-range",
-      "min_frames": 101,
+      "min_frames": 145,
       "caption": "1354 مشاركًا في تجارب سيبيدا 2008",
       "graphic_data": {
         "kind": "range",
@@ -113,7 +163,25 @@
             "to_share": 0.1
           }
         ]
-      }
+      },
+      "animations": [
+        {
+          "drawn_id": "g4-range",
+          "kind": "grow-x",
+          "frames": 18,
+          "easing": "ease-out",
+          "offset": 0,
+          "stagger": 8
+        },
+        {
+          "drawn_id": "b4-caption",
+          "kind": "wipe",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 25,
+          "stagger": 0
+        }
+      ]
     },
     {
       "beat_id": "b5-close",
@@ -124,8 +192,22 @@
       "drawn_ids": [
         "b5-close-sentence"
       ],
-      "min_frames": 123,
-      "caption": ""
+      "min_frames": 147,
+      "caption": "",
+      "animations": [
+        {
+          "drawn_id": "b5-close-sentence",
+          "kind": "write-lines",
+          "frames": 18,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 6
+        }
+      ],
+      "lines": [
+        "المسافة بين المراجعات",
+        "تُحدِّدها مدة التذكّر."
+      ]
     }
   ],
   "evidence_gaps": [

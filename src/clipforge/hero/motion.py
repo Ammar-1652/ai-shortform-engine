@@ -1,97 +1,78 @@
-"""Motion library v1. Events are deterministic and do not move the TimeMap."""
+"""The default motion a beat gets when its direction declares none.
+
+One table, in one place, mirrored by the renderer's animation layer
+(`apps/renderer/src/motion/timeline.ts`): the direction owns every number a film moves by, and this
+is the floor under a direction that says nothing. Without it, "the direction forgot to animate" would
+mean a film whose objects appear in single frames, and the failure would be invisible in the direction
+and obvious on the screen.
+
+The numbers are the shortest arrival that still reads as drawing rather than as appearing, chosen per
+kind of object rather than per film, so every film in the tranche moves by the same rule until its
+direction says otherwise.
+"""
 
 from __future__ import annotations
 
-import uuid
+from typing import Any
 
-from clipforge.hero.constants import MOTION_LIBRARY_VERSION
-from clipforge.schemas.editorial import MotionEvent, MotionPurpose, OutputInterval
-from clipforge.schemas.hero import AlignedWord
+# kind -> the animation a beat of that kind gets for the object it draws, and for its caption.
+DEFAULT_MOTION: dict[str, dict[str, Any]] = {
+    "draw-path": {"kind": "draw-path", "frames": 24, "easing": "ease-out", "offset": 0, "stagger": 0},
+    "write-lines": {"kind": "write-lines", "frames": 18, "easing": "ease-out", "offset": 0, "stagger": 6},
+    "rise-ink": {"kind": "rise-ink", "frames": 12, "easing": "ease-out", "offset": 0, "stagger": 8},
+    "grow-x": {"kind": "grow-x", "frames": 18, "easing": "ease-out", "offset": 0, "stagger": 8},
+    "wipe": {"kind": "wipe", "frames": 18, "easing": "ease-out", "offset": 0, "stagger": 0},
+}
 
-_OPENING_US = 266_666
-_CLOSING_US = 266_666
-
-
-def hero_motion_events(
-    *,
-    candidate_id: str,
-    duration_us: int,
-    words: list[AlignedWord],
-) -> list[MotionEvent]:
-    """Opening fade, caption emphasis, and closing fade. No randomness and no reframing."""
-    events: list[MotionEvent] = []
-    opening_end = min(_OPENING_US, duration_us)
-    if opening_end > 0:
-        events.append(
-            _event(
-                candidate_id,
-                0,
-                "opening",
-                0,
-                opening_end,
-                MotionPurpose.VISUAL_REVEAL,
-                "opening-fade-v1",
-            )
-        )
-    for index, word in enumerate(words):
-        if not _emphasize(word.text):
-            continue
-        events.append(
-            _event(
-                candidate_id,
-                index,
-                "emphasis",
-                word.output_start_us,
-                word.output_end_us,
-                MotionPurpose.KEY_PHRASE,
-                "caption-emphasis-v1",
-            )
-        )
-    closing_start = max(0, duration_us - _CLOSING_US)
-    if duration_us > closing_start:
-        events.append(
-            _event(
-                candidate_id,
-                0,
-                "closing",
-                closing_start,
-                duration_us,
-                MotionPurpose.VISUAL_REVEAL,
-                "closing-fade-v1",
-            )
-        )
-    return events
+# beat kind -> (the kind its drawing arrives as, the kind its caption arrives as)
+DEFAULT_KIND: dict[str, tuple[str, str]] = {
+    "sentence": ("write-lines", "wipe"),
+    "curve": ("draw-path", "wipe"),
+    "share_pair": ("rise-ink", "wipe"),
+    "range": ("grow-x", "wipe"),
+}
 
 
-def motion_library_version() -> str:
-    return MOTION_LIBRARY_VERSION
+def kind_of(beat: dict[str, Any]) -> str:
+    """What a beat draws: its own kind, the graphic's kind, or a sentence when it draws none.
+
+    A direction names a graphic beat by the graphic it draws, not by the shape of the drawing, so the
+    kind is read from `graphic_data.kind` and only a beat with no graphic at all is a sentence.
+    """
+    declared = beat.get("kind")
+    if isinstance(declared, str) and declared in DEFAULT_KIND:
+        return declared
+    data = beat.get("graphic_data")
+    if isinstance(data, dict) and isinstance(data.get("kind"), str) and data["kind"] in DEFAULT_KIND:
+        return data["kind"]
+    return "sentence"
 
 
-def _emphasize(text: str) -> bool:
-    stripped = text.rstrip()
-    if not stripped:
-        return False
-    if stripped[-1] in ".?!…。？！:":  # noqa: RUF001
-        return True
-    return any(character.isdigit() for character in stripped)
+def default_animations(beat_kind: str, drawn_ids: list[str]) -> list[dict[str, Any]]:
+    """The animations a beat of this kind gets for the objects it draws, in `drawn_ids` order."""
+    drawing, caption = DEFAULT_KIND.get(beat_kind, DEFAULT_KIND["sentence"])
+    out: list[dict[str, Any]] = []
+    for index, drawn_id in enumerate(drawn_ids[:2]):
+        spec = DEFAULT_MOTION[drawing if index == 0 else caption]
+        out.append({"drawn_id": drawn_id, **spec})
+    return out
 
 
-def _event(
-    candidate_id: str,
-    index: int,
-    kind: str,
-    start: int,
-    end: int,
-    purpose: MotionPurpose,
-    component_id: str,
-) -> MotionEvent:
-    if end <= start:
-        raise ValueError(f"motion event {kind} has no positive duration")
-    token = f"clipforge-hero|{candidate_id}|{kind}|{index}|{start}|{end}"
-    return MotionEvent(
-        event_id=str(uuid.uuid5(uuid.NAMESPACE_URL, token)),
-        interval=OutputInterval(output_start_us=start, output_end_us=end),
-        purpose=purpose,
-        component_id=component_id,
-        payload={"library": MOTION_LIBRARY_VERSION},
-    )
+def fill_default_animations(beat: dict[str, Any]) -> dict[str, Any]:
+    """Give a beat an animation for every object it draws and does not animate itself.
+
+    A direction that declares motion keeps every number it wrote: this fills only the gaps, so a
+    partial declaration is completed rather than replaced.
+    """
+    drawn_ids = list(beat.get("drawn_ids") or [])
+    if not drawn_ids:
+        return beat
+    declared = list(beat.get("animations") or [])
+    declared_ids = {animation.get("drawn_id") for animation in declared}
+    missing = [drawn_id for drawn_id in drawn_ids if drawn_id not in declared_ids]
+    if not missing:
+        return beat
+    defaults = {animation["drawn_id"]: animation for animation in default_animations(kind_of(beat), missing)}
+    filled = dict(beat)
+    filled["animations"] = declared + [defaults[drawn_id] for drawn_id in missing if drawn_id in defaults]
+    return filled
