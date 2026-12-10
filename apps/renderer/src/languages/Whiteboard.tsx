@@ -12,6 +12,7 @@ import { cell, makeGrid, progress, valueLine, type Scene, type SceneQuantity } f
 import { Primitives } from "../vocabulary/Primitives.js";
 import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
+import { firstText } from "./text.js";
 
 export type WhiteboardProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -446,7 +447,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         if (schedule && !segment) return null;
         const reveal = progress(frame, segment ? segment.from : 10 + scene.nodes.length * stepFrames, stepFrames);
         if (reveal <= 0) return null;
-        const line = segment ? segment.text : scene.statements[0] ?? scene.title;
+        const line = firstText(segment?.text, scene.statements[0], scene.title);
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

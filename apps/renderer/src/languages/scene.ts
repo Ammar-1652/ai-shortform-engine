@@ -4,6 +4,8 @@
  * none of them invents its own layout arithmetic.
  */
 
+import { firstText } from "./text.js";
+
 export type NodeRole = "concept" | "step" | "quantity" | "object" | "label";
 
 /** What kind of thing the node is, which decides what may be drawn from it. */
@@ -196,7 +198,7 @@ export function quantityText(quantity: SceneQuantity): string {
     top !== undefined && top !== null && top !== quantity.value
       ? `${format(quantity.value)}-${format(top)}`
       : format(quantity.value);
-  const unit = quantity.unit_ar ?? quantity.unit;
+  const unit = firstText(quantity.unit_ar, quantity.unit);
   const number = isolateNumber(span);
   return unit ? `${number} ${unit}` : number;
 }
@@ -242,7 +244,7 @@ export function isPercent(quantity: SceneQuantity): boolean {
  * the numeral, so "بالمئة" comes off the label and what remains is what the label was actually for.
  */
 export function unitLabel(quantity: SceneQuantity): string {
-  const raw = quantity.unit_ar ?? quantity.unit ?? "";
+  const raw = firstText(quantity.unit_ar, quantity.unit);
   if (!isPercent(quantity)) return raw;
   return raw.replace(/بالمئة/g, "").replace(/\bpercent\b/gi, "").replace(/\s+/g, " ").trim();
 }

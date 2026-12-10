@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { quantityText, valueLine, type SceneQuantity } from "./scene.js";
+import { quantityText, unitLabel, valueLine, type SceneQuantity } from "./scene.js";
 import { QUANTITY_INK_ON_DARK, QUANTITY_INK_ON_LIGHT, TOKENS, quantityInk, type LanguageId } from "./tokens.js";
 
 function channel(value: number): number {
@@ -83,6 +83,17 @@ describe("the value line", () => {
 
   it("falls back to the English unit only when the film states no Arabic one", () => {
     expect(quantityText(quantity({ unit_ar: undefined }))).toBe("\u20663\u2069 times a gas boiler");
+  });
+
+  // An empty Arabic unit is a present value, and `??` accepted it: the line printed a bare number
+  // with the English unit sitting unused beside it. The fallback has to look at the text, not at
+  // whether the field exists.
+  it("falls back to the English unit when the Arabic one is present but empty", () => {
+    expect(quantityText(quantity({ unit_ar: "" }))).toBe("\u20663\u2069 times a gas boiler");
+  });
+
+  it("prints the English unit under a value line when the Arabic one is empty", () => {
+    expect(unitLabel(quantity({ unit_ar: "" }))).toBe("times a gas boiler");
   });
 
   it("never returns a bare number when a unit exists", () => {

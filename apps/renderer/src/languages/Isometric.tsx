@@ -11,6 +11,7 @@ import { progress, type Scene, type SceneNode } from "./scene.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
+import { firstText } from "./text.js";
 
 export type IsometricProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -646,7 +647,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
         if (reveal <= 0) return null;
         // The caption carries both sources the scene draws from, so it is the first statement in
         // the content set: one caption that accounts for every node, not one source per stem.
-        const line = segment ? segment.text : scene.statements[0] ?? scene.subtitle ?? "";
+        const line = firstText(segment?.text, scene.statements[0], scene.subtitle);
         if (!line && !headline) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
         const valueRtl = /[\u0600-\u06FF]/.test(headline?.unit_ar ?? "");

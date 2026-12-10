@@ -453,6 +453,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       size={t.type.display}
                       fitWidth={888}
                       wipeOnInk
+                      emphasis={beat.value}
                     />
                   </div>
                   <div data-drawn-id={beat.drawn_ids?.[1]} data-obstacle={`${beat.beat_id}-label`} style={{ width: "100%" }}>
@@ -654,6 +655,7 @@ function BoardLine({
   size = 84,
   fitWidth,
   wipeOnInk = false,
+  emphasis,
 }: {
   line: string;
   progress: number;
@@ -679,6 +681,15 @@ function BoardLine({
    * frames and stand still inside its own draw.
    */
   wipeOnInk?: boolean;
+  /**
+   * The leading run of the line that is set at full size, with the rest of the line at half of it.
+   *
+   * A quantity's number has to dominate the frame without being detached from what it counts, so the
+   * value and the words that name its unit are one line on one baseline at two sizes: the number at
+   * display, the phrase at half. Splitting them onto two lines would separate a number from its unit,
+   * and setting them all at the smaller size would let the unit decide how big the number gets.
+   */
+  emphasis?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   // The size this line actually sets at, after the fit measurement. A transform would shrink the
@@ -774,7 +785,14 @@ function BoardLine({
               : `inset(0 ${100 - (boundary / Math.max(1, box ? box.hostWidth : 1)) * 100}% 0 0)`,
         }}
       >
-        {line}
+        {emphasis && line.startsWith(emphasis) ? (
+          <>
+            <span>{emphasis}</span>
+            <span style={{ fontSize: fitted / 2 }}>{line.slice(emphasis.length)}</span>
+          </>
+        ) : (
+          line
+        )}
       </div>
     </div>
   );

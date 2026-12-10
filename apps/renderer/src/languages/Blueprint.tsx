@@ -11,6 +11,7 @@ import { separationFloor, ValueLine, valueLineHeight } from "./ValueLine.js";
 import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
+import { firstText } from "./text.js";
 
 export type BlueprintProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -616,7 +617,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
         if (schedule && !segment) return null;
         const p = progress(frame, segment ? segment.from : 96, 22);
         if (p <= 0) return null;
-        const line = segment ? segment.text : scene.statements[0] ?? "";
+        const line = firstText(segment?.text, scene.statements[0]);
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div

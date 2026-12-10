@@ -12,6 +12,7 @@ import { Primitives } from "../vocabulary/Primitives.js";
 import { ARCHETYPES, present, shareFraction } from "../vocabulary/objects.js";
 import { LABEL_INK_HEIGHT } from "./label-ink.generated.js";
 import { fontFor, tokens } from "./tokens.js";
+import { firstText } from "./text.js";
 
 export type PictogramProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -277,7 +278,7 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
         if (schedule && !segment) return null;
         const reveal = stepped(frame, segment ? segment.from : beatFrames * 3, beatFrames);
         if (reveal <= 0) return null;
-        const line = segment ? segment.text : scene.statements[0] ?? scene.title;
+        const line = firstText(segment?.text, scene.statements[0], scene.title);
         const rtl = /[\u0600-\u06FF]/.test(line);
         return (
           <div
