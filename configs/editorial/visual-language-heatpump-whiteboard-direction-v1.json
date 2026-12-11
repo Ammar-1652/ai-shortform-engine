@@ -22,7 +22,7 @@
           "frames": 28,
           "easing": "linear",
           "offset": 0,
-          "stagger": 8
+          "stagger": 27
         }
       ],
       "lines": [
@@ -95,10 +95,10 @@
         {
           "drawn_id": "b3-shares-sentence",
           "kind": "write-lines",
-          "frames": 28,
+          "frames": 29,
           "easing": "linear",
           "offset": 0,
-          "stagger": 8
+          "stagger": 27
         }
       ],
       "lines": [

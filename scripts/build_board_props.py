@@ -197,6 +197,28 @@ def object_count(entry: dict, animation: dict) -> int:
     return 1
 
 
+def line_units(entry: dict) -> list[tuple[str, int]]:
+    """The beat's text as the lines it is read in, each with the frame it lands on.
+
+    A written sentence lands line by line, one stagger apart; a graphic beat's caption lands whole at
+    the end of its wipe. The reading rule charges each of these from its own landing, which is why this
+    is a list and not one frame.
+    """
+    if entry.get("lines"):
+        drawing = [a for a in entry["animations"] if a["kind"] == "write-lines"]
+        if not drawing:
+            return []
+        animation = drawing[0]
+        return [
+            (line, animation["offset"] + animation["frames"] + animation["stagger"] * index)
+            for index, line in enumerate(entry["lines"])
+        ]
+    text = new_text(entry)
+    if not text:
+        return []
+    return [(text, text_end(entry))]
+
+
 def text_end(entry: dict) -> int:
     """The frame the beat's own new text is complete: the last word of its sentence, or of its caption.
 
@@ -340,11 +362,16 @@ def beats_from(direction: dict) -> list[dict]:
                     for a in others
                 ) if others else 0
                 earliest = min(a["offset"] for a in caption_animations)
-                if earliest < latest - 1:
+                # A caption may land while the thing it captions is still being drawn: the beat has two
+                # kinds of ink, and the curve finishing its stroke under a settled credit is the shape
+                # the motion rule asks for, not a caption naming something that is not there. What stays
+                # refused is a caption that lands before its subject has begun to arrive at all.
+                first = min(a["offset"] for a in others) if others else 0
+                if earliest < first:
                     raise SystemExit(
-                        f"{beat['beat_id']}: its caption starts at frame {earliest} and the last object it "
-                        f"captions is still arriving until frame {latest}; a caption cannot appear before the "
-                        "thing it captions has finished arriving"
+                        f"{beat['beat_id']}: its caption starts at frame {earliest} and the object it captions "
+                        f"does not begin to arrive until frame {first}; a caption cannot name a thing the board "
+                        "has not started to draw"
                     )
         draw, hold = beat_budget(entry, beat)
         if entry["frames"] != draw + hold:
@@ -358,11 +385,9 @@ def beats_from(direction: dict) -> list[dict]:
         # and a short caption gets a short allowance. It is counted from the frame that text is complete
         # and still, not from the start of the window, so the ink that keeps drawing under a settled
         # caption cannot stand in for the reading time of a caption that is still arriving.
-        complaint = reading_rate.charge_after_legibility(
-            new_text(entry), entry["frames"], text_end(entry), beat["beat_id"]
-        )
-        if complaint:
-            raise SystemExit(complaint)
+        complaints = reading_rate.line_charge_violations(line_units(entry), entry["frames"], beat["beat_id"])
+        if complaints:
+            raise SystemExit("\n".join(complaints))
     if sentence_index != len(sentences):
         raise SystemExit(
             f"the claim has {len(sentences)} sentence(s) and the board's beats carry {sentence_index}: "

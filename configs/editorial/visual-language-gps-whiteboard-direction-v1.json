@@ -15,7 +15,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 108,
+      "min_frames": 148,
       "caption": "",
       "animations": [
         {
@@ -24,7 +24,7 @@
           "frames": 40,
           "easing": "linear",
           "offset": 0,
-          "stagger": 8
+          "stagger": 39
         }
       ],
       "lines": [
@@ -45,7 +45,7 @@
         "b2-caption"
       ],
       "graphic_id": "g2-quantity",
-      "min_frames": 86,
+      "min_frames": 118,
       "caption": "المعهد الوطني للمعايير والتقنية، 2025",
       "graphic_data": {
         "kind": "quantity",
@@ -84,7 +84,7 @@
         "b3-caption"
       ],
       "graphic_id": "g3-quantity",
-      "min_frames": 92,
+      "min_frames": 128,
       "caption": "‏11,392 م في اليوم، لا قياس",
       "graphic_data": {
         "kind": "quantity",
@@ -96,7 +96,7 @@
         {
           "drawn_id": "g3-quantity",
           "kind": "rise-ink",
-          "frames": 22,
+          "frames": 40,
           "easing": "linear",
           "offset": 0,
           "stagger": 0
@@ -121,7 +121,7 @@
       "drawn_ids": [
         "b4-close-sentence"
       ],
-      "min_frames": 166,
+      "min_frames": 234,
       "animations": [
         {
           "drawn_id": "b4-close-sentence",
@@ -129,7 +129,7 @@
           "frames": 40,
           "easing": "linear",
           "offset": 0,
-          "stagger": 8
+          "stagger": 39
         }
       ],
       "lines": [

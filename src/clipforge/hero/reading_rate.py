@@ -66,3 +66,32 @@ def charge_after_legibility(text: str, window_frames: int, text_end: int, label:
         "frame the text is legible, not from the start of the window: a caption still being written is "
         "not a caption being read."
     )
+
+
+def line_floor(units: list[tuple[str, int]]) -> int:
+    """The window a beat needs when each line is charged from its own landing.
+
+    A board writes lines, and a line that lands at frame 40 is not read while the next one is being
+    written. Charging the beat's whole text from the last landing would ask a two-line hook for the sum
+    of both lines after the second one arrives, which is longer than the film's own motion rule allows
+    and is not what a reader does. Each line is charged from its own landing, and the window is the
+    latest of those landings plus that line's own charge.
+    """
+    return max((landing + reading_frames(text) for text, landing in units), default=0)
+
+
+def line_charge_violations(units: list[tuple[str, int]], window_frames: int, label: str = "") -> list[str]:
+    """Every line that does not get its own reading charge after the frame it lands on."""
+    where = f"{label}: " if label else ""
+    violations = []
+    for text, landing in units:
+        charge = reading_frames(text)
+        legible = legible_frames(window_frames, landing)
+        if legible >= charge:
+            continue
+        violations.append(
+            f"{where}the line {text!r} lands on frame {landing} and is legible for {legible} frames of the "
+            f"{window_frames}-frame window, and the reading rule charges {charge} for its {len(text.split())} "
+            "words. A line is charged from its own landing, not from the end of the beat."
+        )
+    return violations

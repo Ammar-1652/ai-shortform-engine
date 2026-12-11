@@ -22,7 +22,7 @@
           "frames": 18,
           "easing": "linear",
           "offset": 0,
-          "stagger": 6
+          "stagger": 17
         }
       ],
       "lines": [
@@ -106,8 +106,8 @@
         {
           "drawn_id": "g2-curve",
           "kind": "draw-path",
-          "frames": 36,
-          "easing": "ease-out",
+          "frames": 63,
+          "easing": "linear",
           "offset": 0,
           "stagger": 0
         },
