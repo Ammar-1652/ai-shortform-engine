@@ -86,6 +86,23 @@ describe("the lanes a film's beats need", () => {
     expect(lanes[1]!.captionHeight).toBe(51);
   });
 
+  it("grows a sentence's lane only when its own lines need more than the board's row", () => {
+    // A sentence carrying a citation line under its words needs more than 227. A sentence whose lines
+    // fit keeps the row it was approved in, so the two approved films do not move.
+    const fits = boardLanes([{ kind: "sentence" as const, lines: ["a", "b"], size: 72 }]);
+    expect(fits[0]!.height).toBe(227);
+    const carries = boardLanes([
+      {
+        kind: "sentence" as const,
+        lines: ["a", "b", "c", "المصدر: gps.gov"],
+        size: 56,
+        line_styles: [{}, {}, {}, { size: 39, color: "citation" as const }],
+      },
+    ]);
+    expect(carries[0]!.height).toBe(Math.round(56 * 1.35) * 3 + Math.round(39 * 1.35));
+    expect(carries[0]!.height).toBe(281);
+  });
+
   it("keeps a lone quantity in the region it was approved in", () => {
     expect(boardLanes([{ kind: "quantity" as const, caption: "" }])).toEqual([
       { top: 72, height: 1776, captionTop: 0, captionHeight: 0 },

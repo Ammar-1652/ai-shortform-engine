@@ -47,6 +47,9 @@ CURVE_CAPTION = 118  # the curve's caption, measured at the floor in the board's
 # is the sum of their measured heights plus the air between them (340 + 40 + 340), and every lane
 # under it moves down by the difference. The budget follows the lane.
 SENTENCE_LINE = 227
+# The line box a sentence's own words take, at the size the direction gives them. BoardLine draws at
+# this ratio, and the lane arithmetic reads it from here.
+LINE_HEIGHT = 1.35
 SENTENCE_LANE = SENTENCE_LINE * 2 + BOARD_AIR  # 720
 CURVE_FIELD = 510
 # The closing sentence has its own lane at the board's foot (1484..1824), reserved from frame 0 and
@@ -76,15 +79,41 @@ RANGE_BAND = 60
 RANGE_LABEL_LINE = 56
 
 
+def line_height(size: int) -> int:
+    """One line of a sentence, in board units, at the size the direction gives it."""
+    return round(size * LINE_HEIGHT)
+
+
+def sentence_height(beat: dict) -> int:
+    """What a sentence draws: the board's sentence height, or its own when its lines need more.
+
+    A sentence whose lines fit the board's row keeps the row it was approved in. A sentence that
+    carries a citation line under its words needs more than 227, and a lane that stayed 227 would put
+    the last line through the floor of its own lane. The height is the sum of the lines the direction
+    declares, each at its own size, so the number comes from the text rather than from a table.
+    """
+    styles = beat.get("line_styles") or []
+    sizes = [beat.get("size") or 0 for _ in beat.get("lines") or []]
+    for index, style in enumerate(styles):
+        if index < len(sizes) and style.get("size"):
+            sizes[index] = style["size"]
+    if not sizes or not all(sizes):
+        return SENTENCE_LINE
+    return max(SENTENCE_LINE, sum(line_height(size) for size in sizes))
+
+
 def drawn_height(beat: dict) -> int:
     """What a beat draws, in board units.
 
     A range that declares a band or a reference draws the band plus the line its labels take under it;
-    every other kind draws the height measured for it. The component derives the same number from the
-    same fields, and the lane the film uses is this one.
+    a sentence draws its own lines when they need more than the board's row; every other kind draws the
+    height measured for it. The component derives the same number from the same fields, and the lane
+    the film uses is this one.
     """
     if beat["kind"] == "range" and (beat.get("thickness") or beat.get("reference")):
         return RANGE_BAND + BOARD_AIR + RANGE_LABEL_LINE
+    if beat["kind"] == "sentence":
+        return sentence_height(beat)
     return DRAWN_HEIGHT[beat["kind"]]
 
 
@@ -202,6 +231,22 @@ def beats_from(direction: dict) -> list[dict]:
         }
         if beat.get("lines"):
             entry["lines"] = list(beat["lines"])
+        # A line can be drawn at its own size and in the citation's treatment, which is how a sentence
+        # carries its source under its own words on a board where a sentence has no caption lane.
+        if beat.get("line_styles"):
+            styles = []
+            for style in beat["line_styles"]:
+                clean = {}
+                if style.get("size"):
+                    if not isinstance(style["size"], int):
+                        raise SystemExit(f"{beat['beat_id']}: a line's size must be an integer")
+                    clean["size"] = style["size"]
+                if style.get("color"):
+                    if style["color"] not in ("ink", "citation"):
+                        raise SystemExit(f"{beat['beat_id']}: a line's colour is 'ink' or 'citation'")
+                    clean["color"] = style["color"]
+                styles.append(clean)
+            entry["line_styles"] = styles
         if beat.get("size"):
             entry["size"] = beat["size"]
         # A sentence's wipe is spent on the ink when the direction asks for it. The board's approved

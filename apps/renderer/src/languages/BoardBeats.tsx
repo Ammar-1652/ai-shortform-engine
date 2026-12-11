@@ -61,6 +61,11 @@ export type BoardBeat = {
    * Declared per beat by the direction; nothing defaults it.
    */
   wipe?: "box" | "ink";
+  /**
+   * Per-line size and treatment for a sentence: a citation line under the words is drawn at the
+   * caption's size and colour, so a source reads as a source and not as another sentence.
+   */
+  line_styles?: { size?: number; color?: "ink" | "citation" }[];
   /** A single quantity: the value, the unit it is counted in, and the direction's source label. */
   value?: string;
   unit?: string;
@@ -228,6 +233,9 @@ export function boardLanes(beats: {
   thickness?: number;
   reference?: unknown;
   spans?: unknown[];
+  lines?: string[];
+  size?: number;
+  line_styles?: { size?: number; color?: "ink" | "citation" }[];
 }[]): {
   top: number;
   height: number;
@@ -267,8 +275,21 @@ export function boardLanes(beats: {
     // the table's 130 for its height while its drawn height was 156 left the lane 26 units short of
     // the beat it holds - a mismatch the bounds check passed only because it fell inside the
     // measurement tolerance.
+    // A sentence draws the board's row, or its own lines when they need more: a sentence carrying a
+    // citation line under its words needs more than 227, and a lane that stayed 227 would run the last
+    // line through its own floor. The height is the sum of the lines the direction declares.
+    const sentenceDrawn = (): number => {
+      const sizes = (beat.lines ?? []).map((_, index) => beat.line_styles?.[index]?.size ?? beat.size ?? 0);
+      if (!sizes.length || sizes.some((size) => !size)) return SENTENCE_LINE;
+      const own = sizes.reduce((total, size) => total + Math.round(size * 1.35), 0);
+      return Math.max(SENTENCE_LINE, own);
+    };
     const beatDrawn =
-      beat.kind === "range" && (beat.thickness || beat.reference) ? rangeDrawnHeight(beat) : drawn[beat.kind];
+      beat.kind === "range" && (beat.thickness || beat.reference)
+        ? rangeDrawnHeight(beat)
+        : beat.kind === "sentence"
+          ? sentenceDrawn()
+          : drawn[beat.kind];
     return {
       drawn: beatDrawn,
       captionHeight: hasCaption ? caption[beat.kind] : 0,
@@ -526,6 +547,12 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                 >
                   <div data-drawn-id={beat.drawn_ids?.[0]} data-obstacle={`${beat.beat_id}-sentence`}>
                     {(beat.lines?.length ? beat.lines : [beat.text]).map((line, lineIndex) => {
+                      // A line may carry its own size and the citation's treatment: that is how a
+                      // sentence puts its source under its own words on a board that gives a sentence
+                      // no caption lane.
+                      const lineStyle = beat.line_styles?.[lineIndex];
+                      const lineSize = lineStyle?.size ?? beat.size;
+                      const lineColor = lineStyle?.color === "citation" ? BOARD_CITATION_COLOR : undefined;
                       // The direction sets the break and the stagger; the line wipes in from its own
                       // right edge, which is what writing on a board looks like. A fade would read as
                       // a caption appearing, not as a hand.
@@ -537,8 +564,9 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           progress={progress}
                           rtl={rtl}
                           ink={ink}
-                          size={beat.size}
-                          fitWidth={beat.size ? 888 : undefined}
+                          size={lineSize}
+                          color={lineColor}
+                          fitWidth={lineSize ? 888 : undefined}
                           // Declared by the direction, never defaulted: the approved films wipe across
                           // the box and are unchanged, and a film that says "ink" spends its frames on
                           // the words themselves.
