@@ -19,6 +19,7 @@ from clipforge.schemas.visual_language_scene import (
     SceneEdge,
     SceneNode,
     SceneQuantity,
+    SceneRevealBeat,
     VisualLanguageScene,
 )
 
@@ -144,6 +145,14 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         statement_evidence=payload["statement_evidence"],
         sources=payload["sources"],
         headline_quantity=payload.get("headline_quantity"),
+        reveal_beats=[
+            SceneRevealBeat(
+                statement=beat["statement"],
+                nodes=list(beat.get("nodes", [])),
+                edges=[(edge[0], edge[1]) for edge in beat.get("edges", [])],
+            )
+            for beat in payload.get("reveal_beats", [])
+        ],
     )
     nodes = []
     for node in typed.nodes:
@@ -187,6 +196,13 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
     }
     if typed.headline_quantity is not None:
         scene["headline_quantity"] = typed.headline_quantity
+    if typed.reveal_beats:
+        # When each part of the sheet arrives, so a drawing can spread its own construction across the
+        # film instead of finishing it in the opening seconds.
+        scene["reveal_beats"] = [
+            {"statement": beat.statement, "nodes": beat.nodes, "edges": [list(edge) for edge in beat.edges]}
+            for beat in typed.reveal_beats
+        ]
     return payload, scene
 
 

@@ -101,6 +101,12 @@
       "file": "scripts/check_beat_timeline.py",
       "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --ledger configs/editorial/visual-language-spacing-whiteboard-ledger-v2.json --content configs/editorial/visual-language-spacing-v1.json --provenance configs/editorial/visual-language-spacing-v1.provenance.json",
       "note": "rule E for a film with no words, pointed at the direction the film was built from (v2) and the ledger measured from that film. It was pointed at the superseded v1 timeline and v1 ledger and reported a green zero while the ids it compared were the DOM's, not the direction's. The windows are the direction's own budgets laid end to end; the drawn ids are the direction's drawn_ids, published by the component. Exit 1 on a rule-E violation."
+    },
+    {
+      "name": "visual-language-motion",
+      "file": "scripts/check_visual_language_motion.py",
+      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_visual_language_motion.py --report /tmp/vl-motion.json",
+      "note": "the GPS blueprint film has to keep drawing while its statements are read: no frame outside a declared hold may repeat the one before it in the sheet region, every statement window must draw for 60 percent of its length, and the film must move on 40 percent of its pairs - the floor and the minimum draw are imported from check_board_motion, not restated. It also refuses a props plan that disagrees with the TypeScript schedule."
     }
   ],
   "generators": {
@@ -120,7 +126,9 @@
     "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py",
     "apps/renderer/src/languages/unit-advance.provenance.generated.json": "apps/renderer/scripts/measure-unit-advance.mjs",
     "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs",
-    "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py"
+    "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py",
+    "apps/renderer/src/languages/gps-blueprint-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+    "apps/renderer/src/languages/gps-blueprint-scene.generated.json": "scripts/generate_visual_language_scene.py"
   },
   "generated_without_generator": [
     {

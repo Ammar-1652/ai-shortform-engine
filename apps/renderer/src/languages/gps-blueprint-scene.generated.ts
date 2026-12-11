@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const GPS_BLUEPRINT_SCENE_ID = "visual-language-gps-blueprint-v1";
 
-export const GPS_BLUEPRINT_SCENE_SHA256 = "7bc1918d0118f4530436f95abce75c556e3daa5e6848992edb4b6e7ab6aad348";
+export const GPS_BLUEPRINT_SCENE_SHA256 = "72a72db938c6e7230fba48a702ef53d97cb0777623590f8e9ef5be433ec4770b";
 
 export const GPS_BLUEPRINT_SCENE: Scene = {
   "scene_id": "visual-language-gps-blueprint-v1",
@@ -30,7 +30,7 @@ export const GPS_BLUEPRINT_SCENE: Scene = {
     },
     {
       "id": "rate",
-      "label": "38 ميكروثانية في اليوم",
+      "label": "فارق معدّل الساعة",
       "kind": "quantity",
       "semantic_role": "measured clock rate offset",
       "style": "number",
@@ -39,7 +39,7 @@ export const GPS_BLUEPRINT_SCENE: Scene = {
       "evidence": [
         0
       ],
-      "note": "38 microseconds a day",
+      "note": "clock rate offset",
       "quantity": {
         "schema_version": "1.0.0",
         "metric": "clock rate offset",
@@ -175,5 +175,55 @@ export const GPS_BLUEPRINT_SCENE: Scene = {
       2
     ]
   ],
-  "headline_quantity": "rate"
+  "headline_quantity": "rate",
+  "reveal_beats": [
+    {
+      "statement": 0,
+      "nodes": [
+        "clocks"
+      ],
+      "edges": []
+    },
+    {
+      "statement": 1,
+      "nodes": [
+        "rate"
+      ],
+      "edges": [
+        [
+          "clocks",
+          "rate"
+        ]
+      ]
+    },
+    {
+      "statement": 2,
+      "nodes": [
+        "offset"
+      ],
+      "edges": [
+        [
+          "rate",
+          "offset"
+        ]
+      ]
+    },
+    {
+      "statement": 3,
+      "nodes": [
+        "correction",
+        "fix"
+      ],
+      "edges": [
+        [
+          "offset",
+          "correction"
+        ],
+        [
+          "correction",
+          "fix"
+        ]
+      ]
+    }
+  ]
 } as Scene;

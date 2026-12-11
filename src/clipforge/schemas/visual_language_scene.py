@@ -171,6 +171,27 @@ class SceneEdge(Versioned):
         return self
 
 
+class SceneRevealBeat(Versioned):
+    """What the sheet draws while one statement is being read.
+
+    A scene states what is on the sheet; it does not say when each part arrives. The first GPS
+    blueprint film therefore drew all five plates and all four relations in the first 120 frames of
+    904, and the rest of the film was a finished drawing with a changing caption: 19 percent of
+    frame pairs differed against a 40 percent floor, because the drawing had no schedule to follow.
+    This is that schedule, declared per statement, so the sheet is still being built while the
+    sentence that needs it is on screen.
+
+    The binding is editorial, not derivable: which plate a sentence brings is a reading of the
+    sentence, and a builder that guessed it from the edge walk would be inventing the edit.
+    """
+
+    statement: int = Field(ge=0, le=7, description="Index into the scene's statements")
+    nodes: list[str] = Field(default_factory=list, max_length=24, description="Node ids that arrive with this statement")
+    edges: list[tuple[str, str]] = Field(
+        default_factory=list, max_length=24, description="Edges that arrive with it, as (from, to) node ids"
+    )
+
+
 class VisualLanguageScene(Versioned):
     scene_id: str = Field(min_length=1, max_length=120)
     title: str = Field(min_length=1, max_length=200)
@@ -185,6 +206,9 @@ class VisualLanguageScene(Versioned):
     # wearing a schema, because the films would keep not stating their value and every gate would
     # stay green. Absent is legal only for a scene that carries no quantity at all.
     headline_quantity: str | None = None
+    # When each part of the sheet arrives, per statement. Absent means the language keeps its own
+    # fixed entrance, which is what every scene written before this field did.
+    reveal_beats: list[SceneRevealBeat] = Field(default_factory=list, max_length=8)
 
     @model_validator(mode="after")
     def every_source_can_be_followed(self) -> Self:
@@ -221,6 +245,83 @@ class VisualLanguageScene(Versioned):
             raise ValueError(
                 f"scene {self.scene_id} declares headline_quantity {self.headline_quantity!r}, which is not a "
                 f"quantified node; quantified nodes are {', '.join(quantified)}"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def every_element_arrives_once_and_in_order(self) -> Self:
+        """The reveal schedule has to account for the whole sheet, exactly once, in reading order.
+
+        Three failures this refuses, each of which renders as a plausible drawing:
+        an element nobody draws (the sheet is missing a plate and every still looks finished), an
+        element drawn twice (it arrives twice, or a later beat redraws what is already there), and a
+        relation arriving before either of the plates it joins (an arrow out of nothing).
+        """
+        if not self.reveal_beats:
+            return self
+        node_ids = [node.id for node in self.nodes]
+        edge_pairs = [(edge.source, edge.target) for edge in self.edges]
+        seen_nodes: list[str] = []
+        seen_edges: list[tuple[str, str]] = []
+        revealed: set[str] = set()
+        last_statement = -1
+        for beat in self.reveal_beats:
+            if beat.statement <= last_statement:
+                raise ValueError(
+                    f"scene {self.scene_id}: reveal beats must be in reading order and each statement once; "
+                    f"statement {beat.statement} follows {last_statement}"
+                )
+            last_statement = beat.statement
+            if beat.statement >= len(self.statements):
+                raise ValueError(
+                    f"scene {self.scene_id}: reveal beat names statement {beat.statement} but the scene has "
+                    f"{len(self.statements)}"
+                )
+            if not beat.nodes and not beat.edges:
+                raise ValueError(
+                    f"scene {self.scene_id}: the beat for statement {beat.statement} brings nothing, so that "
+                    "sentence is read over a still sheet"
+                )
+            for node_id in beat.nodes:
+                if node_id not in node_ids:
+                    raise ValueError(f"scene {self.scene_id}: reveal beat draws unknown node {node_id!r}")
+                seen_nodes.append(node_id)
+            for pair in beat.edges:
+                if pair not in edge_pairs:
+                    raise ValueError(f"scene {self.scene_id}: reveal beat draws unknown edge {pair[0]} -> {pair[1]}")
+                if pair[0] not in revealed and pair[0] not in beat.nodes:
+                    raise ValueError(
+                        f"scene {self.scene_id}: the relation {pair[0]} -> {pair[1]} arrives with statement "
+                        f"{beat.statement} but {pair[0]} is not on the sheet yet"
+                    )
+                if pair[1] not in revealed and pair[1] not in beat.nodes:
+                    raise ValueError(
+                        f"scene {self.scene_id}: the relation {pair[0]} -> {pair[1]} arrives with statement "
+                        f"{beat.statement} but {pair[1]} is not on the sheet yet"
+                    )
+                seen_edges.append(pair)
+            revealed.update(beat.nodes)
+        missing_nodes = [node_id for node_id in node_ids if node_id not in seen_nodes]
+        if missing_nodes:
+            raise ValueError(
+                f"scene {self.scene_id}: no reveal beat draws {', '.join(missing_nodes)}; the schedule has to "
+                "account for every node on the sheet"
+            )
+        twice = [node_id for node_id in set(seen_nodes) if seen_nodes.count(node_id) > 1]
+        if twice:
+            raise ValueError(f"scene {self.scene_id}: {', '.join(sorted(twice))} arrives in more than one beat")
+        missing_edges = [pair for pair in edge_pairs if pair not in seen_edges]
+        if missing_edges:
+            raise ValueError(
+                f"scene {self.scene_id}: no reveal beat draws "
+                + ", ".join(f"{pair[0]} -> {pair[1]}" for pair in missing_edges)
+            )
+        twice_edges = [pair for pair in set(seen_edges) if seen_edges.count(pair) > 1]
+        if twice_edges:
+            raise ValueError(
+                f"scene {self.scene_id}: "
+                + ", ".join(f"{pair[0]} -> {pair[1]}" for pair in sorted(twice_edges))
+                + " arrives in more than one beat"
             )
         return self
 

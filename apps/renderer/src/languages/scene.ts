@@ -69,6 +69,19 @@ export type SceneEdge = {
   evidence?: number[];
 };
 
+/**
+ * What the sheet draws while one statement is being read, when the direction declares it.
+ *
+ * Absent means the language keeps its own fixed entrance, which is what every scene written before
+ * this field did. Present, the drawing spreads its own construction across the film: the first GPS
+ * blueprint finished the whole sheet in 120 frames of 904 and then held it.
+ */
+export type SceneRevealBeat = {
+  statement: number;
+  nodes: string[];
+  edges: [string, string][];
+};
+
 export type Scene = {
   scene_id?: string;
   title: string;
@@ -83,6 +96,8 @@ export type Scene = {
   sources?: string[];
   /** The node whose quantity the film's claim turns on, and therefore what the value line states. */
   headline_quantity?: string;
+  /** When each part of the sheet arrives, per statement. */
+  reveal_beats?: SceneRevealBeat[];
 };
 
 /** A deterministic grid. Columns and rows are derived from the content, never random. */

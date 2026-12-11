@@ -1,6 +1,6 @@
 {
   "scene_id": "visual-language-gps-blueprint-v1",
-  "note": "The GPS chain, authored for the blueprint direction. Same four beats and the same provenance rules as the whiteboard film: no pair anywhere, the 11.4 km is the consequence of the 38-microsecond rate with the multiplication drawn on the sheet, the 2.0 m is the signal-in-space specification with the daily global average and the 95 percent, no phone figure, and every quoted numeral carries its source. Blueprint has no quantity element like the board's; a quantity here is a plate with a value line under it and a dimensioned relation between two plates, so the rate and the offset are two plates joined by a relation whose label states the multiplication.",
+  "note": "The GPS chain, authored for the blueprint direction. Same four beats and the same provenance rules as the whiteboard film: no pair anywhere, the 11.4 km is the consequence of the 38-microsecond rate with the multiplication drawn on the sheet, the 2.0 m is the signal-in-space specification with the daily global average and the 95 percent, no phone figure, and every quoted numeral carries its source. Blueprint has no quantity element like the board's; a quantity here is a plate named for the thing measured, a value line under it carrying the number and its unit, and a dimensioned relation between two plates. The reveal_beats are the film's construction schedule: each statement brings its own plate and the relation it turns on, so the sheet is still being drawn while that sentence is read rather than finished before the first one. The rate plate is named for the offset it measures and the value line states 38 with its unit, because printing the number in both would be the same fact twice on one sheet.",
   "title_ar": "لماذا تحتاج ساعات الأقمار إلى تصحيح",
   "title_en": "Why satellite clocks need a correction",
   "statements_ar": [
@@ -52,8 +52,8 @@
     },
     {
       "id": "rate",
-      "label_ar": "38 ميكروثانية في اليوم",
-      "label_en": "38 microseconds a day",
+      "label_ar": "فارق معدّل الساعة",
+      "label_en": "clock rate offset",
       "kind": "quantity",
       "semantic_role": "measured clock rate offset",
       "style": "number",
@@ -160,6 +160,56 @@
       "evidence": [
         1,
         2
+      ]
+    }
+  ],
+  "reveal_beats": [
+    {
+      "statement": 0,
+      "nodes": [
+        "clocks"
+      ],
+      "edges": []
+    },
+    {
+      "statement": 1,
+      "nodes": [
+        "rate"
+      ],
+      "edges": [
+        [
+          "clocks",
+          "rate"
+        ]
+      ]
+    },
+    {
+      "statement": 2,
+      "nodes": [
+        "offset"
+      ],
+      "edges": [
+        [
+          "rate",
+          "offset"
+        ]
+      ]
+    },
+    {
+      "statement": 3,
+      "nodes": [
+        "correction",
+        "fix"
+      ],
+      "edges": [
+        [
+          "offset",
+          "correction"
+        ],
+        [
+          "correction",
+          "fix"
+        ]
       ]
     }
   ]

@@ -7,7 +7,7 @@ import { Whiteboard, type WhiteboardProps } from "./Whiteboard.js";
 import { BOARD_AIR, BoardBeats, type BoardBeat } from "./BoardBeats.js";
 import { Isometric, type IsometricProps } from "./Isometric.js";
 import { Keynote, type KeynoteProps } from "./Keynote.js";
-import { Blueprint, type BlueprintProps } from "./Blueprint.js";
+import { Blueprint, type BlueprintProps, type RevealPlan } from "./Blueprint.js";
 import { Pictogram, type PictogramProps } from "./Pictogram.js";
 import { FixtureSwiss, type FixtureBeat } from "./FixtureSwiss.js";
 import { CompactGraphic } from "./CompactGraphic.js";
@@ -22,6 +22,13 @@ export type VisualLanguageProps = {
   showGrid?: boolean;
   /** "reading" derives the film's duration and its caption reveals from the text (captionSchedule.ts). */
   captionSchedule?: "reading";
+  /**
+   * Where each part of a drawing arrives, when the direction declares it.
+   *
+   * Built by scripts/build_visual_language_props.py from the scene's reveal beats and the reading
+   * schedule, so the film draws from the same numbers the motion check reads.
+   */
+  revealPlan?: RevealPlan;
   /**
    * Where the language sits when it is an insert rather than the film.
    *
@@ -128,7 +135,7 @@ const IMPLEMENTED: LanguageId[] = [
   "pictogram-motion",
 ];
 
-function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, beats, board, soloNumberSize, audio, quiets, region }: VisualLanguageProps & { region?: { width: number; height: number } }) {
+function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSchedule, revealPlan, beats, board, soloNumberSize, audio, quiets, region }: VisualLanguageProps & { region?: { width: number; height: number } }) {
   // The limit on the air between this language's own elements travels with the render, so the measure
   // reads the number the composition declares rather than a share of the band it guessed. Published on
   // every branch: a language whose composition does not publish it is a violation in the harness, not
@@ -167,7 +174,7 @@ function VisualLanguageFrame({ language, scene, beatFrames, showGrid, captionSch
     );
   }
   if (language === "blueprint") {
-    const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames, captionSchedule };
+    const blueprintProps: BlueprintProps = { scene, stepFrames: beatFrames, captionSchedule, revealPlan };
     return (
       <div {...air} style={AIR_FILL}>
         <AbsoluteFill>

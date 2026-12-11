@@ -13,11 +13,45 @@ import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
 import { firstText } from "./text.js";
 
+/** A window in frames: when it starts, and how long it takes. */
+export type RevealWindow = [number, number];
+
+/** When one plate's outline, glyph, label, value line and leader arrive. */
+export type PlateReveal = {
+  plate: RevealWindow;
+  glyph: RevealWindow;
+  label: RevealWindow;
+  value: RevealWindow;
+  leader: RevealWindow;
+};
+
+/**
+ * Where every part of the sheet arrives, built by scripts/build_visual_language_props.py from the
+ * scene's own reveal beats and the reading schedule.
+ *
+ * The plan travels in the props rather than being derived here for the same reason the board's beats
+ * do: the props are what the film was told to draw, so the check that judges whether the film moves
+ * reads the same numbers the film drew from. A component that decided its own schedule could not be
+ * judged against a declaration, and a drawing with no declaration is how this film came to finish
+ * itself in its first 120 frames of 904.
+ */
+export type RevealPlan = {
+  declared: boolean;
+  entrance: { sheet: RevealWindow; grid: RevealWindow; title_block: RevealWindow };
+  plates: Record<string, PlateReveal>;
+  edges: Record<string, RevealWindow>;
+  windows: { statement: number; from: number; frames: number; draw_end: number }[];
+  tail: RevealWindow;
+  settle_frames: number;
+};
+
 export type BlueprintProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
   captionSchedule?: "reading";
   scene: Scene;
   stepFrames?: number;
+  /** Where each part of the sheet arrives; absent means the pre-plan fixed entrance. */
+  revealPlan?: RevealPlan;
 };
 
 // The label's drawn height under a plate, ink measured on the settled frame. Module scope because the
@@ -208,7 +242,7 @@ function drawingFor(object: string | undefined, fraction?: number, count?: numbe
   }
 }
 
-export function Blueprint({ scene, stepFrames = 24, captionSchedule }: BlueprintProps) {
+export function Blueprint({ scene, stepFrames = 24, captionSchedule, revealPlan }: BlueprintProps) {
   const frame = useCurrentFrame();
   const t = tokens("blueprint");
   const ink = t.ink;
@@ -216,7 +250,21 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
   // the drawing gives up the height rather than the caption giving up its type size.
   const sheet = { left: 84, top: 120, width: 912, height: 1330 };
 
-  const drawn = (index: number) => progress(frame, 6 + index * 8, 20);
+  const schedule = captionSchedule === "reading"
+    ? scheduleFor("blueprint", scene.statements, scene.nodes.length, stepFrames ?? 19)
+    : null;
+  // The entrance: the sheet is ruled, then the grid is drawn, then the title block is uncovered.
+  // Without a plan every part is simply there, which is what the films before this one drew.
+  const entrance = (key: keyof RevealPlan["entrance"]) =>
+    revealPlan ? progress(frame, revealPlan.entrance[key][0], revealPlan.entrance[key][1]) : 1;
+  /**
+   * When one part of one plate arrives. With a plan, from the plan; without one, the fixed entrance
+   * every blueprint film drew before: plates eight frames apart, labels two frames later.
+   */
+  const arrival = (id: string, key: keyof PlateReveal, index: number, offset: number, frames: number) => {
+    const window = revealPlan?.plates[id]?.[key];
+    return window ? progress(frame, window[0], window[1]) : progress(frame, offset + index * 8, frames);
+  };
   const refusal = (() => {
     try {
       return { ok: true as const, placements: place(scene, sheet) };
@@ -258,7 +306,9 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
 
   return (
     <AbsoluteFill style={{ backgroundColor: t.surfaces[0] }}>
-      {/* Sheet and drafting grid. */}
+      {/* Sheet and drafting grid. The sheet is ruled on, and the grid grows out of the sheet's own
+          edges rather than being there before the film starts: a drawing that arrives finished is the
+          defect this direction exists to remove. */}
       <div
         style={{
           position: "absolute",
@@ -267,7 +317,6 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           width: sheet.width,
           height: sheet.height,
           backgroundColor: t.surfaces[1],
-          border: `1px solid ${t.quiet}`,
         }}
       />
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -276,27 +325,60 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             <line x1="0" y1="0" x2="0" y2="12" stroke={t.signal} strokeWidth={2} />
           </pattern>
         </defs>
+        {(() => {
+          const ruled = entrance("sheet");
+          if (ruled <= 0) return null;
+          return (
+            <rect
+              data-obstacle="sheet"
+              x={sheet.left}
+              y={sheet.top}
+              width={sheet.width}
+              height={sheet.height}
+              fill="none"
+              stroke={t.quiet}
+              strokeWidth={1}
+              pathLength={1}
+              style={{ strokeDasharray: 1, strokeDashoffset: 1 - ruled }}
+            />
+          );
+        })()}
         <g stroke={t.quiet} strokeWidth={1} opacity={0.28}>
           {Array.from({ length: 24 }, (_, index) => (
-            <line key={`gv-${index}`} x1={sheet.left + index * 40} y1={sheet.top} x2={sheet.left + index * 40} y2={sheet.top + sheet.height} />
+            <line
+              key={`gv-${index}`}
+              x1={sheet.left + index * 40}
+              y1={sheet.top}
+              x2={sheet.left + index * 40}
+              y2={sheet.top + sheet.height * entrance("grid")}
+            />
           ))}
           {Array.from({ length: 38 }, (_, index) => (
-            <line key={`gh-${index}`} x1={sheet.left} y1={sheet.top + index * 40} x2={sheet.left + sheet.width} y2={sheet.top + index * 40} />
+            <line
+              key={`gh-${index}`}
+              x1={sheet.left}
+              y1={sheet.top + index * 40}
+              x2={sheet.left + sheet.width * entrance("grid")}
+              y2={sheet.top + index * 40}
+            />
           ))}
         </g>
 
         {/* Nodes, each plate drawn on its own stroke. */}
         <g fill="none" stroke={ink} strokeWidth={t.stroke.rule} strokeLinecap="round">
           {placements.map((item, index) => {
-            const p = drawn(index);
+            const p = arrival(item.id, "plate", index, 6, 20);
             if (p <= 0) return null;
-            const dash = 4000;
-            const style = { strokeDasharray: dash, strokeDashoffset: dash * (1 - p) };
+            // pathLength normalises the path to 1, so the dash offset is the drawn fraction of THIS
+            // plate. A fixed 4000-unit dash against a 1376-unit perimeter drew the whole outline
+            // from p=0 to p=0.66 and then nothing: eleven identical frames in the middle of a plate's
+            // own draw window, which is the same class of defect as a film that never moves.
+            const style = { strokeDasharray: 1, strokeDashoffset: 1 - p };
             const c = 14;
             const path = `M ${item.x + c} ${item.y} H ${item.x + item.w - c} L ${item.x + item.w} ${item.y + c} V ${item.y + item.h - c} L ${item.x + item.w - c} ${item.y + item.h} H ${item.x + c} L ${item.x} ${item.y + item.h - c} V ${item.y + c} Z`;
             return (
               <g key={`node-${item.id}`}>
-                <path data-obstacle={`plate-${item.id}`} d={path} style={style} />
+                <path data-obstacle={`plate-${item.id}`} d={path} pathLength={1} style={style} />
                 {item.id === hatched ? (
                   // The section is hatched only where the content gives it a measurable extent.
                   <path d={path} fill="url(#hatch)" stroke="none" opacity={0.3 * p} />
@@ -314,7 +396,9 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             const fromPlate = plates.get(edge.from);
             const toPlate = plates.get(edge.to);
             if (!from || !to || !fromPlate || !toPlate) return null;
-            const p = progress(frame, 40 + index * 6, 18);
+            const p = revealPlan?.edges[String(index)]
+              ? progress(frame, revealPlan.edges[String(index)]![0], revealPlan.edges[String(index)]![1])
+              : progress(frame, 40 + index * 6, 18);
             if (p <= 0) return null;
             // A relation runs orthogonally and keeps to the gutters between plates: it leaves the
             // edge facing its target, turns in the gutter, and enters the target's facing edge, so
@@ -394,7 +478,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
       {/* Each plate carries a line drawing of the object it stands for, so the sheet reads as detail
           views of the parts rather than as empty boxes on a grid. */}
       {placements.map((item, index) => {
-        const p = drawn(index);
+        const p = arrival(item.id, "glyph", index, 6, 20);
         if (p <= 0) return null;
         const size = Math.min(item.w, item.h) - 56;
         // A quantity draws to its own value against the other nodes that measure the same thing, so
@@ -454,7 +538,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <g stroke={t.signal} fill={t.signal} strokeWidth={t.stroke.hair}>
           {placements.map((item, index) => {
-            const p = progress(frame, 16 + index * 6, 14);
+            const p = arrival(item.id, "leader", index, 16, 14);
             if (p <= 0) return null;
             const x1 = item.x + 12;
             const y1 = item.y + item.h;
@@ -476,7 +560,8 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
 
       {/* Node labels, inside their plates and wrapping there. */}
       {placements.map((item, index) => {
-        const p = progress(frame, 10 + index * 8, 16);
+        const p = arrival(item.id, "label", index, 10, 16);
+        const v = arrival(item.id, "value", index, 10, 16);
         if (p <= 0) return null;
         const rtl = /[\u0600-\u06FF]/.test(item.label);
         return (
@@ -538,6 +623,12 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
               wordBreak: "break-word",
               color: ink,
               opacity: p,
+              // The label is written on rather than faded in: a clip that opens along the reading edge
+              // is what a drafting hand looks like, and it keeps changing ink on every frame of a long
+              // window, which a fade does not once the opacity steps fall below a pixel.
+              clipPath: rtl
+                ? `inset(0 ${Math.max(0, (1 - p) * 100)}% 0 0)`
+                : `inset(0 0 0 ${Math.max(0, (1 - p) * 100)}%)`,
               direction: rtl ? "rtl" : "ltr",
               unicodeBidi: "plaintext",
               textAlign: rtl ? "right" : "left",
@@ -546,22 +637,37 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
             {item.label}
           </div>
             {item.carriesValue && item.quantity ? (
-              <ValueLine
-                language="blueprint"
-                quantity={item.quantity}
-                size={t.type.body}
-                unitSize={t.type.note}
-                rowWidth={item.w - 40}
-                align={rtl ? "right" : "left"}
-                rtl={rtl}
-              />
+              <div
+                style={{
+                  width: "100%",
+                  opacity: v,
+                  clipPath: rtl
+                    ? `inset(0 ${Math.max(0, (1 - v) * 100)}% 0 0)`
+                    : `inset(0 0 0 ${Math.max(0, (1 - v) * 100)}%)`,
+                }}
+              >
+                <ValueLine
+                  language="blueprint"
+                  quantity={item.quantity}
+                  size={t.type.body}
+                  unitSize={t.type.note}
+                  rowWidth={item.w - 40}
+                  align={rtl ? "right" : "left"}
+                  rtl={rtl}
+                />
+              </div>
             ) : null}
           </div>
         );
       })}
 
 
-      {/* Title block: sheet number, scale, revision. */}
+      {/* Title block: sheet number, scale, revision. It is uncovered from its top edge rather than
+          faded in, so the block is drawn into place while the sheet is still being ruled. */}
+      {(() => {
+        const p = entrance("title_block");
+        if (p <= 0) return null;
+        return (
       <div
         data-headline="artwork"
         style={{
@@ -575,6 +681,9 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           fontFamily: t.fontLatin,
           fontSize: 18,
           color: ink,
+          // The block's ink is what moves, so the opacity carries the whole window: a clip that
+          // uncovers the block's own bottom padding stops changing pixels before the window ends.
+          opacity: p,
         }}
       >
         {[
@@ -606,13 +715,12 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule }: Blueprint
           </div>
         ))}
       </div>
+        );
+      })()}
 
 
       {/* The one sentence of explanation, in the drafting voice. */}
       {(() => {
-        const schedule = captionSchedule === "reading"
-          ? scheduleFor("blueprint", scene.statements, scene.nodes.length, stepFrames ?? 19)
-          : null;
         const segment = schedule ? activeSegment(schedule, frame) : null;
         if (schedule && !segment) return null;
         const p = progress(frame, segment ? segment.from : 96, 22);
