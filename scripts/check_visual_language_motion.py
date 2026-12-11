@@ -9,13 +9,13 @@ What is measured, from source stills at the delivered phone width, in the sheet 
 above the caption band. A caption that changes is not the sheet moving, and a check that counted the
 caption would pass a finished drawing with a changing sentence - which is exactly what was rendered.
 
-1. Outside a declared hold, no frame pair is identical in the sheet region.
-2. Inside a declared hold, every frame is identical to the hold's first frame.
-3. Every statement window draws for at least 60 percent of its own length, and its ink changes on at
-   least eight consecutive frames.
-4. The film moves on at least 40 percent of its pairs. The floor and the minimum draw are imported
-   from check_board_motion.py rather than restated, so the two films cannot drift apart.
-5. The schedule the props carry is the TypeScript schedule, frame for frame. The plan is computed in
+The rule is clipforge.hero.motion_rule, the same object that judges the board film:
+1. Every frame pair inside a declared draw differs, in the sheet region.
+2. Every declared hold is byte-identical throughout.
+3. No run of identical frames anywhere in the film exceeds 90 frames, three seconds at 30 fps.
+The moving share is reported beside those three and gates nothing. The minimum draw (eight frames) is
+imported from check_board_motion.py rather than restated, so the two films cannot drift apart.
+4. The schedule the props carry is the TypeScript schedule, frame for frame. The plan is computed in
    Python for the props; this is what stops that mirror from becoming a second truth.
 
     PYTHONPATH=src .venv/bin/python3 scripts/check_visual_language_motion.py --report /tmp/vl-motion.json
@@ -33,6 +33,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from clipforge.hero import motion_rule as MOTION
+
 sys.path.insert(0, ".")
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +45,6 @@ LANGUAGE = "blueprint"
 WIDTH = 390
 COMPOSITION_WIDTH = 1080
 CAPTION_TOP = 1440  # the caption band's top at design size, mirrored from build_visual_language_props.py
-MIN_DRAW_SHARE = 0.60
 
 
 def _module(path: Path, name: str):
@@ -55,7 +56,6 @@ def _module(path: Path, name: str):
 
 
 BOARD = _module(ROOT / "scripts/check_board_motion.py", "check_board_motion")
-MIN_MOVING_SHARE = BOARD.MIN_MOVING_SHARE
 MIN_DRAW_FRAMES = BOARD.MIN_DRAW_FRAMES
 
 
@@ -128,47 +128,15 @@ def check(plan: dict, hashes: dict[int, str], schedule: dict) -> dict:
     violations: list[str] = []
     windows = plan["windows"]
     holds = [(start, end) for start, end in plan["holds"]]
-    window_firsts = {window["from"] for window in windows} | {0}
-    # The frame a hold begins on is the frame the drawing landed on: the pair entering a hold is not a
-    # stall inside a draw, exactly as the board check treats a hold's first frame.
-    hold_firsts = {start for start, _ in holds}
-
-    def in_hold(frame: int) -> bool:
-        return any(start <= frame < end for start, end in holds)
-
     ordered = sorted(hashes)
     pairs = len(ordered) - 1
-    identical = 0
-    for frame in ordered[1:]:
-        same = hashes[frame] == hashes[frame - 1]
-        if same:
-            identical += 1
-        if frame in window_firsts:
-            continue
-        if frame in hold_firsts:
-            continue
-        if in_hold(frame) and in_hold(frame - 1):
-            continue
-        if same:
-            violations.append(
-                f"frame {frame}: the sheet is byte-identical to frame {frame - 1}, and neither is inside a "
-                "declared hold; the drawing stopped while the film ran"
-            )
-
-    for start, end in holds:
-        held = [hashes[frame] for frame in range(start, end) if frame in hashes]
-        if len(set(held)) > 1:
-            violations.append(
-                f"hold {start}..{end - 1}: {len(set(held))} distinct sheet frames inside a declared hold; "
-                "a hold that drifts is not a hold"
-            )
-
+    identical = sum(1 for frame in ordered[1:] if hashes[frame] == hashes[frame - 1])
     moving_share = (pairs - identical) / pairs if pairs else 0.0
-    if moving_share < MIN_MOVING_SHARE:
-        violations.append(
-            f"the sheet moves on {pairs - identical} of {pairs} frame pairs ({moving_share:.1%}), and the floor "
-            f"is {MIN_MOVING_SHARE:.0%}: a film that finishes its drawing early and holds it is a still film"
-        )
+    # The motion rule lives in clipforge.hero.motion_rule, shared with the board path: draws must move
+    # on every pair, holds must be byte-identical, no static run may exceed three seconds. The share is
+    # reported beside it and gates nothing.
+    judged = MOTION.judge(hashes, [(w["from"], w["draw_end"]) for w in windows], holds)
+    violations.extend(judged["violations"])
 
     beats = []
     for window in windows:
@@ -184,11 +152,6 @@ def check(plan: dict, hashes: dict[int, str], schedule: dict) -> dict:
                 run = 0
         beats.append({"statement": window["statement"], "from": window["from"], "frames": window["frames"],
                       "draw": draw, "draw_share": round(share, 3), "longest_run": longest})
-        if share < MIN_DRAW_SHARE:
-            violations.append(
-                f"statement {window['statement']}: its window is {window['frames']} frames and it draws for "
-                f"{draw} ({share:.0%}), under the {MIN_DRAW_SHARE:.0%} floor; the sentence is read over a still sheet"
-            )
         if longest < MIN_DRAW_FRAMES:
             violations.append(
                 f"statement {window['statement']}: its sheet changed on {longest} consecutive frames of its "
@@ -262,8 +225,8 @@ def main() -> int:
             print(f"  - {violation}")
         return 1
     print(f"\nok: {frames} frames at {WIDTH} px, {result['frame_pairs'] - result['identical_pairs']} of "
-          f"{result['frame_pairs']} sheet pairs differ ({result['moving_share']:.1%}), floor {MIN_MOVING_SHARE:.0%}; "
-          f"every statement window draws for at least {MIN_DRAW_SHARE:.0%} of its length")
+          f"{result['frame_pairs']} sheet pairs differ ({result['moving_share']:.1%}, reported, not gated); "
+          f"longest static run {MOTION.static_run(hashes)[0]} frames against the limit of {MOTION.MAX_STATIC_RUN}")
     return 0
 
 

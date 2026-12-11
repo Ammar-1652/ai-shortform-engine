@@ -37,3 +37,32 @@ def reading_frames(text: str, fps: int = 30, words_per_minute: int | None = None
 def reading_seconds(text: str, words_per_minute: int | None = None) -> float:
     rate = READING_WORDS_PER_MINUTE if words_per_minute is None else words_per_minute
     return round(len(text.split()) * 60 / rate, 2)
+
+
+def legible_frames(window_frames: int, text_end: int) -> int:
+    """Frames in which a beat's new text is complete and still: from the frame it finishes to the window's end.
+
+    A charge counted from the window's start is a charge a beat can claim while its caption is still
+    being written, so the count starts at the frame the last word lands. A beat whose ink keeps moving
+    through its window after that does not shorten the charge: the text is legible from that frame on.
+    """
+    return window_frames - text_end
+
+
+def charge_after_legibility(text: str, window_frames: int, text_end: int, label: str = "") -> str | None:
+    """Why a beat does not give its new text its own reading charge after the text is legible, or None.
+
+    The message names the frames, so a direction that satisfies the rate by never letting its caption
+    settle is refused here rather than passing a budget it paid while the words were still arriving.
+    """
+    charge = reading_frames(text)
+    legible = legible_frames(window_frames, text_end)
+    if legible >= charge:
+        return None
+    where = f"{label}: " if label else ""
+    return (
+        f"{where}its new text is complete and still for {legible} of its {window_frames} frames, and the "
+        f"reading rule charges {charge} for its {len(text.split())} words. The charge is counted from the "
+        "frame the text is legible, not from the start of the window: a caption still being written is "
+        "not a caption being read."
+    )

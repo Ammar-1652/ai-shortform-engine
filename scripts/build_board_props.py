@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 
+from clipforge.hero import reading_rate  # noqa: E402
 from clipforge.hero.beat_timeline import reading_frames  # noqa: E402
 from clipforge.paths import find_repo_root  # noqa: E402
 
@@ -196,6 +197,23 @@ def object_count(entry: dict, animation: dict) -> int:
     return 1
 
 
+def text_end(entry: dict) -> int:
+    """The frame the beat's own new text is complete: the last word of its sentence, or of its caption.
+
+    A beat draws two kinds of ink and they do not have to finish together. The sentence it writes, or
+    the caption under the graphic it draws, is the ink the reading rule charges for; the curve, the
+    bars, the annotations and the leader ticks are not, and they are free to keep drawing while the
+    text sits still above them.
+    """
+    if entry.get("lines"):
+        drawing = [a for a in entry["animations"] if a["kind"] == "write-lines"]
+    else:
+        drawing = [a for a in entry["animations"] if a["kind"] == "wipe"]
+    if not drawing:
+        return 0
+    return max(a["offset"] + a["frames"] + a["stagger"] * max(0, object_count(entry, a) - 1) for a in drawing)
+
+
 def beat_budget(entry: dict, beat: dict) -> tuple[int, int]:
     """The beat's frames split into the draw and the hold, from the direction's own numbers.
 
@@ -335,16 +353,16 @@ def beats_from(direction: dict) -> list[dict]:
                 f"draw {draw} + hold {hold} = {draw + hold}. A beat's frames are its draw plus its hold; "
                 "the direction owns both numbers and they have to add up."
             )
-        # The hold is the reading allowance for the text this beat newly draws, and for nothing that was
-        # already on the board: the hook is not charged again under the curve, and a beat that draws a
-        # graphic and a short caption gets a short hold.
-        charged = reading_frames(new_text(entry))
-        if hold != charged:
-            raise SystemExit(
-                f"{beat['beat_id']}: its hold is {hold} frames and the reading rule charges {charged} for "
-                f"{len(new_text(entry).split())} new words. A hold is what the beat's own text costs to read, "
-                "not what the board already said."
-            )
+        # The reading allowance is for the text this beat newly draws, and for nothing that was already
+        # on the board: the hook is not charged again under the curve, and a beat that draws a graphic
+        # and a short caption gets a short allowance. It is counted from the frame that text is complete
+        # and still, not from the start of the window, so the ink that keeps drawing under a settled
+        # caption cannot stand in for the reading time of a caption that is still arriving.
+        complaint = reading_rate.charge_after_legibility(
+            new_text(entry), entry["frames"], text_end(entry), beat["beat_id"]
+        )
+        if complaint:
+            raise SystemExit(complaint)
     if sentence_index != len(sentences):
         raise SystemExit(
             f"the claim has {len(sentences)} sentence(s) and the board's beats carry {sentence_index}: "

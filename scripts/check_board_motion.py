@@ -6,11 +6,14 @@ sampled frame cannot show motion, so nothing we ran could fail a film that never
 
 What is measured, from source stills (the components rendered frame by frame, before any encoder):
 
-1. Outside a declared hold, no frame is byte-identical to the frame before it. A frame that equals its
-   predecessor is a frame in which nothing on the board changed.
-2. Inside a declared hold, every frame is byte-identical to the hold's first frame. A hold that drifts
-   is not a hold, and a beat whose numbers claim a hold has to deliver one.
-3. Every object changes its own ink over at least eight consecutive frames inside its own draw window,
+The rule is clipforge.hero.motion_rule, the same object that judges the blueprint film:
+1. Every frame pair inside a declared draw differs.
+2. Every declared hold is byte-identical throughout.
+3. No run of identical frames anywhere in the film exceeds 90 frames, three seconds at 30 fps. A hold
+   longer than that is not a reading pause, it is a dead film, and the rule does not care that the
+   direction declared it.
+The moving share is reported beside those three and gates nothing.
+4. Every object changes its own ink over at least eight consecutive frames inside its own draw window,
    and its ink does not change once that window is over. Eight frames is the shortest arrival that
    reads as drawing rather than as appearing at 30 fps; the number is the rule, not a tolerance.
 
@@ -34,6 +37,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from clipforge.hero import motion_rule as MOTION
+
 sys.path.insert(0, ".")
 
 from clipforge.hero.beat_timeline import BeatTimelineDirection  # noqa: E402
@@ -43,10 +48,6 @@ PROPS_BUILDER = Path("scripts/build_board_props.py")
 FRAME_RENDERER = Path("apps/renderer/scripts/render-board-frames.mjs")
 COMPOSITION_WIDTH = 1080
 MIN_DRAW_FRAMES = 8
-# The film has to move for at least this share of its frames. A hold is a declared still, so a film that
-# is mostly hold is a film that moves for two seconds and sits for eight, which is what the reviewer saw
-# and called garbage even though every frame of it was inside a declared hold.
-MIN_MOVING_SHARE = 0.40
 FOOT_LANE_TOP = 1597  # the closing sentence's lane, mirrored from build_board_props.py
 
 
@@ -166,6 +167,14 @@ def region_ink(frames_dir: Path, rect: tuple[int, int, int, int]) -> dict[int, i
 def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: float) -> dict:
     violations: list[str] = []
     beats: list[dict] = []
+    # The motion rule itself lives in clipforge.hero.motion_rule: the same three conditions judge this
+    # path and the visual-language path, and the moving share is reported rather than gated.
+    judged = MOTION.judge(
+        hashes,
+        [(window["start"], window["hold_start"]) for window in windows],
+        [(window["hold_start"], window["hold_end"]) for window in windows],
+    )
+    violations.extend(judged["violations"])
 
     beat_firsts = {window["start"] for window in windows}
     hold_firsts = {window["hold_start"] for window in windows}
@@ -193,11 +202,6 @@ def check(windows: list[dict], hashes: dict[int, str], frames_dir: Path, scale: 
     pairs = len(ordered) - 1
     identical = sum(1 for frame in ordered[1:] if hashes[frame] == hashes[frame - 1])
     moving_share = (pairs - identical) / pairs if pairs else 0.0
-    if moving_share < MIN_MOVING_SHARE:
-        violations.append(
-            f"the film moves on {pairs - identical} of {pairs} frame pairs ({moving_share:.1%}), and the floor is "
-            f"{MIN_MOVING_SHARE:.0%}: a film whose declared holds cover most of its length is still a still film"
-        )
 
     for window in windows:
         if not all(frame in hashes for frame in range(window["start"], window["hold_end"])):

@@ -101,6 +101,9 @@ def caption_schedule(language: str, statements: list[str], nodes: int, beat_fram
     segments = []
     for index, text in enumerate(statements):
         frames = reading_frames(text) + reveal
+        complaint = reading_rate.charge_after_legibility(text, frames, reveal, f"statement {index}")
+        if complaint:
+            raise SystemExit(complaint)
         segments.append({"index": index, "from": cursor, "frames": frames, "text": text})
         cursor += frames
     # The closing hold is the last statement's, not a tail of its own: the film's final frame carries
