@@ -18,6 +18,7 @@
  * numeral is present at none of them. So the rule is the table's, not a guess about which size a
  * component will draw at: a numeral is drawable only if the table carries it at the whole scale.
  */
+import type { BoardBeat } from "./BoardBeats.js";
 import { tokens, type LanguageId } from "./tokens.js";
 import { advanceOf, type AdvanceRole } from "./ValueLine.js";
 import { valueLine, type Scene, type SceneQuantity } from "./scene.js";
@@ -48,10 +49,14 @@ export function declaredSizes(language: LanguageId): number[] {
 
 /** Every (role, string, size) a scene's value lines need and the table does not carry. */
 export function advanceGaps(language: LanguageId, scene: Scene): AdvanceGap[] {
+  return scene.nodes.flatMap((node) => (node.quantity ? advanceGapsForQuantity(language, node.quantity) : []));
+}
+
+/** The gaps one quantity's value line would hit, at every size the language declares. */
+export function advanceGapsForQuantity(language: LanguageId, quantity: SceneQuantity): AdvanceGap[] {
   const sizes = declaredSizes(language);
-  const quantities: SceneQuantity[] = scene.nodes.flatMap((node) => (node.quantity ? [node.quantity] : []));
   const gaps: AdvanceGap[] = [];
-  for (const quantity of quantities) {
+  {
     const line = valueLine(quantity);
     const wanted: { role: AdvanceRole; text: string }[] = [];
     for (const row of line.rows) {
@@ -70,10 +75,44 @@ export function advanceGaps(language: LanguageId, scene: Scene): AdvanceGap[] {
   return gaps;
 }
 
+/** The quantity the board builds for one side of a share pair, exactly as BoardBeats draws it.
+ *
+ *  The board is the second door into the same value line. Its quantities are not in the scene at all:
+ *  BoardBeats builds each one from a beat's own `values[].value` string, so a scene check alone leaves
+ *  the board able to draw a numeral the table has never measured - the same transparent frame, the
+ *  same successful report. This is that door, checked at the same place and against the same table.
+ */
+export function boardQuantity(side: { value: string; label: string }): SceneQuantity {
+  return { value: Number(side.value), metric: side.label, unit: side.label, unit_ar: side.label, scope: "", comparison: "" };
+}
+
+/** Every gap the board's own value lines would hit, per beat. */
+export function boardAdvanceGaps(language: LanguageId, beats: BoardBeat[]): AdvanceGap[] {
+  const gaps: AdvanceGap[] = [];
+  for (const beat of beats) {
+    for (const side of beat.values ?? []) {
+      gaps.push(...advanceGapsForQuantity(language, boardQuantity(side)));
+    }
+  }
+  return gaps;
+}
+
+/** Throw, naming the board and the numeral, when a beat's value line cannot be drawn from a measurement. */
+export function assertBoardAdvances(language: LanguageId, boardId: string, beats: BoardBeat[]): void {
+  const gaps = boardAdvanceGaps(language, beats);
+  if (gaps.length === 0) return;
+  throw new Error(refusalMessage(`board ${JSON.stringify(boardId)}`, language, gaps));
+}
+
 /** Throw, naming the scene and the numeral, when a value line cannot be drawn from a measurement. */
 export function assertSceneAdvances(language: LanguageId, sceneId: string, scene: Scene): void {
   const gaps = advanceGaps(language, scene);
   if (gaps.length === 0) return;
+  throw new Error(refusalMessage(`scene ${JSON.stringify(sceneId)}`, language, gaps));
+}
+
+/** The refusal as one sentence: what it was about, the numeral, the sizes, and what to do next. */
+function refusalMessage(what: string, language: LanguageId, gaps: AdvanceGap[]): string {
   // One clause per string, with the sizes it is missing at, in the order the line draws them.
   const byText = new Map<string, AdvanceGap>();
   for (const gap of gaps) {
@@ -87,10 +126,10 @@ export function assertSceneAdvances(language: LanguageId, sceneId: string, scene
     const noun = gap.role === "numbers" ? "numeral" : "unit or side";
     return `${noun} ${JSON.stringify(visible(gap.text))} (${gap.metric}) at ${sizes.join(", ")} px`;
   });
-  throw new Error(
-    `scene ${JSON.stringify(sceneId)}: the advance table for ${language} has not measured ` +
-      `${clauses.join("; ")}. A value line drawn from a missing measurement draws nothing, and the ` +
-      `frame it leaves behind is transparent while the render reports success, so the film refuses ` +
-      `before its first frame. Regenerate the table with apps/renderer/scripts/measure-unit-advance.mjs.`,
+  return (
+    `${what}: the advance table for ${language} has not measured ` +
+    `${clauses.join("; ")}. A value line drawn from a missing measurement draws nothing, and the ` +
+    `frame it leaves behind is transparent while the render reports success, so the film refuses ` +
+    `before its first frame. Regenerate the table with apps/renderer/scripts/measure-unit-advance.mjs.`
   );
 }

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self
 
+from clipforge.hero import reading_rate
 from pydantic import Field, model_validator
 
 from clipforge.hero.fixture_direction import (
@@ -261,31 +262,15 @@ class BeatTimelineDirection(Versioned):
         return self
 
 
-# How fast a hold assumes the beat's new text is read. This is the number the budgets are built on:
-# a hold is the time a reader needs for the words that arrived with the beat, and for nothing else.
-READING_WORDS_PER_MINUTE = 300
+# The rate and the rule live in one place, src/clipforge/hero/reading_rate.py, because the board's
+# budget and the film's check used to charge different rules and neither could see the other. The
+# names are re-exported here so every caller of this module keeps working unchanged.
+READING_WORDS_PER_MINUTE = reading_rate.READING_WORDS_PER_MINUTE
 
 
-def reading_frames(text: str, fps: int = 30, words_per_minute: int = READING_WORDS_PER_MINUTE) -> int:
-    """Frames a beat needs on the screen for its own new text to be read once, at 390.
-
-    THE FORMULA: frames = ceil(words x fps x 60 / words_per_minute). Words are the whitespace-separated
-    words of the text the beat itself newly draws, and nothing else: text an earlier beat already put on
-    the board is not charged again, because it has been read and it is still there.
-
-    Why words and not characters: the earlier rule here was the caption schedule's per-character
-    allowance (cjk/4.5 + other/15 + 1.5 s, plus 1.5 s per extra line), written when a beat's hold was its
-    whole window on screen and nothing else competed for that time. A hold now sits on top of a draw, and
-    the per-character allowance charged about twice what a reader needs, which is how a two-line caption
-    earned 188 frames of stillness. A rate is the honest unit for reading time; 240 words a minute is the
-    rate these captions are read at when the film is watched at speed, and it is the one number the
-    budgets follow. It was 240 while the film was still under the floor that at least 40 percent of its
-    consecutive frame pairs must differ (240 gave 38.4 percent, 270 gave 41.1, 300 gives 43.8), and 300
-    is the number that clears the floor with room for the encoder to round a pair back together rather
-    than sitting on it.
-    """
-    words = len(text.split())
-    return int(-(-words * fps * 60 // words_per_minute))
+def reading_frames(text: str, fps: int = 30, words_per_minute: int | None = None) -> int:
+    """Frames a beat needs on screen for its own new text to be read once. See reading_rate."""
+    return reading_rate.reading_frames(text, fps=fps, words_per_minute=words_per_minute)
 
 
 def beat_windows(beats: list[BeatScreenState], ledger: dict) -> list[tuple[int, int]]:

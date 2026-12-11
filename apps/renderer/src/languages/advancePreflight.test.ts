@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { advanceGaps, assertSceneAdvances, declaredSizes } from "./advancePreflight.js";
+import { advanceGaps, assertBoardAdvances, assertSceneAdvances, boardAdvanceGaps, declaredSizes } from "./advancePreflight.js";
+import type { BoardBeat } from "./BoardBeats.js";
 import type { Scene } from "./scene.js";
 import { tokens } from "./tokens.js";
 
@@ -71,5 +72,32 @@ describe("a value line the advance table has not measured is refused before fram
     expect(new Set(declaredSizes("blueprint"))).toEqual(new Set([scale.display, scale.headline, scale.body, scale.note]));
     const gaps = advanceGaps("blueprint", withNumeral(2.5));
     expect(new Set(gaps.map((gap) => gap.size))).toEqual(new Set(declaredSizes("blueprint")));
+  });
+});
+
+describe("the board's own value lines get the same refusal", () => {
+  // The label is the side's own words from the published direction: the unit and the side are drawn
+  // from it, so it has to be one the table measured as well.
+  const beat = (value: string): BoardBeat[] => [
+    { beat_id: "b3-pooled", kind: "share_pair", frames: 67, values: [{ value, label: "المتباعد" }] },
+  ];
+
+  it("names the board and the numeral", () => {
+    let message = "";
+    try {
+      assertBoardAdvances("whiteboard", "visual-language-spacing-v1", beat("2.5"));
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toContain('board "visual-language-spacing-v1"');
+    expect(message).toContain('numeral "2.5"');
+  });
+
+  // The plant on the other side: the board's published numerals are strings in the direction, and a
+  // check that refused them would stop both accepted board films.
+  it("passes the numerals the published board films draw", () => {
+    for (const value of ["47.3", "36.7"]) {
+      expect(boardAdvanceGaps("whiteboard", beat(value))).toEqual([]);
+    }
   });
 });
