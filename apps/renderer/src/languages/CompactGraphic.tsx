@@ -15,7 +15,7 @@
 import { AbsoluteFill } from "remotion";
 
 import { ValueLine } from "./ValueLine.js";
-import { compactLabel, compactNumber, insetMargin, compactValueSize, MIN_READABLE_PX } from "./presentation.js";
+import { compactLabel, compactNumber, compactQuantity, insetMargin, compactValueSize, MIN_READABLE_PX } from "./presentation.js";
 import { fontFor, tokens, type LanguageId } from "./tokens.js";
 import type { Scene, SceneQuantity } from "./scene.js";
 
@@ -64,7 +64,7 @@ export function CompactGraphic({ language, scene, width, height, value }: Compac
       >
         <ValueLine
           language={language}
-          quantity={singleValue(claim.quantity)}
+          quantity={compactQuantity(claim.quantity)}
           size={size}
           unitSize={t.type.body}
           align={rtl ? "right" : "left"}
@@ -88,17 +88,6 @@ export function CompactGraphic({ language, scene, width, height, value }: Compac
       </div>
     </AbsoluteFill>
   );
-}
-
-/**
- * The quantity reduced to the one claim this presentation states.
- *
- * The comparison, its two sides and any range are removed, not hidden: a value line that kept them
- * would draw two rows and their labels into a box measured for one row and one label, which is how
- * the first render of this component overflowed a 420x300 box and clipped its own labels.
- */
-function singleValue(quantity: SceneQuantity): SceneQuantity {
-  return { ...quantity, value_second: undefined, value_max: undefined, comparison_ar: undefined };
 }
 
 function compactClaimFrom(scene: Scene): { quantity: SceneQuantity; label: string } | undefined {

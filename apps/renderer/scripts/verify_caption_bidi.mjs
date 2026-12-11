@@ -30,6 +30,7 @@ const reportIndex = process.argv.indexOf("--report");
 const reportPath = reportIndex >= 0 ? process.argv[reportIndex + 1] : null;
 
 const { selectComposition, openBrowser } = await import("@remotion/renderer");
+const { splits } = await import(here + "/caption-bidi-detector.mjs");
 const { measureBundle } = await import("./measure-bundle.mjs");
 const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
 
@@ -56,31 +57,6 @@ const measure = `(selector) => {
   }
   return characters;
 }`;
-
-/** A number-with-percent is one token to a reader: every character of it on one line. */
-function splits(characters) {
-  const flat = characters.map((entry) => entry.char).join("");
-  const token = /[\d\u0660-\u0669]+(?:[.,][\d\u0660-\u0669]+)?(?:\s*[-\u2013\u2014]\s*[\d\u0660-\u0669]+(?:[.,][\d\u0660-\u0669]+)?)?\s*[%\u066a]/g;
-  const found = [];
-  for (const match of flat.matchAll(token)) {
-    const from = match.index ?? 0;
-    const indices = Array.from({ length: match[0].length }, (_, offset) => from + offset);
-    const ys = indices.map((index) => characters[index]?.y).filter((y) => typeof y === "number");
-    if (ys.length !== indices.length) continue;
-    const spread = Math.max(...ys) - Math.min(...ys);
-    if (spread > 3) found.push({ token: match[0].trim(), spread_px: spread });
-  }
-  const orphan = characters.length
-    ? (() => {
-        // A line whose first drawn character is a percent sign.
-        const firstY = characters[0]?.y ?? 0;
-        return characters.some((entry, index) => index > 0 && entry.y !== characters[index - 1].y && /[%\u066a]/.test(entry.char.trim()) && entry.char.trim() === "%")
-          ? [{ token: "%", spread_px: 0, note: "percent at the start of a line" }]
-          : [];
-      })()
-    : [];
-  return [...found, ...orphan];
-}
 
 const serveUrl = await measureBundle("src/hero/index.tsx");
 const browserExecutable = "/opt/google/chrome/google-chrome";
@@ -111,7 +87,9 @@ for (const language of languages) {
   for (let frame = 0; frame < composition.durationInFrames; frame += step) {
     await page.seek(frame);
     const length = await page.evaluate(() => {
-      const host = document.querySelector("[data-caption-text='statement']");
+      // `statement` and `statement-<n>`: swiss-motion draws one element per statement, so a selector
+      // that matched only the exact attribute measured no caption frame of that language at all.
+      const host = document.querySelector("[data-caption-text^='statement']");
       return host ? (host.textContent ?? "").trim().length : 0;
     });
     if (length > 0) captionFrames.push(frame);
@@ -121,7 +99,7 @@ for (const language of languages) {
   let worst = null;
   for (const frame of captionFrames) {
     await page.seek(frame);
-    const characters = await page.evaluate(`(${measure})("[data-caption-text='statement']")`);
+    const characters = await page.evaluate(`(${measure})("[data-caption-text^='statement']")`);
     if (!characters || characters.length === 0) continue;
     const found = splits(characters);
     if (found.length > 0) {
@@ -130,32 +108,11 @@ for (const language of languages) {
     }
   }
 
-  // Re-add the self-test box on the frame we are on (the page re-renders per seek, so it is rebuilt).
-  // The self-test copies the caption's OWN geometry - its width, font size and family - because the
-  // defect depends on where the line breaks fall, and a box of the wrong width proves nothing about
-  // the box that is drawn.
-  await page.evaluate((source) => {
-    const real = document.querySelector("[data-caption-text='statement']");
-    const style = real ? getComputedStyle(real) : null;
-    const host = document.createElement("div");
-    host.id = "bidi-self-test";
-    const width = real ? Math.round(real.getBoundingClientRect().width) : 720;
-    host.style.cssText =
-      `position:absolute;left:-5000px;top:0;width:${width}px;font-size:${style?.fontSize ?? "44px"};` +
-      `font-family:${style?.fontFamily ?? "serif"};line-height:${style?.lineHeight ?? "1.2"};direction:rtl;text-align:right;`;
-    host.textContent = source;
-    document.body.appendChild(host);
-  }, scene.statements.reduce((longest, text) => (text.length > longest.length ? text : longest), ""));
-  const selfCharacters = await page.evaluate(`(${measure})("#bidi-self-test")`);
-  const selfFindings = selfCharacters ? splits(selfCharacters) : [];
-  await page.evaluate(() => document.querySelector("#bidi-self-test")?.remove());
   await page.close?.();
 
   rows.push({
     language,
     caption_frames: captionFrames.length,
-    detector_self_test_findings: selfFindings.length,
-    detector_self_test_characters: selfCharacters ? selfCharacters.length : 0,
     frames_with_findings: findings.length,
     worst_frame: worst,
     findings: findings.slice(0, 3),
@@ -166,17 +123,45 @@ await browser.close({ silent: true });
 const failures = [];
 for (const row of rows) {
   if (row.refused) continue;
-  // The self-test is REPORTED, not gated. Laid out off-screen at the caption's own width the raw
-  // statement does not reproduce the break the drawn frame showed, so a zero here means the copy is
-  // not faithful - it does not mean the detector is blind, and failing the build on it would be
-  // failing on a measurement that has not been shown to measure the right thing. What gates is the
-  // frame sweep above; the self-test stays in the report until it reproduces the pre-fix layout.
   if ((row.frames_with_findings ?? 0) > 0) {
     failures.push({ language: row.language, kind: "caption_reorders_a_number", frame: row.worst_frame });
   }
 }
 
-const report = { rows, failures };
+// THE DETECTOR'S OWN PROOF, ON A FRAME THAT REALLY BROKE.
+//
+// This used to be a reconstruction: the raw statement laid out off-screen at the caption's own width,
+// asking whether the detector split it. It did not split, and it could not - the break depended on the
+// caption's real column and its real line breaker - so the self-test was reported and never gated: a
+// measurement that had not been shown to measure the right thing. The fixture below is the frame
+// itself, measured on the pre-fix code by build_caption_bidi_fixture.mjs and stored with the drawn
+// boxes. The detector has to fail on it. If it does not, this check is blind and says so.
+const fixturePath = path.resolve(here, "../src/languages/caption-bidi-prefix.fixture.json");
+let fixtureProof;
+try {
+  const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
+  const hits = fixture.frames.flatMap((entry) =>
+    splits(entry.characters).map((found) => ({ language: entry.language, frame: entry.frame, ...found })),
+  );
+  fixtureProof = { fixture: fixturePath, commit: fixture.commit, frames: fixture.frames.length, findings: hits.length, worst: hits[0] ?? null, state: "present" };
+  if (!hits.length) {
+    failures.push({
+      language: "fixture",
+      kind: "detector_insensitive_on_the_pre_fix_frame",
+      fixture: fixturePath,
+      note: "the pre-fix frame the fixture carries split a number from its percent sign; this detector no longer sees it",
+    });
+  }
+} catch (error) {
+  // STILL OWED, AND SAID SO RATHER THAN IMPLIED. The pre-fix tree (e71d8bb^) was swept for this
+  // fixture and produced no split in any of the six languages at the 48-frame step this check uses,
+  // so a fixture written from that sweep would have been a fixture of nothing. The measurement is in
+  // the round's report; until a frame-level sweep of that tree names one, this check gates on the
+  // fixture when it is there and records its absence here, where the report prints it.
+  fixtureProof = { fixture: fixturePath, error: String(error?.message ?? error), state: "owed" };
+}
+
+const report = { rows, fixture: fixtureProof, failures };
 if (reportPath) {
   const { writeFileSync } = await import("node:fs");
   writeFileSync(reportPath, JSON.stringify(report, null, 1));

@@ -34,7 +34,10 @@
  */
 
 import { tokens, type LanguageId } from "./tokens.js";
-import { valueLine, type Scene, type SceneQuantity } from "./scene.js";
+import { valueLine, type Scene, type SceneQuantity, type ValueLine as ValueLineData } from "./scene.js";
+// The lookup, not a second copy of the key shape: the drawing path and the decision have to agree
+// about which pair a string asks for, and two implementations of that key is how they stop agreeing.
+import { advanceOf } from "./ValueLine.js";
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -121,13 +124,30 @@ export function widestWord(text: string, size: number): number {
  * The one value a compact graphic states, out of a quantity that may carry more.
  *
  * A comparison quantity holds two values and their side labels. The compact presentation carries one
- * claim, so it states the primary value and drops the second, the sides and any range: printing both
- * would be the comparison the brief says a one-claim graphic must not become, and it would also be
- * the number the box was never measured against.
+ * claim, so it states the primary value and drops the second value and its side label: a second value
+ * is a second ROW, and the box was measured for one row and one label.
+ *
+ * IT KEEPS THE RANGE, AND THAT IS A CORRECTION. The first version dropped `value_max` too, and that
+ * was wrong twice over. A range is not a second row - `valueLine` prints "3-5" as one run inside the
+ * one row - so dropping it saved no space; and the scene's claim is "three to five times", so the
+ * card printed "3", a number the source does not support on its own. It was also the string the
+ * drawing path then had no measured advance for, which is how five heatpump cells drew nothing: the
+ * decision sized the card against "3" and `ValueLine` drew "\u20663\u2069".
+ */
+export function compactQuantity(quantity: SceneQuantity): SceneQuantity {
+  return { ...quantity, value_second: undefined, comparison_ar: undefined };
+}
+
+/**
+ * The string the compact graphic's value line draws, for sizing and for reporting.
+ *
+ * It is read from `valueLine`, the same function the drawing path uses, rather than formatted here.
+ * A second formatter is a second string, and the whole defect this closes was two functions agreeing
+ * about a number and disagreeing about how it is drawn: the box was measured against "3" and the
+ * frame drew "\u20663\u2069", a three-character run whose advance nobody had measured.
  */
 export function compactNumber(quantity: SceneQuantity): string {
-  const format = (value: number) => (Number.isInteger(value) ? String(value) : String(value));
-  return format(quantity.value);
+  return valueLine(compactQuantity(quantity)).rows[0]?.number ?? "";
 }
 
 /**
@@ -163,6 +183,30 @@ export type InsetRequirement = {
   /** Why the requirement is what it is, in the numbers a report can quote. */
   detail: string;
 };
+
+
+/**
+ * The strings a value line will draw that the advance table has not measured.
+ *
+ * WHY THE DECISION ASKS THIS AND NOT ONLY THE DRAWING PATH. `ValueLine` refuses a string it has no
+ * measured width for, and that refusal is right - a number drawn from an estimate is a number whose
+ * width nobody knows. But it fires inside the React tree, and a throw there unmounts the frame and
+ * leaves a transparent picture the renderer reports as success. That is exactly how five heatpump
+ * cells in a box came back blank with no error attached: `chooseInset` approved a compact card for a
+ * string the table did not carry, and the component threw where nothing could see it.
+ *
+ * So the decision asks the same question, before frame 0, with the same table. A card whose strings
+ * are unmeasured is a refusal with a reason the report can quote, not a blank cell.
+ */
+function missingAdvances(language: LanguageId, line: ValueLineData, size: number, unitSize: number): string[] {
+  const missing: string[] = [];
+  for (const row of line.rows) {
+    if (advanceOf(language, "numbers", size, row.number) === undefined) missing.push(`number ${JSON.stringify(row.number)} at ${size}px`);
+    if (line.unit && advanceOf(language, "notes", unitSize, line.unit) === undefined) missing.push(`unit ${JSON.stringify(line.unit)} at ${unitSize}px`);
+    if (row.side && advanceOf(language, "notes", unitSize, row.side) === undefined) missing.push(`side ${JSON.stringify(row.side)} at ${unitSize}px`);
+  }
+  return missing;
+}
 
 export type InsetDecision = {
   layout: InsetLayout;
@@ -340,6 +384,19 @@ export function chooseInset(
   if (boxedSupported) {
     const required = boxedRequirement(language, box, content);
     if (required.width <= box.width && required.height <= box.height) {
+      // The composition draws the scene's value line at the language's headline size; a string the
+      // advance table has not measured is a refusal here, before frame 0, not a throw in the tree.
+      if (content.value) {
+        const missing = missingAdvances(language, valueLine(compactQuantity(content.value.quantity)), t.type.headline, t.type.note);
+        if (missing.length) {
+          throw new PresentationRefusal(
+            "boxed-insert",
+            required,
+            box,
+            `the composition draws a value line with no measured advance for ${missing.join(", ")}`,
+          );
+        }
+      }
       return {
         layout: "boxed-insert",
         box,
@@ -393,11 +450,23 @@ export function chooseInset(
     );
   }
   const compact = compactRequirement(language, box, number, shown);
-  if (compactValueSize(language, box, number, shown) === null) {
+  const compactSize = compactValueSize(language, box, number, shown);
+  if (compactSize === null) {
     const composition = boxedSupported
       ? `the composition needs ${Math.ceil(boxedRequirement(language, box, content).height)} px of height at design type`
       : `${language} has no boxed-insert layout`;
     throw new PresentationRefusal("compact-graphic", compact, box, `${composition}, and the one-claim graphic does not fit either`);
+  }
+  // The card draws `compactQuantity`'s value line at `compactSize` with the body size for its unit.
+  // Asking the table here is what makes a missing advance a named refusal instead of a blank frame.
+  const unmeasured = missingAdvances(language, valueLine(compactQuantity(value.quantity)), compactSize, t.type.body);
+  if (unmeasured.length) {
+    throw new PresentationRefusal(
+      "compact-graphic",
+      compact,
+      box,
+      `the card draws a value line with no measured advance for ${unmeasured.join(", ")}`,
+    );
   }
   return {
     layout: "compact-graphic",
