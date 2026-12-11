@@ -79,7 +79,7 @@ function describe(gaps: IsoTimeGap[]): string {
         case "timed-but-not-a-station":
           return `station "${gap.id}" (${gap.label}) carries a time and the chain leaves it out`;
         case "zero-on-log-axis":
-          return `station "${gap.id}" (${gap.label}) sits at time zero, and a log axis has no zero: the origin is where the rule starts, not a station`;
+          return `station "${gap.id}" (${gap.label}) sits at time zero, and a log axis has no zero: the axis starts before the first station, and that start is a choice about what to show, not a zero point`;
         case "shared-time":
           return `${gap.ids.map((id) => `"${id}"`).join(", ")} share the time ${gap.value}, and a chain has one place per moment`;
       }

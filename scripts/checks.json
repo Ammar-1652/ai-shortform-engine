@@ -119,6 +119,12 @@
    "file": "apps/renderer/scripts/verify_caption_bidi.mjs",
    "command": "cd apps/renderer && node scripts/verify_caption_bidi.mjs --report /tmp/caption-bidi.json",
    "note": "the caption is where a film prints its citation, and bidi can reorder it: drawn raw, the spacing statement put its first range at the wrong end of the sentence and left the second percent sign alone at the start of a line. The check sweeps the reading schedule for the longest statement, reads the drawn characters' own boxes, and requires every number-with-percent token to sit on one line. It caught dark-keynote's orphaned percent before that language was fixed."
+  },
+  {
+   "name": "axis-geometry",
+   "file": "apps/renderer/scripts/verify_axis_geometry.mjs",
+   "command": "cd apps/renderer && node scripts/verify_axis_geometry.mjs --report /tmp/axis-geometry.json",
+   "note": "the station ticks must sit on the axis rule and cross it. Drawn as vertical strokes at a fixed offset they landed wherever the diagonal happened to be: at 390 one station's mark crossed the rule and the other floated ten pixels beside it in the margin. The check reads the drawn lines out of the frame and requires every tick's centre to be on the rule (within 2 px) and every tick to be within 6 degrees of perpendicular to it."
   }
  ],
  "generators": {

@@ -103,11 +103,11 @@ describe("the axis declares its scale", () => {
       axis: { scale: "log" },
     }) as unknown as Scene;
 
-  it("refuses a station at zero, and says the origin is the start of the rule", () => {
+  it("refuses a station at zero, and says the axis starts before the first station", () => {
     const gaps = isoTimeGaps(logScene([{ id: "origin", value: 0 }, { id: "hour", value: 1 }]));
     expect(gaps).toEqual([{ kind: "zero-on-log-axis", id: "origin", label: "origin" }]);
     expect(() => assertIsoTimeline("iso-infographic", "log-scene", logScene([{ id: "origin", value: 0 }]))).toThrow(
-      /a log axis has no zero: the origin is where the rule starts, not a station/,
+      /a log axis has no zero: the axis starts before the first station/,
     );
   });
 

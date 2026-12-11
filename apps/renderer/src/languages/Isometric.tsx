@@ -420,13 +420,26 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               // origin: a log axis has no zero - time approaching zero goes to minus infinity on the
               // scale, which is why a station at zero is refused - so the bar marks where the drawn
               // extent begins, which is a choice about what to show rather than a zero point.
-              const a = at(first.x + first.size / 2 - 1.5 - SIDE, first.y + first.size / 2 - 1.5 + SIDE);
+              // The start is extended ALONG THE SPINE, not by shifting both coordinates by the same
+              // amount: the spine is not at 45 degrees, so adding -1.5 to x and y together turns the
+              // rule away from the line the ticks sit on, and a station's tick ends up 33 px beside
+              // the rule it is supposed to cross.
+              const BACK = 0.22;
+              const a = at(first.x + first.size / 2 - SIDE - BACK * STEP_X, first.y + first.size / 2 + SIDE - BACK * STEP_Y);
               const b = at(last.x + last.size / 2 - SIDE, last.y + last.size / 2 + SIDE);
+              // The rule's own screen direction, and the perpendicular the ticks are drawn on: computed
+              // once here so a tick and the rule cannot disagree about which way the axis runs.
+              const axisDx = b.x - a.x;
+              const axisDy = b.y - a.y;
+              const axisLen = Math.max(1, Math.hypot(axisDx, axisDy));
+              const nx = -axisDy / axisLen;
+              const ny = axisDx / axisLen;
               const draw = progress(frame, 2, 20);
               if (draw <= 0) return null;
               return (
                 <g>
                   <line
+                    data-axis-rule=""
                     x1={a.x}
                     y1={a.y}
                     x2={a.x + (b.x - a.x) * draw}
@@ -435,12 +448,45 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     strokeWidth={t.stroke.rule}
                     opacity={0.9}
                   />
+                  {/* THE AXIS START, marked by a tick crossing the rule at its first point - the same mark
+                      as a station's, because it is the same kind of thing: a place on the axis. It is
+                      not an origin: a log axis has no zero, so the bar says where the drawn extent
+                      begins, which is a choice about what to show. */}
+                  {(() => {
+                    const reach = 26;
+                    const start = at(first.x + first.size / 2 - SIDE - BACK * STEP_X, first.y + first.size / 2 + SIDE - BACK * STEP_Y);
+                    const p1 = { x: start.x - nx * reach, y: start.y - ny * reach };
+                    const p2 = { x: start.x + nx * reach, y: start.y + ny * reach };
+                    return (
+                      <line
+                        x1={p1.x}
+                        y1={p1.y}
+                        x2={p2.x}
+                        y2={p2.y}
+                        stroke={t.ink}
+                        strokeWidth={t.stroke.heavy}
+                        opacity={0.9}
+                        data-axis-start=""
+                      />
+                    );
+                  })()}
                   {blocks.map((block, index) => {
+                    // A TICK CROSSES THE RULE, PERPENDICULAR TO IT. The first version offset both ends along
+                    // (+reach,+reach), which is the spine's own direction, so each stroke lay alongside
+                    // the axis instead of across it - and at this angle a vertical stroke is 13 degrees
+                    // off perpendicular, which is why one station's mark floated in the margin beside
+                    // the rule and the other only looked like it crossed. The perpendicular in the ground
+                    // plane is (+1,-1), and the tick is centred on the rule's own point for this station.
+                    // PERPENDICULAR ON SCREEN, not in the ground plane. A world-space perpendicular is
+                    // distorted by the isometric projection - it lands 16 degrees off across this angle -
+                    // so the tick is built from the rule's own screen direction instead.
                     const tick = at(block.x + block.size / 2 - SIDE, block.y + block.size / 2 + SIDE);
-                    // A tick crosses the rule: it is the mark that says "this station is at this time".
-                    const reach = 0.4;
-                    const p1 = at(block.x + block.size / 2 - SIDE + reach, block.y + block.size / 2 + SIDE + reach);
-                    const p2 = at(block.x + block.size / 2 - SIDE - reach, block.y + block.size / 2 + SIDE - reach);
+                    const reach = 22;
+                    // (nx, ny) is the rule's normal. Using its components swapped gives the rule's own
+                    // direction, which drew every tick along the axis instead of across it - the same
+                    // defect as before in a new place, caught by measuring the angle.
+                    const p1 = { x: tick.x - nx * reach, y: tick.y - ny * reach };
+                    const p2 = { x: tick.x + nx * reach, y: tick.y + ny * reach };
                     return (
                       <line
                         key={`axis-tick-${index}`}
@@ -462,14 +508,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                       // the axis honest - so it is the last thing on the frame that may be hard to read.
                       // It sits below the rule in the empty field and points at the rule with a short
                       // leader, which is what makes it belong to the axis rather than to the picture.
-                      const dx = b.x - a.x;
-                      const dy = b.y - a.y;
-                      const length = Math.max(1, Math.hypot(dx, dy));
-                      const nx = -dy / length;
-                      const ny = dx / length;
                       // Below the rule's end, in the field the chain leaves empty: the one wide area this
                       // frame has that no station label, block face or value line already occupies.
-                      const anchorOnRule = { x: a.x + dx * 0.8, y: a.y + dy * 0.8 };
+                      const anchorOnRule = { x: a.x + axisDx * 0.8, y: a.y + axisDy * 0.8 };
                       // On the frame's own text margin (84 px), not 36 px inside it: at 390 the old x put the
                       // label's first glyph 14 px left of every other column on the page.
                       const label = { x: 84, y: b.y + 150 };
