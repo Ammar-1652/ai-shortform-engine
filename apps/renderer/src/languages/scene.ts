@@ -23,16 +23,20 @@ export type ConceptKind =
 
 /** A number with the meaning that makes it comparable. */
 export type SceneQuantity = {
+  /** The generator stamps every quantity it writes; the drawing never reads it. */
+  schema_version?: string;
   metric: string;
   unit: string;
   /** The unit in the film's own language; the annotation prints this, never the English `unit`. */
-  unit_ar?: string;
+  unit_ar?: string | null;
   value: number;
   /** The upper bound when the source states a range. Absent for a point value. */
-  value_max?: number;
-  value_second?: number;
+  // The generator writes the absent fields as explicit nulls, so the type says so rather than
+  // forcing every generated scene through a cast it cannot satisfy.
+  value_max?: number | null;
+  value_second?: number | null;
   /** The two sides of a comparison, named in the film's language. Required with value_second. */
-  comparison_ar?: { first: string; second: string };
+  comparison_ar?: { first: string; second: string } | null;
   scope: string;
   comparison: string;
 };
@@ -68,6 +72,16 @@ export type SceneNode = {
   /** Optional second line: a note, a translation, a unit. */
   note?: string;
 };
+
+/**
+ * Which nodes are stations on a chain, in order, when a language draws this scene as one.
+ *
+ * Absent means every node is a station. Present, the chain is exactly these nodes: a comparison, a
+ * range or a caveat is a fact of another kind and does not sit on a time axis. The isometric language
+ * refuses when a station has no time, and refuses a timed node left off the chain - a fact with a
+ * moment that the film declines to place is the film withholding what the content paid for.
+ */
+export type SceneStations = string[];
 
 export type SceneEdge = {
   from: string;
@@ -108,6 +122,8 @@ export type Scene = {
   headline_quantity?: string;
   /** When each part of the sheet arrives, per statement. */
   reveal_beats?: SceneRevealBeat[];
+  /** Which nodes are stations on a chain, in order, when a language draws this scene as one. */
+  stations?: SceneStations;
 };
 
 /** A deterministic grid. Columns and rows are derived from the content, never random. */

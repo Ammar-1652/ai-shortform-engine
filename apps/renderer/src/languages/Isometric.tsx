@@ -57,7 +57,7 @@ type Block = {
   label: string;
   note?: string;
   object?: string;
-  quantity?: { metric: string; value: number; unit?: string; value_second?: number };
+  quantity?: { metric: string; value: number; unit?: string; value_second?: number | null };
 };
 
 /** The largest value among the nodes that share a metric, so a share is drawn against its own scale. */
@@ -163,14 +163,22 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // node's own `time`, and a scene that cannot supply one is refused rather than laid out by index:
   // the refusal that fails a film runs in calculateMetadata (isoTimeline.ts), and this one keeps a
   // still taken through any other path from quietly drawing the old layout.
+  // The chain is the scene's declared stations when it declares them, in the order it names, so a
+  // comparison or a caveat in the same content set is not dragged onto the time axis.
+  const stationNodes = scene.stations
+    ? scene.stations.flatMap((id) => {
+        const node = scene.nodes.find((candidate) => candidate.id === id);
+        return node ? [node] : [];
+      })
+    : scene.nodes;
   const timelineGaps = isoTimeGaps(scene);
   if (timelineGaps.length > 0) throw new IsoTimelineRefusal(scene.scene_id ?? "iso-infographic", timelineGaps);
   const positions = stationPositions(
-    scene.nodes.map((node) => node.time?.value ?? 0),
+    stationNodes.map((node) => node.time?.value ?? 0),
     STEP_X,
     STEP_Y,
   );
-  const blocks: Block[] = scene.nodes.map((node, index) => ({
+  const blocks: Block[] = stationNodes.map((node, index) => ({
     x: positions[index]?.x ?? 0,
     y: positions[index]?.y ?? 0,
     size: BLOCK,
@@ -337,6 +345,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // rises against the largest value that shares its metric. Before this, a comparison in this
   // language filled its first bar to the whole and its second to nothing, because only `fraction`
   // was passed and the second value never reached the vocabulary.
+  // THE AXIS SAYS WHAT THE ROW MEASURES. The stations' times share one metric and one unit (the rule
+  // refuses anything else), so the axis names that unit once, in the film's language, at its far end.
+  const axisUnit = stationNodes[0]?.time?.unit_ar ?? stationNodes[0]?.time?.unit ?? "";
+  const axisMetric = stationNodes[0]?.time?.metric ?? "";
+
   const factFor = (block: Block) => {
     const quantity = block.quantity;
     const share = quantity ? Math.min(1, Math.max(0, shareFraction({ value: quantity.value, unit: quantity.unit ?? "" }))) : 1;
@@ -373,6 +386,74 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
             }),
           )}
         </g>
+
+        {/* THE TIME BASELINE. The chain advances along time, so the ground carries the axis it
+            advances along: one rule from before the first station to past the last, a tick at every
+            station's own time, and the unit named at the far end. Its placement is the axis's own -
+            it sits in front of the block feet, clear of the route and of the labels, which hang off
+            the blocks above. Without it the picture was facts in a row with nothing saying what the
+            row measured. */}
+        {blocks.length >= 2 && axisUnit
+          ? (() => {
+              const at = (wx: number, wy: number) => {
+                const point = project(wx, wy, 0, fittedScale);
+                return { x: centre.x + fitShift + point.x, y: centre.y + fitShiftY + point.y + camera };
+              };
+              const FRONT = 1.15;
+              const first = blocks[0];
+              const last = blocks[blocks.length - 1];
+              if (!first || !last) return null;
+              const a = at(first.x + first.size / 2 - 1.7, first.y + first.size + FRONT - 1.7);
+              const b = at(last.x + last.size / 2 + 1.7, last.y + last.size + FRONT + 1.7);
+              const draw = progress(frame, 2, 20);
+              if (draw <= 0) return null;
+              return (
+                <g>
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={a.x + (b.x - a.x) * draw}
+                    y2={a.y + (b.y - a.y) * draw}
+                    stroke={t.ink}
+                    strokeWidth={t.stroke.rule}
+                    opacity={0.9}
+                  />
+                  {blocks.map((block, index) => {
+                    const tick = at(block.x + block.size / 2, block.y + block.size + FRONT);
+                    const reach = 0.42;
+                    const p1 = at(block.x + block.size / 2 - reach, block.y + block.size + FRONT + reach);
+                    const p2 = at(block.x + block.size / 2 + reach, block.y + block.size + FRONT - reach);
+                    return (
+                      <line
+                        key={`axis-tick-${index}`}
+                        x1={p1.x}
+                        y1={p1.y}
+                        x2={p2.x}
+                        y2={p2.y}
+                        stroke={t.ink}
+                        strokeWidth={t.stroke.rule}
+                        opacity={draw >= 1 ? 0.9 : 0.35}
+                        data-axis-tick={tick.x.toFixed(1)}
+                      />
+                    );
+                  })}
+                  {draw >= 1 ? (
+                    <text
+                      x={b.x + 16}
+                      y={b.y + 12}
+                      fill={t.ink}
+                      fontSize={34}
+                      fontFamily={fontFor("iso-infographic", axisUnit)}
+                      textAnchor="start"
+                      data-axis-unit={axisMetric}
+                    >
+                      {axisUnit}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })()
+          : null}
 
         {/* The journey: a ground-plane route from station to station, in front of the block bases. */}
         {blocks.slice(0, -1).map((block, index) => {

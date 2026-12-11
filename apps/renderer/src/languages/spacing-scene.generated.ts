@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "53f28c9baa8c938e1434ccf801a0512dbde937d67d0ed423685b422c8405f19b";
+export const SPACING_SCENE_SHA256 = "21e009f44a8590713ffe9dbc79560700a920b6387581c913b5c9d4ae8cb562cd";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -26,7 +26,19 @@ export const SPACING_SCENE: Scene = {
       "evidence": [
         0
       ],
-      "note": "Forgetting curve"
+      "note": "Forgetting curve",
+      "time": {
+        "schema_version": "1.0.0",
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "value": 0.0,
+        "scope": "Ebbinghaus, 1885, ch. 7: the curve begins at the moment of learning",
+        "comparison": "point",
+        "unit_ar": "ساعات بعد التعلّم",
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
+      }
     },
     {
       "id": "hour",
@@ -48,6 +60,18 @@ export const SPACING_SCENE: Scene = {
         "scope": "Ebbinghaus, 1885, nonsense syllables, one hour after learning",
         "comparison": "approximate",
         "unit_ar": "من الأصل",
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
+      },
+      "time": {
+        "schema_version": "1.0.0",
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "value": 1.0,
+        "scope": "Ebbinghaus, 1885, ch. 7: one hour after learning",
+        "comparison": "point",
+        "unit_ar": "ساعات بعد التعلّم",
         "value_max": null,
         "value_second": null,
         "comparison_ar": null
@@ -73,6 +97,18 @@ export const SPACING_SCENE: Scene = {
         "scope": "Ebbinghaus, 1885, nonsense syllables, one month after learning",
         "comparison": "approximate",
         "unit_ar": "من الأصل",
+        "value_max": null,
+        "value_second": null,
+        "comparison_ar": null
+      },
+      "time": {
+        "schema_version": "1.0.0",
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "value": 720.0,
+        "scope": "Ebbinghaus, 1885, ch. 7: one month after learning, laid out as 720 hours (30 days) so the axis has one unit",
+        "comparison": "point",
+        "unit_ar": "ساعات بعد التعلّم",
         "value_max": null,
         "value_second": null,
         "comparison_ar": null
@@ -170,6 +206,11 @@ export const SPACING_SCENE: Scene = {
     [
       2
     ]
+  ],
+  "stations": [
+    "curve",
+    "hour",
+    "month"
   ],
   "headline_quantity": "meta"
 } as Scene;

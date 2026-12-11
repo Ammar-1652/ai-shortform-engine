@@ -52,6 +52,8 @@ const browserExecutable = "/opt/google/chrome/google-chrome";
 const browser = await openBrowser("chrome", { browserExecutable });
 
 const findings = [];
+// Combinations a language refused by rule: recorded, not measured.
+const refused = [];
 let checked = 0;
 for (const language of languages) {
   for (const scene of scenes) {
@@ -59,7 +61,23 @@ for (const language of languages) {
     // from files git does not have cannot be reproduced by the next person.
     const sceneJson = JSON.parse(readFileSync(path.resolve(here, `../src/languages/${scene}-scene.generated.json`), "utf8"));
     const inputProps = { language, scene: sceneJson.scene, beatFrames: 24, showGrid: false };
-    const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+    // A COMBINATION THE LANGUAGE REFUSES HAS NOTHING TO MEASURE. The isometric chain refuses a scene
+    // whose stations carry no time (isoTimeline.ts), and the refusal fires in calculateMetadata, so
+    // selectComposition throws before a frame exists. That is the language working: the combination
+    // draws no numeral, so it contributes no row to the table. It is recorded as refused and named,
+    // never swallowed - and only the timeline refusal may be caught here, so a real failure in any
+    // other language still fails this check.
+    let composition;
+    try {
+      composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (language === "iso-infographic" && message.includes("IsoTimelineRefusal")) {
+        refused.push({ language, scene, reason: message.split("\n")[0].slice(0, 240) });
+        continue;
+      }
+      throw error;
+    }
     const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
     let rows = [];
     for (let frame = composition.durationInFrames - 1; frame >= 0 && !rows.length; frame -= 7) {
@@ -99,5 +117,5 @@ for (const language of languages) {
   }
 }
 await browser.close({ silent: true });
-console.log(JSON.stringify({ checked, tolerance, findings }, null, 1));
+console.log(JSON.stringify({ checked, tolerance, findings, refused }, null, 1));
 process.exit(findings.length ? 1 : 0);

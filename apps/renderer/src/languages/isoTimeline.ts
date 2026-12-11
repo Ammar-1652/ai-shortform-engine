@@ -45,7 +45,9 @@ export type IsoTimeGap =
   | { kind: "mixed-metric"; id: string; label: string; metric: string; expected: string }
   | { kind: "not-a-time-unit"; id: string; label: string; unit: string }
   | { kind: "no-span"; ids: string[] }
-  | { kind: "shared-time"; ids: string[]; value: number };
+  | { kind: "shared-time"; ids: string[]; value: number }
+  | { kind: "unknown-station"; id: string; label: string }
+  | { kind: "timed-but-not-a-station"; id: string; label: string };
 
 export class IsoTimelineRefusal extends Error {
   readonly sceneId: string;
@@ -71,6 +73,10 @@ function describe(gaps: IsoTimeGap[]): string {
           return `station "${gap.id}" (${gap.label}) measures time in "${gap.unit}", which is not a unit of time`;
         case "no-span":
           return `the chain has no span in time to lay out along: ${gap.ids.map((id) => `"${id}"`).join(", ")} all carry the same time`;
+        case "unknown-station":
+          return `the chain names station "${gap.id}", which is not a node in the scene`;
+        case "timed-but-not-a-station":
+          return `station "${gap.id}" (${gap.label}) carries a time and the chain leaves it out`;
         case "shared-time":
           return `${gap.ids.map((id) => `"${id}"`).join(", ")} share the time ${gap.value}, and a chain has one place per moment`;
       }
@@ -80,10 +86,27 @@ function describe(gaps: IsoTimeGap[]): string {
 
 /** Every reason this scene cannot honestly be drawn as a timeline. Empty means it can. */
 export function isoTimeGaps(scene: Scene): IsoTimeGap[] {
-  const nodes = scene.nodes ?? [];
-  if (nodes.length === 0) return [];
+  const all = scene.nodes ?? [];
+  if (all.length === 0) return [];
 
+  // The chain is the scene's declared stations, or every node when it declares none.
+  const declared = (scene as { stations?: string[] }).stations;
+  const stations = declared ? all.filter((node) => declared.includes(node.id)) : all;
   const gaps: IsoTimeGap[] = [];
+  if (declared) {
+    for (const id of declared) {
+      if (!all.some((node) => node.id === id)) {
+        gaps.push({ kind: "unknown-station", id, label: id });
+      }
+    }
+    // A timed fact left off the chain: the axis exists and the film is hiding part of it.
+    for (const node of all) {
+      if (node.time && !declared.includes(node.id)) {
+        gaps.push({ kind: "timed-but-not-a-station", id: node.id, label: node.label });
+      }
+    }
+  }
+  const nodes = stations;
   const timed: { node: SceneNode; time: SceneQuantity }[] = [];
   for (const node of nodes) {
     if (!node.time) {

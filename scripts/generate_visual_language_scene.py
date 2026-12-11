@@ -125,6 +125,7 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
                 style=node["style"],
                 object=node["object"],
                 quantity=SceneQuantity(**node["quantity"]) if node.get("quantity") else None,
+                time=SceneQuantity(**node["time"]) if node.get("time") else None,
                 evidence=node["evidence"],
             )
             for node in payload["nodes"]
@@ -145,6 +146,7 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         statement_evidence=payload["statement_evidence"],
         sources=payload["sources"],
         headline_quantity=payload.get("headline_quantity"),
+        stations=payload.get("stations"),
         reveal_beats=[
             SceneRevealBeat(
                 statement=beat["statement"],
@@ -172,6 +174,8 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
             entry["note"] = node.note
         if node.quantity is not None:
             entry["quantity"] = node.quantity.model_dump(mode="json")
+        if node.time is not None:
+            entry["time"] = node.time.model_dump(mode="json")
         nodes.append(entry)
     edges = [
         {
@@ -194,6 +198,8 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         "statements": typed.statements,
         "statement_evidence": typed.statement_evidence,
     }
+    if typed.stations:
+        scene["stations"] = typed.stations
     if typed.headline_quantity is not None:
         scene["headline_quantity"] = typed.headline_quantity
     if typed.reveal_beats:

@@ -14,7 +14,15 @@
       "evidence": [
         0
       ],
-      "object": "curve"
+      "object": "curve",
+      "time": {
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "unit_ar": "ساعات بعد التعلّم",
+        "value": 0,
+        "scope": "Ebbinghaus, 1885, ch. 7: the curve begins at the moment of learning",
+        "comparison": "point"
+      }
     },
     {
       "id": "hour",
@@ -34,7 +42,15 @@
       "evidence": [
         0
       ],
-      "object": "share"
+      "object": "share",
+      "time": {
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "unit_ar": "ساعات بعد التعلّم",
+        "value": 1,
+        "scope": "Ebbinghaus, 1885, ch. 7: one hour after learning",
+        "comparison": "point"
+      }
     },
     {
       "id": "month",
@@ -54,7 +70,15 @@
       "evidence": [
         0
       ],
-      "object": "share"
+      "object": "share",
+      "time": {
+        "metric": "elapsed time since learning",
+        "unit": "hours",
+        "unit_ar": "ساعات بعد التعلّم",
+        "value": 720,
+        "scope": "Ebbinghaus, 1885, ch. 7: one month after learning, laid out as 720 hours (30 days) so the axis has one unit",
+        "comparison": "point"
+      }
     },
     {
       "id": "meta",
@@ -151,5 +175,10 @@
       2
     ]
   ],
-  "headline_quantity": "meta"
+  "headline_quantity": "meta",
+  "stations": [
+    "curve",
+    "hour",
+    "month"
+  ]
 }

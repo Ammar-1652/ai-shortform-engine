@@ -117,6 +117,11 @@ class SceneNode(Versioned):
     # presentation style, so the same fact is defined once and drawn six ways.
     object: str = Field(min_length=1, max_length=40)
     quantity: SceneQuantity | None = None
+    # When this fact happens, on the timeline a language may draw it along. The same shape quantity
+    # uses, because a moment is a measurement: it has a metric, a unit, a scope and a comparison. A
+    # language that draws a chain (iso-infographic) lays its stations out by this value and refuses a
+    # station without one.
+    time: SceneQuantity | None = None
     evidence: list[int] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -197,6 +202,10 @@ class VisualLanguageScene(Versioned):
     title: str = Field(min_length=1, max_length=200)
     subtitle: str | None = Field(default=None, max_length=200)
     nodes: list[SceneNode] = Field(min_length=1, max_length=24)
+    # Which nodes are stations on a chain, in order, when a language draws this scene as one. Absent
+    # means every node is a station. A station carries a time; a fact that is not a station (a
+    # comparison, a range, a caveat) is not on the timeline and is not drawn along it.
+    stations: list[str] | None = None
     edges: list[SceneEdge] = Field(default_factory=list, max_length=48)
     statements: list[str] = Field(min_length=1, max_length=8)
     statement_evidence: list[list[int]] = Field(min_length=1, max_length=8)
