@@ -490,23 +490,27 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                       // the axis honest - so it is the last thing on the frame that may be hard to read.
                       // It sits below the rule in the empty field and points at the rule with a short
                       // leader, which is what makes it belong to the axis rather than to the picture.
-                      // Below the rule's end, in the field the chain leaves empty: the one wide area this
-                      // frame has that no station label, block face or value line already occupies.
-                      const anchorOnRule = { x: a.x + axisDx * 0.8, y: a.y + axisDy * 0.8 };
-                      // On the frame's own text margin (84 px), not 36 px inside it: at 390 the old x put the
-                      // label's first glyph 14 px left of every other column on the page.
+                      // Below the rule, in the field the chain leaves empty. The leader runs from the
+                      // label to the NEAREST POINT ON THE RULE, computed by projecting onto it, so its
+                      // far end is on the axis by construction rather than by eye - the drawn frame had
+                      // an arrowhead stopping 99 px short, in the gap under a station box.
                       const label = { x: 84, y: b.y + 150 };
+                      // Not `t`: that name is the language's tokens in this component, and shadowing it
+                      // made every colour on the label read off a number.
+                      const along = ((label.x - a.x) * axisDx + (label.y - a.y) * axisDy) / (axisLen * axisLen);
+                      const clamped = Math.min(1, Math.max(0, along));
+                      const target = { x: a.x + axisDx * clamped, y: a.y + axisDy * clamped };
                       return (
                         <g>
                           <line
                             data-axis-leader=""
-                            x1={anchorOnRule.x}
-                            y1={anchorOnRule.y}
-                            x2={label.x + 14}
-                            y2={label.y - 14}
+                            x1={label.x}
+                            y1={label.y - 16}
+                            x2={target.x}
+                            y2={target.y}
                             stroke={t.ink}
                             strokeWidth={2}
-                            opacity={0.7}
+                            opacity={0.75}
                           />
                           <text
                             x={label.x}

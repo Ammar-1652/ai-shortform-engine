@@ -135,8 +135,16 @@ for (const leader of geometry.filter((line) => line.leader)) {
   const dxr = rule.x2 - rule.x1;
   const dyr = rule.y2 - rule.y1;
   const len = Math.max(1, Math.hypot(dxr, dyr));
-  const distance = Math.abs((leader.x1 - rule.x1) * (-dyr / len) + (leader.y1 - rule.y1) * (dxr / len));
-  if (distance > 3) findings.push({ kind: "leader_does_not_end_on_the_axis", distance_px: Math.round(distance * 10) / 10 });
+  // ONE END IS ON THE RULE AND THE OTHER IS AT THE LABEL. The first version measured the leader's
+  // start, which is the end that was always on the rule; the drawn frame had the OTHER end stopping
+  // 99 px short of it, in the gap under a station box, with an arrowhead pointing at nothing.
+  const near = (point) => Math.abs((point.x - rule.x1) * (-dyr / len) + (point.y - rule.y1) * (dxr / len));
+  const startOn = near({ x: leader.x1, y: leader.y1 });
+  const endOn = near({ x: leader.x2, y: leader.y2 });
+  const touching = Math.min(startOn, endOn);
+  if (touching > 3) {
+    findings.push({ kind: "leader_does_not_touch_the_axis", distance_px: Math.round(touching * 10) / 10 });
+  }
 }
 
 const report = { rule: rule ? { length_px: Math.round(Math.hypot(rule.x2 - rule.x1, rule.y2 - rule.y1)) } : null, rows, findings };
