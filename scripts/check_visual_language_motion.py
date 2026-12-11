@@ -109,6 +109,12 @@ def frame_number(path: Path) -> int:
 def sheet_hashes(frames_dir: Path) -> dict[int, str]:
     """A hash of each frame's sheet region: everything above the caption band.
 
+    Source stills, not the encoded film, and not by accident. An encoder dithers: x264 turns a stretch
+    that is byte-identical at source into slightly different pixels on every frame, and the same three
+    board films measure a longest run of 2 frames from their mp4s and 90, 90 and 89 from their stills.
+    A check that read the mp4 would therefore pass a static film whose encoder dithers, which is exactly
+    how the 904 cut failed: a still sheet with a changing caption on it.
+
     The caption is excluded on purpose. A caption fading in changes the frame and changes nothing on
     the sheet, and the film this check exists for had a different caption on every one of its 904
     frames while its drawing had not moved since frame 120.

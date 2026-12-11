@@ -106,7 +106,7 @@
         {
           "drawn_id": "g2-curve",
           "kind": "draw-path",
-          "frames": 63,
+          "frames": 69,
           "easing": "linear",
           "offset": 0,
           "stagger": 0

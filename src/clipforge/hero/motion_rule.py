@@ -20,6 +20,11 @@ from __future__ import annotations
 # the reading rule can name.
 MAX_STATIC_RUN = 90
 
+# The gate is MAX_STATIC_RUN and does not move. This is the design target the directions aim at: six
+# frames of headroom, so a caption that gains a word or a lane that moves does not turn a film that was
+# passing into one that is one frame over. A beat at 84 has room; a beat at 90 is passing and fragile.
+SETTLE_TARGET = 84
+
 
 def static_run(hashes: dict[int, str]) -> tuple[int, int]:
     """The longest run of identical consecutive frames, and the frame it ends on."""

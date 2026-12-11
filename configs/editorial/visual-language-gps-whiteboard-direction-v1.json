@@ -96,7 +96,7 @@
         {
           "drawn_id": "g3-quantity",
           "kind": "rise-ink",
-          "frames": 40,
+          "frames": 44,
           "easing": "linear",
           "offset": 0,
           "stagger": 0

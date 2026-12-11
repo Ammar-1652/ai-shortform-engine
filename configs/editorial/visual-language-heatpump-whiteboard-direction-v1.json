@@ -95,10 +95,10 @@
         {
           "drawn_id": "b3-shares-sentence",
           "kind": "write-lines",
-          "frames": 29,
+          "frames": 35,
           "easing": "linear",
           "offset": 0,
-          "stagger": 27
+          "stagger": 34
         }
       ],
       "lines": [
