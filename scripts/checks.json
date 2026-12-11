@@ -1,146 +1,152 @@
 {
-  "note": "Every check this repo runs before a push, and the file that implements it. The gate reads this list, runs each entry, and fails on an entry it could not run without a reason. A check file in the repo that is missing from this list fails the gate, and so does an entry whose file is gone: both are silence with a different name.",
-  "checks": [
-    {
-      "name": "check-registry",
-      "file": "scripts/audit_checks.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/audit_checks.py"
-    },
-    {
-      "name": "typecheck",
-      "file": "apps/renderer/tsconfig.json",
-      "command": "(cd apps/renderer && npx tsc --noEmit)"
-    },
-    {
-      "name": "renderer-tests",
-      "file": "apps/renderer/src",
-      "command": "(cd apps/renderer && npx vitest run)"
-    },
-    {
-      "name": "python-tests",
-      "file": "tests/test_visual_language_scene_contract.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 -m pytest tests/test_alignment_fixture.py tests/test_caption_lane_provenance.py tests/test_declared_alignment.py tests/test_forced_only_gates.py tests/test_direction_rules.py tests/test_fixture_direction.py tests/test_fixture_compiler.py tests/test_fixture_receipt.py tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py tests/test_visual_language_render.py tests/test_visual_language_render_guard.py tests/test_visual_language_scene_contract.py tests/test_motion_rule.py tests/test_render_isolation.py -q --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region",
-      "note": "one test is deselected: it measures captions in a browser, which this box cannot launch."
-    },
-    {
-      "name": "unit-advance-drawn",
-      "file": "apps/renderer/scripts/verify-unit-advance.mjs",
-      "command": "node apps/renderer/scripts/verify-unit-advance.mjs > /tmp/unit-advance-check.json"
-    },
-    {
-      "name": "generated-scenes-fresh",
-      "file": "scripts/generate_visual_language_scene.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/generate_visual_language_scene.py --check --content configs/editorial/visual-language-spacing-v1.json --stem spacing-scene"
-    },
-    {
-      "name": "direction-intervals",
-      "file": "scripts/check_direction_intervals.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_direction_intervals.py"
-    },
-    {
-      "name": "board-motion",
-      "file": "scripts/check_board_motion.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_motion.py --plant",
-      "note": "--plant requires the movement rule to count a one-pixel column of change as movement; the threshold it replaced was two."
-    },
-    {
-      "name": "board-bounds",
-      "file": "scripts/check_board_bounds.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_bounds.py --plant --report /tmp/board-bounds.json",
-      "note": "renders the spacing film's finished frame and tests every beat's ink against the board's bounds and its own lane; --plant requires the rule to reject a box drawn past the edge."
-    },
-    {
-      "name": "caption-regions",
-      "file": "scripts/check_caption_regions.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_caption_regions.py --plant --report /tmp/caption-regions.json",
-      "note": "every caption's declared region must fit its lane and the column, computed from the props with no tolerance; --plant shifts one region ten units down and requires it to be rejected."
-    },
-    {
-      "name": "fixture-film",
-      "file": "scripts/verify_fixture_film.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate",
-      "when": "/tmp/probe/film/film-A.mp4"
-    },
-    {
-      "name": "refusals-fire",
-      "file": "scripts/prove_fixture_refusals.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md"
-    },
-    {
-      "name": "font-faces",
-      "file": "apps/renderer/scripts/check_font_faces.mjs",
-      "command": "(cd apps/renderer && node scripts/check_font_faces.mjs)"
-    },
-    {
-      "name": "inherited-text",
-      "file": "apps/renderer/scripts/check_inherited_text.mjs",
-      "command": "(cd apps/renderer && node scripts/check_inherited_text.mjs)"
-    },
-    {
-      "name": "drawn-numerals",
-      "file": "scripts/check_drawn_numerals.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_drawn_numerals.py"
-    },
-    {
-      "name": "shared-denominators",
-      "file": "scripts/check_shared_denominators.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_shared_denominators.py"
-    },
-    {
-      "name": "worst-case-width",
-      "file": "apps/renderer/scripts/check_worst_case_width.mjs",
-      "command": "cd apps/renderer && node scripts/check_worst_case_width.mjs"
-    },
-    {
-      "name": "advance-provenance",
-      "file": "apps/renderer/scripts/check_advance_provenance.mjs",
-      "command": "cd apps/renderer && node scripts/check_advance_provenance.mjs"
-    },
-    {
-      "name": "beat-timeline",
-      "file": "scripts/check_beat_timeline.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --ledger configs/editorial/visual-language-spacing-whiteboard-ledger-v2.json --content configs/editorial/visual-language-spacing-v1.json --provenance configs/editorial/visual-language-spacing-v1.provenance.json",
-      "note": "rule E for a film with no words, pointed at the direction the film was built from (v2) and the ledger measured from that film. It was pointed at the superseded v1 timeline and v1 ledger and reported a green zero while the ids it compared were the DOM's, not the direction's. The windows are the direction's own budgets laid end to end; the drawn ids are the direction's drawn_ids, published by the component. Exit 1 on a rule-E violation."
-    },
-    {
-      "name": "visual-language-motion",
-      "file": "scripts/check_visual_language_motion.py",
-      "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_visual_language_motion.py --report /tmp/vl-motion.json",
-      "note": "the GPS blueprint film has to keep drawing while its statements are read: no frame outside a declared hold may repeat the one before it in the sheet region, every statement window must draw for 60 percent of its length, and the film must move on 40 percent of its pairs - the floor and the minimum draw are imported from check_board_motion, not restated. It also refuses a props plan that disagrees with the TypeScript schedule."
-    }
-  ],
-  "generators": {
-    "apps/renderer/src/languages/spacing-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/spacing-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/demo-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/demo-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/demo-gps-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/demo-gps-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/heatpump-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/heatpump-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/unit-advance.generated.ts": "apps/renderer/scripts/measure-unit-advance.mjs",
-    "apps/renderer/src/hero/emoji-glyphs.generated.ts": "scripts/build_emoji_glyphs.py",
-    "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
-    "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs",
-    "apps/renderer/src/languages/stress-fixture-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/unit-advance.provenance.generated.json": "apps/renderer/scripts/measure-unit-advance.mjs",
-    "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs",
-    "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py",
-    "apps/renderer/src/languages/gps-blueprint-scene.generated.ts": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/gps-blueprint-scene.generated.json": "scripts/generate_visual_language_scene.py",
-    "apps/renderer/src/languages/reading-rate.generated.ts": "scripts/generate_reading_rate.py"
+ "note": "Every check this repo runs before a push, and the file that implements it. The gate reads this list, runs each entry, and fails on an entry it could not run without a reason. A check file in the repo that is missing from this list fails the gate, and so does an entry whose file is gone: both are silence with a different name.",
+ "checks": [
+  {
+   "name": "check-registry",
+   "file": "scripts/audit_checks.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/audit_checks.py"
   },
-  "generated_without_generator": [
-    {
-      "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
-      "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
-    }
-  ],
-  "generated_inputs_missing": [
-    {
-      "file": "apps/renderer/src/languages/label-ink.generated.ts",
-      "reason": "the writer exists now, but the 30 committed reading-time reports carry no label_boxes, so a harvest from them is empty and the writer refuses to write. Regenerating needs those reports produced again from rendered films; until then the committed numbers stand and the hour label's new key is missing."
-    }
-  ]
+  {
+   "name": "typecheck",
+   "file": "apps/renderer/tsconfig.json",
+   "command": "(cd apps/renderer && npx tsc --noEmit)"
+  },
+  {
+   "name": "renderer-tests",
+   "file": "apps/renderer/src",
+   "command": "(cd apps/renderer && npx vitest run)"
+  },
+  {
+   "name": "python-tests",
+   "file": "tests/test_visual_language_scene_contract.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 -m pytest tests/test_alignment_fixture.py tests/test_caption_lane_provenance.py tests/test_declared_alignment.py tests/test_forced_only_gates.py tests/test_direction_rules.py tests/test_fixture_direction.py tests/test_fixture_compiler.py tests/test_fixture_receipt.py tests/test_visual_language_capability_boundaries.py tests/test_visual_language_caption_fit.py tests/test_visual_language_direction_scene.py tests/test_visual_language_production_lineage.py tests/test_visual_language_render.py tests/test_visual_language_render_guard.py tests/test_visual_language_scene_contract.py tests/test_motion_rule.py tests/test_render_isolation.py -q --deselect tests/test_visual_language_caption_fit.py::test_every_language_keeps_its_caption_inside_its_region",
+   "note": "one test is deselected: it measures captions in a browser, which this box cannot launch."
+  },
+  {
+   "name": "unit-advance-drawn",
+   "file": "apps/renderer/scripts/verify-unit-advance.mjs",
+   "command": "node apps/renderer/scripts/verify-unit-advance.mjs > /tmp/unit-advance-check.json"
+  },
+  {
+   "name": "generated-scenes-fresh",
+   "file": "scripts/generate_visual_language_scene.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/generate_visual_language_scene.py --check --content configs/editorial/visual-language-spacing-v1.json --stem spacing-scene"
+  },
+  {
+   "name": "direction-intervals",
+   "file": "scripts/check_direction_intervals.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_direction_intervals.py"
+  },
+  {
+   "name": "board-motion",
+   "file": "scripts/check_board_motion.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_motion.py --plant",
+   "note": "--plant requires the movement rule to count a one-pixel column of change as movement; the threshold it replaced was two."
+  },
+  {
+   "name": "board-bounds",
+   "file": "scripts/check_board_bounds.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_bounds.py --plant --report /tmp/board-bounds.json",
+   "note": "renders the spacing film's finished frame and tests every beat's ink against the board's bounds and its own lane; --plant requires the rule to reject a box drawn past the edge."
+  },
+  {
+   "name": "caption-regions",
+   "file": "scripts/check_caption_regions.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_caption_regions.py --plant --report /tmp/caption-regions.json",
+   "note": "every caption's declared region must fit its lane and the column, computed from the props with no tolerance; --plant shifts one region ten units down and requires it to be rejected."
+  },
+  {
+   "name": "fixture-film",
+   "file": "scripts/verify_fixture_film.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_fixture_film.py --film /tmp/probe/film/film-A.mp4 --props /tmp/probe/demo2/props-A.json --work /tmp/probe/film/verify-gate",
+   "when": "/tmp/probe/film/film-A.mp4"
+  },
+  {
+   "name": "refusals-fire",
+   "file": "scripts/prove_fixture_refusals.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md"
+  },
+  {
+   "name": "font-faces",
+   "file": "apps/renderer/scripts/check_font_faces.mjs",
+   "command": "(cd apps/renderer && node scripts/check_font_faces.mjs)"
+  },
+  {
+   "name": "inherited-text",
+   "file": "apps/renderer/scripts/check_inherited_text.mjs",
+   "command": "(cd apps/renderer && node scripts/check_inherited_text.mjs)"
+  },
+  {
+   "name": "drawn-numerals",
+   "file": "scripts/check_drawn_numerals.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_drawn_numerals.py"
+  },
+  {
+   "name": "shared-denominators",
+   "file": "scripts/check_shared_denominators.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_shared_denominators.py"
+  },
+  {
+   "name": "worst-case-width",
+   "file": "apps/renderer/scripts/check_worst_case_width.mjs",
+   "command": "cd apps/renderer && node scripts/check_worst_case_width.mjs"
+  },
+  {
+   "name": "advance-provenance",
+   "file": "apps/renderer/scripts/check_advance_provenance.mjs",
+   "command": "cd apps/renderer && node scripts/check_advance_provenance.mjs"
+  },
+  {
+   "name": "beat-timeline",
+   "file": "scripts/check_beat_timeline.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --ledger configs/editorial/visual-language-spacing-whiteboard-ledger-v2.json --content configs/editorial/visual-language-spacing-v1.json --provenance configs/editorial/visual-language-spacing-v1.provenance.json",
+   "note": "rule E for a film with no words, pointed at the direction the film was built from (v2) and the ledger measured from that film. It was pointed at the superseded v1 timeline and v1 ledger and reported a green zero while the ids it compared were the DOM's, not the direction's. The windows are the direction's own budgets laid end to end; the drawn ids are the direction's drawn_ids, published by the component. Exit 1 on a rule-E violation."
+  },
+  {
+   "name": "visual-language-motion",
+   "file": "scripts/check_visual_language_motion.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_visual_language_motion.py --report /tmp/vl-motion.json",
+   "note": "the GPS blueprint film has to keep drawing while its statements are read: no frame outside a declared hold may repeat the one before it in the sheet region, every statement window must draw for 60 percent of its length, and the film must move on 40 percent of its pairs - the floor and the minimum draw are imported from check_board_motion, not restated. It also refuses a props plan that disagrees with the TypeScript schedule."
+  },
+  {
+   "name": "inset-legibility",
+   "file": "apps/renderer/scripts/verify-inset-legibility.mjs",
+   "command": "cd apps/renderer && node scripts/verify-inset-legibility.mjs --report /tmp/inset-legibility.json",
+   "note": "the boxed insert's floor is legibility, not geometry: every language is mounted in three boxes (320x240, 480x360 and the 936x1000 the Round 40 review measured), the computed font size of every drawn text element inside the box is read off the frame, and the smallest must be at least MIN_READABLE_PX (40) at 1080 wide. A uniform scale preserves every clearance, which is why the geometry gates passed while a 44 px body drew at 22.9 px at 936x1000; this check reads the type itself."
+  }
+ ],
+ "generators": {
+  "apps/renderer/src/languages/spacing-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/spacing-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/demo-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/demo-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/demo-gps-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/demo-gps-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/heatpump-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/heatpump-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/unit-advance.generated.ts": "apps/renderer/scripts/measure-unit-advance.mjs",
+  "apps/renderer/src/hero/emoji-glyphs.generated.ts": "scripts/build_emoji_glyphs.py",
+  "apps/renderer/src/hero/motionRecipeRoutes.generated.ts": "scripts/generate_motion_registry.py",
+  "apps/renderer/src/languages/label-ink.generated.ts": "apps/renderer/scripts/build-label-ink.mjs",
+  "apps/renderer/src/languages/stress-fixture-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/stress-fixture-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/unit-advance.provenance.generated.json": "apps/renderer/scripts/measure-unit-advance.mjs",
+  "apps/renderer/src/languages/unit-advance.fixture-spans.generated.json": "apps/renderer/scripts/measure-fixture-spans.mjs",
+  "configs/editorial/visual-language-spacing-whiteboard-ledger-v1.json": "scripts/beat_ledger.py",
+  "apps/renderer/src/languages/gps-blueprint-scene.generated.ts": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/gps-blueprint-scene.generated.json": "scripts/generate_visual_language_scene.py",
+  "apps/renderer/src/languages/reading-rate.generated.ts": "scripts/generate_reading_rate.py"
+ },
+ "generated_without_generator": [
+  {
+   "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
+   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+  }
+ ],
+ "generated_inputs_missing": [
+  {
+   "file": "apps/renderer/src/languages/label-ink.generated.ts",
+   "reason": "the writer exists now, but the 30 committed reading-time reports carry no label_boxes, so a harvest from them is empty and the writer refuses to write. Regenerating needs those reports produced again from rendered films; until then the committed numbers stand and the hour label's new key is missing."
+  }
+ ]
 }

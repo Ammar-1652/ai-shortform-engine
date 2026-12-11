@@ -414,8 +414,12 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               const first = blocks[0];
               const last = blocks[blocks.length - 1];
               if (!first || !last) return null;
-              const a = at(first.x + first.size / 2 - 1.2 - SIDE, first.y + first.size / 2 - 1.2 + SIDE);
-              const b = at(last.x + last.size / 2 + 1.2 - SIDE, last.y + last.size / 2 + 1.2 + SIDE);
+              // Both ends mean something. The rule starts at the ORIGIN - marked with its own bar, before
+              // the first station, because a log axis's zero is where the rule begins and not a station -
+              // and it ends exactly at the last station's tick. A rule that ran past the last tick and
+              // stopped in open space read as a stray line.
+              const a = at(first.x + first.size / 2 - 1.5 - SIDE, first.y + first.size / 2 - 1.5 + SIDE);
+              const b = at(last.x + last.size / 2 - SIDE, last.y + last.size / 2 + SIDE);
               const draw = progress(frame, 2, 20);
               if (draw <= 0) return null;
               return (
@@ -451,36 +455,44 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                   })}
                   {draw >= 1 ? (
                     (() => {
-                      // The axis's own label placement: along the rule, on its outer side, so it never
-                      // lands on a station label, a block face or the value line - all of which sit on
-                      // the chain's side of the axis.
+                      // HORIZONTAL, IN THE OPEN FIELD, WITH A LEADER. Arabic set along a steep diagonal is
+                      // the hardest orientation this script has, and this label is the sentence that makes
+                      // the axis honest - so it is the last thing on the frame that may be hard to read.
+                      // It sits below the rule in the empty field and points at the rule with a short
+                      // leader, which is what makes it belong to the axis rather than to the picture.
                       const dx = b.x - a.x;
                       const dy = b.y - a.y;
                       const length = Math.max(1, Math.hypot(dx, dy));
                       const nx = -dy / length;
                       const ny = dx / length;
-                      // Along the rule, low, where the frame is open: the upper half of the axis sits between the
-                      // chain and the left margin, which is not wide enough for 40 px type.
-                      const along = 0.74;
-                      const mid = { x: a.x + (b.x - a.x) * along + nx * 34, y: a.y + (b.y - a.y) * along + ny * 34 };
-                      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+                      // Below the rule's end, in the field the chain leaves empty: the one wide area this
+                      // frame has that no station label, block face or value line already occupies.
+                      const anchorOnRule = { x: a.x + dx * 0.8, y: a.y + dy * 0.8 };
+                      const label = { x: 48, y: b.y + 150 };
                       return (
-                        <text
-                          x={0}
-                          y={0}
-                          transform={`translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)}) rotate(${angle.toFixed(1)})`}
-                          fill={t.ink}
-                          // 40 px at 1080 is the legibility floor the boxed insert declares; the axis
-                          // label is read at the same size as any other body type, and at 30 it was
-                          // 10.8 px on a 390-wide phone.
-                          fontSize={40}
-                          fontFamily={fontFor("iso-infographic", axisUnit)}
-                          textAnchor="middle"
-                          data-axis-unit={axisMetric}
-                          data-axis-scale={axisScale}
-                        >
-                          {axisUnit}
-                        </text>
+                        <g>
+                          <line
+                            x1={anchorOnRule.x}
+                            y1={anchorOnRule.y}
+                            x2={label.x + 14}
+                            y2={label.y - 14}
+                            stroke={t.ink}
+                            strokeWidth={2}
+                            opacity={0.7}
+                          />
+                          <text
+                            x={label.x}
+                            y={label.y}
+                            fill={t.ink}
+                            fontSize={40}
+                            fontFamily={fontFor("iso-infographic", axisUnit)}
+                            textAnchor="start"
+                            data-axis-unit={axisMetric}
+                            data-axis-scale={axisScale}
+                          >
+                            {axisUnit}
+                          </text>
+                        </g>
                       );
                     })()
                   ) : null}
