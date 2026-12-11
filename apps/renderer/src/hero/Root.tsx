@@ -4,6 +4,7 @@ import { AdvancedHeroDraft } from "./AdvancedHeroDraft.js";
 import { DEFAULT_SCENE, VisualLanguage, type VisualLanguageProps } from "../languages/VisualLanguageComposition.js";
 import { assertBoardAdvances, assertSceneAdvances } from "../languages/advancePreflight.js";
 import { assertIsoTimeline } from "../languages/isoTimeline.js";
+import { chooseInset, insetContentFor } from "../languages/presentation.js";
 import { scheduleFor } from "../languages/captionSchedule.js";
 import { HeroDraft } from "./HeroDraft.js";
 import type { HeroDraftInput } from "./types.js";
@@ -99,6 +100,16 @@ export function HeroRoot() {
         // derives from it. A chain of stations without times is a list in a spatial costume, so the
         // build refuses and names the nodes instead of drawing index-spaced blocks.
         assertIsoTimeline(props.language, props.scene?.scene_id ?? props.language, props.scene);
+        // A BOX THAT CANNOT HOLD THE LANGUAGE MUST FAIL THE RENDER. The inset decision was made inside
+        // the component, where a throw unmounts the tree and leaves a transparent frame the renderer
+        // reports as success - measured again on this box: heatpump in a 936x1000 box drew nothing at
+        // all, and the matrix recorded "no box drawn" because there was no error to record. Asking the
+        // same question here means an unsupported box is a named refusal before frame 0.
+        if (props.box) {
+          chooseInset(props.language, props.box, insetContentFor(props.scene), {
+            hostVisuals: props.beatHostVisuals,
+          });
+        }
         // The board builds its own value lines from its beats, outside the scene, so it gets the same
         // refusal here rather than a second chance to draw nothing quietly.
         if (props.board?.length) {

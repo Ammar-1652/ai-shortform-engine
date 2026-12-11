@@ -358,6 +358,17 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   const axisUnit = axisUnitBase && axisScale === "log" ? `${axisUnitBase}، مقياس لوغاريتمي` : axisUnitBase;
   const axisMetric = stationNodes[0]?.time?.metric ?? "";
 
+  // Every station's own point on the canvas. The axis is built from these and not from a world-space
+  // offset, because an offset in the ground plane moves a tick in y as well as x - which is how the
+  // tick for the one-hour station ended up 22 px below the station it marked.
+  const screenOf = (block: Block) => {
+    // The station's own visual centre: half its height up, so the tick that marks it sits at the height
+    // a reader sees the block at, not at its base.
+    const point = project(block.x + block.size / 2, block.y + block.size / 2, block.height / 2, fittedScale);
+    return { x: centre.x + fitShift + point.x, y: centre.y + fitShiftY + point.y + camera };
+  };
+  const stationPoints = blocks.map(screenOf);
+
   const factFor = (block: Block) => {
     const quantity = block.quantity;
     const share = quantity ? Math.min(1, Math.max(0, shareFraction({ value: quantity.value, unit: quantity.unit ?? "" }))) : 1;
@@ -407,32 +418,23 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                 const point = project(wx, wy, 0, fittedScale);
                 return { x: centre.x + fitShift + point.x, y: centre.y + fitShiftY + point.y + camera };
               };
-              // Clear of the block feet: the rule is the axis's, and a rule grazing a foot reads as
-              // part of the block.
-              // Perpendicular to the spine in the ground plane, so the rule runs beside the chain
-              // rather than through it: (+1,-1) is across the chain, (+1,+1) is along it.
-              const SIDE = -1.25;
+              // Both ends are station ticks. There is no separate mark at the start: a log axis has no
+              // zero, so the drawn extent is a choice about what to show, and the two ends of the rule
+              // are the two readings it spans.
+              // THE AXIS IS THE CHAIN'S OWN LINE, SHIFTED HORIZONTALLY. A shift in x only keeps every
+              // tick at its station's own height - the first requirement of the scale - and keeps the
+              // stations collinear on the rule. The shift is chosen so the whole axis, both ticks and
+              // both ends, sits inside the frame's text margin.
               const first = blocks[0];
               const last = blocks[blocks.length - 1];
               if (!first || !last) return null;
-              // Both ends mean something. The rule starts at the AXIS START, marked with its own bar
-              // before the first station, and ends exactly at the last station's tick. It is not an
-              // origin: a log axis has no zero - time approaching zero goes to minus infinity on the
-              // scale, which is why a station at zero is refused - so the bar marks where the drawn
-              // extent begins, which is a choice about what to show rather than a zero point.
-              // The start is extended ALONG THE SPINE, not by shifting both coordinates by the same
-              // amount: the spine is not at 45 degrees, so adding -1.5 to x and y together turns the
-              // rule away from the line the ticks sit on, and a station's tick ends up 33 px beside
-              // the rule it is supposed to cross.
-              // The rule spans station to station. Its start used to be extended 0.22 of a step back
-              // along the spine and marked with its own tick - and that mark landed at x=2, so most of
-              // it was drawn outside the canvas and what survived was a two-pixel speck in the corner.
-              // Both ends of the axis are now station ticks, which is what they were measuring anyway.
-              const BACK = 0;
-              const a = at(first.x + first.size / 2 - SIDE - BACK * STEP_X, first.y + first.size / 2 + SIDE - BACK * STEP_Y);
-              const b = at(last.x + last.size / 2 - SIDE, last.y + last.size / 2 + SIDE);
-              // The rule's own screen direction, and the perpendicular the ticks are drawn on: computed
-              // once here so a tick and the rule cannot disagree about which way the axis runs.
+              const firstPoint = stationPoints[0]!;
+              const lastPoint = stationPoints[stationPoints.length - 1]!;
+              const AXIS_DX = Math.min(150, Math.max(60, 1080 - 86 - lastPoint.x - 60));
+              const a = { x: firstPoint.x + AXIS_DX, y: firstPoint.y };
+              const b = { x: lastPoint.x + AXIS_DX, y: lastPoint.y };
+              // The rule's own screen direction and the normal the ticks are drawn on, computed once
+              // so a tick and the rule cannot disagree about which way the axis runs.
               const axisDx = b.x - a.x;
               const axisDy = b.y - a.y;
               const axisLen = Math.max(1, Math.hypot(axisDx, axisDy));
@@ -459,16 +461,13 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     // off perpendicular, which is why one station's mark floated in the margin beside
                     // the rule and the other only looked like it crossed. The perpendicular in the ground
                     // plane is (+1,-1), and the tick is centred on the rule's own point for this station.
-                    // PERPENDICULAR ON SCREEN, not in the ground plane. A world-space perpendicular is
-                    // distorted by the isometric projection - it lands 16 degrees off across this angle -
-                    // so the tick is built from the rule's own screen direction instead.
-                    const tick = at(block.x + block.size / 2 - SIDE, block.y + block.size / 2 + SIDE);
+                    // PERPENDICULAR ON SCREEN, centred on the axis point at THIS STATION'S OWN HEIGHT:
+                    // the tick's centre y is the station's y, which is what makes the mark a reading of
+                    // where the station sits on the scale rather than a stroke beside it.
+                    const axisPoint = { x: (stationPoints[index]?.x ?? 0) + AXIS_DX, y: stationPoints[index]?.y ?? 0 };
                     const reach = 22;
-                    // (nx, ny) is the rule's normal. Using its components swapped gives the rule's own
-                    // direction, which drew every tick along the axis instead of across it - the same
-                    // defect as before in a new place, caught by measuring the angle.
-                    const p1 = { x: tick.x - nx * reach, y: tick.y - ny * reach };
-                    const p2 = { x: tick.x + nx * reach, y: tick.y + ny * reach };
+                    const p1 = { x: axisPoint.x - nx * reach, y: axisPoint.y - ny * reach };
+                    const p2 = { x: axisPoint.x + nx * reach, y: axisPoint.y + ny * reach };
                     return (
                       <line
                         key={`axis-tick-${index}`}
@@ -479,7 +478,8 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                         stroke={t.ink}
                         strokeWidth={t.stroke.rule}
                         opacity={draw >= 1 ? 0.9 : 0.35}
-                        data-axis-tick={tick.x.toFixed(1)}
+                        data-axis-tick={axisPoint.y.toFixed(1)}
+                        data-station-y={(stationPoints[index]?.y ?? 0).toFixed(1)}
                       />
                     );
                   })}
@@ -499,6 +499,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                       return (
                         <g>
                           <line
+                            data-axis-leader=""
                             x1={anchorOnRule.x}
                             y1={anchorOnRule.y}
                             x2={label.x + 14}
@@ -633,7 +634,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
             : Math.max(FRAME_MARGIN, silhouetteLeft - LEAD_GAP - plateWidth);
           const plateTop = labelY - plateHeight / 2 - 4;
           return (
-            <g key={`block-${index}`}>
+            <g key={`block-${index}`} data-station={index}>
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(left)} fill={leftColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(right)} fill={rightColour} stroke={t.ink} strokeWidth={t.stroke.hair} opacity={0.98} />
               <polygon data-obstacle={`face-${block.label}`} points={toPoints(top)} fill={topColour} stroke={t.ink} strokeWidth={t.stroke.hair} />

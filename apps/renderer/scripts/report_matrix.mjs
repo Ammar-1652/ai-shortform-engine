@@ -52,6 +52,18 @@ for (const { topic, scene: file } of topics) {
       const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
       const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
       await page.seek(Math.max(0, composition.durationInFrames - 2));
+      const smallest = await page.evaluate(() => {
+        const host = document.querySelector("[data-language-box]");
+        if (!host) return null;
+        let low = null;
+        host.querySelectorAll("*").forEach((element) => {
+          if (element.children.length > 0) return;
+          if (!element.textContent || !element.textContent.trim()) return;
+          const size = Number.parseFloat(getComputedStyle(element).fontSize);
+          if (Number.isFinite(size) && size > 0) low = low === null ? size : Math.min(low, size);
+        });
+        return low === null ? null : Math.round(low * 10) / 10;
+      });
       const published = await page.evaluate(() => {
         const host = document.querySelector("[data-language-box]");
         return host
@@ -59,16 +71,41 @@ for (const { topic, scene: file } of topics) {
           : null;
       });
       await page.close?.();
-      frame = { state: "full frame", reason: `${scene.stations?.length ?? scene.nodes.length} stations` };
+      frame = {
+        state: "full frame",
+        reason: language === "iso-infographic"
+          ? `every station carries a time (${scene.stations?.length ?? scene.nodes.length} of them on a ${scene.axis?.scale ?? "linear"} axis), so the chain may draw in full`
+          : "no rule restricts this language on this scene, so the composition draws in full",
+      };
       box = published
-        ? { state: published.layout === "boxed-insert" ? "boxed insert" : "compact claim", reason: (published.reason ?? "").slice(0, 140) }
-        : { state: "refused", reason: "no box drawn" };
+        ? {
+            state: published.layout === "boxed-insert" ? "boxed insert" : "compact claim",
+            reason: (published.reason ?? "").slice(0, 160),
+            smallest_type_px: smallest,
+          }
+        : {
+            state: "drew nothing",
+            reason: "the composition drew no box and reported no error: a blank frame the renderer counts as success, and the cause is not yet identified",
+          };
     } catch (error) {
       const message = String(error?.message ?? error).split("\n")[0];
-      frame = { state: "refused", reason: message.slice(0, 120) };
-      box = { state: "refused", reason: message.slice(0, 120) };
+      // Cut at the first offending station and say so; the full text stays in the report.
+      const firstStation = message.indexOf("station \"");
+      const short = firstStation > 0 ? `${message.slice(0, firstStation)}station …` : message.slice(0, 110);
+      frame = { state: "refused", reason: short, full: message };
+      box = { state: "refused", reason: short, full: message };
     }
-    rows.push({ topic, language, frame: frame.state, frame_reason: frame.reason, box: box.state, box_reason: box.reason });
+    rows.push({
+      topic,
+      language,
+      frame: frame.state,
+      frame_reason: frame.reason,
+      frame_full: frame.full ?? null,
+      box: box.state,
+      box_reason: box.reason,
+      box_full: box.full ?? null,
+      smallest_type_px: box.smallest_type_px ?? null,
+    });
   }
 }
 await browser.close({ silent: true });
@@ -83,9 +120,9 @@ const report = { box: BOX, cells: rows.length, counts, rows };
 if (jsonPath) writeFileSync(jsonPath, JSON.stringify(report, null, 1));
 if (mdPath) {
   const lines = [
-    "| topic | language | full frame | reason | in a 936x1000 box | reason |",
-    "| --- | --- | --- | --- | --- | --- |",
-    ...rows.map((row) => `| ${row.topic} | ${row.language} | ${row.frame} | ${row.frame_reason} | ${row.box} | ${row.box_reason} |`),
+    "| topic | language | full frame | reason | in a 936x1000 box | smallest drawn type | reason |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...rows.map((row) => `| ${row.topic} | ${row.language} | ${row.frame} | ${row.frame_reason} | ${row.box} | ${row.smallest_type_px ?? "-"} | ${row.box_reason} |`),
   ];
   writeFileSync(mdPath, lines.join("\n") + "\n");
 }
