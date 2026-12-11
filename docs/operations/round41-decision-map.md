@@ -107,3 +107,31 @@ fails the build with the field, the value and the language named. Two decisions 
 
 Both refusals are covered by tests: `test_a_field_the_language_does_not_honour_is_refused` and
 `test_a_removed_field_is_refused_with_the_field_that_replaced_it`.
+
+## Results, second pass
+
+Same method: one decision changed, rebuilt from the same four inputs, 816 frames at 270 wide, compared
+against the render of the direction as it now stands.
+
+| decision changed | A before start | B from start | C outside lane | D inside lane | verdict |
+| --- | --- | --- | --- | --- | --- |
+| `B5.display_mode` sentence to none | 450 | 58 of 58 | 1,054,231 | 653,202 | real, and page-level: the sentence leaves the page and the rows reflow, so 450 frames before B5's window change too. A decision about beat 5 moves beats 1 to 4 |
+| `B2.frame_mode` stacked to solo | 0 | 508 of 638 | 0 (lane measured as the page) | 3,843,384 | real: the beat's page becomes a solo numeral and the page changes from that beat on |
+| `B1.graphic.start_us`/`end_us` +1 s | 0 | 93 of 816 | 0 | 53,280 | real: the drawing moves from frames 85..177 to 115..207 and nothing outside B1's window changes |
+| `quiet_intervals[0]` +0.5 s | - | - | - | - | refused: "q-b3: the quiet overlaps a beat's own words; the film cannot fall silent over speech". The decision is real and bounded by the alignment's actual silence, and a direction that moves it out of the silence is refused rather than drawn |
+| `constraints` removed | - | - | - | - | no effect on the film: the props fingerprint is unchanged at `7ff0ad96`. The constraint's only effect is a refusal, which is what the map predicted |
+
+Two results are worth naming for what they show rather than for the decision:
+
+- **A page-level decision moves frames before its own beat.** Changing what B5 shows changes 450 frames
+  before B5 starts, because the stacked page's rows are laid out over the whole film. That is not a bug
+  in the decision; it is a property of the page the film draws, and a reader who changes beat 5 should
+  know that beats 1 to 4 will move with it.
+- **The quiet is the one decision that cannot be exercised freely.** The fixture's silence is a fact of
+  its audio, so a quiet interval that leaves it is refused. A decision that is bounded by the alignment
+  is a decision that is real in a stronger sense than one that simply draws.
+
+Tally on this map: 11 decisions measured. Real: display_number, display_values value, display_values
+label, display_mode, frame_mode, graphic start and end, the quiet (bounded by refusal), constraints (as
+a refusal only). Decorative and now removed or refused: comparison, relation_ids. Misaimed first
+attempts, corrected: graphic kind on a solo beat.
