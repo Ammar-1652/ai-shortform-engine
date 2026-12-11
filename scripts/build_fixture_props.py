@@ -38,6 +38,19 @@ def main() -> int:
     content = json.loads(Path(args.content_set).read_text())
     content_edges = content.get("edges", [])
 
+    # A direction that cites a relation and a content set that carries no edges produce a beat that
+    # draws no nodes, no relation and no complaint. That is how a rebuild of the fixture props came out
+    # with empty node_ids on every beat and looked fine: the wrong content set was passed and nothing
+    # said so. The compiler allows no edges; this path requires them, so the refusal belongs here.
+    missing_edges = [
+        f"{beat.beat_id}: cites {beat.relation_ids} and the content set carries no edges"
+        for beat in direction.beats
+        if beat.relation_ids and not content_edges
+    ]
+    if missing_edges:
+        print(json.dumps({"refused": True, "problems": missing_edges}, ensure_ascii=False, indent=2))
+        return 1
+
     props, problems = compile_fixture_props(direction, alignment, scene, content_edges)
     if props is None:
         print(json.dumps({"refused": True, "problems": problems}, ensure_ascii=False, indent=2))

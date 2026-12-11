@@ -138,6 +138,11 @@ class FixtureProps(Versioned):
         return hashlib.sha256(raw).hexdigest()
 
 
+def _number(text: str) -> str:
+    """The digits of a numeral, so 10%, 10 percent and 10.0 compare as the same number."""
+    return "".join(character for character in text if character.isdigit())
+
+
 def _drawn_graph(beat, content_edges: list[dict]) -> tuple[list[str], list[str]]:
     """The nodes and edges one beat's cited relations require, and nothing else."""
     nodes: list[str] = []
@@ -210,6 +215,17 @@ def compile_fixture_props(
                     f"{beat.beat_id}: constraint {constraint.constraint_id} refuses display text that "
                     "reproduces the spoken sentence; the sentence is heard, the screen shows the number"
                 )
+        drawn_numbers = " ".join(part for part in [display] + [value.value for value in values] if part)
+        claimed = _number(beat.claim_word or "")
+        if claimed and claimed not in _number(drawn_numbers):
+            # The direction carries the same numeral twice: once as the editorial claim_word and once as
+            # what the board draws. Only the drawn one reaches the film, so a claim that disagrees with
+            # it is a direction saying two things about one number, and the film silently follows one.
+            problems.append(
+                f"{beat.beat_id}: its claim_word is {beat.claim_word!r} and the board draws "
+                f"{drawn_numbers!r}. The numeral has one home - the drawn value - and the claim has to "
+                "agree with it or the direction is saying two different things about one number"
+            )
         graphic_kind = None
         graphic_start_frame = graphic_end_frame = graphic_anchor_frame = None
         if beat.graphic is not None:
