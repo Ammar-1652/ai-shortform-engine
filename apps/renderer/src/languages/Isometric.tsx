@@ -12,6 +12,7 @@ import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 import { firstText } from "./text.js";
+import { IsoTimelineRefusal, isoTimeGaps, stationPositions } from "./isoTimeline.js";
 
 export type IsometricProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -157,9 +158,21 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // so the stations stay separated.
   const STEP_X = 6.2;
   const STEP_Y = 4.4;
+  // THE SPINE IS TIME, NOT THE ARRAY. Station position used to be `index * STEP_X`, so the chain
+  // advanced by editorial order while looking like a measured progression. It now derives from the
+  // node's own `time`, and a scene that cannot supply one is refused rather than laid out by index:
+  // the refusal that fails a film runs in calculateMetadata (isoTimeline.ts), and this one keeps a
+  // still taken through any other path from quietly drawing the old layout.
+  const timelineGaps = isoTimeGaps(scene);
+  if (timelineGaps.length > 0) throw new IsoTimelineRefusal(scene.scene_id ?? "iso-infographic", timelineGaps);
+  const positions = stationPositions(
+    scene.nodes.map((node) => node.time?.value ?? 0),
+    STEP_X,
+    STEP_Y,
+  );
   const blocks: Block[] = scene.nodes.map((node, index) => ({
-    x: index * STEP_X,
-    y: index * STEP_Y,
+    x: positions[index]?.x ?? 0,
+    y: positions[index]?.y ?? 0,
     size: BLOCK,
     height: heightFor(node),
     hue: RAMP[index % RAMP.length] ?? "#3F7F5E",

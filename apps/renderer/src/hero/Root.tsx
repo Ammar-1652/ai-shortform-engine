@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { AdvancedHeroDraft } from "./AdvancedHeroDraft.js";
 import { DEFAULT_SCENE, VisualLanguage, type VisualLanguageProps } from "../languages/VisualLanguageComposition.js";
 import { assertBoardAdvances, assertSceneAdvances } from "../languages/advancePreflight.js";
+import { assertIsoTimeline } from "../languages/isoTimeline.js";
 import { scheduleFor } from "../languages/captionSchedule.js";
 import { HeroDraft } from "./HeroDraft.js";
 import type { HeroDraftInput } from "./types.js";
@@ -94,6 +95,10 @@ export function HeroRoot() {
         // in a component unmounts the tree and leaves a transparent frame the renderer reports as
         // success (measured, see advancePreflight.ts). This is the one place a refusal fails a film.
         assertSceneAdvances(props.language, props.scene?.scene_id ?? props.language, props.scene);
+        // The isometric chain is a timeline: every station carries a time and its place on the spine
+        // derives from it. A chain of stations without times is a list in a spatial costume, so the
+        // build refuses and names the nodes instead of drawing index-spaced blocks.
+        assertIsoTimeline(props.language, props.scene?.scene_id ?? props.language, props.scene);
         // The board builds its own value lines from its beats, outside the scene, so it gets the same
         // refusal here rather than a second chance to draw nothing quietly.
         if (props.board?.length) {

@@ -53,6 +53,16 @@ export type SceneNode = {
    * `quantity.value` only when the quantity exists; there is no ordinal fallback.
    */
   quantity?: SceneQuantity;
+  /**
+   * When this node happens, on the timeline the language is drawing.
+   *
+   * A quantity, not a bare number, and the same shape `quantity` uses: a moment has a metric (what is
+   * being measured along the axis), a unit (seconds, hours, weeks), a scope (what the figure covers)
+   * and a comparison. The isometric chain lays its stations out by this value and refuses to draw a
+   * station without one (apps/renderer/src/languages/isoTimeline.ts), because a chain that advances by
+   * array index is a list wearing a spatial costume.
+   */
+  time?: SceneQuantity;
   /** Indices into `Scene.sources` that support this node. */
   evidence?: number[];
   /** Optional second line: a note, a translation, a unit. */
