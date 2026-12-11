@@ -13,7 +13,6 @@
       "evidence_ids": [
         "s3"
       ],
-      "relation_ids": [],
       "relation_role": "as_recorded",
       "claim_word": "تنقلها",
       "draws": "the transfer itself: two regions with a quantity crossing between them, on the word تنقلها",
@@ -34,7 +33,6 @@
       "relation_note": "",
       "display_mode": "none",
       "display_number": "",
-      "comparison": "pair",
       "frame_mode": "graphic"
     },
     {
@@ -42,9 +40,6 @@
       "evidence_ids": [
         "s0",
         "s3"
-      ],
-      "relation_ids": [
-        "efficiency.pump:measures"
       ],
       "relation_role": "as_recorded",
       "claim_word": "بثلاث",
@@ -64,16 +59,12 @@
       },
       "display_mode": "number_only",
       "display_number": "3-5",
-      "comparison": "pair",
       "frame_mode": "stacked"
     },
     {
       "beat_id": "B3",
       "evidence_ids": [
         "s2"
-      ],
-      "relation_ids": [
-        "norway.share:supports"
       ],
       "relation_role": "counters_objection",
       "relation_note": "The content set files Norway as a supporting example for a global statistic, which is too weak. Norway is not an example of the global number, it is the counter-example that kills the cold-climate objection: the coldest market in the data is the most equipped. The film therefore draws Norway alone, against nothing, and the relation it asserts is counter-example, not support.",
@@ -95,16 +86,12 @@
       },
       "display_mode": "number_only",
       "display_number": "60%",
-      "comparison": "none",
       "frame_mode": "solo"
     },
     {
       "beat_id": "B4",
       "evidence_ids": [
         "s1"
-      ],
-      "relation_ids": [
-        "share.pump:measures"
       ],
       "relation_role": "as_recorded",
       "claim_word": "10%",
@@ -124,7 +111,6 @@
       },
       "display_mode": "comparison",
       "display_number": "",
-      "comparison": "pair",
       "frame_mode": "stacked",
       "display_values": [
         {
@@ -143,9 +129,6 @@
         "s1",
         "s2"
       ],
-      "relation_ids": [
-        "share.pump:measures"
-      ],
       "relation_role": "independent_evidence",
       "relation_note": "The punch states the reading of the two shares together: the physics is settled and what remains is diffusion. The sources state the shares, not this conclusion, so the beat declares that it is the direction's reading rather than a quoted claim.",
       "claim_word": "محسومة",
@@ -156,7 +139,6 @@
       "graphic": null,
       "display_mode": "sentence",
       "display_number": "",
-      "comparison": "pair",
       "frame_mode": "stacked"
     }
   ],

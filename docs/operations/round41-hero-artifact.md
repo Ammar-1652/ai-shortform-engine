@@ -14,9 +14,11 @@ and from builds made in this tree; nothing is carried over from an earlier round
   Both commands are recorded here so the file can be rebuilt and its sha compared.
 - Fixture: `round41-heatpump-synthetic-v1`, labelled synthetic, not speech, 63 words in 5 beats, one
   tone burst per word, 27,200,000 us of audio.
-- Props: fingerprint `4eb9285d796fef5e8413c8d7861b6404408ebd0705358351be7145cf06d240ec`, which now
+- Props: fingerprint `7ff0ad962142e1ed535631cbe2342ec14c1dda4bae694e9f13ace9a1ed6d3d13`, which
   reproduces byte-identical from the direction, the alignment, the generated scene and the heatpump
-  content set (commit `865e727`).
+  content set. The fingerprint changed from `4eb9285d` when `comparison` and `relation_ids` left the
+  direction: both were decisions this language never drew, so the props no longer claim them and the
+  film is byte-identical either way, which was measured rather than assumed (0 frames differ).
 
 ## Status 1, rendered: CLAIMED
 
@@ -51,7 +53,8 @@ checks are shown refusing the things they are supposed to refuse.
 - The sha256 above was recomputed from the delivered file at verification time, not copied from a record.
 - The scene regenerates byte-identical: `generate_visual_language_scene.py --check` over the heatpump
   content exits 0 with no output, so the committed scene is the one the generator produces.
-- The props reproduce with the same fingerprint from the same four inputs.
+- The props reproduce with the same fingerprint from the same four inputs, and the fingerprint that
+  follows from the direction as it now stands is `7ff0ad96`.
 - Not claimed: any digest that a document declares about itself. Every digest here was recomputed.
 
 ## Status 4, direction-derived: CLAIMED

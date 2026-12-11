@@ -189,11 +189,22 @@ class DirectionBeatSpec(Versioned):
     display_mode: Literal["number_only", "sentence", "comparison", "none"] = "number_only"
     display_number: str = ""
     display_values: list[DisplayValue] = Field(default_factory=list, max_length=2)
-    comparison: Literal["none", "pair"] = "pair"
     frame_mode: Literal["stacked", "solo", "graphic"] = "stacked"
     draws: str = Field(min_length=1, max_length=300)
     must_not_draw: list[str] = Field(default_factory=list)
     graphic: DirectionGraphic | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def comparison_has_one_home(cls, values):
+        """`comparison` used to be a second way to say what display_mode already says. It is gone."""
+        if isinstance(values, dict) and "comparison" in values:
+            raise ValueError(
+                f"{values.get('beat_id', 'this beat')}: `comparison` is no longer a direction field. "
+                "Whether a beat draws one value or a pair is said once, in display_mode: use "
+                "display_mode 'comparison' for a pair and any other display_mode for a single value"
+            )
+        return values
 
     @model_validator(mode="after")
     def the_display_policy_is_answerable(self) -> Self:

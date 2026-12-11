@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from clipforge.hero.declared_alignment import DeclaredAlignmentDocument  # noqa: E402
 from clipforge.hero.fixture_compiler import compile_fixture_props  # noqa: E402
 from clipforge.hero.fixture_direction import FixtureDirection  # noqa: E402
+from clipforge.hero.language_capabilities import unhonoured  # noqa: E402
 
 
 def main() -> int:
@@ -29,7 +30,17 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
-    direction = FixtureDirection.model_validate_json(Path(args.direction).read_text())
+    try:
+        direction = FixtureDirection.model_validate_json(Path(args.direction).read_text())
+    except Exception as refusal:  # pydantic's message names the field and says what to use instead
+        print(json.dumps({"refused": True, "problems": [str(refusal)]}, ensure_ascii=False, indent=2))
+        return 1
+    # A language honours a declared set of fields. Anything else the direction sets would be dropped in
+    # silence, which is how `comparison` and `relation_ids` reached the props and never reached the film.
+    ignored = unhonoured(direction)
+    if ignored:
+        print(json.dumps({"refused": True, "problems": ignored}, ensure_ascii=False, indent=2))
+        return 1
     alignment = DeclaredAlignmentDocument.model_validate_json(Path(args.alignment).read_text())
     scene_document = json.loads(Path(args.scene).read_text())
     # The generated scene file wraps the scene with its own sha, so a scene passed straight in would

@@ -89,3 +89,21 @@ direction offers them, a reader would believe them, and the film ignores them wi
 
 Not yet measured: `display_mode`, `frame_mode`, `graphic.start_us`/`end_us`, `graphic.start_word_id`,
 `quiet_intervals`, `constraints`.
+
+## The rule the two decorative decisions produced
+
+A language now declares, as data, the direction fields it honours
+(`src/clipforge/hero/language_capabilities.py`), and a direction that sets anything outside that list
+fails the build with the field, the value and the language named. Two decisions were resolved under it:
+
+- `comparison` is gone from the schema. It was a second way to say what `display_mode` already says, and
+  `display_mode` is the one the renderer reads. A direction that still carries `comparison` fails with a
+  message that names `display_mode` as where this is said now. Measured after the change: the fixture
+  direction without it renders a byte-identical film, so the field was decorative from the start.
+- `relation_ids` is outside the swiss fixture language's honoured fields and is refused there with the
+  list of what that language does draw. Blueprint keeps it, because blueprint draws its relations. The
+  fixture direction no longer cites a relation, because the film never drew one; the props' fingerprint
+  moved from `4eb9285d` to `7ff0ad96` and the rendered film is byte-identical, 0 frames differ.
+
+Both refusals are covered by tests: `test_a_field_the_language_does_not_honour_is_refused` and
+`test_a_removed_field_is_refused_with_the_field_that_replaced_it`.

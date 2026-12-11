@@ -9,6 +9,7 @@ import pytest
 from clipforge.hero.declared_alignment import DeclaredAlignmentDocument
 from clipforge.hero.fixture_compiler import compile_fixture_props
 from clipforge.hero.fixture_direction import FixtureDirection
+from clipforge.hero.language_capabilities import unhonoured
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTION = ROOT / "configs" / "fixtures" / "round41-heatpump-direction-v1.json"
@@ -96,6 +97,12 @@ def test_the_same_change_compiles_when_the_direction_does_not_declare_the_constr
 
 
 def test_norway_is_drawn_alone_as_a_value_not_a_missing_node(pieces):
+    """One value alone is said in display_mode, and this language draws no graph, so nothing is claimed.
+
+    The direction used to carry `comparison` as a second way to say this, and `relation_ids` as a graph
+    the swiss language never drew. Both are gone: the props still say which beats are a pair, derived
+    from display_mode, and they carry no nodes or edges because this language honours none.
+    """
     direction, alignment, base = pieces
     content = json.loads((ROOT / "configs/editorial/visual-language-heatpump-v1.json").read_text())
     props, _ = compile_fixture_props(
@@ -103,12 +110,12 @@ def test_norway_is_drawn_alone_as_a_value_not_a_missing_node(pieces):
     )
     norway = next(beat for beat in props.beats if beat.beat_id == "B3")
     assert norway.comparison == "none"
-    assert norway.node_ids == ["norway"]
+    assert norway.node_ids == []
     assert norway.edge_ids == []
     pair = next(beat for beat in props.beats if beat.beat_id == "B4")
     assert pair.comparison == "pair"
-    assert pair.node_ids == ["share", "pump"]
-    assert pair.edge_ids == ["share.pump:measures"]
+    assert pair.node_ids == []
+    assert pair.edge_ids == []
 
 
 def test_a_permitted_change_to_one_beat_moves_only_that_beat(pieces):
@@ -199,3 +206,25 @@ def test_the_fixture_names_the_variant_that_has_the_frames_it_asks_for(pieces):
     assert props.language == "swiss-motion-fixture"
     solo = [beat.beat_id for beat in props.beats if beat.frame_mode == "solo"]
     assert solo == ["B3"]
+
+
+def test_a_field_the_language_does_not_honour_is_refused(pieces):
+    """A language honours a declared set of fields; anything else is refused, not dropped in silence."""
+    direction, alignment, base = pieces
+    content = json.loads((ROOT / "configs/editorial/visual-language-heatpump-v1.json").read_text())
+    document = json.loads(json.dumps(direction))
+    document["beats"][1]["relation_ids"] = ["efficiency.pump:measures"]
+    problems = unhonoured(FixtureDirection.model_validate(document))
+    assert len(problems) == 1
+    assert "beat.relation_ids" in problems[0]
+    assert "swiss-motion-fixture" in problems[0]
+
+
+def test_a_removed_field_is_refused_with_the_field_that_replaced_it(pieces):
+    """`comparison` has one home now: display_mode. A direction that still carries it fails, and says so."""
+    direction, alignment, base = pieces
+    document = json.loads(json.dumps(direction))
+    document["beats"][3]["comparison"] = "none"
+    with pytest.raises(Exception) as refusal:
+        FixtureDirection.model_validate(document)
+    assert "display_mode" in str(refusal.value)

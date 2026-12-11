@@ -243,7 +243,7 @@ def compile_fixture_props(
             else:
                 graphic_anchor_frame = round(anchor.output_start_us / 1_000_000 * 30)
         nodes, edges = _drawn_graph(beat, content_edges)
-        if beat.comparison == "none" and len(nodes) > 1:
+        if beat.display_mode != "comparison" and len(nodes) > 1:
             # "Drawn alone" is a value, not an omission: the comparator is removed on purpose and the
             # props say so, so a missing node cannot be read as a node someone forgot.
             nodes, edges = nodes[:1], []
@@ -260,7 +260,7 @@ def compile_fixture_props(
                 graphic_id=beat.graphic.graphic_id if beat.graphic else None,
                 graphic_start_us=beat.graphic.start_us if beat.graphic else None,
                 graphic_end_us=beat.graphic.end_us if beat.graphic else None,
-                comparison=beat.comparison,
+                comparison="pair" if beat.display_mode == "comparison" else "none",
                 frame_mode=beat.frame_mode,
                 graphic_kind=graphic_kind,
                 graphic_start_frame=graphic_start_frame,
