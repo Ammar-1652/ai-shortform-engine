@@ -29,10 +29,25 @@ const { openSeekPage } = await import(here + "/creative-seek-harness.mjs");
 
 const inheriting = [];
 const inValueLine = [];
+const refused = [];
 for (const language of languages) {
  for (const { file, scene } of scenes) {
   const inputProps = { language, scene, beatFrames: 24, showGrid: false };
-  const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+  // A combination the language refuses draws no text at all, so there is nothing to inspect: the
+  // isometric chain refuses a scene whose stations carry no time (isoTimeline.ts) and says so in
+  // calculateMetadata, before a frame exists. Recorded and named, never swallowed, and only the
+  // timeline refusal may be caught here.
+  let composition;
+  try {
+    composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+  } catch (error) {
+    const message = String(error?.message ?? error);
+    if (language === "iso-infographic" && message.includes("IsoTimelineRefusal")) {
+      refused.push(`${language} ${file}: ${message.split("\n")[0].slice(0, 140)}`);
+      continue;
+    }
+    throw error;
+  }
   const page = await openSeekPage({ serveUrl, composition, inputProps, browserExecutable, browserInstance: browser });
   await page.seek(Math.floor(composition.durationInFrames * 0.9));
   await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -73,6 +88,7 @@ console.log(
       inheritingRoles: inheriting.length,
       insideValueLine: inValueLine.length,
       scenes: sceneFiles,
+      refused,
       inheriting: inheriting.slice(0, 40),
       inValueLine,
     },

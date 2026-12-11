@@ -105,7 +105,20 @@ for (const language of languages) {
     continue;
   }
   const inputProps = { language, scene: fixture, beatFrames: 24, showGrid: false };
-  const composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+  // A language that refuses this scene draws no value line, so it has no worst case to measure here.
+  // The isometric chain refuses a scene whose stations carry no time; recorded, not swallowed, and
+  // only that refusal is caught.
+  let composition;
+  try {
+    composition = await selectComposition({ serveUrl, id: "VisualLanguage", inputProps, browserExecutable });
+  } catch (error) {
+    const message = String(error?.message ?? error);
+    if (language === "iso-infographic" && message.includes("IsoTimelineRefusal")) {
+      notRun.push(`${language}: refused the fixture, ${message.split("\n")[0].slice(0, 120)}`);
+      continue;
+    }
+    throw error;
+  }
   const frame = Math.floor(composition.durationInFrames * 0.9);
   await renderStill({ composition, serveUrl, output: path.join("/tmp", `worst-case-${language}.png`), inputProps, imageFormat: "png", frame, scale: WIDE / composition.width, browserExecutable, overwrite: true });
   const { openSeekPage } = await import("./creative-seek-harness.mjs");
