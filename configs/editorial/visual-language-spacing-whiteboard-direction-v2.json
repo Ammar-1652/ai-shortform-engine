@@ -13,7 +13,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 124,
+      "min_frames": 105,
       "caption": "",
       "animations": [
         {
@@ -132,7 +132,7 @@
         "b3-caption"
       ],
       "graphic_id": "g3-pair",
-      "min_frames": 87,
+      "min_frames": 107,
       "caption": "14,811 مشاركًا في 254 دراسة",
       "graphic_data": {
         "kind": "share_pair",
@@ -179,7 +179,7 @@
         "b4-caption"
       ],
       "graphic_id": "g4-range",
-      "min_frames": 103,
+      "min_frames": 113,
       "caption": "1354 مشاركًا في تجارب سيبيدا 2008",
       "graphic_data": {
         "kind": "range",
@@ -234,7 +234,7 @@
       "drawn_ids": [
         "b5-close-sentence"
       ],
-      "min_frames": 84,
+      "min_frames": 94,
       "caption": "",
       "animations": [
         {

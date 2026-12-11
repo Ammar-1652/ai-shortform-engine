@@ -15,7 +15,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 148,
+      "min_frames": 149,
       "caption": "",
       "animations": [
         {
@@ -121,7 +121,7 @@
       "drawn_ids": [
         "b4-close-sentence"
       ],
-      "min_frames": 234,
+      "min_frames": 227,
       "animations": [
         {
           "drawn_id": "b4-close-sentence",

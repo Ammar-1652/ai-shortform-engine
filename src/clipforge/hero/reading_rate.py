@@ -68,6 +68,18 @@ def charge_after_legibility(text: str, window_frames: int, text_end: int, label:
     )
 
 
+# A settle shorter than this is not a settle: the eye needs a moment on the finished line before the
+# next beat starts drawing. It is also where the motion rule's headroom comes from - a beat whose settle
+# is this and whose last line charges less than 70 ends 20 frames under the 90-frame cap, by construction
+# rather than by a number that happens to land there.
+MIN_SETTLE_FRAMES = 70
+
+
+def settle_frames(text: str) -> int:
+    """The frames a beat settles for after its last line lands: the line's own charge, or the minimum."""
+    return max(reading_frames(text), MIN_SETTLE_FRAMES)
+
+
 def line_floor(units: list[tuple[str, int]]) -> int:
     """The window a beat needs when each line is charged from its own landing.
 
@@ -77,7 +89,7 @@ def line_floor(units: list[tuple[str, int]]) -> int:
     and is not what a reader does. Each line is charged from its own landing, and the window is the
     latest of those landings plus that line's own charge.
     """
-    return max((landing + reading_frames(text) for text, landing in units), default=0)
+    return max((landing + settle_frames(text) for text, landing in units), default=0)
 
 
 def line_charge_violations(units: list[tuple[str, int]], window_frames: int, label: str = "") -> list[str]:

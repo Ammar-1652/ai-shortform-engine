@@ -388,6 +388,17 @@ def beats_from(direction: dict) -> list[dict]:
         complaints = reading_rate.line_charge_violations(line_units(entry), entry["frames"], beat["beat_id"])
         if complaints:
             raise SystemExit("\n".join(complaints))
+        # The window is set by construction, not chosen: the latest line's landing plus the larger of
+        # that line's charge and the minimum settle. A direction that budgets a longer window is a film
+        # that sits still for longer than its reading asks, which is the defect the motion rule names.
+        floor = reading_rate.line_floor(line_units(entry))
+        if entry["frames"] != floor:
+            raise SystemExit(
+                f"{beat['beat_id']}: the direction budgets {entry['frames']} frames and the window is "
+                f"{floor} by construction: its last line lands on {max(landing for _, landing in line_units(entry))} "
+                f"and settles for {floor - max(landing for _, landing in line_units(entry))}. A beat's window "
+                "is its last line's landing plus the larger of that line's charge and the minimum settle."
+            )
     if sentence_index != len(sentences):
         raise SystemExit(
             f"the claim has {len(sentences)} sentence(s) and the board's beats carry {sentence_index}: "

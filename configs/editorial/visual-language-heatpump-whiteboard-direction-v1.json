@@ -13,7 +13,7 @@
       "drawn_ids": [
         "b1-hook-sentence"
       ],
-      "min_frames": 136,
+      "min_frames": 125,
       "caption": "",
       "animations": [
         {
@@ -41,7 +41,7 @@
         "b2-caption"
       ],
       "graphic_id": "g2-range",
-      "min_frames": 104,
+      "min_frames": 114,
       "caption": "وكالة الطاقة الدولية 2022، الملخّص التنفيذي",
       "graphic_data": {
         "kind": "range",
@@ -89,7 +89,7 @@
       "drawn_ids": [
         "b3-shares-sentence"
       ],
-      "min_frames": 146,
+      "min_frames": 139,
       "caption": "",
       "animations": [
         {
