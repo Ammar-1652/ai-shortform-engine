@@ -14,15 +14,7 @@
       "evidence": [
         0
       ],
-      "object": "curve",
-      "time": {
-        "metric": "elapsed time since learning",
-        "unit": "hours",
-        "unit_ar": "ساعات بعد التعلّم",
-        "value": 0,
-        "scope": "Ebbinghaus, 1885, ch. 7: the curve begins at the moment of learning",
-        "comparison": "point"
-      }
+      "object": "curve"
     },
     {
       "id": "hour",
@@ -177,8 +169,10 @@
   ],
   "headline_quantity": "meta",
   "stations": [
-    "curve",
     "hour",
     "month"
-  ]
+  ],
+  "axis": {
+    "scale": "log"
+  }
 }

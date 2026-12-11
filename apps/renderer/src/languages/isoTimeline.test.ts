@@ -92,3 +92,37 @@ describe("station positions come from the times", () => {
     expect(stationPositions([5], 6.2, 4.4)).toEqual([{ x: 0, y: 0 }]);
   });
 });
+
+describe("the axis declares its scale", () => {
+  const logScene = (times: { id: string; value: number }[]): Scene =>
+    ({
+      scene_id: "log-scene",
+      nodes: times.map((entry) => ({ ...node(entry.id, entry.value), time: time(entry.value) })),
+      statements: [],
+      sources: [],
+      axis: { scale: "log" },
+    }) as unknown as Scene;
+
+  it("refuses a station at zero, and says the origin is the start of the rule", () => {
+    const gaps = isoTimeGaps(logScene([{ id: "origin", value: 0 }, { id: "hour", value: 1 }]));
+    expect(gaps).toEqual([{ kind: "zero-on-log-axis", id: "origin", label: "origin" }]);
+    expect(() => assertIsoTimeline("iso-infographic", "log-scene", logScene([{ id: "origin", value: 0 }]))).toThrow(
+      /a log axis has no zero: the origin is where the rule starts, not a station/,
+    );
+  });
+
+  it("spaces stations by the ratio of their times, not by their difference", () => {
+    // 1 and 720 hours are 719 apart linearly and about 6.6 apart logarithmically: on a log axis the
+    // second station is the whole chain and the first is its start.
+    const linear = stationPositions([1, 720], 6.2, 4.4, "linear");
+    const log = stationPositions([1, 720], 6.2, 4.4, "log");
+    expect(linear[0]).toEqual(log[0]);
+    expect(log[1]).toEqual({ x: 6.2, y: 4.4 });
+    // The geometric mean of two times is the halfway point on a log axis, and 720's arithmetic
+    // midpoint is not: that is the whole reason the scale is declared.
+    const mid = stationPositions([1, 720, Math.sqrt(720)], 6.2, 4.4, "log");
+    expect(mid[2]?.x).toBeCloseTo(6.2, 6);
+    const arithmetic = stationPositions([1, 720, (1 + 720) / 2], 6.2, 4.4, "linear");
+    expect(arithmetic[2]?.x).toBeCloseTo(6.2, 6);
+  });
+});

@@ -124,6 +124,13 @@ export type Scene = {
   reveal_beats?: SceneRevealBeat[];
   /** Which nodes are stations on a chain, in order, when a language draws this scene as one. */
   stations?: SceneStations;
+  /**
+   * The scale the chain's axis is drawn on. Declared by the content, not inferred by the drawing: it
+   * says what a distance on the axis means. On a log axis the distance between two stations is the
+   * ratio of their times, and the origin - the start of the rule - is not a station, because log has
+   * no zero.
+   */
+  axis?: { scale?: "linear" | "log" } | null;
 };
 
 /** A deterministic grid. Columns and rows are derived from the content, never random. */

@@ -47,7 +47,8 @@ export type IsoTimeGap =
   | { kind: "no-span"; ids: string[] }
   | { kind: "shared-time"; ids: string[]; value: number }
   | { kind: "unknown-station"; id: string; label: string }
-  | { kind: "timed-but-not-a-station"; id: string; label: string };
+  | { kind: "timed-but-not-a-station"; id: string; label: string }
+  | { kind: "zero-on-log-axis"; id: string; label: string };
 
 export class IsoTimelineRefusal extends Error {
   readonly sceneId: string;
@@ -77,6 +78,8 @@ function describe(gaps: IsoTimeGap[]): string {
           return `the chain names station "${gap.id}", which is not a node in the scene`;
         case "timed-but-not-a-station":
           return `station "${gap.id}" (${gap.label}) carries a time and the chain leaves it out`;
+        case "zero-on-log-axis":
+          return `station "${gap.id}" (${gap.label}) sits at time zero, and a log axis has no zero: the origin is where the rule starts, not a station`;
         case "shared-time":
           return `${gap.ids.map((id) => `"${id}"`).join(", ")} share the time ${gap.value}, and a chain has one place per moment`;
       }
@@ -131,6 +134,14 @@ export function isoTimeGaps(scene: Scene): IsoTimeGap[] {
     }
   }
 
+  // A log axis cannot carry a station at zero. The origin is the start of the rule, and a station
+  // placed there would be a mark at minus infinity.
+  const scale = (scene as { axis?: { scale?: "linear" | "log" } | null }).axis?.scale ?? "linear";
+  if (scale === "log") {
+    for (const { node, time } of timed) {
+      if (!(time.value > 0)) gaps.push({ kind: "zero-on-log-axis", id: node.id, label: node.label });
+    }
+  }
   const values = timed.map((entry) => entry.time.value);
   if (values.length > 1) {
     const span = Math.max(...values) - Math.min(...values);
@@ -169,14 +180,19 @@ export function stationPositions(
   times: number[],
   stepX: number,
   stepY: number,
+  scale: "linear" | "log" = "linear",
 ): { x: number; y: number }[] {
   const count = times.length;
   if (count === 0) return [];
-  const min = Math.min(...times);
-  const max = Math.max(...times);
+  // On a log axis the distance between two stations is the ratio of their times, which is what makes
+  // a forgetting curve legible: one hour and one month are 720 apart linearly and about 6.6 apart
+  // logarithmically. The span is the log span, and a time at or below zero is refused before this runs.
+  const placed = scale === "log" ? times.map((time) => (time > 0 ? Math.log(time) : Number.NaN)) : times;
+  const min = Math.min(...placed);
+  const max = Math.max(...placed);
   const span = max - min;
   const reach = Math.max(1, count - 1);
-  return times.map((time, index) => {
+  return placed.map((time, index) => {
     // A single station, or a span of zero that the refusal has already rejected: fall back to the
     // index so the geometry stays defined rather than dividing by zero.
     const fraction = span === 0 ? index / reach : (time - min) / span;

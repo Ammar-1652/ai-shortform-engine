@@ -3,7 +3,7 @@ import type { Scene } from "./scene.js";
 
 export const SPACING_SCENE_ID = "visual-language-spacing-v1";
 
-export const SPACING_SCENE_SHA256 = "21e009f44a8590713ffe9dbc79560700a920b6387581c913b5c9d4ae8cb562cd";
+export const SPACING_SCENE_SHA256 = "9c49565afd415a8ce31e514fa6f67d800616db280a18d847920a3b76ff44a3d2";
 
 export const SPACING_SCENE: Scene = {
   "scene_id": "visual-language-spacing-v1",
@@ -26,19 +26,7 @@ export const SPACING_SCENE: Scene = {
       "evidence": [
         0
       ],
-      "note": "Forgetting curve",
-      "time": {
-        "schema_version": "1.0.0",
-        "metric": "elapsed time since learning",
-        "unit": "hours",
-        "value": 0.0,
-        "scope": "Ebbinghaus, 1885, ch. 7: the curve begins at the moment of learning",
-        "comparison": "point",
-        "unit_ar": "ساعات بعد التعلّم",
-        "value_max": null,
-        "value_second": null,
-        "comparison_ar": null
-      }
+      "note": "Forgetting curve"
     },
     {
       "id": "hour",
@@ -208,9 +196,12 @@ export const SPACING_SCENE: Scene = {
     ]
   ],
   "stations": [
-    "curve",
     "hour",
     "month"
   ],
+  "axis": {
+    "schema_version": "1.0.0",
+    "scale": "log"
+  },
   "headline_quantity": "meta"
 } as Scene;

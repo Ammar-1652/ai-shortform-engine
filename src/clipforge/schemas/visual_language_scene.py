@@ -106,6 +106,18 @@ class SceneQuantity(Versioned):
         return self
 
 
+class SceneAxis(Versioned):
+    """The scale a chain's axis is drawn on.
+
+    A forgetting curve is logarithmic in time - half at an hour, a fifth at a month - and a linear
+    axis stacks the first two facts on top of each other. The scale is declared here rather than
+    inferred by the drawing, because it is a statement about the content: what a distance on the axis
+    means. On a log axis the distance between two stations is the ratio of their times.
+    """
+
+    scale: Literal["linear", "log"] = "linear"
+
+
 class SceneNode(Versioned):
     id: str = Field(min_length=1, max_length=60, pattern=r"^[a-z0-9][a-z0-9-]*$")
     label: str = Field(min_length=1, max_length=120)
@@ -206,6 +218,7 @@ class VisualLanguageScene(Versioned):
     # means every node is a station. A station carries a time; a fact that is not a station (a
     # comparison, a range, a caveat) is not on the timeline and is not drawn along it.
     stations: list[str] | None = None
+    axis: SceneAxis | None = None
     edges: list[SceneEdge] = Field(default_factory=list, max_length=48)
     statements: list[str] = Field(min_length=1, max_length=8)
     statement_evidence: list[list[int]] = Field(min_length=1, max_length=8)

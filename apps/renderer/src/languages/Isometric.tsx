@@ -173,10 +173,14 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
     : scene.nodes;
   const timelineGaps = isoTimeGaps(scene);
   if (timelineGaps.length > 0) throw new IsoTimelineRefusal(scene.scene_id ?? "iso-infographic", timelineGaps);
+  // The axis's scale is the content's declaration, not this drawing's guess: a forgetting curve is
+  // logarithmic in time, and a linear axis stacked its first two facts on top of each other.
+  const axisScale = scene.axis?.scale ?? "linear";
   const positions = stationPositions(
     stationNodes.map((node) => node.time?.value ?? 0),
     STEP_X,
     STEP_Y,
+    axisScale,
   );
   const blocks: Block[] = stationNodes.map((node, index) => ({
     x: positions[index]?.x ?? 0,
@@ -347,7 +351,10 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
   // was passed and the second value never reached the vocabulary.
   // THE AXIS SAYS WHAT THE ROW MEASURES. The stations' times share one metric and one unit (the rule
   // refuses anything else), so the axis names that unit once, in the film's language, at its far end.
-  const axisUnit = stationNodes[0]?.time?.unit_ar ?? stationNodes[0]?.time?.unit ?? "";
+  // The label names the unit and, when the axis is logarithmic, says so: a viewer handed a compressed
+  // picture with no explanation reads distance as time, and on a log axis distance is a ratio.
+  const axisUnitBase = stationNodes[0]?.time?.unit_ar ?? stationNodes[0]?.time?.unit ?? "";
+  const axisUnit = axisUnitBase && axisScale === "log" ? `${axisUnitBase}، مقياس لوغاريتمي` : axisUnitBase;
   const axisMetric = stationNodes[0]?.time?.metric ?? "";
 
   const factFor = (block: Block) => {
@@ -399,12 +406,16 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                 const point = project(wx, wy, 0, fittedScale);
                 return { x: centre.x + fitShift + point.x, y: centre.y + fitShiftY + point.y + camera };
               };
-              const FRONT = 1.15;
+              // Clear of the block feet: the rule is the axis's, and a rule grazing a foot reads as
+              // part of the block.
+              // Perpendicular to the spine in the ground plane, so the rule runs beside the chain
+              // rather than through it: (+1,-1) is across the chain, (+1,+1) is along it.
+              const SIDE = 1.15;
               const first = blocks[0];
               const last = blocks[blocks.length - 1];
               if (!first || !last) return null;
-              const a = at(first.x + first.size / 2 - 1.7, first.y + first.size + FRONT - 1.7);
-              const b = at(last.x + last.size / 2 + 1.7, last.y + last.size + FRONT + 1.7);
+              const a = at(first.x + first.size / 2 - 1.2 - SIDE, first.y + first.size / 2 - 1.2 + SIDE);
+              const b = at(last.x + last.size / 2 + 1.2 - SIDE, last.y + last.size / 2 + 1.2 + SIDE);
               const draw = progress(frame, 2, 20);
               if (draw <= 0) return null;
               return (
@@ -419,10 +430,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     opacity={0.9}
                   />
                   {blocks.map((block, index) => {
-                    const tick = at(block.x + block.size / 2, block.y + block.size + FRONT);
-                    const reach = 0.42;
-                    const p1 = at(block.x + block.size / 2 - reach, block.y + block.size + FRONT + reach);
-                    const p2 = at(block.x + block.size / 2 + reach, block.y + block.size + FRONT - reach);
+                    const tick = at(block.x + block.size / 2 - SIDE, block.y + block.size / 2 + SIDE);
+                    // A tick crosses the rule: it is the mark that says "this station is at this time".
+                    const reach = 0.4;
+                    const p1 = at(block.x + block.size / 2 - SIDE + reach, block.y + block.size / 2 + SIDE + reach);
+                    const p2 = at(block.x + block.size / 2 - SIDE - reach, block.y + block.size / 2 + SIDE - reach);
                     return (
                       <line
                         key={`axis-tick-${index}`}
@@ -438,17 +450,39 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     );
                   })}
                   {draw >= 1 ? (
-                    <text
-                      x={b.x + 16}
-                      y={b.y + 12}
-                      fill={t.ink}
-                      fontSize={34}
-                      fontFamily={fontFor("iso-infographic", axisUnit)}
-                      textAnchor="start"
-                      data-axis-unit={axisMetric}
-                    >
-                      {axisUnit}
-                    </text>
+                    (() => {
+                      // The axis's own label placement: along the rule, on its outer side, so it never
+                      // lands on a station label, a block face or the value line - all of which sit on
+                      // the chain's side of the axis.
+                      const dx = b.x - a.x;
+                      const dy = b.y - a.y;
+                      const length = Math.max(1, Math.hypot(dx, dy));
+                      const nx = -dy / length;
+                      const ny = dx / length;
+                      // Along the rule, low, where the frame is open: the upper half of the axis sits between the
+                      // chain and the left margin, which is not wide enough for 40 px type.
+                      const along = 0.74;
+                      const mid = { x: a.x + (b.x - a.x) * along + nx * 34, y: a.y + (b.y - a.y) * along + ny * 34 };
+                      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+                      return (
+                        <text
+                          x={0}
+                          y={0}
+                          transform={`translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)}) rotate(${angle.toFixed(1)})`}
+                          fill={t.ink}
+                          // 40 px at 1080 is the legibility floor the boxed insert declares; the axis
+                          // label is read at the same size as any other body type, and at 30 it was
+                          // 10.8 px on a 390-wide phone.
+                          fontSize={40}
+                          fontFamily={fontFor("iso-infographic", axisUnit)}
+                          textAnchor="middle"
+                          data-axis-unit={axisMetric}
+                          data-axis-scale={axisScale}
+                        >
+                          {axisUnit}
+                        </text>
+                      );
+                    })()
                   ) : null}
                 </g>
               );

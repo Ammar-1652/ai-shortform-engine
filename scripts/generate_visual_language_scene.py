@@ -16,6 +16,7 @@ from pathlib import Path
 
 from clipforge.paths import find_repo_root
 from clipforge.schemas.visual_language_scene import (
+    SceneAxis,
     SceneEdge,
     SceneNode,
     SceneQuantity,
@@ -147,6 +148,7 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
         sources=payload["sources"],
         headline_quantity=payload.get("headline_quantity"),
         stations=payload.get("stations"),
+        axis=SceneAxis(**payload["axis"]) if payload.get("axis") else None,
         reveal_beats=[
             SceneRevealBeat(
                 statement=beat["statement"],
@@ -200,6 +202,8 @@ def scene_document(root: Path, source: Path = SOURCE) -> tuple[dict, dict]:
     }
     if typed.stations:
         scene["stations"] = typed.stations
+    if typed.axis is not None:
+        scene["axis"] = typed.axis.model_dump(mode="json")
     if typed.headline_quantity is not None:
         scene["headline_quantity"] = typed.headline_quantity
     if typed.reveal_beats:
