@@ -58,6 +58,8 @@ CAPTION_REGIONS = {
 # drawing read one schedule instead of two; scripts/check_visual_language_motion.py compares this
 # mirror against the TypeScript schedule frame for frame and refuses if they differ, which is what
 # keeps a mirror from becoming a second truth.
+from clipforge.hero import reading_rate
+
 FPS = 30
 TAIL_FRAMES = 30
 REVEAL_FRAMES = {
@@ -82,14 +84,14 @@ ENTRANCE_FRAMES = {
 # than a stutter, short enough that it cannot become the film's resting state.
 SETTLE_FRAMES = 8
 
-_CJK = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
-
-
 def reading_frames(text: str, fps: int = FPS) -> int:
-    """The frames a caption needs on screen, by the rule captionSchedule.ts implements."""
-    cjk = len(_CJK.findall(text))
-    other = len([char for char in text if not char.isspace() and not _CJK.match(char)])
-    return math.ceil((cjk / 4.5 + other / 15 + 1.5) * fps)
+    """The frames a caption needs on screen, by the house rule captionSchedule.ts now reads.
+
+    This mirrored Lemo's per-character allowance while the renderer charged the same thing; it now
+    calls the one rule in clipforge.hero.reading_rate, so the props cannot disagree with the schedule
+    about how long a statement takes to read.
+    """
+    return reading_rate.reading_frames(text, fps)
 
 
 def caption_schedule(language: str, statements: list[str], nodes: int, beat_frames: int) -> dict:
