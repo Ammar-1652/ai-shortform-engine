@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 
 import { AdvancedHeroDraft } from "./AdvancedHeroDraft.js";
 import { DEFAULT_SCENE, VisualLanguage, type VisualLanguageProps } from "../languages/VisualLanguageComposition.js";
+import { assertSceneAdvances } from "../languages/advancePreflight.js";
 import { scheduleFor } from "../languages/captionSchedule.js";
 import { HeroDraft } from "./HeroDraft.js";
 import type { HeroDraftInput } from "./types.js";
@@ -88,7 +89,12 @@ export function HeroRoot() {
       width={1080}
       height={1920}
       defaultProps={{ language: "swiss-motion", scene: DEFAULT_SCENE, beatFrames: 24, showGrid: true } as VisualLanguageProps}
-      calculateMetadata={({ props }) => ({
+      calculateMetadata={({ props }) => {
+        // The value lines are refused here, before frame 0, and not inside the drawing path: a throw
+        // in a component unmounts the tree and leaves a transparent frame the renderer reports as
+        // success (measured, see advancePreflight.ts). This is the one place a refusal fails a film.
+        assertSceneAdvances(props.language, props.scene?.scene_id ?? props.language, props.scene);
+        return {
         // With a reading schedule the film is as long as its own script needs: the scene enters on
         // its beats, then each statement is held for exactly the time its text takes to read. The
         // fixed formula below stays for the films built before that existed.
@@ -115,7 +121,8 @@ export function HeroRoot() {
         width: 1080,
         height: 1920,
         props,
-      })}
+        };
+      }}
     />
     <Composition
       id="HeroDraft"
