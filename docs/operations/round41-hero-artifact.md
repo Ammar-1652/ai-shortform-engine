@@ -6,8 +6,12 @@ and from builds made in this tree; nothing is carried over from an earlier round
 
 ## The artifact
 
-- File: `film-A.mp4`, 1,432,291 bytes, 1080x1920, 30 fps, 816 frames, 27.200 s.
-- sha256: `f3f4b09cc45d11775eee2131997b405ec0b02248e643f74ad38839cf2c55378b`.
+- File: `film-A.mp4`, 291,513 bytes, 1080x1920, 30 fps, 816 frames, 27.200 s.
+- sha256: `015454ae00debadb2df3665c8ebaa5ad40be75850b16b66347948de7d316806c`.
+- Rendered on this tree at commit `865e727`, from props fingerprint `4eb9285d`, by
+  `render-board-frames.mjs PROPS OUT 1080` followed by
+  `ffmpeg -framerate 30 -i element-%03d.png -c:v libx264 -pix_fmt yuv420p -crf 12 -movflags +faststart`.
+  Both commands are recorded here so the file can be rebuilt and its sha compared.
 - Fixture: `round41-heatpump-synthetic-v1`, labelled synthetic, not speech, 63 words in 5 beats, one
   tone burst per word, 27,200,000 us of audio.
 - Props: fingerprint `4eb9285d796fef5e8413c8d7861b6404408ebd0705358351be7145cf06d240ec`, which now
@@ -97,9 +101,14 @@ per-word offset would pair every word with the same visual event; that number is
 
 ## The honest limits
 
-- The film was rendered before the two refusals in `865e727` existed. The props it was rendered from
-  reproduce exactly under the new code, so nothing about the artifact is in doubt, but the refusals
-  themselves have not been exercised by a fresh render of this film.
+- The file this document first described was `f3f4b09c...`, 1,432,291 bytes, rendered before the two
+  refusals in `865e727` existed. Re-rendering on this tree gives a different byte stream, because the
+  original run's encoder settings were not recorded and the re-render uses the command above. What
+  differs is the encoding, not the film: decoded at 270x480 and compared frame by frame, the two files
+  differ by a mean of 0.07 of 255 per frame, a maximum of 16 of 255 on any pixel, and no frame above a
+  mean difference of 1.0, with the same 816 frames at 1080x1920 and 27.200 s. The artifact described
+  above is the re-render, so the film now shipped is the one the tree that carries both refusals
+  produced.
 - The gate has not been re-run since `865e727`. `python-tests`, `fixture-film` and the rest of the
   twenty need one pass on this tree before anything here is pushed.
 - B1's sync figure is one frame by construction: the film opens on B1's frame, so the metric can only
