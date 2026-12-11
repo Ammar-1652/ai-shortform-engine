@@ -1,0 +1,26 @@
+{
+  "scene_id": "visual-language-gps-v1",
+  "note": "The GPS content set: a clock that runs fast, the offset a day of it accumulates, and the correction the system applies. Facts as the sources state them - NIST, 'Putting Einstein to the Test' (7 microseconds a day lost to orbital speed, 45 gained from weaker gravity, 38 net faster than earthbound clocks, and the system's correction for it), and GPS.gov, 'GPS Accuracy' (a daily global average user range error of 2.0 m or better for the signal in space, 95 percent probability). No count of clocks per satellite is stated: gps.gov says 'multiple' and gives no number. The 11.4 km is not a quoted figure - it is a day of the 38-microsecond rate times the defined speed of light - and the record marks it as derived.",
+  "title_ar": "لماذا تحتاج ساعات الأقمار إلى تصحيح",
+  "title_en": "Why satellite clocks need a correction",
+  "statements_ar": [
+    "كل قمر صناعي في نظام تحديد المواقع يحمل ساعات ذرّية.",
+    "ساعات الأقمار تسبق ساعات الأرض بـ38 ميكروثانية كل يوم.",
+    "يوم من هذا الفارق يساوي 11.4 كم من الخطأ في المدى.",
+    "النظام يصحّح الفارق، والإشارة المذاعة محدَّدة بمترين أو أفضل، متوسطاً عالمياً يومياً، بنسبة 95 بالمئة."
+  ],
+  "statements_en": [
+    "Every GPS satellite carries atomic clocks.",
+    "Satellite clocks run 38 microseconds a day faster than earthbound clocks.",
+    "A day of that offset is 11.4 km of range error.",
+    "The system corrects the offset, and the broadcast signal is specified at 2.0 m or better, daily global average, 95 percent."
+  ],
+  "nodes": [],
+  "edges": [],
+  "sources": [],
+  "statement_evidence": [],
+  "headline_quantity": {
+    "value": "38",
+    "unit": "ميكروثانية في اليوم"
+  }
+}

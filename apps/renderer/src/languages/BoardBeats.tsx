@@ -55,6 +55,12 @@ export type BoardBeat = {
   reference?: { label: string; from: number; to: number };
   /** A sentence's type size, when the direction sets it rather than taking the board's default. */
   size?: number;
+  /**
+   * Where a sentence's wipe spends its frames: across the box, as the approved films were drawn, or
+   * across the ink, which is what a right-aligned line needs so its draw does not end in blank column.
+   * Declared per beat by the direction; nothing defaults it.
+   */
+  wipe?: "box" | "ink";
   /** A single quantity: the value, the unit it is counted in, and the direction's source label. */
   value?: string;
   unit?: string;
@@ -173,6 +179,15 @@ const REGIONS: Record<BoardBeatKind, { top: number; height: number; captionTop: 
  * tuned until they match.
  */
 /** The band a range's bars are drawn in, and the line its labels take under them. */
+/**
+ * The height a quantity draws when it shares the board with other beats.
+ *
+ * A single quantity is the whole board and keeps the 1776-unit region it was approved in - that case is
+ * returned before this table is read. Two quantities in one film are two beats stacked like any other,
+ * so each draws its own value line, its label and the air between them rather than claiming the frame.
+ */
+export const QUANTITY_STACK = 300;
+
 export const RANGE_BAND = 60;
 export const RANGE_LABEL_LINE = 56;
 
@@ -231,14 +246,19 @@ export function boardLanes(beats: {
     curve: CURVE_FIELD,
     share_pair: 134,
     range: 130,
-    quantity: 1776,
+    quantity: QUANTITY_STACK,
   };
   const caption: Record<BoardBeatKind, number> = {
+    // A sentence has no caption lane: a caption under a sentence has no row of its own on this board,
+    // and one drawn there lands on the sentence's own last line.
     sentence: 0,
     curve: CURVE_CAPTION,
     share_pair: CAPTION_LINE,
     range: CAPTION_LINE,
-    quantity: 0,
+    // A quantity that carries a caption drew it in a zero-height box: the region was 0 tall, so the
+    // words sat outside the lane the bounds check measures and a caption with no room passed anyway.
+    // A quantity's caption is one line, the same as a span's or a range's.
+    quantity: CAPTION_LINE,
   };
   const rows = beats.map((beat) => {
     const hasCaption = Boolean(beat.caption);
@@ -519,6 +539,10 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           ink={ink}
                           size={beat.size}
                           fitWidth={beat.size ? 888 : undefined}
+                          // Declared by the direction, never defaulted: the approved films wipe across
+                          // the box and are unchanged, and a film that says "ink" spends its frames on
+                          // the words themselves.
+                          wipeOnInk={beat.wipe === "ink"}
                         />
                       );
                     })}
@@ -586,7 +610,12 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "center",
+                    // A lone quantity is the whole board and stays centred in it, exactly as approved.
+                    // A quantity that shares the board with other beats sits at the top of its own lane:
+                    // the value on the grid, its label directly under it, and the caption below both.
+                    // Centring it in a 300-unit lane pushed the label down into the caption, and the
+                    // two grey lines landed on each other.
+                    justifyContent: beats.length === 1 ? "center" : "flex-start",
                     gap: 24,
                   }}
                 >

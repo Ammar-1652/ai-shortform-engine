@@ -1,0 +1,178 @@
+{
+  "document_kind": "beat_timeline_direction",
+  "direction_id": "round41-gps-whiteboard-direction-v1",
+  "content_set_id": "visual-language-gps-v1",
+  "content_set_sha256": "c830068fe46f0d1b8e6e215f5e28f002d81f8b8b236c002bcd0ab30623eaab29",
+  "language": "whiteboard",
+  "claim": "كل قمر صناعي في نظام تحديد المواقع يحمل ساعات ذرّية. النظام يصحّح الفارق بين ساعات الأقمار وساعات الأرض، والإشارة المذاعة محدَّدة بمترين أو أفضل، متوسطاً عالمياً يومياً، بنسبة 95 بالمئة.",
+  "beats": [
+    {
+      "beat_id": "b1-hook",
+      "screen_state": "the satellites carry atomic clocks, in the film's own two lines, with no count of them",
+      "evidence_ids": [
+        "s2"
+      ],
+      "drawn_ids": [
+        "b1-hook-sentence"
+      ],
+      "min_frames": 108,
+      "caption": "",
+      "animations": [
+        {
+          "drawn_id": "b1-hook-sentence",
+          "kind": "write-lines",
+          "frames": 40,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 8
+        }
+      ],
+      "lines": [
+        "كل قمر صناعي في نظام تحديد المواقع",
+        "يحمل ساعات ذرّية."
+      ],
+      "size": 68,
+      "wipe": "ink"
+    },
+    {
+      "beat_id": "b2-clock",
+      "screen_state": "the rate alone: how much faster the satellite clocks run, as one number that arrives whole",
+      "evidence_ids": [
+        "s0"
+      ],
+      "drawn_ids": [
+        "g2-quantity",
+        "b2-caption"
+      ],
+      "graphic_id": "g2-quantity",
+      "min_frames": 86,
+      "caption": "المعهد الوطني للمعايير والتقنية، 2025",
+      "graphic_data": {
+        "kind": "quantity",
+        "value": "38",
+        "unit": "ميكروثانية في اليوم",
+        "label": "أسرع من ساعة الأرض"
+      },
+      "animations": [
+        {
+          "drawn_id": "g2-quantity",
+          "kind": "rise-ink",
+          "frames": 22,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 0
+        },
+        {
+          "drawn_id": "b2-caption",
+          "kind": "wipe",
+          "frames": 17,
+          "easing": "linear",
+          "offset": 21,
+          "stagger": 0
+        }
+      ]
+    },
+    {
+      "beat_id": "b3-offset",
+      "screen_state": "the consequence of the rate: a day of the offset, converted to range error, with the arithmetic on the board",
+      "evidence_ids": [
+        "s0",
+        "s1"
+      ],
+      "drawn_ids": [
+        "g3-quantity",
+        "b3-caption"
+      ],
+      "graphic_id": "g3-quantity",
+      "min_frames": 92,
+      "caption": "‏11,392 م في اليوم، لا قياس",
+      "graphic_data": {
+        "kind": "quantity",
+        "value": "11.4",
+        "unit": "كم في اليوم",
+        "label": "‏38 ميكروثانية × سرعة الضوء"
+      },
+      "animations": [
+        {
+          "drawn_id": "g3-quantity",
+          "kind": "rise-ink",
+          "frames": 22,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 0
+        },
+        {
+          "drawn_id": "b3-caption",
+          "kind": "wipe",
+          "frames": 17,
+          "easing": "linear",
+          "offset": 21,
+          "stagger": 0
+        }
+      ]
+    },
+    {
+      "beat_id": "b4-fix",
+      "screen_state": "the repair: the system corrects the offset, and the signal in space is specified at two metres or better",
+      "evidence_ids": [
+        "s0",
+        "s1"
+      ],
+      "drawn_ids": [
+        "b4-close-sentence"
+      ],
+      "min_frames": 140,
+      "animations": [
+        {
+          "drawn_id": "b4-close-sentence",
+          "kind": "write-lines",
+          "frames": 40,
+          "easing": "linear",
+          "offset": 0,
+          "stagger": 8
+        }
+      ],
+      "lines": [
+        "النظام يصحّح الفارق،",
+        "والإشارة المذاعة محدَّدة بمترين أو أفضل،",
+        "متوسطاً عالمياً يومياً، 95 بالمئة."
+      ],
+      "size": 56,
+      "wipe": "ink"
+    }
+  ],
+  "evidence_gaps": [],
+  "quotes": [],
+  "omissions": [],
+  "editorial_exclusions": [
+    {
+      "exclusion_id": "x1",
+      "not_said": "No claim about a phone's own accuracy.",
+      "reason": "the 2.0 m is the government's specification for the signal in space, not a user accuracy; gps.gov gives 4.9 m for a smartphone under open sky and the film does not draw it, so the board cannot be read as promising a phone two metres.",
+      "evidence_id": "s1",
+      "decided_by": "the direction, 06:06"
+    },
+    {
+      "exclusion_id": "x2",
+      "not_said": "No count of atomic clocks per satellite.",
+      "reason": "gps.gov says 'multiple' and gives no number, so a count would be a figure no source carries.",
+      "evidence_id": "s2",
+      "decided_by": "the direction, 06:06"
+    },
+    {
+      "exclusion_id": "x3",
+      "not_said": "No single-date constellation average (0.643 m on 20 April 2021).",
+      "reason": "it is what the constellation happened to average on one day; the film states the specification instead, and the record keeps the measurement.",
+      "evidence_id": "s1",
+      "decided_by": "the direction, 06:06"
+    }
+  ],
+  "refusals": [
+    "The film will not draw the 11.4 km and the 2.0 m as a pair: one is an offset accumulated over a day and the other is a broadcast specification, and a pair would put two different measurements on one base.",
+    "The film will not count up: both quantities arrive whole and hold, and neither animates from zero.",
+    "The film will not present the 11.4 km as a measurement: its caption states the arithmetic that produced it."
+  ],
+  "constraints": [],
+  "authored_by": "Ammar (direction, 06:06: four beats, no pair, every number carries its own base, the 2.0 m labelled as the signal-in-space specification), bound mechanically",
+  "provenance_note": "Bound to visual-language-gps-v1.provenance.json: 38 and 2.0 are quoted there, 11.4 is the derived figure recorded there with its inputs, and 299,792,458 is the defined constant those inputs name."
+}

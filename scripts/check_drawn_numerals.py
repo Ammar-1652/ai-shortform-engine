@@ -100,6 +100,13 @@ for direction_path in sorted(CONFIGS.glob("*.json")):
     backed: set[str] = set()
     for figure in provenance.get("figures", []):
         backed |= numerals(str(figure.get("number", "")))
+    # A derived figure is backed when its record names the inputs it was computed from. The GPS film's
+    # 11.4 km is not quoted anywhere - it is a day of the 38-microsecond rate times the speed of light -
+    # and refusing to draw it would mean the film could not show the consequence of its own number. The
+    # record already carries it under derived_figures with its inputs; this check reads that record
+    # instead of demanding the figure be passed off as a quotation.
+    for figure in provenance.get("derived_figures", []):
+        backed |= numerals(str(figure.get("number", "")))
     backed |= numerals(json.dumps(provenance.get("sources", []), ensure_ascii=False))
     for field, text in drawn:
         for number in sorted(numerals(text)):

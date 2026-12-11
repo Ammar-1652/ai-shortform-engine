@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boardLanes, curveDirectionProblems, plotCurve, rangeDrawnHeight, spanBar } from "./BoardBeats.js";
+import { boardLanes, curveDirectionProblems, plotCurve, QUANTITY_STACK, rangeDrawnHeight, spanBar } from "./BoardBeats.js";
 
 const HELD = [
   { label: "19 minutes", value: 58.2 },
@@ -75,6 +75,15 @@ describe("the lanes a film's beats need", () => {
     expect(gapOne).toBeCloseTo(gapTwo, 6);
     expect(gapOne).toBeGreaterThan(40);
     expect(middle.height).toBe(221);
+  });
+
+  it("gives a stacked quantity's caption a lane of its own", () => {
+    // The defect this exists for: a quantity in a stack drew its caption in a zero-height box, so the
+    // words were outside the region the fit check measures and a caption that overflowed passed.
+    const lanes = boardLanes([{ kind: "sentence" as const, caption: "" }, { kind: "quantity" as const, caption: "المصدر" }]);
+    expect(lanes[1]!.height).toBe(QUANTITY_STACK + 40 + 51);
+    expect(lanes[1]!.captionTop).toBe(QUANTITY_STACK + 40);
+    expect(lanes[1]!.captionHeight).toBe(51);
   });
 
   it("keeps a lone quantity in the region it was approved in", () => {

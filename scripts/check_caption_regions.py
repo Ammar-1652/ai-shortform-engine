@@ -40,6 +40,8 @@ DIRECTIONS = (
      Path("configs/editorial/visual-language-spacing-v1.json")),
     (Path("configs/editorial/visual-language-heatpump-whiteboard-direction-v1.json"),
      Path("configs/editorial/visual-language-heatpump-v1.json")),
+    (Path("configs/editorial/visual-language-gps-whiteboard-direction-v1.json"),
+     Path("configs/editorial/visual-language-gps-v1.json")),
 )
 
 

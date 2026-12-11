@@ -63,8 +63,13 @@ CURVE_FIELD = 510
 # BoardBeats.tsx holds the same derivation in `boardLanes`; BoardBeats.test.ts holds the five values.
 USABLE_TOP = 96
 USABLE_BOTTOM = 1824
-DRAWN_HEIGHT = {"sentence": SENTENCE_LINE, "curve": CURVE_FIELD, "share_pair": 134, "range": 130, "quantity": 1776}
-CAPTION_HEIGHT = {"sentence": 0, "curve": CURVE_CAPTION, "share_pair": CAPTION_LINE, "range": CAPTION_LINE, "quantity": 0}
+# A quantity that shares the board with other beats draws its value line, its label and the air
+# between them; a lone quantity is the whole board and is returned before this table is read.
+QUANTITY_STACK = 300
+DRAWN_HEIGHT = {"sentence": SENTENCE_LINE, "curve": CURVE_FIELD, "share_pair": 134, "range": 130, "quantity": QUANTITY_STACK}
+# A quantity's caption is one line. It was 0, so a quantity caption was published with a zero-height
+# region and the fit check had nothing to measure it against.
+CAPTION_HEIGHT = {"sentence": 0, "curve": CURVE_CAPTION, "share_pair": CAPTION_LINE, "range": CAPTION_LINE, "quantity": CAPTION_LINE}
 
 
 RANGE_BAND = 60
@@ -125,7 +130,10 @@ def caption_regions(beats: list[dict]) -> list[dict]:
         regions.append({
             "id": f"{beat['beat_id']}-caption",
             "left": 96,
-            "top": round(lane["top"] + lane["caption_top"]),
+            # Not rounded: a lane's top can be fractional when the film shares its slack, and the
+            # caption's box ends exactly at the lane's floor only when its top keeps that fraction.
+            # Rounding 796.67 to 797 pushed a 51-unit caption 0.33 past the floor of its own lane.
+            "top": lane["top"] + lane["caption_top"],
             "width": 888,
             "height": lane["caption_height"],
         })
@@ -196,6 +204,14 @@ def beats_from(direction: dict) -> list[dict]:
             entry["lines"] = list(beat["lines"])
         if beat.get("size"):
             entry["size"] = beat["size"]
+        # A sentence's wipe is spent on the ink when the direction asks for it. The board's approved
+        # films keep the box wipe they were drawn with, so this is declared per beat and never defaulted:
+        # a box wipe spends its last frames crossing the blank column beside a right-aligned line, and
+        # the line stands still inside a draw the direction says is still moving.
+        if beat.get("wipe"):
+            if beat["wipe"] not in ("box", "ink"):
+                raise SystemExit(f"{beat['beat_id']}: wipe is {beat['wipe']!r}; it is 'box' or 'ink'")
+            entry["wipe"] = beat["wipe"]
         if not data:
             if sentence_index >= len(sentences):
                 raise SystemExit(

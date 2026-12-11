@@ -90,6 +90,21 @@
         }
       ],
       "status": "arithmetic, not a quotation: no page in this record states an accumulated error, and the board must present this number as the consequence of the rate rather than as a figure a source published"
+    },
+    {
+      "number": "11,392 m",
+      "derivation": "the same figure as 11.4 km, drawn in metres because the caption states the multiplication: 38e-6 s x 299,792,458 m/s = 11,392 m",
+      "inputs": [
+        {
+          "value": "38 microseconds per day",
+          "source_index": 0
+        },
+        {
+          "value": "299,792,458 m/s",
+          "where": "the defined speed of light in vacuum (SI)"
+        }
+      ],
+      "status": "arithmetic, not a quotation; it is the metres form of the derived 11.4 km and appears only in the caption that shows the multiplication"
     }
   ],
   "care_notes": [
