@@ -59,3 +59,33 @@ Named in advance, so the pass is not a search for a flattering result:
 
 If any decision that should have a consequence turns out to have none, that is the finding the pass
 exists for, and the film or the direction changes rather than the map.
+
+## Results, first pass
+
+Measured by changing one decision, rebuilding the props from the same direction, alignment, scene and
+content set, rendering 816 frames at 270 wide, and comparing against the same render of the unmodified
+direction. A, B, C and D are the four numbers defined above.
+
+| decision changed | A before start | B from start | C outside lane | D inside lane | verdict |
+| --- | --- | --- | --- | --- | --- |
+| `B2.display_number` 3-5 to 3-6 | 0 | 508 of 638 | 0 | 58,304 | real. The 130 frames that do not differ are B3's solo page, where row 0 is not on screen |
+| `B4.display_values[0].value` 10% to 12% | 0 | 283 of 283 | 0 | 44,598 | real |
+| `B4.display_values[1].label` غاز to كهرباء | 0 | 283 of 283 | 0 | 42,051 | real, and smaller than a value change as expected |
+| `B4.comparison` pair to none | 0 | 0 of 283 | 0 | 0 | **NOT REAL.** The props carry `comparison: "none"` and still two display values; the film is byte-identical |
+| `B2.relation_ids` removed | 0 | 0 of 638 | 0 | 0 | **NOT REAL.** The props lose the nodes and the edge and the film is byte-identical |
+| `B3.graphic.drawn_as` share_bar to range | 0 | 0 of 413 | 0 | 0 | no effect, and correctly: B3's page is `solo`, so its graphic is not drawn at all. The test was misaimed, not the decision |
+| `B1.graphic.drawn_as` transfer to range | - | - | - | - | the render throws `fixture graphic kind not drawn: range` and writes no frames. A kind the renderer cannot draw crashes the render instead of refusing with a message about the direction |
+
+Two decisions are decorative, and both are confirmed in the code rather than inferred from the pixels:
+
+- **`beat.comparison`** is never read by the renderer. `FixtureSwiss.tsx` decides whether to draw a pair
+  from `beat.display_mode === "comparison"` and never looks at `beat.comparison`. So a direction that
+  says "draw this one alone" gets a pair drawn, silently.
+- **`beat.relation_ids`** reaches the props as `node_ids` and `edge_ids`, and `FixtureSwiss.tsx` reads
+  neither. The graph the direction describes is carried through the build and never drawn.
+
+That is the finding this pass exists for. Two of the seven decisions measured so far are not real: the
+direction offers them, a reader would believe them, and the film ignores them without a word.
+
+Not yet measured: `display_mode`, `frame_mode`, `graphic.start_us`/`end_us`, `graphic.start_word_id`,
+`quiet_intervals`, `constraints`.
