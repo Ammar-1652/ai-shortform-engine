@@ -54,6 +54,7 @@ const rule = geometry.find((line) => line.rule) ?? null;
 
 const findings = [];
 const rows = [];
+const SAFE_MARGIN = 72;
 if (!rule) {
   findings.push({ kind: "no_rule_drawn" });
 } else {
@@ -81,6 +82,15 @@ if (!rule) {
       length_px: Math.round(tlen),
     });
     if (offset > 2) findings.push({ kind: "tick_off_the_rule", mark: line.start ? "axis-start" : "station-tick", offset_px: Math.round(offset * 10) / 10 });
+    // INSIDE THE SAFE AREA, not merely inside the canvas. The axis-start tick was centred on the rule's
+    // first point at x=2, so most of it was drawn outside the picture and what survived was a two-pixel
+    // speck in the corner. The measurement that missed it checked the drawing and not the frame.
+    const SAFE = 72;
+    for (const [x, y] of [[line.x1, line.y1], [line.x2, line.y2]]) {
+      if (x < SAFE || x > 1080 - SAFE || y < SAFE || y > 1920 - SAFE) {
+        findings.push({ kind: "axis_stroke_outside_safe_area", mark: line.start ? "axis-start" : "station-tick", x: Math.round(x), y: Math.round(y) });
+      }
+    }
     if (angleOffPerpendicular > 6) findings.push({ kind: "tick_not_perpendicular", mark: line.start ? "axis-start" : "station-tick", degrees: Math.round(angleOffPerpendicular * 10) / 10 });
   }
 }

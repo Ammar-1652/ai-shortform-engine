@@ -411,7 +411,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               // part of the block.
               // Perpendicular to the spine in the ground plane, so the rule runs beside the chain
               // rather than through it: (+1,-1) is across the chain, (+1,+1) is along it.
-              const SIDE = 1.15;
+              const SIDE = -1.25;
               const first = blocks[0];
               const last = blocks[blocks.length - 1];
               if (!first || !last) return null;
@@ -424,7 +424,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               // amount: the spine is not at 45 degrees, so adding -1.5 to x and y together turns the
               // rule away from the line the ticks sit on, and a station's tick ends up 33 px beside
               // the rule it is supposed to cross.
-              const BACK = 0.22;
+              // The rule spans station to station. Its start used to be extended 0.22 of a step back
+              // along the spine and marked with its own tick - and that mark landed at x=2, so most of
+              // it was drawn outside the canvas and what survived was a two-pixel speck in the corner.
+              // Both ends of the axis are now station ticks, which is what they were measuring anyway.
+              const BACK = 0;
               const a = at(first.x + first.size / 2 - SIDE - BACK * STEP_X, first.y + first.size / 2 + SIDE - BACK * STEP_Y);
               const b = at(last.x + last.size / 2 - SIDE, last.y + last.size / 2 + SIDE);
               // The rule's own screen direction, and the perpendicular the ticks are drawn on: computed
@@ -448,28 +452,6 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                     strokeWidth={t.stroke.rule}
                     opacity={0.9}
                   />
-                  {/* THE AXIS START, marked by a tick crossing the rule at its first point - the same mark
-                      as a station's, because it is the same kind of thing: a place on the axis. It is
-                      not an origin: a log axis has no zero, so the bar says where the drawn extent
-                      begins, which is a choice about what to show. */}
-                  {(() => {
-                    const reach = 26;
-                    const start = at(first.x + first.size / 2 - SIDE - BACK * STEP_X, first.y + first.size / 2 + SIDE - BACK * STEP_Y);
-                    const p1 = { x: start.x - nx * reach, y: start.y - ny * reach };
-                    const p2 = { x: start.x + nx * reach, y: start.y + ny * reach };
-                    return (
-                      <line
-                        x1={p1.x}
-                        y1={p1.y}
-                        x2={p2.x}
-                        y2={p2.y}
-                        stroke={t.ink}
-                        strokeWidth={t.stroke.heavy}
-                        opacity={0.9}
-                        data-axis-start=""
-                      />
-                    );
-                  })()}
                   {blocks.map((block, index) => {
                     // A TICK CROSSES THE RULE, PERPENDICULAR TO IT. The first version offset both ends along
                     // (+reach,+reach), which is the spine's own direction, so each stroke lay alongside
