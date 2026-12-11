@@ -142,10 +142,10 @@ Stated so an agent can apply them without reading the code. Each names its one h
 
 ## 5. What is not proven and what is not done
 
-- Nothing is pushed. The branch `wip-blueprint-v1` is eight commits ahead of the remote tip `004d3d6`
+- Nothing is pushed. The branch `wip-blueprint-v1` is fifteen commits ahead of the remote tip `004d3d6`
   and fast-forward. No merge, no publish, PR #39 untouched.
-- The deploy key is outstanding: a keypair exists at `~/.ssh/id_clipforge` and its public key has been
-  sent, but it is not registered, and no push has been attempted against a credential that would fail.
+- The deploy key is outstanding: a keypair exists on the build box and its public key has been sent,
+  but it is not registered, and no push has been attempted against a credential that would fail.
 - The gate record in this commit's tree is 20 of 20 on tree `d7c072028ae5`, working tree clean. This
   report is a document added after that record; it changes no code, no direction and no check.
 - Four of the six directions in the tranche have not been started. The Hero audiovisual proof, the
