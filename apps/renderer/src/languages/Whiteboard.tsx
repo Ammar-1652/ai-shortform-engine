@@ -262,6 +262,13 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
         // card's 54x39 drawing read as a smudge at 390, and a drawing that is only legible at full size
         // is not finished. That card is its numbers and its name, which is what its node actually says.
         if (scene.headline_quantity === node.id && node.quantity) return null;
+        // A DIMENSION GLYPH AT CARD SCALE IS A SQUIGGLE. Round 40's review of the encoded frame named
+        // it: "the فجوة 20-40% box carries a dimension glyph too small to read as a dimension, so the
+        // box relies on its text". A bracket between two witness ticks has no shape left at 185 px of
+        // zone - it reads as a mark, not as a span - and the box already carries the dimension in its
+        // own numbers and its label. So the interval archetype draws nothing here, and the card is its
+        // words, which is what it was relying on anyway.
+        if (node.object === "interval") return null;
         const primitives = drawingFor(node.object, barScale(node), !node.quantity);
         const shown = primitives.slice(0, Math.max(1, Math.ceil(primitives.length * p)));
         // The glyph's width is the scale, and its height is its own ink's band. A square box drew the
