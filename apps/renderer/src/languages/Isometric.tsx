@@ -7,7 +7,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 import { activeSegment, scheduleFor } from "./captionSchedule.js";
 import { ValueLine } from "./ValueLine.js";
-import { progress, type Scene, type SceneNode } from "./scene.js";
+import { proseRuns, progress, type Scene, type SceneNode } from "./scene.js";
+import { captionRuns } from "./captionRuns.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
@@ -414,10 +415,11 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
               const first = blocks[0];
               const last = blocks[blocks.length - 1];
               if (!first || !last) return null;
-              // Both ends mean something. The rule starts at the ORIGIN - marked with its own bar, before
-              // the first station, because a log axis's zero is where the rule begins and not a station -
-              // and it ends exactly at the last station's tick. A rule that ran past the last tick and
-              // stopped in open space read as a stray line.
+              // Both ends mean something. The rule starts at the AXIS START, marked with its own bar
+              // before the first station, and ends exactly at the last station's tick. It is not an
+              // origin: a log axis has no zero - time approaching zero goes to minus infinity on the
+              // scale, which is why a station at zero is refused - so the bar marks where the drawn
+              // extent begins, which is a choice about what to show rather than a zero point.
               const a = at(first.x + first.size / 2 - 1.5 - SIDE, first.y + first.size / 2 - 1.5 + SIDE);
               const b = at(last.x + last.size / 2 - SIDE, last.y + last.size / 2 + SIDE);
               const draw = progress(frame, 2, 20);
@@ -468,7 +470,9 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                       // Below the rule's end, in the field the chain leaves empty: the one wide area this
                       // frame has that no station label, block face or value line already occupies.
                       const anchorOnRule = { x: a.x + dx * 0.8, y: a.y + dy * 0.8 };
-                      const label = { x: 48, y: b.y + 150 };
+                      // On the frame's own text margin (84 px), not 36 px inside it: at 390 the old x put the
+                      // label's first glyph 14 px left of every other column on the page.
+                      const label = { x: 84, y: b.y + 150 };
                       return (
                         <g>
                           <line
@@ -787,6 +791,8 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
         if (reveal <= 0) return null;
         // The caption carries both sources the scene draws from, so it is the first statement in
         // the content set: one caption that accounts for every node, not one source per stem.
+        // Isolated, so bidi cannot reorder a range or orphan its percent sign: the caption is prose
+        // and prose is where the numbers of a citation live.
         const line = firstText(segment?.text, scene.statements[0], scene.subtitle);
         if (!line && !headline) return null;
         const rtl = /[\u0600-\u06FF]/.test(line);
@@ -837,7 +843,7 @@ export function Isometric({ scene, scale = 112, stepFrames = 30, captionSchedule
                   textAlign: rtl ? "right" : "left",
                 }}
               >
-                <span data-caption-text="statement">{line}</span>
+                <span data-caption-text="statement">{captionRuns(line, proseRuns)}</span>
               </div>
             ) : null}
           </div>

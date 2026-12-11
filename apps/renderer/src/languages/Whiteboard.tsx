@@ -13,6 +13,8 @@ import { Primitives } from "../vocabulary/Primitives.js";
 import { inkBand, present, shareFraction } from "../vocabulary/objects.js";
 import { fontFor, tokens } from "./tokens.js";
 import { firstText } from "./text.js";
+import { proseRuns } from "./scene.js";
+import { captionRuns } from "./captionRuns.js";
 
 export type WhiteboardProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -474,7 +476,7 @@ export function Whiteboard({ scene, stepFrames = 26, captionSchedule }: Whiteboa
             }}
           >
             <span data-caption-text="statement" style={{ display: "inline-block", borderBottom: `${t.stroke.heavy}px solid ${accent}`, paddingBottom: 8 }}>
-              {line}
+              {captionRuns(line, proseRuns)}
             </span>
           </div>
         );

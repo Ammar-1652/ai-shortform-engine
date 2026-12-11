@@ -16,6 +16,8 @@ import { ValueLine, valueLineWidth } from "./ValueLine.js";
 import { progress, snap, valueLine, type Scene } from "./scene.js";
 import { fontFor, tokens } from "./tokens.js";
 import { firstText } from "./text.js";
+import { proseRuns } from "./scene.js";
+import { captionRuns } from "./captionRuns.js";
 
 export type KeynoteProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -340,7 +342,7 @@ export function Keynote({ scene, clickFrame = 60, beatFrames = 24, captionSchedu
               textAlign: /[\u0600-\u06FF]/.test(line) ? "right" : "left",
             }}
           >
-            <span data-caption-text="statement">{line}</span>
+            <span data-caption-text="statement">{captionRuns(line, proseRuns)}</span>
           </div>
         );
       })()}

@@ -235,6 +235,47 @@ export function isolateNumber(text: string): string {
   return `${LRI}${text}${PDI}`;
 }
 
+/**
+ * Statement prose with every number isolated, so bidi cannot reorder it.
+ *
+ * The spacing statement names two ranges - "about 20-40% of the delay for a week, falling to 5-10% for
+ * a year" - and drawn raw in an RTL paragraph the first range was moved to the wrong end of the
+ * sentence and the second percent sign was left alone at the start of its own line. A film whose
+ * argument is that a number must be measured cannot print its own citation with the numbers
+ * reordered, and no gate noticed because nothing measured the prose.
+ *
+ * The repair is the same one the value line already uses: U+2066 LEFT-TO-RIGHT ISOLATE around the
+ * number and U+2069 POP DIRECTIONAL ISOLATE after it, with the percent sign inside the isolate so it
+ * cannot separate from the number it belongs to. A range is one isolate, because "20-40%" is one
+ * token to a reader and two numbers to bidi.
+ */
+/**
+ * The prose split where a line may not break: the isolated numbers come back as their own runs so a
+ * renderer can hold each one together. An isolate stops bidi reordering but not line breaking - the
+ * browser will still break between "5-10" and "%" - so the token is drawn as one nowrap run.
+ */
+export function proseRuns(text: string): { text: string; nowrap: boolean }[] {
+  const isolated = isolateProse(text);
+  const runs: { text: string; nowrap: boolean }[] = [];
+  const pattern = /\u2066[^\u2069]*\u2069/g;
+  let cursor = 0;
+  for (const match of isolated.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > cursor) runs.push({ text: isolated.slice(cursor, index), nowrap: false });
+    runs.push({ text: match[0], nowrap: true });
+    cursor = index + match[0].length;
+  }
+  if (cursor < isolated.length) runs.push({ text: isolated.slice(cursor), nowrap: false });
+  return runs;
+}
+
+export function isolateProse(text: string): string {
+  if (!text) return text;
+  // A number, optionally a range of two, optionally with its percent sign, that is not already
+  // inside an isolate.
+  return text.replace(/(?<!\u2066)(\d+(?:[.,]\d+)?(?:\s*[-\u2013\u2014]\s*\d+(?:[.,]\d+)?)?\s*%)/g, (match) => `${LRI}${match.trim()}${PDI}`);
+}
+
 export function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1)));
 }

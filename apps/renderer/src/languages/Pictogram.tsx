@@ -13,6 +13,8 @@ import { ARCHETYPES, present, shareFraction } from "../vocabulary/objects.js";
 import { LABEL_INK_HEIGHT } from "./label-ink.generated.js";
 import { fontFor, tokens } from "./tokens.js";
 import { firstText } from "./text.js";
+import { proseRuns } from "./scene.js";
+import { captionRuns } from "./captionRuns.js";
 
 export type PictogramProps = {
   /** "reading" paints every statement in turn for the time its own text needs. */
@@ -296,7 +298,7 @@ export function Pictogram({ scene, beatFrames = 20, captionSchedule }: Pictogram
               textAlign: rtl ? "right" : "left",
             }}
           >
-            <span data-caption-text="statement">{line}</span>
+            <span data-caption-text="statement">{captionRuns(line, proseRuns)}</span>
           </div>
         );
       })()}

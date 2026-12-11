@@ -113,6 +113,12 @@
    "file": "apps/renderer/scripts/verify-inset-legibility.mjs",
    "command": "cd apps/renderer && node scripts/verify-inset-legibility.mjs --report /tmp/inset-legibility.json",
    "note": "the boxed insert's floor is legibility, not geometry: every language is mounted in three boxes (320x240, 480x360 and the 936x1000 the Round 40 review measured), the computed font size of every drawn text element inside the box is read off the frame, and the smallest must be at least MIN_READABLE_PX (40) at 1080 wide. A uniform scale preserves every clearance, which is why the geometry gates passed while a 44 px body drew at 22.9 px at 936x1000; this check reads the type itself."
+  },
+  {
+   "name": "caption-bidi",
+   "file": "apps/renderer/scripts/verify_caption_bidi.mjs",
+   "command": "cd apps/renderer && node scripts/verify_caption_bidi.mjs --report /tmp/caption-bidi.json",
+   "note": "the caption is where a film prints its citation, and bidi can reorder it: drawn raw, the spacing statement put its first range at the wrong end of the sentence and left the second percent sign alone at the start of a line. The check sweeps the reading schedule for the longest statement, reads the drawn characters' own boxes, and requires every number-with-percent token to sit on one line. It caught dark-keynote's orphaned percent before that language was fixed."
   }
  ],
  "generators": {

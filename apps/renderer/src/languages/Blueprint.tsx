@@ -12,6 +12,8 @@ import { fontFor, tokens } from "./tokens.js";
 import { Primitives } from "../vocabulary/Primitives.js";
 import { present, shareFraction } from "../vocabulary/objects.js";
 import { firstText } from "./text.js";
+import { proseRuns } from "./scene.js";
+import { captionRuns } from "./captionRuns.js";
 
 /** A window in frames: when it starts, and how long it takes. */
 export type RevealWindow = [number, number];
@@ -743,7 +745,7 @@ export function Blueprint({ scene, stepFrames = 24, captionSchedule, revealPlan 
               textAlign: rtl ? "right" : "left",
             }}
           >
-            <span data-caption-text="statement">{line}</span>
+            <span data-caption-text="statement">{captionRuns(line, proseRuns)}</span>
           </div>
         );
       })()}
