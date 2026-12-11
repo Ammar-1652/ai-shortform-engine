@@ -10,13 +10,15 @@ is also the budget cannot judge the budget. This module is the one home for the 
 timing and a film's check can only ever read the same number, and so changing the number is one edit
 rather than a hunt.
 
-THE RATE IS NOT SETTLED. 300 words a minute is what the board builder used; it is carried here
-unchanged so no film's timing moves while the owner picks the rate. scripts/reading_budget_report.py
-prints what each published film would come to at 300, 230 and 180 words a minute.
+THE RATE IS 180. The board builder used 300, and at 300 the board films sit at exactly zero because
+they were built from that number - a rule cannot judge the constant it is made of. 230 still left them
+short by 70 and 51 frames. 180 is the first rate at which the rule fails a film that is too fast, and
+it fails two films that builder made. scripts/reading_budget_report.py prints what each published
+film comes to at 300, 230 and 180.
 """
 from __future__ import annotations
 
-READING_WORDS_PER_MINUTE = 300
+READING_WORDS_PER_MINUTE = 180
 
 
 def reading_frames(text: str, fps: int = 30, words_per_minute: int | None = None) -> int:

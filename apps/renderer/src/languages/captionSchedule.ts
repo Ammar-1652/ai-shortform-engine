@@ -9,6 +9,8 @@
  * needs cjk/4.5 + other/15 + 1.5 seconds on screen, continuously and fully visible.
  */
 
+import { readingFrames as houseReadingFrames } from "./reading-rate.generated.ts";
+
 export type CaptionSegment = {
   index: number;
   text: string;
@@ -24,14 +26,16 @@ export type CaptionSchedule = {
   entranceFrames: number;
 };
 
-const CJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/u;
-
-/** Frames a statement needs on screen to be read, by Lemo's rule, at the film's frame rate. */
+/** Frames a statement needs on screen to be read, by the house rule at the house rate.
+ *
+ *  This used to charge Lemo's per-character allowance (cjk/4.5 + other/15 + 1.5 s), which came to
+ *  about 1.9x what the board path charged for the same words. The engine held two reading standards
+ *  and the gate could see only one at a time. The rule and its rate now live once, in
+ *  src/clipforge/hero/reading_rate.py, and this file reads the generated copy of it, so a film's
+ *  timing and a film's check cannot disagree again.
+ */
 export function readingFrames(text: string, fps = 30): number {
-  const chars = Array.from(text);
-  const cjk = chars.filter((char) => CJK.test(char)).length;
-  const other = chars.filter((char) => !/\s/u.test(char) && !CJK.test(char)).length;
-  return Math.ceil((cjk / 4.5 + other / 15 + 1.5) * fps);
+  return houseReadingFrames(text, fps);
 }
 
 /**
