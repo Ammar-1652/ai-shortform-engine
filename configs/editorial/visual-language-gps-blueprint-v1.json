@@ -1,0 +1,166 @@
+{
+  "scene_id": "visual-language-gps-blueprint-v1",
+  "note": "The GPS chain, authored for the blueprint direction. Same four beats and the same provenance rules as the whiteboard film: no pair anywhere, the 11.4 km is the consequence of the 38-microsecond rate with the multiplication drawn on the sheet, the 2.0 m is the signal-in-space specification with the daily global average and the 95 percent, no phone figure, and every quoted numeral carries its source. Blueprint has no quantity element like the board's; a quantity here is a plate with a value line under it and a dimensioned relation between two plates, so the rate and the offset are two plates joined by a relation whose label states the multiplication.",
+  "title_ar": "لماذا تحتاج ساعات الأقمار إلى تصحيح",
+  "title_en": "Why satellite clocks need a correction",
+  "statements_ar": [
+    "كل قمر صناعي في نظام تحديد المواقع يحمل ساعات ذرّية.",
+    "ساعات الأقمار تسبق ساعات الأرض بـ38 ميكروثانية كل يوم (NIST).",
+    "يوم من هذا الفارق يساوي 11.4 كم من الخطأ في المدى: 38 ميكروثانية × سرعة الضوء.",
+    "النظام يصحّح الفارق، والإشارة المذاعة محدَّدة 2.0 متر أو أفضل، متوسطاً عالمياً يومياً، بنسبة 95 بالمئة (gps.gov)."
+  ],
+  "statements_en": [
+    "Every GPS satellite carries atomic clocks.",
+    "Satellite clocks run 38 microseconds a day faster than earthbound clocks (NIST).",
+    "A day of that offset is 11.4 km of range error: 38 microseconds x the speed of light.",
+    "The system corrects the offset, and the broadcast signal is specified at 2.0 m or better, daily global average, 95 percent (gps.gov)."
+  ],
+  "statement_evidence": [
+    [
+      0
+    ],
+    [
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "sources": [
+    "NIST, Putting Einstein to the Test (satellite clocks run 38 microseconds a day faster than earthbound clocks, and the system corrects for it) https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test",
+    "GPS.gov, GPS Accuracy (the signal in space is specified at 2.0 m or better, daily global average, 95 percent probability; a smartphone under open sky is typically 4.9 m) https://www.gps.gov/gps-accuracy",
+    "GPS.gov, GPS and Telling Time (the satellite clocks are corrected for relativistic effects) https://www.gps.gov/gps-and-telling-time"
+  ],
+  "headline_quantity": "rate",
+  "nodes": [
+    {
+      "id": "clocks",
+      "label_ar": "ساعات ذرّية",
+      "label_en": "Atomic clocks",
+      "kind": "object",
+      "semantic_role": "the instrument on each satellite",
+      "style": "icon",
+      "object": "instrument",
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "id": "rate",
+      "label_ar": "38 ميكروثانية في اليوم",
+      "label_en": "38 microseconds a day",
+      "kind": "quantity",
+      "semantic_role": "measured clock rate offset",
+      "style": "number",
+      "object": "rate",
+      "quantity": {
+        "metric": "clock rate offset",
+        "unit": "microseconds per day",
+        "unit_ar": "ميكروثانية في اليوم",
+        "value": 38,
+        "scope": "satellite clock against an earthbound clock",
+        "comparison": "net"
+      },
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "id": "offset",
+      "label_ar": "11.4 كم = 38 ميكروثانية × سرعة الضوء",
+      "label_en": "11.4 km = 38 microseconds x the speed of light",
+      "kind": "quantity",
+      "semantic_role": "derived accumulated range error",
+      "style": "number",
+      "object": "rate",
+      "quantity": {
+        "metric": "range error accumulated over one day",
+        "unit": "kilometres per day",
+        "unit_ar": "كم في اليوم",
+        "value": 11.4,
+        "scope": "one day of the rate times the speed of light; derived, not measured",
+        "comparison": "derived"
+      },
+      "evidence": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "correction",
+      "label_ar": "النظام يصحّح الفارق",
+      "label_en": "the system corrects the offset",
+      "kind": "process_step",
+      "semantic_role": "the correction the system applies",
+      "style": "line",
+      "object": "signal",
+      "evidence": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "fix",
+      "label_ar": "2.0 متر أو أفضل",
+      "label_en": "2.0 m or better",
+      "kind": "state",
+      "semantic_role": "the specification the corrected signal meets",
+      "style": "label",
+      "object": "position",
+      "evidence": [
+        1,
+        2
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "clocks",
+      "to": "rate",
+      "relation": "produces",
+      "label_ar": "تسبق ساعات الأرض",
+      "label_en": "runs ahead of earthbound clocks",
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "from": "rate",
+      "to": "offset",
+      "relation": "produces",
+      "label_ar": "‏× سرعة الضوء = 11,392 م في اليوم",
+      "label_en": "times the speed of light",
+      "evidence": [
+        0,
+        1
+      ]
+    },
+    {
+      "from": "offset",
+      "to": "correction",
+      "relation": "enables",
+      "label_ar": "فيعوّض النظام الفارق",
+      "label_en": "so the system takes the offset out",
+      "evidence": [
+        0,
+        2
+      ]
+    },
+    {
+      "from": "correction",
+      "to": "fix",
+      "relation": "produces",
+      "label_ar": "تصل الإشارة إلى المواصفة",
+      "label_en": "the signal reaches its specification",
+      "evidence": [
+        1,
+        2
+      ]
+    }
+  ]
+}
