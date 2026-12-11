@@ -73,7 +73,7 @@ ENTRANCE_FRAMES = {
     "whiteboard": lambda nodes, beat_frames: 10 + nodes * beat_frames,
     "iso-infographic": lambda nodes, beat_frames: 30 + nodes * 8,
     "dark-keynote": lambda nodes, beat_frames: max(1, nodes) * beat_frames,
-    "blueprint": lambda nodes, beat_frames: 96,
+    "blueprint": lambda nodes, beat_frames: 40,
     "pictogram-motion": lambda nodes, beat_frames: 3 * beat_frames,
 }
 
@@ -101,7 +101,11 @@ def caption_schedule(language: str, statements: list[str], nodes: int, beat_fram
         frames = reading_frames(text) + reveal
         segments.append({"index": index, "from": cursor, "frames": frames, "text": text})
         cursor += frames
-    return {"segments": segments, "entrance": entrance, "tail": TAIL_FRAMES, "duration": cursor + TAIL_FRAMES,
+    # The closing hold is the last statement's, not a tail of its own: the film's final frame carries
+    # the sentence that ends it, credit included.
+    if segments:
+        segments[-1]["frames"] += TAIL_FRAMES
+    return {"segments": segments, "entrance": entrance, "tail": 0, "duration": cursor + TAIL_FRAMES,
             "reveal": reveal}
 
 

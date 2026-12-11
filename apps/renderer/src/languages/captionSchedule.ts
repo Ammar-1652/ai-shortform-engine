@@ -52,6 +52,11 @@ export function buildCaptionSchedule(
     cursor += frames;
     return segment;
   });
+  // The closing hold belongs to the last statement rather than to a tail of its own. A film that drops
+  // its final sentence for the last second ends on a bare frame, and the frame a viewer pauses on is
+  // the one that loses the credit the sentence carries. The total length is unchanged: the tail moves
+  // from after the last statement to inside it.
+  if (segments.length > 0) segments[segments.length - 1]!.frames += tailFrames;
   return { segments, durationInFrames: cursor + tailFrames, entranceFrames };
 }
 
@@ -77,8 +82,10 @@ export const ENTRANCE_FRAMES: Record<string, (nodes: number, beatFrames: number)
   "dark-keynote": (nodes, beatFrames) => entranceFor(nodes, beatFrames),
   // The grid draws, then the caption is written under it.
   whiteboard: (nodes, beatFrames) => 10 + nodes * beatFrames,
-  // The sheet is laid out before anything is written on it.
-  blueprint: () => 96,
+  // The sheet is ruled before anything is written on it. Forty frames is 1.3 s: enough for the frame,
+  // the grid and the title block to arrive in drafting order, short enough that a phone does not open
+  // on three seconds of empty paper.
+  blueprint: () => 40,
   // The blocks step in one at a time.
   "iso-infographic": (nodes) => 30 + nodes * 8,
   // Three beats of glyphs before the text column is written.
