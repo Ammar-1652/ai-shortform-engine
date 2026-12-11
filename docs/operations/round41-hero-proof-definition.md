@@ -102,6 +102,28 @@ scene regenerated from a direction nobody compared with the frames.
 **Artifact:** the object-to-field trace table, and the one-field change with its before and after
 frames.
 
+### 2.4.1 The sensitivity test, measured
+
+Both props built from the same direction, the same alignment, the same scene and the same content set,
+with exactly one substantive field changed: `beats[3].display_values[0].value`, `10%` to `12%`. The two
+props differ in that field, in its derivation record and in the props fingerprint, and in nothing else.
+Both rendered at 270 wide, 816 frames each, compared frame by frame at 480x270.
+
+- frames before B4's window start that differ: **0**
+- frames from B4's window start to the last frame that differ: **283 of 283**, every frame
+- pixels that differ outside B4's own lane: **0**
+- pixels that differ inside B4's own lane: **44,598**
+
+All four land on the numbers written above them before the test ran, so the film is direction-derived at
+the field level: the change appears where the direction says and nowhere else.
+
+One finding the test produced that is not about sensitivity. The first attempt changed
+`beats[3].claim_word` from `10%` to `12%` and the props came out **identical** - zero differences. The
+direction carries the same numeral twice, once as an editorial `claim_word` and once as the drawn
+`display_values[0].value`, and only the second reaches the film. A field that reads as the beat's claim
+and is silently ignored is the same defect as a rule with two copies: two places to change one thing,
+and the film follows whichever the builder happened to read. It belongs on the gap list.
+
 ### 2.5 Source-led
 
 **Claim:** every quoted numeral is a restatement of a named source, at a named locator, in the source's
