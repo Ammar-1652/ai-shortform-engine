@@ -1,0 +1,114 @@
+{
+  "scene_id": "visual-language-gps-v1",
+  "note": "Every number the GPS statements state is quoted here with the page it was read from, and each quote was checked to be a verbatim substring of the fetched page text by a script rather than retyped, so the characters are the page's own - the NIST page uses a right single quotation mark in 'relativity's', and that character is kept. One number on the board is not a quotation: the accumulated error of an uncorrected clock, which is arithmetic on the quoted rate and the defined speed of light and is recorded under derived_figures with its inputs. The 'metre or two' is the figure that needed the most care and care_notes says why: the government's commitment, the constellation's actual performance and a phone's accuracy are three different measurements, and the film must not use one to mean another.",
+  "sources": [
+    {
+      "citation": "NIST, 'Putting Einstein to the Test' (created 3 April 2025, updated 17 April 2025)",
+      "locator": "https://www.nist.gov/atomic-clocks/a-powerful-tool-for-science/putting-einstein-test",
+      "quotes": [
+        "These satellites hurtle so fast through space that special relativity indicates they should fall behind earthbound clocks by 7 microseconds (millionths of a second) per day.",
+        "Meanwhile, the lower gravity in medium Earth orbit should speed them up by 45 microseconds per day compared to clocks on Earth.",
+        "Combining the two effects, atomic clocks aboard GPS satellites run 38 microseconds per day faster than earthbound clocks.",
+        "When military scientists and engineers launched the positioning satellites, they realized they needed to correct for relativity’s effects to get the system to provide accurate time on Earth."
+      ],
+      "source_index": 0
+    },
+    {
+      "citation": "GPS.gov, 'GPS Accuracy' (U.S. government, the official GPS information site)",
+      "locator": "https://www.gps.gov/gps-accuracy",
+      "quotes": [
+        "GPS-enabled smartphones are typically accurate to within a 4.9 m (16 ft.) radius under open sky",
+        "the government commits to broadcasting the GPS signal in space with a daily global average user range error (URE) of ≤2.0 m (6.6 ft.), with 95% probability, across all healthy satellites in constellation slots",
+        "On April 20, 2021, the global average URE across all satellites was ≤0.643 m (2.1 ft.), 95% of the time."
+      ],
+      "source_index": 1
+    },
+    {
+      "citation": "GPS.gov, 'GPS and Telling Time' (U.S. government, the official GPS information site)",
+      "locator": "https://www.gps.gov/gps-and-telling-time",
+      "quotes": [
+        "Each GPS satellite contains multiple atomic clocks that contribute very precise time data to the GPS signals.",
+        "This enables users to determine the time to within 100 billionths of a second, without the cost of owning and operating atomic clocks."
+      ],
+      "source_index": 2
+    }
+  ],
+  "figures": [
+    {
+      "number": "7",
+      "source_index": 0,
+      "where": "the special-relativity loss of a satellite clock against an earthbound one, microseconds per day"
+    },
+    {
+      "number": "45",
+      "source_index": 0,
+      "where": "the gravitational gain in medium Earth orbit, microseconds per day"
+    },
+    {
+      "number": "38",
+      "source_index": 0,
+      "where": "the net rate: how much faster a GPS satellite's atomic clocks run than earthbound clocks, microseconds per day"
+    },
+    {
+      "number": "2.0",
+      "source_index": 1,
+      "where": "the government's commitment for the signal in space: daily global average user range error, metres, 95% probability"
+    },
+    {
+      "number": "0.643",
+      "source_index": 1,
+      "where": "the constellation's actual global average user range error on 20 April 2021, metres, 95% of the time"
+    },
+    {
+      "number": "4.9",
+      "source_index": 1,
+      "where": "typical accuracy of a GPS-enabled smartphone, metres radius, under open sky"
+    },
+    {
+      "number": "100",
+      "source_index": 2,
+      "where": "the time a receiver can determine, in billionths of a second (nanoseconds)"
+    },
+    {
+      "number": "2021",
+      "source_index": 1,
+      "where": "the date the actual user range error was measured for"
+    }
+  ],
+  "derived_figures": [
+    {
+      "number": "11.4 km",
+      "derivation": "one day at the quoted 38-microsecond rate, multiplied by the defined speed of light: 38e-6 s x 299,792,458 m/s = 11,392 m, rounded to 11.4 km",
+      "inputs": [
+        {
+          "value": "38 microseconds per day",
+          "source_index": 0
+        },
+        {
+          "value": "299,792,458 m/s",
+          "where": "the defined speed of light in vacuum (SI)"
+        }
+      ],
+      "status": "arithmetic, not a quotation: no page in this record states an accumulated error, and the board must present this number as the consequence of the rate rather than as a figure a source published"
+    }
+  ],
+  "care_notes": [
+    "Three different measurements are in play and the film must not let one stand for another. The 2.0 m is the government's commitment for the signal broadcast in space, as a daily global average user range error at 95% probability - it is not any user's accuracy. The 0.643 m is what the constellation actually averaged on 20 April 2021, again for the signal in space. The 4.9 m is a typical smartphone under open sky, which is a user accuracy and is worse than both because geometry, buildings, trees and the receiver all take their share.",
+    "38 microseconds per day is a rate, not an accumulated error. A film that draws it as an amount of error, or that animates it growing, is claiming something the page does not say. The accumulated consequence is the derived 11.4 km, and it is labelled as derived.",
+    "The NIST page performs the combination itself ('Combining the two effects'), so the net 38 is the page's own subtraction of its own 7 and 45. The film may show the three numbers as the page gives them; it must not present the subtraction as its own calculation.",
+    "gps.gov says each satellite carries 'multiple atomic clocks'. It does not give a count, so no count is drawn."
+  ],
+  "representation_choices": [
+    {
+      "choice": "the repair is drawn as two states of the same measurement: the error a day of the uncorrected rate would accumulate, and the error the system actually broadcasts",
+      "why": "The claim is a cause and a repair - a clock that runs fast, an error that would grow, and a system that takes it out. A single rate on its own states the quantity and shows no repair, which is the failure the heatpump film's first cut had: every element present, the meaning missing.",
+      "what_the_picture_implies_that_the_source_does_not_say": "Putting 11.4 km and 2.0 m side by side implies they are the same measurement before and after one intervention. They are close but not identical: the 11.4 km is the range error a clock offset accumulates in a day, and the 2.0 m is the broadcast signal's daily global average user range error with the correction applied. The labels must say which is which rather than letting the pair imply a controlled before-and-after experiment."
+    }
+  ],
+  "refusals": [
+    "No per-user accuracy claim: the film does not say a phone is accurate to a metre or two, because the source says a phone is typically within 4.9 m and the 2.0 m is a signal-in-space commitment.",
+    "No '10 km' or '13 km' figure from a secondary account: the only accumulated error in this record is the one derived here, with its inputs written down.",
+    "No count of atomic clocks per satellite.",
+    "No subtraction of 7 from 45 drawn as the film's own working."
+  ]
+}
