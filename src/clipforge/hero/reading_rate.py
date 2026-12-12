@@ -54,17 +54,20 @@ def charge_after_legibility(text: str, window_frames: int, text_end: int, label:
 
     The message names the frames, so a direction that satisfies the rate by never letting its caption
     settle is refused here rather than passing a budget it paid while the words were still arriving.
+    The comparison is against `window_for`, the one expression of the rule - never against a number the
+    caller computed from the same charge, which is how this check used to agree with the arithmetic that
+    built the window instead of judging it.
     """
-    charge = reading_frames(text)
-    legible = legible_frames(window_frames, text_end)
-    if legible >= charge:
+    needed = window_for(text, text_end)
+    if window_frames >= needed:
         return None
     where = f"{label}: " if label else ""
     return (
-        f"{where}its new text is complete and still for {legible} of its {window_frames} frames, and the "
-        f"reading rule charges {charge} for its {len(text.split())} words. The charge is counted from the "
-        "frame the text is legible, not from the start of the window: a caption still being written is "
-        "not a caption being read."
+        f"{where}its window is {window_frames} frames and the rule needs {needed}: its new text lands on "
+        f"frame {text_end}, the reading rule charges {reading_frames(text)} for its "
+        f"{len(text.split())} words, and a beat settles for at least {MIN_SETTLE_FRAMES}. The charge is "
+        "counted from the frame the text is legible, not from the start of the window: a caption still "
+        "being written is not a caption being read."
     )
 
 
@@ -80,6 +83,20 @@ def settle_frames(text: str) -> int:
     return max(reading_frames(text), MIN_SETTLE_FRAMES)
 
 
+def window_for(text: str, landing: int) -> int:
+    """The window a beat needs when its text lands on frame `landing`: the landing plus its settle.
+
+    ONE FUNCTION FOR BOTH EXPRESSIONS. A board charges each line from its own landing; a statement film
+    charges a caption that arrives whole at the end of a reveal. Those are the same rule, and they were
+    written twice. The second copy was the arithmetic that BUILT the window - `frames =
+    reading_frames(text) + reveal` - and then a check asked whether `frames - reveal >= charge`, which is
+    the same statement read back to itself and cannot fail. One function computes the window; the check
+    asks whether the window it was given is at least this number, so a caller that undercuts it is
+    refused rather than agreed with.
+    """
+    return landing + settle_frames(text)
+
+
 def line_floor(units: list[tuple[str, int]]) -> int:
     """The window a beat needs when each line is charged from its own landing.
 
@@ -87,23 +104,18 @@ def line_floor(units: list[tuple[str, int]]) -> int:
     written. Charging the beat's whole text from the last landing would ask a two-line hook for the sum
     of both lines after the second one arrives, which is longer than the film's own motion rule allows
     and is not what a reader does. Each line is charged from its own landing, and the window is the
-    latest of those landings plus that line's own charge.
+    latest of those - which is `window_for` per line, the same function the statement films use.
     """
-    return max((landing + settle_frames(text) for text, landing in units), default=0)
+    return max((window_for(text, landing) for text, landing in units), default=0)
 
 
 def line_charge_violations(units: list[tuple[str, int]], window_frames: int, label: str = "") -> list[str]:
     """Every line that does not get its own reading charge after the frame it lands on."""
-    where = f"{label}: " if label else ""
-    violations = []
-    for text, landing in units:
-        charge = reading_frames(text)
-        legible = legible_frames(window_frames, landing)
-        if legible >= charge:
-            continue
-        violations.append(
-            f"{where}the line {text!r} lands on frame {landing} and is legible for {legible} frames of the "
-            f"{window_frames}-frame window, and the reading rule charges {charge} for its {len(text.split())} "
-            "words. A line is charged from its own landing, not from the end of the beat."
+    return [
+        complaint
+        for complaint in (
+            charge_after_legibility(text, window_frames, landing, f"{label} line {text!r}")
+            for text, landing in units
         )
-    return violations
+        if complaint
+    ]

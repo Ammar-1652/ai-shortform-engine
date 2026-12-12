@@ -146,3 +146,10 @@ strips that object out of the gps props and requires the rule to name `b4-fix`. 
 repair moved the credit's own pixels and nothing else: every row above the credit is byte-identical
 between the two renders, and 1,303 pixels of 2,073,600 differ inside the credit's rows (1778-1812),
 max channel delta 49.
+
+## An authorization names a committed tree
+
+An authorization names the committed tree that carries the change it authorizes, and the change is
+committed before the authorization is issued. One was issued here naming a working tree whose repair was
+not yet committed: honestly issued before the render, and a weaker document for it, because nobody else
+could check the tree it described.

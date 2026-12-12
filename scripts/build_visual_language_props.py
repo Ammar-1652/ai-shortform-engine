@@ -100,7 +100,10 @@ def caption_schedule(language: str, statements: list[str], nodes: int, beat_fram
     cursor = entrance
     segments = []
     for index, text in enumerate(statements):
-        frames = reading_frames(text) + reveal
+        # One function computes the window, here and on the board. This line used to add the charge to
+        # the reveal itself and then ask a check whether `frames - reveal` was at least the charge - the
+        # same statement written twice, which no film could fail.
+        frames = reading_rate.window_for(text, reveal)
         complaint = reading_rate.charge_after_legibility(text, frames, reveal, f"statement {index}")
         if complaint:
             raise SystemExit(complaint)
