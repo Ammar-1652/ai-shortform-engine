@@ -18,6 +18,7 @@ from clipforge.hero.board_film import (
     build_receipt,
     expected_frames,
     four_numbers,
+    frames_from_verification,
     require_measured,
 )
 from clipforge.hero.content_binding import ContentBindingError, require_current_binding, sha256_file
@@ -147,6 +148,21 @@ def test_the_authorization_binds_what_the_render_depends_on(tmp_path: Path):
     assert authorization.direction_sha256 == sha256_file(direction)
     assert authorization.content_set_sha256 == sha256_file(content)
     assert authorization.props_fingerprint
+
+
+def test_the_receipt_reads_the_frame_count_from_the_verifiers_wording():
+    # verify_board_film.py writes the path first: "/tmp/film.mp4 378 frames at 396x704". The first
+    # version of the receipt read the detail's first token, which is the path, and died on it.
+    report = {
+        "verdict": "pass",
+        "checks": [
+            {"check": "film present", "passed": True, "detail": "/tmp/heatpump-whiteboard.mp4 378 frames at 396x704"},
+            {"check": "frame count", "passed": True, "detail": "film has 378, direction asks 378"},
+        ],
+    }
+    assert frames_from_verification(report) == 378
+    # A report whose sentence carries no number yields None, not a number borrowed from a neighbour.
+    assert frames_from_verification({"checks": [{"check": "film present", "detail": "/tmp/x.mp4"}]}) is None
 
 
 def test_a_receipt_refuses_a_claimed_status_without_evidence():

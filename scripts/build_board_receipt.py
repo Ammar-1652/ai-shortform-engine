@@ -23,7 +23,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from clipforge.hero.board_film import BoardFilmAuthorization, build_receipt, require_measured  # noqa: E402
+from clipforge.hero.board_film import (  # noqa: E402
+    BoardFilmAuthorization,
+    build_receipt,
+    frames_from_verification,
+    require_measured,
+)
 from clipforge.hero.content_binding import sha256_file  # noqa: E402
 
 
@@ -48,10 +53,7 @@ def main() -> int:
     if film_present:
         film_sha = sha256_file(args.film)
         if verification and verification.get("verdict") == "pass":
-            frames = next(
-                (int(item["detail"].split()[0]) for item in verification["checks"] if item["check"] == "film present"),
-                None,
-            )
+            frames = frames_from_verification(verification)
         statuses["rendered"] = (
             True,
             f"{args.film.name} on disk, sha256 {film_sha}, "

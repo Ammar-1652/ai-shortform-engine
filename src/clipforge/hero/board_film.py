@@ -163,6 +163,25 @@ class BoardFilmReceipt:
         }
 
 
+def frames_from_verification(report: dict) -> int | None:
+    """The frame count a verifier's report carries, read from the report's own wording.
+
+    verify_board_film.py writes the film's path first and the frame count after it
+    ("/path/film.mp4 622 frames at 396x704"), so a parser that takes the detail's first token reads the
+    path and dies on it. This reads the number the sentence states, and returns None rather than a
+    guess when the sentence carries none.
+    """
+    import re
+
+    for item in report.get("checks") or []:
+        if item.get("check") != "film present":
+            continue
+        match = re.search(r"(\d+) frames", str(item.get("detail", "")))
+        if match:
+            return int(match.group(1))
+    return None
+
+
 def build_receipt(
     *,
     receipt_id: str,

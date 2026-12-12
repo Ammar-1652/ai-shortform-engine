@@ -1,31 +1,31 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-4cd302b95589",
+  "receipt_id": "board-receipt-0a82b3d10617",
   "authorization_id": "225c7c8ea9805f951fe402540c57af6327839fbdd440f6f2eea355cd19f63160",
-  "film_name": "",
-  "film_sha256": null,
-  "film_absent_reason": "the film was rendered on the build box and is not in this tree",
-  "frames": null,
+  "film_name": "heatpump-whiteboard.mp4",
+  "film_sha256": "f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc",
+  "film_absent_reason": null,
+  "frames": 378,
   "direction_id": "round41-heatpump-whiteboard-direction-v1",
   "props_fingerprint": "225c7c8ea9805f951fe402540c57af6327839fbdd440f6f2eea355cd19f63160",
-  "commit_sha": "7c2c42a98524861968ff3db31de1525227c99d0e",
-  "tree_sha": "e1d21a01c693fe240dcbe9df1c38571118c61e1b",
+  "commit_sha": "05d4d7e654fd9aa19624b07e92c0d9748917f5e5",
+  "tree_sha": "6c18e91b40f7741819dcf83f69fd67deb1ef0bd0",
   "statuses": {
     "rendered": {
-      "value": false,
-      "evidence": "the film's bytes are not on this box; no hash is claimed and no frame count is asserted"
+      "value": true,
+      "evidence": "heatpump-whiteboard.mp4 on disk, sha256 f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc, 378 frames"
     },
     "technically_checked": {
-      "value": false,
-      "evidence": "no passing verification of the encoded film on this box"
+      "value": true,
+      "evidence": "verify_board_film.py passed: direction digest; content digest; declared content binding; authorized frame count; film present; frame count; film sha256"
     },
     "artifact_integrity_verified": {
-      "value": false,
-      "evidence": "a digest recomputed from a file that is not here is not a verification"
+      "value": true,
+      "evidence": "film sha256 recomputed from disk (f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc); direction and content digests match the authorization (087aa6c6a5d064cd, 6d5141725adaa709)"
     },
     "direction_derived": {
-      "value": false,
-      "evidence": "no sensitivity report: the props reproduce from the direction, which is not the same as the film following it"
+      "value": true,
+      "evidence": "one direction field changed and the film followed it: A=0, B=252/253, C=0, D=82777"
     },
     "source_led": {
       "value": false,

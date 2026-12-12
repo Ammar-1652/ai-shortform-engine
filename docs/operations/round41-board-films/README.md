@@ -26,12 +26,18 @@ The three frame counts are the sums of the directions' own beat windows, and the
 `docs/operations/round41-integrity-report.md` recorded for the three films, which is the only check
 available on a box that does not hold the film.
 
-## What these receipts do not claim
+## What these receipts claim, and what they do not
 
-Every receipt in this directory says `rendered: false` and carries no film hash, because the films were
-rendered on the build box and are not in this tree. A digest recomputed from a file that is not here is
-not a verification, so the receipt says the film is absent and why. The seven statuses are kept separate
-and each carries its own evidence or its own reason for refusal.
+The receipts in this directory were first written on a box that did not hold the films, and said
+`rendered: false` with no hash. They were rewritten on 2026-12-12 by a box that rendered the three films
+from this tree: each now carries the film's sha256 recomputed from disk, its frame count as the verifier
+read it from the encoded file, and a sensitivity report measured on two renders of the same props, one
+direction field changed. `source_led`, `creatively_reviewed` and `human_approved` are still false: the
+claim-coverage report finds no statements in these content sets, so it evidences nothing, and nobody has
+watched these files and written down what they saw. The seven statuses are kept separate and each
+carries its own evidence or its own reason for refusal.
+
+The films themselves are not committed; the receipt carries the hash of the file that was delivered.
 
 The heatpump cell stays a diagnostic preview under the owner's Round 41 decision. Its authorization is
 issued so the mechanism is exercised on it, and no production claim follows from it.
