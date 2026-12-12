@@ -95,6 +95,14 @@ class CompiledBeat(Versioned):
     graphic_end_us: int | None = None
 
 
+class CompiledQuietFrames(Versioned):
+    """A declared silence as frame spans, the shape the renderer reads."""
+
+    beat_id: EntityId
+    start_frame: int = Field(ge=0)
+    end_frame: int = Field(ge=0)
+
+
 class CompiledQuiet(Versioned):
     """A declared silence, carried as an interval rather than as the absence of one.
 
@@ -127,6 +135,11 @@ class FixtureProps(Versioned):
     duration_frames: int = Field(gt=0)
     beats: list[CompiledBeat] = Field(min_length=1)
     quiet_intervals: list[CompiledQuiet] = Field(default_factory=list)
+    # The same silences as frame spans, which is what the renderer reads. The compiler computes them, the
+    # builder used to write them beside the compiled document as an extra key the model forbids, so the
+    # builder's own output could not be loaded back. They are a field now: required, so a props file
+    # without them is refused rather than quietly rendering with no silences.
+    quiets: list[CompiledQuietFrames]
     scene: dict = Field(default_factory=dict)
     slate: dict = Field(default_factory=dict)
     derivation: list[dict] = Field(default_factory=list)
@@ -339,6 +352,7 @@ def compile_fixture_props(
         duration_frames=round(alignment.audio_duration_us / 1_000_000 * 30),
         beats=beats,
         quiet_intervals=quiets,
+        quiets=[CompiledQuietFrames(beat_id=quiet.beat_id, start_frame=quiet.start_frame, end_frame=quiet.end_frame) for quiet in quiets],
         scene=scene,
         slate={
             "label": slate_label,

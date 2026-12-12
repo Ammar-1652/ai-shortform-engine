@@ -76,14 +76,11 @@ def main() -> int:
         print(json.dumps({"refused": True, "problems": problems}, ensure_ascii=False, indent=2))
         return 1
     document = props.model_dump(mode="json")
-    # The renderer needs the silences as frames, and it needs them to hold the beat they belong to.
-    document["quiets"] = [
-        {"beat_id": quiet.beat_id, "start_frame": quiet.start_frame, "end_frame": quiet.end_frame}
-        for quiet in props.quiet_intervals
-    ]
-    document["fingerprint"] = props.fingerprint()
+    # The document is the model's own dump and nothing else. `quiets` is a field now, and the fingerprint
+    # is not written beside the props at all: the receipt recomputes it from the props on disk, which is
+    # the only value worth having, and a stored copy is a second home for one number.
     Path(args.out).write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({"out": args.out, "fingerprint": document["fingerprint"],
+    print(json.dumps({"out": args.out, "fingerprint": props.fingerprint(),
                       "beats": [{b["beat_id"]: b["display_mode"]} for b in document["beats"]]},
                      ensure_ascii=False))
     return 0

@@ -159,15 +159,22 @@ Three facts about the measurement that belong apart, because they are three diff
 3. The pre-registered sensitivity was then run as written and met its prediction on three numbers exactly
    and the fourth to 0.13 percent. That is the test.
 
-## One more document/model mismatch, recorded
+## The props round trip, fixed
 
-`scripts/build_fixture_props.py` writes two keys beside the compiled props that `FixtureProps` forbids:
-`quiets`, the silences as frame spans for the renderer, and `fingerprint`, the value the builder computes.
-So the builder's own output cannot be loaded back through the model - the same shape of defect as the
-rebind field. `fingerprint` cannot become a field because it is the method that computes it, and `quiets`
-is derived from `quiet_intervals`. `scripts/build_fixture_receipt.py` removes both before validating and
-says so in a comment. The fix, if it is wanted, is a typed `quiets` field and a differently named stored
-fingerprint.
+`build_fixture_props.py` used to write `quiets` and `fingerprint` beside the compiled props, and
+`FixtureProps` forbids unknown fields, so the builder's own document could not be loaded through its own
+model - the rebind field's shape again, a writer producing documents its model rejects.
+
+Fixed the way the round fixes that: the model learns what the writer legitimately produces. `quiets` is a
+typed, required field on `FixtureProps` - the compiler computes it, the renderer reads it, and a props file
+without it is refused rather than rendered with no silences. The stored fingerprint is gone from the props
+file: the receipt recomputes it from the props on disk, which is the only value worth having, and a stored
+copy was a second home for one number.
+
+`scripts/check_props_roundtrip.py` holds it: compile, serialise, load through the model, and the loaded
+object equals the compiled one. Two plants, because a round trip that has never been shown to fail is a
+claim about the check: a props file carrying an extra key is refused (ValidationError), and a props file
+missing `quiets` is refused (ValidationError). Both are exercised on every run.
 
 ## What is not claimed here
 

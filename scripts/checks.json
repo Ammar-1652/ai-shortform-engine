@@ -156,6 +156,12 @@
    "file": "scripts/check_fixture_rebuild.py",
    "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_fixture_rebuild.py",
    "note": "rebuilds the committed Hero fixture from configs/fixtures and refuses when the bytes move, so the committed artifact has to be the builder's own output rather than a file someone put there. The wav and the fixture table are compared byte for byte; the declared alignment is compared on content with its clock-stamped ids and created_at removed, and the report says which comparison each file got."
+  },
+  {
+   "name": "props-roundtrip",
+   "file": "scripts/check_props_roundtrip.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_props_roundtrip.py",
+   "note": "compiles the fixture props and loads them back through FixtureProps, then plants two defects: an extra key and a missing quiets, both of which must be refused. The builder used to write two keys its own model forbids; quiets is a field now and the stored fingerprint is gone."
   }
  ],
  "generators": {

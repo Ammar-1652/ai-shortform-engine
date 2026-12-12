@@ -55,14 +55,6 @@ def main() -> int:
     problems: list[str] = []
     props_document = json.loads(Path(args.props).read_text())
     declared = props_document.pop("fingerprint", None)
-    # The builder writes two keys beside the compiled document: `quiets` as frame spans for the renderer,
-    # and `fingerprint` as its own computed value. Neither is a field of the props model, and the model
-    # forbids unknown fields, so a builder's own output cannot be loaded back. They are removed here rather
-    # than added to the model: `fingerprint` cannot be a field (it is the method that computes it), and
-    # `quiets` is a renderer convenience derived from quiet_intervals. The mismatch is recorded in
-    # docs/operations/round41-hero-proof/README.md as a finding, not silently absorbed.
-    for derived_only in ("quiets", "fingerprint"):
-        props_document.pop(derived_only, None)
     props = FixtureProps.model_validate(props_document)
     direction = FixtureDirection.model_validate_json(Path(args.direction).read_text())
     alignment = DeclaredAlignmentDocument.model_validate_json(Path(args.alignment).read_text())
