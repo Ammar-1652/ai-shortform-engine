@@ -10,13 +10,20 @@ Two readings, because a board can be wrong in two places:
    value, unit and point label in the props must equal the direction's own string. A renderer that
    reverses a range or drops an operator before drawing it fails here even when the direction is right.
 
-2. THE FRAME'S OWN GLYPHS. The encoded frame is read with tesseract's English model and a whitelist of
-   digits, the range dash, the percent sign, the equals sign and the multiplication sign: Arabic words
-   are not readable without an Arabic model, which this box does not carry, so the words are checked at
-   reading 1 and their ink is checked for presence. Every numeric range the direction commits must
-   appear in the frame in the committed order, its reverse must not appear, and every operator the
-   committed string carries must be visible. This is the reading that caught "40%–20" under a source
-   that says 20–40: the props were right and the pixels were not.
+2. THE FRAME'S OWN INK. Every digit-dash-digit run the frame draws is read off the pixels in the order
+   the ink lies: the frame is thresholded, its ink split into connected components, every thin horizontal
+   bar with a glyph on each side taken as a range dash, and the two glyphs matched against digit bitmaps
+   drawn here with PIL from the font file the board names. This reading shares nothing with the renderer
+   or with the bidi algorithm, so a run the engine laid out backwards comes back backwards.
+
+   It replaces a tesseract reading, which could not fail on this defect: with a digit whitelist the
+   Arabic letters beside the digits are read as digits, so tesseract returned "3-5" on a frame that
+   plainly drew "5-3". A reading that cannot disagree with the thing it checks is not a check.
+
+   Every run read off the frame must match a range the direction commits, in the committed order. A run
+   that matches a committed range only backwards is refused, naming the beat and the label it belongs to.
+   The equals-sign reading below still uses tesseract, and it can fail: an operator that is not drawn is
+   not in the text.
 
 Exit 0 when both readings agree, 1 when either refuses, 3 when the frame is not on this box.
 """
@@ -107,6 +114,142 @@ def read_frame(frame: Path) -> str:
     return completed.stdout
 
 
+LATIN_FONT = Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf")
+DIGITS = "0123456789%"
+
+
+def _components(ink) -> list[tuple[int, int, int, int, int]]:
+    """Connected components of an ink mask, as (x0, y0, x1, y1, area)."""
+    import numpy as np
+    from collections import deque
+
+    height, width = ink.shape
+    seen = np.zeros_like(ink, dtype=bool)
+    out: list[tuple[int, int, int, int, int]] = []
+    for y in range(height):
+        row = ink[y]
+        for x in range(width):
+            if not row[x] or seen[y, x]:
+                continue
+            queue = deque([(y, x)])
+            seen[y, x] = True
+            xs: list[int] = []
+            ys: list[int] = []
+            while queue:
+                cy, cx = queue.popleft()
+                xs.append(cx)
+                ys.append(cy)
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < height and 0 <= nx < width and ink[ny, nx] and not seen[ny, nx]:
+                            seen[ny, nx] = True
+                            queue.append((ny, nx))
+            out.append((min(xs), min(ys), max(xs), max(ys), len(xs)))
+    return out
+
+
+def _digit_bitmaps() -> dict[str, "object"]:
+    """One 32x32 ink bitmap per digit, drawn here from the font file rather than taken from the frame."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    font = ImageFont.truetype(str(LATIN_FONT), 200)
+    out: dict[str, object] = {}
+    for digit in DIGITS:
+        canvas = Image.new("L", (300, 300), 0)
+        ImageDraw.Draw(canvas).text((20, 20), digit, fill=255, font=font)
+        mask = np.array(canvas) > 128
+        ys, xs = np.where(mask)
+        mask = mask[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        out[digit] = np.array(Image.fromarray((mask * 255).astype(np.uint8)).resize((32, 32), Image.BILINEAR)) > 128
+    return out
+
+
+def _classify(crop, bitmaps) -> tuple[str, float]:
+    import numpy as np
+    from PIL import Image
+
+    shape = np.array(Image.fromarray((crop * 255).astype(np.uint8)).resize((32, 32), Image.BILINEAR)) > 128
+    best = ("", 0.0)
+    for digit, template in bitmaps.items():
+        union = (shape | template).sum()
+        if not union:
+            continue
+        score = float((shape & template).sum()) / float(union)
+        if score > best[1]:
+            best = (digit, score)
+    return best
+
+
+def frame_numeric_runs(frame: Path) -> tuple[float, list[dict]]:
+    """Every digit-dash-digit run the frame draws, read left to right off the pixels.
+
+    Nothing here goes through the renderer, the browser, the bidi algorithm or OCR. A thin horizontal bar
+    with a glyph on each side is a range dash; the glyphs beside it are matched against digit bitmaps
+    drawn from the font file. The order returned is the order the ink lies on the frame, so a run the
+    engine laid out backwards comes back backwards.
+    """
+    import numpy as np
+    from PIL import Image
+
+    image = np.array(Image.open(frame).convert("L"))
+    ink = image < 128
+    components = [c for c in _components(ink) if c[4] >= 20]
+    heights = sorted(c[3] - c[1] + 1 for c in components if c[3] - c[1] + 1 > 10 and c[4] >= 40)
+    if not heights:
+        return 0.0, []
+    glyph_height = float(heights[len(heights) // 2])
+    bars = [
+        c
+        for c in components
+        if (c[3] - c[1] + 1) <= 0.35 * glyph_height
+        and (c[2] - c[0] + 1) >= 1.6 * (c[3] - c[1] + 1)
+        and (c[2] - c[0] + 1) > 8
+    ]
+    bitmaps = _digit_bitmaps()
+
+    def digits_beside(bar_x0: int, bar_x1: int, centre: int, side: str) -> str:
+        """The digits a bar has on one side of it, read outwards in the order the ink lies."""
+        picked: list[tuple[int, int, int, int, int]] = []
+        cursor = bar_x0 if side == "left" else bar_x1
+        for _ in range(3):
+            candidates = [
+                c
+                for c in components
+                if abs((c[1] + c[3]) // 2 - centre) < 0.55 * glyph_height
+                and (c[2] < cursor and c[0] > cursor - 2.4 * glyph_height if side == "left" else c[0] > cursor and c[2] < cursor + 2.4 * glyph_height)
+            ]
+            if not candidates:
+                break
+            nearest = max(candidates, key=lambda c: c[2]) if side == "left" else min(candidates, key=lambda c: c[0])
+            digit, score = _classify(ink[nearest[1] : nearest[3] + 1, nearest[0] : nearest[2] + 1], bitmaps)
+            if score < 0.45:
+                break
+            if digit != "%":
+                picked.append((nearest[0], nearest[1], nearest[2], nearest[3], ord(digit)))
+            cursor = nearest[0] if side == "left" else nearest[2]
+        if side == "left":
+            picked.reverse()
+        return "".join(chr(item[4]) for item in picked)
+
+    runs: list[dict] = []
+    for x0, y0, x1, y1, _area in bars:
+        centre = (y0 + y1) // 2
+        left_digits = digits_beside(x0, x1, centre, "left")
+        right_digits = digits_beside(x0, x1, centre, "right")
+        if not left_digits or not right_digits or left_digits == right_digits:
+            continue
+        runs.append(
+            {
+                "left": left_digits,
+                "right": right_digits,
+                "box": [x0, y0, x1, y1],
+            }
+        )
+    return glyph_height, runs
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--direction", type=Path, required=True)
@@ -142,15 +285,38 @@ def main() -> int:
     ocr = normalize(read_frame(args.frame))
     check("frame read", bool(ocr.strip()), f"{len(ocr)} characters read from the frame")
 
-    ranges = []
+    committed_runs = []
     for beat_id, text in committed:
         for match in RANGE.finditer(text):
-            ranges.append((beat_id, match.group(1), match.group(2), match.group(3)))
-    for beat_id, low, high, pct in ranges:
-        forward = normalize(f"{low}-{high}{pct}")
-        backward = normalize(f"{high}-{low}{pct}")
-        check(f"range {low}-{high}{pct} in the committed order", forward in ocr and backward not in ocr,
-              f"frame reads {ocr[:80]}")
+            committed_runs.append((beat_id, match.group(1), match.group(2), match.group(3), text))
+
+    glyph_height, frame_runs = frame_numeric_runs(args.frame)
+    if committed_runs:
+        check("numeric runs read off the frame's ink", bool(frame_runs),
+              f"{len(frame_runs)} digit-dash-digit run(s) at glyph height {glyph_height:g}: "
+              + ", ".join(f"{run['left']}-{run['right']}" for run in frame_runs))
+    matched = 0
+    for run in frame_runs:
+        pair = (run["left"], run["right"])
+        # A read may carry one glyph too many: the percent sign's two rings are separate components and
+        # the far ring matches a zero. The committed value is matched against the end of the left read
+        # and the start of the right one, which is where the value sits beside the dash.
+        forward = [item for item in committed_runs if pair[0].endswith(item[1]) and pair[1].startswith(item[2])]
+        backward = [item for item in committed_runs if pair[0].endswith(item[2]) and pair[1].startswith(item[1])]
+        if forward:
+            matched += 1
+            beat_id, low, high, pct, _text = forward[0]
+            check(f"range {low}-{high}{pct} drawn in the committed order", True,
+                  f"{beat_id}: the frame draws {run['left']}-{run['right']} left to right at x {run['box'][0]}-{run['box'][2]}")
+        elif backward:
+            beat_id, low, high, pct, text = backward[0]
+            matched += 1
+            check(f"range {low}-{high}{pct} drawn in the committed order", False,
+                  f"{beat_id} label {text!r}: the frame draws {run['left']}-{run['right']} at x {run['box'][0]}-{run['box'][2]}, "
+                  f"which is {low}-{high} with its ends swapped")
+    if committed_runs and not matched:
+        check("every committed range read off the frame", False,
+              f"the direction commits {len(committed_runs)} range(s) and the frame's ink showed none of them")
 
     for beat_id, text in committed:
         # Only the equals sign is read from pixels: tesseract's English model does not carry the

@@ -134,6 +134,11 @@ CASES = [
 
 
 def main() -> int:
+    # A fixture that is not on this box is a check that could not run, which is a third state and not a
+    # failure: reporting it as exit 1 makes an environment fault read as a product that refuses nothing.
+    if not ALIGNMENT.is_file():
+        print(f"the built fixture {ALIGNMENT} is not on this box; run scripts/build_alignment_fixture.py", file=sys.stderr)
+        return 3
     direction = json.loads(DIRECTION.read_text(encoding="utf-8"))
     alignment = DeclaredAlignmentDocument.model_validate_json(ALIGNMENT.read_text())
     base = json.loads(SCENE.read_text(encoding="utf-8"))["scene"]

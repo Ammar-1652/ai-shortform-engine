@@ -141,8 +141,8 @@
   {
    "name": "board-frame-text",
    "file": "scripts/verify_board_frame_text.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_frame_text.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --props /tmp/board/spacing/props.json --frame /tmp/board/spacing/f1080/element-430.png --report /tmp/board-frame-text.json",
-   "note": "reads the frame's own glyphs: every numeric range must appear in the committed order and its reverse must not, and every equals sign the direction carries must be visible. It caught 40%-20 under a source that says 20-40 while the props were correct. Exits 3 with a reason when the props or the frame are not on the box."
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_frame_text.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --props /tmp/board/spacing/props.json --frame /tmp/board/spacing/f1080c/element-430.png --report /tmp/board-frame-text.json",
+   "note": "reads the frame's own ink: every digit-dash-digit run on the frame is matched against the ranges the direction commits and must read in the committed order; a run that matches only backwards is refused naming the beat and the label. The digit bitmaps are drawn from the font file with PIL, so the reading shares nothing with the renderer or the bidi algorithm. It replaces a tesseract reading that could not fail on a reversed run. Exits 3 with a reason when the props or the frame are not on the box."
   }
  ],
  "generators": {
@@ -170,7 +170,7 @@
  "generated_without_generator": [
   {
    "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
-   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/متباعد and 36.7/محشو; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
   }
  ],
  "generated_inputs_missing": [

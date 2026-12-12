@@ -49,8 +49,11 @@ all of them real at the size delivered:
   396 is not a size these films are delivered at again, and no frame is called good without being read
   at the size it is handed over in.
 - The spacing ranges drew "40%–20" and "10%–5" over a source that says 20–40 and 5–10. The committed
-  strings were right; the renderer's bidi reordered the numeric run. `BoardBeats.ltrNumerals` isolates a
-  numeric range at the draw site, so the committed document stays plain and the glyphs read in its order.
+  strings were right; the renderer's bidi reordered the numeric run. The run is now drawn as one string in
+  its own box with `direction: ltr`, `unicode-bidi: bidi-override` and `display: inline-block`, at the
+  draw site for every numeric run rather than per component, so the committed document stays plain and
+  the glyphs read in its order. A per-glyph flex row and a plain isolate were both tried first and both
+  drew the same reversed crop; only bidi-override held.
 - The gps arithmetic stated a product and a result on separate lines with no operator between them. The
   direction now carries the operator ("= 38 ميكروثانية × سرعة الضوء" under the 11.4 km value), which is
   an editorial change and re-derives the direction: the gps authorization and receipt point at the new
@@ -59,10 +62,33 @@ all of them real at the size delivered:
   reference under a label saying 3–5. The column now carries ticks at 1, 3 and 5, so the band's place
   says what its label says and its length is not the only cue.
 
-`scripts/verify_board_frame_text.py` is the check that reads the frame: every numeric range must appear
-in the committed order and its reverse must not, and every equals sign the direction carries must be
-visible. It refuses the pre-fix spacing frame and the two planted defects (a reversed range, a dropped
-operator), and passes the fixed frames.
+`scripts/verify_board_frame_text.py` is the check that reads the frame's ink. It thresholds the PNG,
+splits the ink into connected components, takes every thin horizontal bar with glyphs on both sides as a
+range dash, and matches the glyphs beside it against digit bitmaps drawn from the font file with PIL. The
+digits come back in the order the ink lies, left to right, so a run the engine laid out backwards comes
+back backwards. Every run read off the frame must match a range the direction commits, in the committed
+order; a run that matches only backwards is refused naming the beat and the label. Every equals sign the
+direction carries must also be visible in the frame's text.
+
+The reading that came before it used tesseract to order the digits, and it could not fail on this defect:
+with a digit whitelist the Arabic letters beside the digits are read as digits, so tesseract returned
+"3-5" on a frame that plainly drew "5-3". A reading that cannot disagree with the thing it checks is not
+a check, and it was replaced.
+
+What the check refuses, each shown on a render rather than argued:
+
+- a reversed range in the heatpump label (`3–5` relabelled `5–3`): refused, naming `b2-efficiency` and the
+  label, with the ink read as 5-3 at x 939-960;
+- a spacing label with the percent sign dropped (`20–40%` drawn as `20–40`): refused on the drawn strings;
+- a spacing label with the percent sign dropped *and* the range reversed (`40–20`): refused, naming
+  `b4-gap`, with the ink read as 40-20. The percent handling is a heuristic - the sign's two rings are
+  separate components and the far ring matches a zero - so it is checked at the place it was improvised:
+  the order still comes off the ink without the sign there to anchor it.
+
+The heatpump film delivered at 13:08 on 2026-12-12, `heatpump-whiteboard-1080-fc0aed8c.mp4`, drew `5–3`
+in its final frame. The build delivered was not the build the frames directory showed; the frames that
+were read at the time already drew `3–5`. The three films in this directory now are re-rendered from the
+component that isolates the run at the draw layer, and the receipts carry their hashes.
 
 The heatpump cell stays a diagnostic preview under the owner's Round 41 decision. Its authorization is
 issued so the mechanism is exercised on it, and no production claim follows from it.

@@ -33,8 +33,37 @@ import { ValueLine } from "./ValueLine.js";
  * spacing range, at every width. The committed string stays plain; the isolate is applied where it is
  * drawn, so the glyphs read in the source's order and the document is untouched.
  */
-export function ltrNumerals(text: string): string {
-  return text.replace(/(\d[\d.,]*\s*[–—-]\s*\d[\d.,]*\s*%?)/g, (run) => `\u2066${run}\u2069`);
+/** The isolate that keeps a numeric range in the order its source wrote it.
+ *
+ * "20–40%" in a right-to-left line is two European numbers around a neutral dash, and the bidi
+ * algorithm reorders them: the film drew "40%–20" over a source that says 20–40, and "5–3" under an
+ * axis that runs 3 to 5. The committed string stays plain; the run is drawn in its own left-to-right
+ * span wherever a board string is drawn, so the glyphs read in the source's order at every width.
+ */
+const NUMERIC_RANGE = /(\d[\d.,]*\s*[–—-]\s*\d[\d.,]*%?)/g;
+const IS_RANGE = /^\d[\d.,]*\s*[–—-]\s*\d[\d.,]*%?$/;
+
+export function BoardText({ text }: { text: string }) {
+  const parts = text.split(NUMERIC_RANGE);
+  return (
+    <>
+      {parts.map((part, index) =>
+        IS_RANGE.test(part) ? (
+          // The run is drawn as one string in an isolated left-to-right box. bidi-override is
+          // what holds it: the surrounding line is right-to-left, and a neutral dash between two
+          // numbers is exactly what the bidi algorithm was reordering.
+          <span
+            key={index}
+            style={{ direction: "ltr", unicodeBidi: "bidi-override", display: "inline-block" }}
+          >
+            {part}
+          </span>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
 }
 
 export type BoardBeatKind = "sentence" | "curve" | "share_pair" | "range" | "quantity";
@@ -725,7 +754,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                             color: ink,
                           }}
                         >
-                          {ltrNumerals(beat.reference.label)}
+                          <BoardText text={beat.reference.label} />
                         </div>
                         {/* THE COLUMN'S OWN SCALE. A bar drawn from 3x to 5x is 2 units long on a
                             column read as 0 to 5, so the eye measured the band's length against the
@@ -812,7 +841,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                               clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
                             }}
                           >
-                            {ltrNumerals(span.label)}
+                            <BoardText text={span.label} />
                           </div>
                         </div>
                       );
@@ -880,7 +909,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
                         }}
                       >
-                        {ltrNumerals(span.label)}
+                        <BoardText text={span.label} />
                       </div>
                     </div>
                     );

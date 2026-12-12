@@ -27,6 +27,11 @@ needs_fixture = pytest.mark.skipif(
 
 @pytest.fixture()
 def pieces():
+    # The guard belongs inside the fixture as well as on the tests: a fixture that opens a missing file
+    # errors every test that asks for it, and an error reads as a product failure in a gate summary while
+    # a skip reads as what it is, a check that this box could not run.
+    if not ALIGNMENT.exists():
+        pytest.skip(f"the built fixture {ALIGNMENT} is not on this box; run scripts/build_alignment_fixture.py")
     direction = json.loads(DIRECTION.read_text(encoding="utf-8"))
     content = json.loads(CONTENT.read_text(encoding="utf-8"))
     alignment = DeclaredAlignmentDocument.model_validate(json.loads(ALIGNMENT.read_text(encoding="utf-8")))

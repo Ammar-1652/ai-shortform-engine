@@ -1,6 +1,6 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-d7f651ba4506",
+  "receipt_id": "board-receipt-aea74ac8f5d5",
   "authorization_id": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
   "film_name": "spacing-whiteboard-1080.mp4",
   "film_sha256": "7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335",
@@ -25,7 +25,7 @@
     },
     "direction_derived": {
       "value": true,
-      "evidence": "one direction field changed and the film followed it: A=0, B=206/207, C=0, D=135906"
+      "evidence": "one direction field changed and the film followed it: A=0, B=206/207, C=0, D=136133"
     },
     "source_led": {
       "value": false,
