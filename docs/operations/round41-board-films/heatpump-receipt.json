@@ -1,6 +1,6 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-c581ee3a146a",
+  "receipt_id": "board-receipt-00db82912783",
   "authorization_id": "0441f3879d58ef3058828305945282b8c71939883ec7167dbdc146f1b49f6381",
   "film_name": "heatpump-whiteboard-1080.mp4",
   "film_sha256": "d346af9c15a841b45e4c66230c468d4801e1dcde63a2c4d43696ae3221656ad4",
@@ -10,8 +10,8 @@
   "direction_sha256": "087aa6c6a5d064cd8c0277534b9961ac20eaad04484bd9b2c67ba344794aba74",
   "content_set_sha256": "6d5141725adaa709de7b7f2b1f0f85a68816975e150a3b9623fca5ed2d5f796e",
   "props_fingerprint": "225c7c8ea9805f951fe402540c57af6327839fbdd440f6f2eea355cd19f63160",
-  "commit_sha": "6d282776f11bf05f93fb713b88dd7b1362689c7a",
-  "tree_sha": "43bb9741cc9f4bfa7bc3b6e795e56fc5a49bd068",
+  "commit_sha": "9820cb79375377f1a8e46677a5d0c26fdb1f00a5",
+  "tree_sha": "82d0faaf4140db5c9d2bca71f9cabdac4e72ebd5",
   "statuses": {
     "rendered": {
       "value": true,

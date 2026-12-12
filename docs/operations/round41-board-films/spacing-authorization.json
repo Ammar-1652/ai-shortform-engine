@@ -8,9 +8,9 @@
   "props_fingerprint": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
   "expected_frames": 572,
   "renderer": "BoardBeats",
-  "commit_sha": "6d282776f11bf05f93fb713b88dd7b1362689c7a",
-  "tree_sha": "43bb9741cc9f4bfa7bc3b6e795e56fc5a49bd068",
-  "issued_at": "2026-12-12T18:04:22+02:00",
+  "commit_sha": "9820cb79375377f1a8e46677a5d0c26fdb1f00a5",
+  "tree_sha": "82d0faaf4140db5c9d2bca71f9cabdac4e72ebd5",
+  "issued_at": "2026-12-12T18:16:23+02:00",
   "notes": [
     "props built by scripts/build_board_props.py in a temporary directory; not committed"
   ]
