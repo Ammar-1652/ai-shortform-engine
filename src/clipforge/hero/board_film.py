@@ -61,6 +61,9 @@ def expected_frames(direction: dict) -> int:
 @dataclass
 class BoardFilmAuthorization:
     document_kind: str = "board_film_authorization"
+    # The authorization's own name. Before this the receipt's `authorization_id` was the props
+    # fingerprint, which is a fact about the props and not an identity for the document that bound them.
+    authorization_id: str = ""
     direction_id: str = ""
     direction_sha256: str = ""
     content_set_id: str = ""
@@ -76,6 +79,7 @@ class BoardFilmAuthorization:
     def as_dict(self) -> dict:
         return {
             "document_kind": self.document_kind,
+            "authorization_id": self.authorization_id,
             "direction_id": self.direction_id,
             "direction_sha256": self.direction_sha256,
             "content_set_id": self.content_set_id,
@@ -126,6 +130,14 @@ def authorize_board_film(
         issued_at=issued_at,
         notes=list(notes or []),
     )
+    # The id is the document's own bindings, so two authorizations that bind the same direction, content
+    # set, props and frame count are the same document and any other pair is not.
+    authorization.authorization_id = canonical_digest({
+        "direction_sha256": authorization.direction_sha256,
+        "content_set_sha256": authorization.content_set_sha256,
+        "props_fingerprint": authorization.props_fingerprint,
+        "expected_frames": authorization.expected_frames,
+    })
     if not authorization.direction_id or not authorization.direction_sha256:
         raise BoardFilmError("a direction without an id or bytes cannot be authorized")
     return authorization
@@ -141,6 +153,9 @@ class BoardFilmReceipt:
     film_absent_reason: str | None = None
     frames: int | None = None
     direction_id: str = ""
+    # The digests the receipt's own evidence sentence quotes, as fields a check can compare.
+    direction_sha256: str = ""
+    content_set_sha256: str = ""
     props_fingerprint: str = ""
     commit_sha: str = ""
     tree_sha: str = ""
@@ -156,6 +171,8 @@ class BoardFilmReceipt:
             "film_absent_reason": self.film_absent_reason,
             "frames": self.frames,
             "direction_id": self.direction_id,
+            "direction_sha256": self.direction_sha256,
+            "content_set_sha256": self.content_set_sha256,
             "props_fingerprint": self.props_fingerprint,
             "commit_sha": self.commit_sha,
             "tree_sha": self.tree_sha,
@@ -213,12 +230,14 @@ def build_receipt(
         raise BoardFilmError("a receipt without the film must say why the film is absent")
     return BoardFilmReceipt(
         receipt_id=receipt_id,
-        authorization_id=authorization.props_fingerprint,
+        authorization_id=authorization.authorization_id,
         film_name=Path(film_path).name if film_path else "",
         film_sha256=film_sha,
         film_absent_reason=film_absent_reason,
         frames=frames,
         direction_id=authorization.direction_id,
+        direction_sha256=authorization.direction_sha256,
+        content_set_sha256=authorization.content_set_sha256,
         props_fingerprint=authorization.props_fingerprint,
         commit_sha=authorization.commit_sha,
         tree_sha=authorization.tree_sha,

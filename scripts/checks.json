@@ -146,6 +146,12 @@
    "note": "reads the frame's own ink: every digit-dash-digit run on the frame is matched against the ranges the direction commits and must read in the committed order; a run that matches only backwards is refused naming the beat and the label. The digit bitmaps are drawn from the font file with PIL, so the reading shares nothing with the renderer or the bidi algorithm. It replaces a tesseract reading that could not fail on a reversed run. Exits 3 with a reason when the props or the frame are not on the box."
   },
   {
+   "name": "receipt-agreement",
+   "file": "scripts/check_board_receipt_agreement.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_board_receipt_agreement.py --plant --report /tmp/receipt-agreement.json",
+   "note": "each film's receipt must agree with the authorization it names, field by field: authorization id, direction id and digest, content digest, props fingerprint, frames. The digests used to agree only inside the receipt's evidence sentence, which a reader could see and nothing could check, and the receipt's authorization_id was the props fingerprint because the authorization had no id of its own. --plant changes one character of the receipt's direction_sha256 and requires the rule to name that field."
+  },
+  {
    "name": "audiovisual-offset",
    "file": "scripts/check_audiovisual_offset.py",
    "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_audiovisual_offset.py --film /tmp/probe/film/film-A.mp4 --alignment /tmp/probe/fixture41/round41-heatpump-synthetic-v1.declared-alignment.json --props /tmp/probe/demo2/props-A.json --report /tmp/audiovisual-offset.json",
@@ -189,7 +195,7 @@
  "generated_without_generator": [
   {
    "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
-   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/متباعد and 36.7/محشو; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
   }
  ],
  "generated_inputs_missing": [

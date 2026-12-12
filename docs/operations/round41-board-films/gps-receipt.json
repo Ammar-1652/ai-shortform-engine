@@ -1,15 +1,17 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-b82ad4b83546",
-  "authorization_id": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
+  "receipt_id": "board-receipt-2d21bce93a9c",
+  "authorization_id": "7e2f6ae77c2e73817d9e938f78efa4c629805db69fdcce78fecd31c7ccd45bb5",
   "film_name": "gps-whiteboard-1080.mp4",
   "film_sha256": "35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff",
   "film_absent_reason": null,
   "frames": 632,
   "direction_id": "round41-gps-whiteboard-direction-v1",
+  "direction_sha256": "fd347b670e34e83527867bcfba09b0b786597be09609831e59d21b1988d742b9",
+  "content_set_sha256": "c830068fe46f0d1b8e6e215f5e28f002d81f8b8b236c002bcd0ab30623eaab29",
   "props_fingerprint": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
-  "commit_sha": "681d96f0e59e247b32398fdff3e625150481dc4c",
-  "tree_sha": "05eb8ada393546c73db8487b872f2d63840be322",
+  "commit_sha": "6d282776f11bf05f93fb713b88dd7b1362689c7a",
+  "tree_sha": "43bb9741cc9f4bfa7bc3b6e795e56fc5a49bd068",
   "statuses": {
     "rendered": {
       "value": true,

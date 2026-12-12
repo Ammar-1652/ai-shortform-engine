@@ -1,5 +1,6 @@
 {
   "document_kind": "board_film_authorization",
+  "authorization_id": "0441f3879d58ef3058828305945282b8c71939883ec7167dbdc146f1b49f6381",
   "direction_id": "round41-heatpump-whiteboard-direction-v1",
   "direction_sha256": "087aa6c6a5d064cd8c0277534b9961ac20eaad04484bd9b2c67ba344794aba74",
   "content_set_id": "visual-language-heatpump-v1",
@@ -7,9 +8,9 @@
   "props_fingerprint": "225c7c8ea9805f951fe402540c57af6327839fbdd440f6f2eea355cd19f63160",
   "expected_frames": 378,
   "renderer": "BoardBeats",
-  "commit_sha": "05d4d7e654fd9aa19624b07e92c0d9748917f5e5",
-  "tree_sha": "6c18e91b40f7741819dcf83f69fd67deb1ef0bd0",
-  "issued_at": "2026-12-12T12:24:21+02:00",
+  "commit_sha": "6d282776f11bf05f93fb713b88dd7b1362689c7a",
+  "tree_sha": "43bb9741cc9f4bfa7bc3b6e795e56fc5a49bd068",
+  "issued_at": "2026-12-12T18:04:28+02:00",
   "notes": [
     "props built by scripts/build_board_props.py in a temporary directory; not committed"
   ]

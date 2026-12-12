@@ -1,15 +1,17 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-2fffa0454704",
-  "authorization_id": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
+  "receipt_id": "board-receipt-5f67d3c87c45",
+  "authorization_id": "66ab3403566e0156106d8a495fb7f7ac63bf8c24d758faec6fdee8b075807a24",
   "film_name": "spacing-whiteboard-1080.mp4",
   "film_sha256": "7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335",
   "film_absent_reason": null,
   "frames": 572,
   "direction_id": "round41-spacing-whiteboard-direction-v2",
+  "direction_sha256": "22545dd39d11a734adfe0ec25e928752fb6ed265677ef6d8a51d93a483931d6b",
+  "content_set_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
   "props_fingerprint": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
-  "commit_sha": "5b39fc141963f5acc6d36374d4486cf658d02dfa",
-  "tree_sha": "c1508d245a8d44edac6b3bade6d7623a33b9bae7",
+  "commit_sha": "6d282776f11bf05f93fb713b88dd7b1362689c7a",
+  "tree_sha": "43bb9741cc9f4bfa7bc3b6e795e56fc5a49bd068",
   "statuses": {
     "rendered": {
       "value": true,
