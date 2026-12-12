@@ -183,6 +183,6 @@
     "The film will not present the 11.4 km as a measurement: its caption states the arithmetic that produced it."
   ],
   "constraints": [],
-  "authored_by": "Ammar (direction, 06:06: four beats, no pair, every number carries its own base, the 2.0 m labelled as the signal-in-space specification), bound mechanically",
+  "authored_by": "the agent acting as the Codex role, under the owner's Round 41 brief of 9 December 2026; the decision was taken at 06:06 (four beats, no pair, every number carries its own base, the 2.0 m labelled as the signal-in-space specification) and bound mechanically",
   "provenance_note": "Bound to visual-language-gps-v1.provenance.json: 38 and 2.0 are quoted there, 11.4 is the derived figure recorded there with its inputs, and 299,792,458 is the defined constant those inputs name."
 }

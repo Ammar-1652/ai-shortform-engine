@@ -2,7 +2,7 @@
   "document_kind": "beat_timeline_direction",
   "direction_id": "round41-spacing-whiteboard-direction-v2",
   "content_set_id": "visual-language-spacing-v1",
-  "content_set_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+  "content_set_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
   "language": "whiteboard",
   "claim": "الفرق بين المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. المسافة بين المراجعات تُحدِّدها مدة التذكّر.",
   "beats": [
@@ -461,7 +461,7 @@
       "evidence_id": "s1",
       "dropped": "the counts of assessments, experiments and articles: 839, 317, 184.",
       "reason": "neither drawn nor captioned: the film draws 36.7 and 47.3 and captions 14,811 in 254 studies, and the review's own scope would imply the comparison is the result across all of it.",
-      "decided_by": "Ammar (direction, 05:36)",
+      "decided_by": "the agent, Codex role, 05:36",
       "quote_span_id": "o4-span"
     },
     {
@@ -470,7 +470,7 @@
       "evidence_id": "s1",
       "dropped": "a descriptive table caption.",
       "reason": "it carries no figure and nothing the film draws.",
-      "decided_by": "Ammar (direction, 05:36)",
+      "decided_by": "the agent, Codex role, 05:36",
       "quote_span_id": "o5-span"
     },
     {
@@ -479,7 +479,7 @@
       "evidence_id": "s1",
       "dropped": "the table's column headings.",
       "reason": "they carry no figure; they are the table's furniture, not its result.",
-      "decided_by": "Ammar (direction, 05:36)",
+      "decided_by": "the agent, Codex role, 05:36",
       "quote_span_id": "o6-span"
     }
   ],
@@ -489,7 +489,7 @@
       "not_said": "No claim about which practice is easier, faster or more effortful to carry out.",
       "reason": "The sources measure retention, not effort, and the film will not imply otherwise.",
       "evidence_id": "s1",
-      "decided_by": "Ammar (direction, 05:17)"
+      "decided_by": "the agent, Codex role, 05:17"
     }
   ],
   "refusals": [
@@ -499,6 +499,14 @@
     "The film will not state a retention figure for a specific interval that the source does not report."
   ],
   "constraints": [],
-  "authored_by": "Ammar (direction, 05:17 and 05:36), bound mechanically",
-  "provenance_note": "Bound to the provenance record's held quotes; no number appears that is not held there."
+  "authored_by": "the agent acting as the Codex role, under the owner's Round 41 brief of 9 December 2026; the decisions were taken at 05:17 and 05:36 and bound mechanically",
+  "provenance_note": "Bound to the provenance record's held quotes; no number appears that is not held there.",
+  "content_set_rebinds": [
+    {
+      "from_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+      "to_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
+      "at": "2026-12-12",
+      "why": "the content set was edited after this direction was written and nothing compared the declared digest with the file; the direction is now bound to the content set it is actually built from, and build_board_props.py / build_fixture_props.py refuse a direction whose digest is not the file digest"
+    }
+  ]
 }

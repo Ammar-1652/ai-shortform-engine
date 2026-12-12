@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from clipforge.hero.content_binding import ContentBindingError, require_current_binding  # noqa: E402
 from clipforge.hero.declared_alignment import DeclaredAlignmentDocument  # noqa: E402
 from clipforge.hero.fixture_compiler import compile_fixture_props  # noqa: E402
 from clipforge.hero.fixture_direction import FixtureDirection  # noqa: E402
@@ -48,6 +49,14 @@ def main() -> int:
     scene = scene_document.get("scene", scene_document)
     content = json.loads(Path(args.content_set).read_text())
     content_edges = content.get("edges", [])
+    # The direction declares the content set it is built from. Nothing compared the two until now, and
+    # three directions in the tree declared a digest the content no longer had: a direction bound to a
+    # stale digest is source-adjacent, not source-bound, so the build refuses rather than carries it.
+    try:
+        require_current_binding(direction.model_dump(mode="json"), Path(args.content_set))
+    except ContentBindingError as refusal:
+        print(json.dumps({"refused": True, "problems": [str(refusal)]}, ensure_ascii=False, indent=2))
+        return 1
 
     # A direction that cites a relation and a content set that carries no edges produce a beat that
     # draws no nodes, no relation and no complaint. That is how a rebuild of the fixture props came out

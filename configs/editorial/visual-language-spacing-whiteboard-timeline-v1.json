@@ -2,7 +2,7 @@
   "document_kind": "beat_timeline_direction",
   "direction_id": "round41-spacing-whiteboard-timeline-v1",
   "content_set_id": "visual-language-spacing-v1",
-  "content_set_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+  "content_set_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
   "language": "whiteboard",
   "claim": "الفرق بين التكرار المتباعد والحشو يُقاس بما يبقى، لا بما يُذاكَر. والمسافة بين المراجعات تُحدِّدها المدة التي تريد أن تتذكّرها.",
   "beats": [
@@ -121,7 +121,7 @@
       "not_said": "No claim about which practice is easier, faster or more effortful to carry out.",
       "reason": "The sources measure retention, not effort, and the film will not imply otherwise.",
       "evidence_id": "s1",
-      "decided_by": "Ammar (direction, 05:17)"
+      "decided_by": "the agent, Codex role, 05:17"
     }
   ],
   "refusals": [
@@ -131,6 +131,14 @@
     "The film will not state a retention figure for a specific interval that the source does not report."
   ],
   "constraints": [],
-  "authored_by": "Ammar (direction, 05:17), bound to the film's measured beats",
-  "provenance_note": "Beats and drawn objects read from the measured frame ledger; no timing is declared here."
+  "authored_by": "the agent acting as the Codex role, under the owner's Round 41 brief of 9 December 2026; the decision was taken at 05:17 and bound to the film's measured beats",
+  "provenance_note": "Beats and drawn objects read from the measured frame ledger; no timing is declared here.",
+  "content_set_rebinds": [
+    {
+      "from_sha256": "85b399acf81af19ab198bd594f7df042b09971c137d1d14a0650ceb7a80a3da3",
+      "to_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
+      "at": "2026-12-12",
+      "why": "the content set was edited after this direction was written and nothing compared the declared digest with the file; the direction is now bound to the content set it is actually built from, and build_board_props.py / build_fixture_props.py refuse a direction whose digest is not the file digest"
+    }
+  ]
 }

@@ -1,0 +1,16 @@
+{
+  "document_kind": "board_film_authorization",
+  "direction_id": "round41-spacing-whiteboard-direction-v2",
+  "direction_sha256": "10069d345ece626a68f60ca180c3667dba15af8110de721c26a8258dbe3c74f7",
+  "content_set_id": "visual-language-spacing-v1",
+  "content_set_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
+  "props_fingerprint": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
+  "expected_frames": 572,
+  "renderer": "BoardBeats",
+  "commit_sha": "7c2c42a98524861968ff3db31de1525227c99d0e",
+  "tree_sha": "e1d21a01c693fe240dcbe9df1c38571118c61e1b",
+  "issued_at": "2026-12-12T12:18:07+02:00",
+  "notes": [
+    "props built by scripts/build_board_props.py in a temporary directory; not committed"
+  ]
+}

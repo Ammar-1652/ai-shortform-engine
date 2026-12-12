@@ -13,18 +13,9 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from clipforge.schemas.common import EntityId, Versioned
+from clipforge.hero.statuses import STATUS_NAMES
 
 _SHA = r"^[0-9a-f]{64}$"
-
-STATUS_NAMES = (
-    "rendered",
-    "technically_checked",
-    "artifact_integrity_verified",
-    "direction_derived",
-    "source_led",
-    "creatively_reviewed",
-    "human_approved",
-)
 
 
 class StatusRow(Versioned):

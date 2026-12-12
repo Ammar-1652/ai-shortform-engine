@@ -1,0 +1,43 @@
+{
+  "document_kind": "board_film_receipt",
+  "receipt_id": "board-receipt-b3836939e7f1",
+  "authorization_id": "461343eb5fb7b50e10fe8ad66d7cce67f6dc568632612c94c8962c2f97bd1162",
+  "film_name": "",
+  "film_sha256": null,
+  "film_absent_reason": "the film was rendered on the build box and is not in this tree",
+  "frames": null,
+  "direction_id": "round41-gps-whiteboard-direction-v1",
+  "props_fingerprint": "461343eb5fb7b50e10fe8ad66d7cce67f6dc568632612c94c8962c2f97bd1162",
+  "commit_sha": "7c2c42a98524861968ff3db31de1525227c99d0e",
+  "tree_sha": "e1d21a01c693fe240dcbe9df1c38571118c61e1b",
+  "statuses": {
+    "rendered": {
+      "value": false,
+      "evidence": "the film's bytes are not on this box; no hash is claimed and no frame count is asserted"
+    },
+    "technically_checked": {
+      "value": false,
+      "evidence": "no passing verification of the encoded film on this box"
+    },
+    "artifact_integrity_verified": {
+      "value": false,
+      "evidence": "a digest recomputed from a file that is not here is not a verification"
+    },
+    "direction_derived": {
+      "value": false,
+      "evidence": "no sensitivity report: the props reproduce from the direction, which is not the same as the film following it"
+    },
+    "source_led": {
+      "value": false,
+      "evidence": "no claim-coverage evidence supplied"
+    },
+    "creatively_reviewed": {
+      "value": false,
+      "evidence": "no person has watched this file and written down what they saw"
+    },
+    "human_approved": {
+      "value": false,
+      "evidence": "the owner has not approved this file at this digest"
+    }
+  }
+}

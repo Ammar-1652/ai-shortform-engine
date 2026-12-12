@@ -24,6 +24,7 @@ sys.path.insert(0, ".")
 
 from clipforge.hero import reading_rate  # noqa: E402
 from clipforge.hero.beat_timeline import reading_frames  # noqa: E402
+from clipforge.hero.content_binding import ContentBindingError, require_current_binding  # noqa: E402
 from clipforge.paths import find_repo_root  # noqa: E402
 
 DIRECTION = Path("configs/editorial/visual-language-spacing-whiteboard-direction-v2.json")
@@ -416,6 +417,14 @@ def main() -> int:
     root = find_repo_root()
     direction = json.loads((root / args.direction).read_text(encoding="utf-8"))
     scene = json.loads((root / args.content).read_text(encoding="utf-8"))
+    # The direction declares the content set it is built from. Nothing compared the two until now, and
+    # three directions in the tree declared a digest the content no longer had. A board built against a
+    # stale binding is not source-bound, so the build refuses and names both digests.
+    try:
+        require_current_binding(direction, root / args.content)
+    except ContentBindingError as refusal:
+        print(json.dumps({"refused": True, "problems": [str(refusal)]}, ensure_ascii=False, indent=2))
+        return 1
     beats = beats_from(direction)
     props = {
         "language": direction["language"],

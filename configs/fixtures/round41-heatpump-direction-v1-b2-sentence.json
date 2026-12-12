@@ -4,7 +4,7 @@
   "fixture_id": "round41-heatpump-synthetic-v1",
   "alignment_id": "declared-round41-heatpump-synthetic-v1",
   "content_set_id": "visual-language-heatpump-v1",
-  "content_set_sha256": "651c2c51a6c32414151180bf6d68d9b5b6abebd1cd0e31035c3dc4854fefb285",
+  "content_set_sha256": "6d5141725adaa709de7b7f2b1f0f85a68816975e150a3b9623fca5ed2d5f796e",
   "language": "swiss-motion-fixture",
   "claim": "A heat pump is not a better boiler. It is a different machine: a boiler generates heat, a heat pump moves it. Every number follows from that, including the supposed cold-climate objection, because the coldest market in the data is the most equipped. The constraint is deployment, not physics.",
   "beats": [
@@ -195,7 +195,7 @@
     "no conclusion the source does not state",
     "no graphic before the word that makes its claim"
   ],
-  "authored_by": "codex, transcribed from the 14:08 direction",
+  "authored_by": "the agent acting as the Codex role, under the owner's Round 41 brief of 9 December 2026; transcribed from its 14:08 direction into the fixture contract",
   "provenance_note": "The editorial decisions are Codex's. This document transcribes them into the fixture contract: no beat, omission, interval or relation was added, and B1 and the B3 quiet are recorded as problems rather than smoothed over.",
   "quotes": [
     {
@@ -294,6 +294,14 @@
       ],
       "reason": "Norway is the counter-example, not one item in a list, so nothing may be drawn against it",
       "decided_by": "codex"
+    }
+  ],
+  "content_set_rebinds": [
+    {
+      "from_sha256": "651c2c51a6c32414151180bf6d68d9b5b6abebd1cd0e31035c3dc4854fefb285",
+      "to_sha256": "6d5141725adaa709de7b7f2b1f0f85a68816975e150a3b9623fca5ed2d5f796e",
+      "at": "2026-12-12",
+      "why": "the content set was edited after this direction was written and nothing compared the declared digest with the file; the direction is now bound to the content set it is actually built from, and build_board_props.py / build_fixture_props.py refuse a direction whose digest is not the file digest"
     }
   ]
 }
