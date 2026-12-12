@@ -104,6 +104,18 @@
    "note": "rule E for a film with no words, pointed at the direction the film was built from (v2) and the ledger measured from that film. It was pointed at the superseded v1 timeline and v1 ledger and reported a green zero while the ids it compared were the DOM's, not the direction's. The windows are the direction's own budgets laid end to end; the drawn ids are the direction's drawn_ids, published by the component. Exit 1 on a rule-E violation."
   },
   {
+   "name": "beat-timeline-heatpump",
+   "file": "scripts/check_beat_timeline.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction-kind board --direction configs/editorial/visual-language-heatpump-whiteboard-direction-v1.json --ledger configs/editorial/visual-language-heatpump-whiteboard-ledger-v1.json --plant",
+   "note": "rule E for the heatpump board film: the ledger is measured from the mounted composition (378 frames, 4 drawn objects, first drawing at 125), the windows are the direction's own budgets, and every object a beat declares must first be drawn inside it. The direction is read through the board adapter, not through the statement-film model, and the output names the adapter and the three fields it reads. --plant moves one drawn object one frame before its window and requires the rule to name that beat."
+  },
+  {
+   "name": "beat-timeline-gps",
+   "file": "scripts/check_beat_timeline.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_beat_timeline.py --direction-kind board --direction configs/editorial/visual-language-gps-whiteboard-direction-v1.json --ledger configs/editorial/visual-language-gps-whiteboard-ledger-v1.json --plant",
+   "note": "the same rule for the gps board film (632 frames, 6 drawn objects, first drawing at 149). Until now beat-timeline guarded the spacing film only, so nothing compared the other two films' beat budgets to a film that was actually mounted."
+  },
+  {
    "name": "visual-language-motion",
    "file": "scripts/check_visual_language_motion.py",
    "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_visual_language_motion.py --report /tmp/vl-motion.json",

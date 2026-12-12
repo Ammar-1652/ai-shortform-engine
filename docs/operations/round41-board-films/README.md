@@ -153,3 +153,35 @@ An authorization names the committed tree that carries the change it authorizes,
 committed before the authorization is issued. One was issued here naming a working tree whose repair was
 not yet committed: honestly issued before the render, and a weaker document for it, because nobody else
 could check the tree it described.
+
+## A board direction is read through an adapter, and the adapter says so (2026-12-12)
+
+`scripts/check_beat_timeline.py` guards a film's drawing against the beat windows its direction declares.
+It validated its direction as a `BeatTimelineDirection`, and only the spacing direction satisfies that
+model: the heatpump and gps directions carry `reference_unit`, `representation_choices`, `care_notes`,
+`derived_figures` and `refusals` as provenance-shaped keys the model forbids, and they lack
+`authored_by`, `refusals` and `provenance_note` as it requires. So beat-timeline guarded one film of
+three, and the other two had no measured ledger at all.
+
+The rule itself needs three facts per beat - its id, the ids it declares drawing, and its budget - and
+nothing else. So a board direction is read through `read_board_direction`, which reads exactly those
+three and refuses a document that does not carry them, by name, rather than skipping it. The check's
+output says which adapter ran and what it read; evidence coverage is not run for a board direction and is
+not reported as passed, because it is the statement film's contract and a board direction has no such
+contract. Writing `refusals`, `authored_by` and `provenance_note` onto the two directions so a model
+would accept them would have produced three documents that satisfy a schema and two that were written to
+satisfy a schema, which is the thing this round exists to stop.
+
+Two ledgers were measured from the mounted compositions to make the guard possible:
+`visual-language-heatpump-whiteboard-ledger-v1.json` (378 frames, 4 drawn objects, first drawing at 125,
+pitch 114) and `visual-language-gps-whiteboard-ledger-v1.json` (632 frames, 6 drawn objects, first at 149,
+pitch 128). Both are measured by `scripts/beat_ledger.py` from the browser's own per-frame report, and
+neither is read from a direction.
+
+**Finding, with a decision attached, not a fix.** The heatpump and gps directions do not satisfy
+`BeatTimelineDirection`. What each would need to: drop or move `reference_unit` and
+`representation_choices` (heatpump) and `care_notes`, `derived_figures`, `refusals` and
+`representation_choices` (gps) out of the direction and into its provenance document, and add
+`authored_by`, `refusals` and `provenance_note` to the direction itself. Those three are editorial
+statements about what the film refuses to say and who wrote it, and they are the owner's to write, not an
+agent's to invent so a schema goes green. Until they are written, the board adapter is the guard.

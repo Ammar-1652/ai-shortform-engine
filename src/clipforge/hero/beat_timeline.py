@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from typing import Any, Literal, Self
 
+from dataclasses import dataclass, field
+
 from clipforge.hero import reading_rate
 from clipforge.hero.content_binding import ContentSetRebind, require_rebind_tail
 from pydantic import Field, model_validator
@@ -329,6 +331,19 @@ def check_beat_timeline(
 ) -> list[str]:
     """Every refusal this contract names, as problems rather than exceptions, so all of them report."""
     problems: list[str] = list(check_evidence_coverage(direction, content_set, provenance))
+    problems.extend(check_timeline(direction, ledger))
+    return problems
+
+
+def check_timeline(direction: Any, ledger: dict) -> list[str]:
+    """Rule E and the beat budgets, for any direction that declares beats with ids and drawn ids.
+
+    `direction` is either a BeatTimelineDirection or the board adapter's own document below. The rule
+    needs three facts per beat - its id, the ids it declares drawing, and its budget - and it reads
+    nothing else, which is what lets a board direction be guarded without being made to look like a
+    statement film.
+    """
+    problems: list[str] = []
     shortfalls: list[str] = []
 
     frames = ledger["frame_count"]
@@ -391,3 +406,68 @@ def check_beat_timeline(
             "a frame that belongs to no beat is not a beat the direction authorized"
         )
     return problems
+
+
+@dataclass(frozen=True)
+class BoardBeat:
+    """The three facts the timeline rule needs from a board beat, and no more."""
+
+    beat_id: str
+    drawn_ids: list[str] = field(default_factory=list)
+    min_frames: int = 0
+
+
+@dataclass(frozen=True)
+class BoardTimeline:
+    """A board direction read as a beat timeline, through a stated adapter rather than a pretence."""
+
+    direction_id: str
+    beats: list[BoardBeat] = field(default_factory=list)
+
+
+class BoardDirectionRefusal(RuntimeError):
+    """A board direction the adapter cannot read. It is refused, never skipped."""
+
+
+def read_board_direction(document: dict) -> BoardTimeline:
+    """Read a board direction into the three fields the timeline rule uses, or refuse it.
+
+    A board direction is not a BeatTimelineDirection: it carries graphic_data, captions, lanes and
+    line styles, and it does not carry the statement film's refusals, authored_by or provenance note.
+    Writing those onto it so a model would accept it would be manufacturing a compliant document, which
+    is the thing this round exists to stop. So the rule is fed exactly what it reads - each beat's id,
+    the ids it declares drawing, and its budget - and a document that does not carry them is refused by
+    name rather than passed over.
+    """
+    direction_id = document.get("direction_id")
+    if not isinstance(direction_id, str) or not direction_id:
+        raise BoardDirectionRefusal("the document declares no direction_id")
+    beats = document.get("beats")
+    if not isinstance(beats, list) or not beats:
+        raise BoardDirectionRefusal(f"{direction_id} declares no beats")
+    read: list[BoardBeat] = []
+    for index, beat in enumerate(beats):
+        if not isinstance(beat, dict):
+            raise BoardDirectionRefusal(f"{direction_id} beat {index} is not an object")
+        beat_id = beat.get("beat_id")
+        if not isinstance(beat_id, str) or not beat_id:
+            raise BoardDirectionRefusal(f"{direction_id} beat {index} declares no beat_id")
+        drawn = beat.get("drawn_ids")
+        if not isinstance(drawn, list) or not drawn or not all(isinstance(item, str) and item for item in drawn):
+            raise BoardDirectionRefusal(f"{beat_id} declares no drawn_ids, so no drawing could be placed in it")
+        frames = beat.get("min_frames")
+        if not isinstance(frames, int) or frames <= 0:
+            raise BoardDirectionRefusal(f"{beat_id} declares min_frames {frames!r}, which is not a window")
+        read.append(BoardBeat(beat_id=beat_id, drawn_ids=list(drawn), min_frames=frames))
+    return BoardTimeline(direction_id=direction_id, beats=read)
+
+
+def check_board_timeline(timeline: BoardTimeline, ledger: dict) -> list[str]:
+    """Rule E and the beat budgets for a board film, read through the adapter.
+
+    Evidence coverage is not run here and is not reported as passed: it is the statement film's
+    contract, and a board direction has no such contract to check. What is checked is the same thing it
+    checks for a statement film - every object a beat declares is first drawn inside that beat's window,
+    every drawing belongs to a beat, and the beats cover the film.
+    """
+    return check_timeline(timeline, ledger)
