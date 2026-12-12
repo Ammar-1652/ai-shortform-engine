@@ -16,5 +16,5 @@
 # remote that has not been checked - and only the length of a single command changed.
 set -e
 cd "$(dirname "$0")/.."
-PYTHONPATH=src .venv/bin/python3 scripts/gate_record.py "${1:-/tmp/clipforge-gate-record.json}"
+PYTHONPATH=src .venv/bin/python3 scripts/gate_record.py "$@"
 echo "== ok =="

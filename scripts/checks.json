@@ -64,7 +64,8 @@
   {
    "name": "refusals-fire",
    "file": "scripts/prove_fixture_refusals.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py > /tmp/refusal-sweep.md"
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_fixture_refusals.py",
+   "note": "The stdout redirect to /tmp/refusal-sweep.md is gone: it swallowed the reason the script prints when the fixture is not on the box, so the gate summary said 'not run, no reason given' for a check that had one."
   },
   {
    "name": "font-faces",
