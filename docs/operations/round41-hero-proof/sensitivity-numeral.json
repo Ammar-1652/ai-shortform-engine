@@ -1,0 +1,17 @@
+{
+  "frames_compared": 816,
+  "window_start": 533,
+  "A_frames_before_start": 0,
+  "B_frames_from_start": 283,
+  "B_frames_from_start_total": 283,
+  "C_pixels_outside_lane": 0,
+  "D_pixels_inside_lane": 44656,
+  "lane": {
+    "x0": 0,
+    "y0": 26,
+    "x1": 270,
+    "y1": 337
+  },
+  "verdict": "measured",
+  "judgement": "real"
+}

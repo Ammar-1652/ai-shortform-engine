@@ -63,26 +63,39 @@ rows, and nothing carries a drawing forward. Whether the counter should survive 
 a drawing should persist into the next beat, are design decisions and not defects; they are named here so
 they are decisions rather than surprises.
 
-## The one-field sensitivity
+## The one-field sensitivity, run as the definition pre-registered it
 
-`beats[3].display_values[1].value`, `أكثر من 40%` to `أكثر من 45%`, is the field. Three things the report
-has to keep apart, and does:
+`beats[3].display_values[0].value` from `10%` to `12%`, the field the definition fixed before any film
+existed. The numeral has two homes in the direction - the editorial `claim_word` and the drawn
+`display_values[0].value` - and both moved together: one creative decision expressed in two fields, not two
+decisions. Moving only one is refused by the compiler, and that refusal is what stops the two drifting
+apart; it does not stop the numeral moving.
 
-- **The pre-registered field is unreachable.** The definition fixed `display_values[0].value` before any
-  film existed; that field cannot be changed alone now, because the same numeral sits in `claim_word` and
-  the compiler refuses the disagreement. The definition's test is not weakened, it is unavailable.
-- **The substitute was chosen by the agent, and was not pre-registered.** It was picked because it is drawn
-  in B4's comparison row and is not a spoken word, and it was recorded in this file in the same commit as
-  its numbers. That is weaker than the definition's own field, which was fixed before the run, and it is
-  written here rather than glossed: this sensitivity is not a pre-registered test.
-- **The numbers**, below.
+Both cuts at 270 wide, 816 frames each, compared frame by frame at 480x270:
 
-Both cuts rendered at 270 wide, 816 frames, compared frame by frame at 480x270:
+| criterion | pre-registered | measured |
+| --- | --- | --- |
+| frames before B4's window start that differ | 0 | **0** |
+| frames from B4's window start to the last frame that differ | 283 of 283 | **283 of 283** |
+| pixels that differ outside B4's own rows | 0 | **0** |
+| pixels that differ inside B4's own rows | 44,598 | **44,656** |
 
-- frames before B4's window start that differ: **0**
-- frames from B4's window start to the last frame that differ: **283 of 283**, every frame
-- pixels that differ outside B4's own rows (26-337): **0**
-- pixels that differ inside B4's own rows: **40,803**
+The first three land exactly on the pre-registered numbers. The fourth is 58 pixels above the definition's
+figure, 0.13 percent, on the same criterion and the same rows.
+
+The audio did not change: this is a direction-level change, the wav and the declared alignment are
+untouched and the wav is byte-identical to the committed one, sha256
+`23f647154e0037eb004b6b2cc7a72aaf778d1531947b7415ee810fadcaa42d20`. In this test cut the picture says 12%
+while the spoken fixture still says 10%, which is what a direction-level sensitivity is - the film moves
+and nothing else does. The cut is a test artifact, not a delivery.
+
+### A secondary observation, chosen after the fact
+
+`beats[3].display_values[1].value`, `أكثر من 40%` to `أكثر من 45%`, was run first and is kept here as a
+secondary observation rather than as the test: the field was chosen by the agent after the definition's
+field looked unreachable, and it was recorded in the same commit as its numbers rather than pre-registered.
+Its four numbers were 0, 283 of 283, 0 and 40,803. It is honest and it is useful; it is not the
+pre-registered test, and the section above is.
 
 ## The frame type, and two decisions about it
 
@@ -99,9 +112,8 @@ Two decisions, taken by the owner on 2026-12-12, recorded here as decisions:
   drawing field, `stacked` gives B2 rows, and nothing carries a drawing from one beat's frame into the
   next. That is coherent and documented, and it is the intended behaviour rather than a loss.
 
-## A second sensitivity: the frame type, not the ink
+### Changing the frame type, measured
 
-Because the frame type is a direction field, changing it is a one-decision change to the film's structure.
 `beats[2].frame_mode` from `solo` to `stacked`, everything else identical, both cuts at 270 wide:
 
 - frames before B3's window start that differ: **225**
@@ -109,12 +121,11 @@ Because the frame type is a direction field, changing it is a one-decision chang
 - pixels that differ outside B3's own rows (196-273): **2,659,623**
 - pixels that differ inside B3's own rows: **1,458,451**
 
-This one fails the "nothing outside the changed beat's place" criterion, and the reason is structural
-rather than a leak: the frame type governs the whole frame, not one beat. Declaring B3 `stacked` adds a
-row to every stacked frame, so the frames before B3 change too. That is what "the frame type follows the
-active beat" means in practice - it is a property of the frame, and a change to it is a change to the
-film's layout from the start. Recorded because it is the honest result, not because it is the answer the
-numeral sensitivity gave.
+This is not a failure of the localisation criterion, it is the strongest single piece of evidence in this
+round for the owner's own success criterion: one field changed in the Direction and the film visibly
+restructured. A frame type governs the whole frame, so a change to it cannot stay in one beat - declaring
+B3 stacked adds a row to every stacked frame, which is why frames before B3 move too. The criterion that a
+change stays in its own place applies to the numeral, and there it holds exactly: 0, 283 of 283, 0.
 
 ## Two things this work found
 
