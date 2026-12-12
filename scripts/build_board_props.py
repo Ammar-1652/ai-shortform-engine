@@ -42,6 +42,10 @@ def claim_sentences(claim: str) -> list[str]:
 # component exports both; this script cannot import a .tsx, so the numbers are stated here with the
 # same names and the check that compares them lives in BoardBeats.test.ts.
 BOARD_AIR = 40
+# The board's caption size, mirrored from BoardBeats.tsx (BOARD_CAPTION_SIZE) for the same reason the
+# air is: a sentence's credit is drawn in the band at the caption's size, so its band's height is a line
+# at that size and this script has to compute it without importing a .tsx.
+BOARD_CAPTION_SIZE = 39
 CAPTION_LINE = round(39 * 1.3)  # 51
 CAPTION_TWO = CAPTION_LINE * 2  # 102
 CURVE_CAPTION = 118  # the curve's caption, measured at the floor in the board's 888 px column
@@ -119,20 +123,41 @@ def drawn_height(beat: dict) -> int:
     return DRAWN_HEIGHT[beat["kind"]]
 
 
+def caption_height(beat: dict) -> int:
+    """How tall the band a beat's credit sits in is, in board units.
+
+    A graphic beat's band is the table's height for its kind and the lane grows by it. A sentence's
+    credit is different in one way that matters: it was already the last line of the sentence's own
+    stack, so its band is the strip that line occupied at the lane's foot and the lane does not grow.
+    The height is that line's own, from the size the direction gives it.
+    """
+    if beat.get("caption_line") is not None:
+        styles = beat.get("line_styles") or []
+        index = beat["caption_line"]
+        style = styles[index] if index < len(styles) else {}
+        return line_height(style.get("size") or BOARD_CAPTION_SIZE)
+    return CAPTION_HEIGHT[beat["kind"]] if beat.get("caption") else 0
+
+
 def board_lanes(beats: list[dict]) -> list[dict]:
     if len(beats) == 1 and beats[0]["kind"] == "quantity":
         return [{"top": 72, "height": 1776, "caption_top": 0, "caption_height": 0}]
     rows = []
     for beat in beats:
-        caption_height = CAPTION_HEIGHT[beat["kind"]] if beat.get("caption") else 0
+        height_of_caption = caption_height(beat)
+        # A sentence's credit sits in its lane rather than under it: the band is the strip its last line
+        # already occupied, so the lane's height is unchanged and the band's top is the lane's foot
+        # minus its own height. Every other kind adds its band under what it draws.
+        at_foot = beat.get("caption_line") is not None
         drawn = drawn_height(beat)
         rows.append({
             "drawn": drawn,
-            "caption_height": caption_height,
+            "caption_height": height_of_caption,
             # One number, used twice: the lane is the height the beat draws plus the air above its
             # caption and the caption itself. The table's height for the kind was used here while the
             # drawn height came from drawn_height(), and a banded range drew 156 in a lane sized 130.
-            "height": drawn + (BOARD_AIR + caption_height if caption_height else 0),
+            "height": drawn if at_foot else drawn + (BOARD_AIR + height_of_caption if height_of_caption else 0),
+            "caption_top": (drawn - height_of_caption) if at_foot else (drawn + BOARD_AIR if height_of_caption else 0),
         })
     gaps = max(0, len(rows) - 1)
     total = sum(row["height"] for row in rows)
@@ -144,7 +169,7 @@ def board_lanes(beats: list[dict]) -> list[dict]:
         lanes.append({
             "top": top,
             "height": row["height"],
-            "caption_top": row["drawn"] + BOARD_AIR if row["caption_height"] else 0,
+            "caption_top": row["caption_top"],
             "caption_height": row["caption_height"],
         })
         top += row["height"] + gap
@@ -318,6 +343,27 @@ def beats_from(direction: dict) -> list[dict]:
                     f"{beat['beat_id']} is the {sentence_index + 1}th of {len(sentences)} sentences: "
                     "the board has a lane for the hook and a lane for the closing line, and none between"
                 )
+            # A sentence's source credit is the band's object, not a line among its own words. The
+            # direction marks the line with the citation's treatment, and that is the only thing that
+            # makes it a credit: the band used to carry a graphic's credit and nothing at all for a
+            # sentence, so a sentence's credit was a line no band check could find.
+            citation_lines = [
+                index for index, style in enumerate(entry.get("line_styles") or [])
+                if style.get("color") == "citation"
+            ]
+            if citation_lines:
+                if len(citation_lines) > 1 or citation_lines[0] != len(entry["lines"]) - 1:
+                    raise SystemExit(
+                        f"{beat['beat_id']}: a citation line must be the last line of a sentence and there can be "
+                        f"one; the direction marks {citation_lines} of {len(entry['lines'])} lines"
+                    )
+                if entry.get("caption"):
+                    raise SystemExit(
+                        f"{beat['beat_id']}: it declares a caption and a citation line, which are two homes for one "
+                        "credit; the band holds the credit and the sentence holds its words"
+                    )
+                entry["caption"] = entry["lines"][citation_lines[0]]
+                entry["caption_line"] = citation_lines[0]
             sentence_index += 1
         elif data["kind"] == "curve":
             entry["kind"] = "curve"

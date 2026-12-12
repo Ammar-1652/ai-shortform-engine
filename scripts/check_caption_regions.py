@@ -63,13 +63,26 @@ def build(direction: Path, content: Path, out: Path) -> dict:
     return json.loads(out.read_text(encoding="utf-8"))
 
 
-def problems(props: dict, lanes: list[dict], shift: dict | None = None) -> list[str]:
+def problems(props: dict, lanes: list[dict], direction_beats: list[dict] | None = None,
+             shift: dict | None = None) -> list[str]:
     regions = {region["id"]: dict(region) for region in props.get("captionRegions") or []}
     if shift:
         for region in regions.values():
             if region["id"] == shift["id"]:
                 region["top"] += shift["units"]
     found = []
+    # A CREDIT THE DIRECTION DECLARES MUST REACH THE BAND. Until now this rule could only ask whether
+    # a caption the props carried had a region, so a sentence whose source credit was a line of its own
+    # stack was invisible here: the band held nothing for it, and a check looking for a band object
+    # found none and passed. The direction is the thing that says a credit exists, so the direction is
+    # what this reads.
+    for beat, prop in zip(direction_beats or [], props["board"]):
+        styles = beat.get("line_styles") or []
+        if any(style.get("color") == "citation" for style in styles) and not prop.get("caption"):
+            found.append(
+                f"{prop['beat_id']}: the direction marks one of its lines as a citation and the props carry "
+                "no band object for it"
+            )
     for beat, lane in zip(props["board"], lanes):
         if not beat.get("caption"):
             continue
@@ -104,7 +117,8 @@ def main() -> int:
     for direction, content in DIRECTIONS:
         props = build(direction, content, workdir / f"{direction.stem}.json")
         lanes = builder.board_lanes(props["board"])
-        found = problems(props, lanes)
+        direction_beats = json.loads((ROOT / direction).read_text(encoding="utf-8"))["beats"]
+        found = problems(props, lanes, direction_beats)
         measured.append({"direction": str(direction), "captions": len(props.get("captionRegions") or []),
                          "violations": found})
         violations.extend(f"{direction.name}: {item}" for item in found)
@@ -125,6 +139,28 @@ def main() -> int:
                 plant_note = "the rule accepted a region 10 units past its lane's floor"
             else:
                 plant_note = f"a region shifted 10 units down is rejected: {found[0]}"
+
+        # THE SECOND PLANT: a sentence's credit stripped out of the band, which is the defect this
+        # repair exists for. The gps direction marks one of b4-fix's lines as a citation; with the
+        # props' band object removed the rule must name that beat.
+        gps_direction, gps_content = DIRECTIONS[2]
+        gps = build(gps_direction, gps_content, workdir / "plant-credit.json")
+        gps_beats = json.loads((ROOT / gps_direction).read_text(encoding="utf-8"))["beats"]
+        credited = [beat for beat in gps["board"] if beat.get("caption_line") is not None]
+        if not credited:
+            violations.append("plant: no sentence in the gps direction carries a credit in the band")
+        else:
+            stripped = credited[0]
+            stripped.pop("caption")
+            stripped.pop("caption_line")
+            gps["captionRegions"] = [
+                region for region in gps["captionRegions"] if region["id"] != f"{stripped['beat_id']}-caption"
+            ]
+            found = problems(gps, builder.board_lanes(gps["board"]), gps_beats)
+            if not any(stripped["beat_id"] in item and "no band object" in item for item in found):
+                violations.append("plant: a sentence credit stripped from the band was not rejected")
+            else:
+                plant_note += f"; a stripped sentence credit is rejected: {found[0]}"
 
     result = {"directions": measured, "plant": plant_note, "violations": violations}
     if args.report:

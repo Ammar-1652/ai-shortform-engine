@@ -1,19 +1,19 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-9d9328a65a90",
-  "authorization_id": "11b6cc9eb289db26eff0184c81b2b018161ec0285add2a635073b0e090132da5",
+  "receipt_id": "board-receipt-bae5509562d6",
+  "authorization_id": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
   "film_name": "gps-whiteboard-1080.mp4",
-  "film_sha256": "b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68",
+  "film_sha256": "35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff",
   "film_absent_reason": null,
   "frames": 632,
   "direction_id": "round41-gps-whiteboard-direction-v1",
-  "props_fingerprint": "11b6cc9eb289db26eff0184c81b2b018161ec0285add2a635073b0e090132da5",
-  "commit_sha": "9efaff50c7e569e33d3ecc1ccca96c4b571c6768",
-  "tree_sha": "e1285365341ce5b258205270921841a7c8063268",
+  "props_fingerprint": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
+  "commit_sha": "3b17034ecb45ee30f3940f095fc31e0ea5b12a4d",
+  "tree_sha": "f3c085b4f5563ded3977ea02db99732978497692",
   "statuses": {
     "rendered": {
       "value": true,
-      "evidence": "gps-whiteboard-1080.mp4 on disk, sha256 b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68, 632 frames"
+      "evidence": "gps-whiteboard-1080.mp4 on disk, sha256 35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff, 632 frames"
     },
     "technically_checked": {
       "value": true,
@@ -21,11 +21,11 @@
     },
     "artifact_integrity_verified": {
       "value": true,
-      "evidence": "film sha256 recomputed from disk (b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68); direction and content digests match the authorization (fd347b670e34e835, c830068fe46f0d1b)"
+      "evidence": "film sha256 recomputed from disk (35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff); direction and content digests match the authorization (fd347b670e34e835, c830068fe46f0d1b)"
     },
     "direction_derived": {
-      "value": true,
-      "evidence": "one direction field changed and the film followed it: A=0, B=364/365, C=0, D=226666"
+      "value": false,
+      "evidence": "no sensitivity report: the props reproduce from the direction, which is not the same as the film following it"
     },
     "source_led": {
       "value": false,

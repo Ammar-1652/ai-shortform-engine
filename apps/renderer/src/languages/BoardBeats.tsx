@@ -79,6 +79,11 @@ export type BoardBeat = {
   lane?: "top" | "foot";
   /** The caption under the beat, drawn verbatim from the direction. */
   caption?: string;
+  /**
+   * Which of a sentence's lines is its source credit. The credit is the beat's band object, not a line
+   * among its words: the builder moves it here, the band draws it, and the band's check measures it.
+   */
+  caption_line?: number;
   /** A share pair: the two sides, each with the label that says what it counts. */
   values?: { value: string; label: string }[];
   /** A curve: the points it passes through, in order, with the interval each was measured at. */
@@ -270,6 +275,8 @@ export function spanBar(span: { from: number; to: number }): { right: number; wi
 export function boardLanes(beats: {
   kind: BoardBeatKind;
   caption?: string;
+  /** Which of a sentence's lines is its credit, drawn in the band rather than among its words. */
+  caption_line?: number;
   thickness?: number;
   reference?: unknown;
   spans?: unknown[];
@@ -330,10 +337,20 @@ export function boardLanes(beats: {
         : beat.kind === "sentence"
           ? sentenceDrawn()
           : drawn[beat.kind];
+    const atFoot = beat.kind === "sentence" && beat.caption_line !== undefined;
+    const captionHeight = atFoot
+      ? Math.round((beat.line_styles?.[beat.caption_line as number]?.size ?? BOARD_CAPTION_SIZE) * 1.35)
+      : hasCaption
+        ? caption[beat.kind]
+        : 0;
     return {
       drawn: beatDrawn,
-      captionHeight: hasCaption ? caption[beat.kind] : 0,
-      height: beatDrawn + (hasCaption ? BOARD_AIR + caption[beat.kind] : 0),
+      captionHeight,
+      // A sentence's credit is the strip its last line already occupied: the lane does not grow by it,
+      // the band sits at the lane's foot, and the words keep the rows above. Every other kind adds its
+      // band under what it draws, which is what the air between them is for.
+      height: atFoot ? beatDrawn : beatDrawn + (captionHeight ? BOARD_AIR + captionHeight : 0),
+      captionTop: atFoot ? beatDrawn - captionHeight : captionHeight ? beatDrawn + BOARD_AIR : 0,
     };
   });
   const gaps = Math.max(0, rows.length - 1);
@@ -345,7 +362,7 @@ export function boardLanes(beats: {
     const lane = {
       top,
       height: row.height,
-      captionTop: row.captionHeight ? row.drawn + BOARD_AIR : 0,
+      captionTop: row.captionTop,
       captionHeight: row.captionHeight,
     };
     top += row.height + gap;
@@ -403,12 +420,19 @@ function BoardCaption({
   rtl,
   lane,
   progress,
+  align = "edge",
 }: {
   beat: BoardBeat;
   local: number;
   rtl: boolean;
   lane: { captionTop: number; captionHeight: number };
   progress: number;
+  /**
+   * How the credit is set. A graphic's caption is the board's own credit line and reads from the
+   * column's edge; a sentence's credit is the line it used to be and is centred under the words, so
+   * the same object draws it in the place the film already had rather than in a new one.
+   */
+  align?: "edge" | "centre";
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [lines, setLines] = useState<{ left: number; top: number; width: number; height: number }[] | null>(null);
@@ -441,10 +465,13 @@ function BoardCaption({
     height: lane.captionHeight,
     fontFamily: fontFor("whiteboard", caption),
     fontSize: BOARD_CAPTION_SIZE,
-    lineHeight: 1.3,
+    // The band's own leading is 1.3, which is right for a credit that wraps to two lines. A sentence's
+    // credit was one line of the sentence's stack and is set at that stack's 1.35, so the line keeps its
+    // leading when it moves into the band; the two are the same object drawn in the place it had.
+    lineHeight: align === "centre" ? 1.35 : 1.3,
     color: BOARD_CITATION_COLOR,
     direction: rtl ? "rtl" : "ltr",
-    textAlign: rtl ? "right" : "left",
+    textAlign: align === "centre" ? "center" : rtl ? "right" : "left",
     // A caption's lines are balanced: the browser distributes the words over the lines it wraps to, so
     // a last line of one word cannot be left alone at the lane's far edge.
     textWrap: "balance",
@@ -546,6 +573,17 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
         // closing sentence on top of the hook sentence: both were drawn, both at the lane's foot.
         const laneTop = region.top;
         const laneHeight = region.height;
+        // A sentence whose credit is its band object draws its words above the band: the band's rows
+        // are the strip its last line already occupied, so the words keep the place they had and the
+        // credit is drawn by the band rather than by the line stack.
+        // The band's declared height is rounded to whole board units; the line it replaces was drawn at
+        // the type's own line height, which is not. Subtracting the rounded box would move every word in
+        // the sentence by the rounding (0.35 px at 39/1.35) - invisible, and still a different film. The
+        // words keep the rows they had, and the band draws the credit inside the box declared for it.
+        const creditSize = beat.line_styles?.[beat.caption_line ?? 0]?.size ?? BOARD_CAPTION_SIZE;
+        const sentenceBand =
+          beat.kind === "sentence" && beat.caption_line !== undefined ? creditSize * 1.35 : 0;
+        const sentenceHeight = laneHeight - sentenceBand;
         // `||` and not `??`: a beat with an empty caption and a quantity graphic has a caption of "",
         // which `??` would accept, and the board would then set an Arabic number line left to right -
         // every glyph correct and the words in the wrong order.
@@ -572,7 +610,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                     left: 0,
                     top: 0,
                     width: 888,
-                    height: laneHeight,
+                    height: sentenceHeight,
                     display: "flex",
                     // A column, so the vertical placement below is the main axis: with the default row
                     // direction justify-content moves the line sideways, which is how the first
@@ -586,7 +624,9 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   }}
                 >
                   <div data-drawn-id={beat.drawn_ids?.[0]} data-obstacle={`${beat.beat_id}-sentence`}>
-                    {(beat.lines?.length ? beat.lines : [beat.text]).map((line, lineIndex) => {
+                    {(beat.lines?.length ? beat.lines : [beat.text])
+                      .slice(0, beat.caption_line ?? undefined)
+                      .map((line, lineIndex) => {
                       // A line may carry its own size and the citation's treatment: that is how a
                       // sentence puts its source under its own words on a board that gives a sentence
                       // no caption lane.
@@ -924,7 +964,14 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                   local={local}
                   rtl={rtl}
                   lane={region}
-                  progress={progressAt(local, animationFor(beat, beat.drawn_ids?.[1]))}
+                  align={beat.caption_line === undefined ? "edge" : "centre"}
+                  // A sentence's credit lands on the stagger of the line it was: the band is drawn by the
+                  // band's own component, but its arrival is still the direction's write-lines number.
+                  progress={progressAt(
+                    local,
+                    animationFor(beat, beat.caption_line === undefined ? beat.drawn_ids?.[1] : beat.drawn_ids?.[0]),
+                    beat.caption_line,
+                  )}
                 />
               ) : null}
             </div>
