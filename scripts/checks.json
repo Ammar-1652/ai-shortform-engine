@@ -144,6 +144,12 @@
    "file": "scripts/verify_board_frame_text.py",
    "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_frame_text.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --props /tmp/board/spacing/props.json --frame /tmp/board/spacing/f1080c/element-430.png --report /tmp/board-frame-text.json",
    "note": "reads the frame's own ink: every digit-dash-digit run on the frame is matched against the ranges the direction commits and must read in the committed order; a run that matches only backwards is refused naming the beat and the label. The digit bitmaps are drawn from the font file with PIL, so the reading shares nothing with the renderer or the bidi algorithm. It replaces a tesseract reading that could not fail on a reversed run. Exits 3 with a reason when the props or the frame are not on the box."
+  },
+  {
+   "name": "audiovisual-offset",
+   "file": "scripts/check_audiovisual_offset.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/check_audiovisual_offset.py --film /tmp/probe/film/film-A.mp4 --alignment /tmp/probe/fixture41/round41-heatpump-synthetic-v1.declared-alignment.json --props /tmp/probe/demo2/props-A.json --report /tmp/audiovisual-offset.json",
+   "note": "measures, per beat, how far the picture is from the sound: audio onset from the fixture's declared alignment, visual onset from that beat's own row band in the delivered film, offset in ms against the 66.7 ms tolerance fixed in docs/operations/round41-hero-proof-definition.md before the film existed. Proven on a planted cut with B3 delayed 9 frames: B3 read +293.3 ms and failed while the other four stayed inside tolerance. Exits 3 with a reason when the film is not on the box."
   }
  ],
  "generators": {
