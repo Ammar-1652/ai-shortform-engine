@@ -14,7 +14,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
+
+from pydantic import Field
+
+from clipforge.schemas.common import ContractModel
+
+
+_SHA256 = r"^[0-9a-f]{64}$"
+
+
+class ContentSetRebind(ContractModel):
+    """One recorded move of a direction's content-set digest.
+
+    The history is a record, not a proof: `from_sha256` points at a content set that no longer exists, so
+    nothing can verify that the move happened the way the entry says. What can be checked is the tail -
+    the last entry's `to_sha256` must be the digest the document declares now - and that is what
+    require_rebind_tail() refuses on.
+    """
+
+    from_sha256: str = Field(pattern=_SHA256)
+    to_sha256: str = Field(pattern=_SHA256)
+    at: date
+    why: str = Field(min_length=1, max_length=600)
 
 
 class ContentBindingError(RuntimeError):
@@ -72,3 +95,21 @@ def rebind(direction_path: Path, content_path: Path, *, why: str, at: str) -> di
     )
     path.write_text(json.dumps(direction, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return direction
+
+
+def require_rebind_tail(direction_id: str, declared: str, rebinds: list[ContentSetRebind]) -> None:
+    """Refuse a history whose last entry is not the digest the document declares now.
+
+    Only the tail is verified. An earlier entry names a content set that no longer exists, so its
+    to_sha256 can be neither confirmed nor contradicted; the history is recorded, and this function
+    checks the one link that still points at something.
+    """
+    if not rebinds:
+        return
+    tail = rebinds[-1].to_sha256
+    if tail != declared:
+        raise ValueError(
+            f"{direction_id} declares content_set_sha256 {declared} but its last recorded rebind ends at "
+            f"{tail}; the history and the declared digest disagree about which content set this direction "
+            "is bound to"
+        )

@@ -181,6 +181,7 @@ def main() -> int:
         print(f"| `{rule_id}` | {planted} | {result} | {sentence} |")
 
     out = Path("/tmp/probe/film/refusals.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps([{"rule": r[0], "planted": r[1], "result": r[2], "sentence": r[3]} for r in rows],
                               ensure_ascii=False, indent=2) + "\n")
     print()

@@ -22,6 +22,7 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
+from clipforge.hero.content_binding import ContentSetRebind, require_rebind_tail
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 
 _SHA = r"^[0-9a-f]{64}$"
@@ -263,7 +264,13 @@ class FixtureDirection(Versioned):
     refusals: list[str] = Field(min_length=1)
     constraints: list[DirectionConstraint] = Field(default_factory=list)
     authored_by: str = Field(min_length=1, max_length=120)
+    content_set_rebinds: list[ContentSetRebind] = Field(default_factory=list)
     provenance_note: str = Field(min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def rebind_tail_is_the_declared_digest(self) -> Self:
+        require_rebind_tail(self.direction_id, self.content_set_sha256, self.content_set_rebinds)
+        return self
 
     @model_validator(mode="after")
     def ids_are_unique(self) -> Self:

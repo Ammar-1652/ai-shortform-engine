@@ -1,6 +1,6 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-aea74ac8f5d5",
+  "receipt_id": "board-receipt-2fffa0454704",
   "authorization_id": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
   "film_name": "spacing-whiteboard-1080.mp4",
   "film_sha256": "7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335",
@@ -8,8 +8,8 @@
   "frames": 572,
   "direction_id": "round41-spacing-whiteboard-direction-v2",
   "props_fingerprint": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
-  "commit_sha": "05d4d7e654fd9aa19624b07e92c0d9748917f5e5",
-  "tree_sha": "6c18e91b40f7741819dcf83f69fd67deb1ef0bd0",
+  "commit_sha": "5b39fc141963f5acc6d36374d4486cf658d02dfa",
+  "tree_sha": "c1508d245a8d44edac6b3bade6d7623a33b9bae7",
   "statuses": {
     "rendered": {
       "value": true,
@@ -21,7 +21,7 @@
     },
     "artifact_integrity_verified": {
       "value": true,
-      "evidence": "film sha256 recomputed from disk (7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335); direction and content digests match the authorization (10069d345ece626a, 274efb1e688b1b22)"
+      "evidence": "film sha256 recomputed from disk (7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335); direction and content digests match the authorization (22545dd39d11a734, 274efb1e688b1b22)"
     },
     "direction_derived": {
       "value": true,
