@@ -1,0 +1,51 @@
+{
+  "language": "iso-infographic",
+  "props": "/tmp/params/spr-iso-infographic.json",
+  "measure_report": "/tmp/params/rep210-sp-iso-infographic.json",
+  "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs /tmp/params/spr-iso-infographic.json /tmp/params/rep210-sp-iso-infographic.json /opt/google/chrome/google-chrome",
+  "frames_total": 979,
+  "duration_s": 32.63,
+  "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+  "captions": [
+    {
+      "id": "statement",
+      "text": "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
+      "first_frame": 71,
+      "last_frame": 428,
+      "frames": 358,
+      "available_s": 11.93,
+      "required_s": 11.3,
+      "cjk_chars": 0,
+      "other_chars": 147,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+      "first_frame": 430,
+      "last_frame": 701,
+      "frames": 272,
+      "available_s": 9.07,
+      "required_s": 8.43,
+      "cjk_chars": 0,
+      "other_chars": 104,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة.",
+      "first_frame": 703,
+      "last_frame": 948,
+      "frames": 246,
+      "available_s": 8.2,
+      "required_s": 7.57,
+      "cjk_chars": 0,
+      "other_chars": 91,
+      "verdict": "pass"
+    }
+  ],
+  "under": 0,
+  "props_command": "PYTHONPATH=src .venv/bin/python3 scripts/build_visual_language_props.py iso-infographic --out /tmp/params/spr-iso-infographic.json --caption-schedule reading --scene-json apps/renderer/src/languages/spacing-scene.generated.json",
+  "props_command_reproduces_props": true,
+  "props_command_note": "Rebuilding the props from today's tree reproduces this file."
+}

@@ -1,0 +1,34 @@
+{
+  "scene_id": "visual-language-caption-stress-v1",
+  "note": "A deliberately long content set used only as a caption-fit fixture. It carries the same five nodes and three statements as the demonstration sets so the frame count stays comparable, but every statement is long enough to wrap to four or five lines in the narrow layouts. It exists so the caption rule is calibrated against text longer than the longest real set, not against whatever happens to exist today.",
+  "title_ar": "لماذا يتفوق التكرار المتباعد على الحشو في الذاكرة طويلة المدى",
+  "title_en": "Why spaced repetition beats cramming for long-term memory",
+  "nodes": [
+    {"id": "curve", "label_ar": "منحنى النسيان عند إبنجهاوس", "label_en": "Ebbinghaus forgetting curve", "role": "concept", "value": 1},
+    {"id": "hour", "label_ar": "بعد ساعة واحدة: نصف ما تعلّمناه", "label_en": "One hour: half of what was learned", "role": "quantity", "value": 2},
+    {"id": "month", "label_ar": "بعد شهر كامل: الخمس يبقى", "label_en": "One month: one fifth left", "role": "quantity", "value": 3},
+    {"id": "meta", "label_ar": "839 قياسا في 317 تجربة", "label_en": "839 assessments in 317 experiments", "role": "quantity", "value": 4},
+    {"id": "gap", "label_ar": "فجوة من 20 إلى 40% من التأجيل", "label_en": "Gap of 20 to 40% of the delay", "role": "step", "value": 5}
+  ],
+  "edges": [
+    {"from": "curve", "to": "hour", "kind": "flow"},
+    {"from": "hour", "to": "month", "kind": "flow"},
+    {"from": "month", "to": "meta", "kind": "flow"},
+    {"from": "meta", "to": "gap", "kind": "flow"}
+  ],
+  "statements_ar": [
+    "سنة 1885 قاس إبنجهاوس النسيان على نفسه: بعد ساعة واحدة يبقى نصف ما تعلّمناه، وبعد ستة أيام يبقى نحو الربع، وبعد شهر كامل لا يبقى إلا الخمس.",
+    "تحليل تلوي لـ Cepeda وزملائه سنة 2006 جمع 839 قياسا في 317 تجربة من 184 مقالا: التذكر 47.3% مع التكرار المتباعد مقابل 36.7% مع الحشو، على 271 مقارنة في 254 دراسة شملت 14811 مشاركا.",
+    "وفي دراسة 2008 على 1354 مشاركا: أفضل فجوة بين جلستين نحو 20 إلى 40% من مدة التأجيل لأسبوع، وتنزل إلى 5 إلى 10% عندما يكون التأجيل سنة كاملة، فالحشو يهدر الوقت."
+  ],
+  "statements_en": [
+    "In 1885 Ebbinghaus measured forgetting on himself: an hour later half the original work was needed again, after six days about a quarter remained, and after a month only a fifth.",
+    "Cepeda et al.'s 2006 meta-analysis gathered 839 assessments from 317 experiments in 184 articles: 47.3% recall after spaced study against 36.7% after massed study, over 271 comparisons in 254 studies with 14,811 participants.",
+    "And in the 2008 study of 1,354 participants: the best gap between two sessions was about 20 to 40% of a one-week delay, falling to 5 to 10% of a year, so cramming wastes the time it saves."
+  ],
+  "sources": [
+    "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7.",
+    "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Psychological Bulletin 132(3), 354-380.",
+    "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Psychological Science 19(11)."
+  ]
+}

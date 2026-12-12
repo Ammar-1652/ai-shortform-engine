@@ -6,17 +6,30 @@ import hashlib
 import re
 import uuid
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from clipforge import __version__
 from clipforge.campaign.overlays import TARTEEL_PROFILE_ID
 from clipforge.campaign.quran import canonicalize_quran_alignment
+from clipforge.emoji.registry import require_supported_emoji
 from clipforge.errors import MediaError, StorageError
 from clipforge.hero.advanced_assets import binding_for, require_asset
+from clipforge.hero.caption_geometry import load_recorded_boxes
 from clipforge.hero.captions import hero_caption_pieces, validate_caption_word_coverage
+from clipforge.hero.creative_layout import (
+    CONTEXT_LINE_HEIGHT,
+    FRAME_HEIGHT_PX,
+    FRAME_WIDTH_PX,
+    Box,
+    caption_lane,
+    caption_lane_verdict,
+    caption_plate_height,
+    resolve_meaningful_box,
+)
 from clipforge.hero.frame_palette import analyze_frame_palette
 from clipforge.hero.motion_style import style_for_id, style_for_renderer_version
 from clipforge.hero.reframe import (
@@ -28,6 +41,7 @@ from clipforge.hero.treatment import treatment_fingerprint
 from clipforge.media.hashing import sha256_file
 from clipforge.media.workspace import SourceWorkspace
 from clipforge.schemas.advanced import (
+    CollisionVerdict,
     AdvancedHeroPlanDocument,
     AdvancedHeroProfile,
     AssetBinding,
@@ -35,6 +49,7 @@ from clipforge.schemas.advanced import (
     CameraMotionEvent,
     CaptionWordTiming,
     DiagramEvent,
+    DiagramPayload,
     EmphasisEvent,
     MotionGraphicEvent,
     ReframingWindow,
@@ -47,6 +62,7 @@ from clipforge.schemas.campaign import QuranCaptionReview
 from clipforge.schemas.direction import (
     DirectionAssetPlacement,
     DirectionDocument,
+    DirectionOption,
     DirectionTransitionSpec,
     SourceNativeText,
 )
@@ -169,8 +185,9 @@ def build_advanced_plan(
         typography = _typography(alignment, emphasis, candidate_id)
     else:
         typography = []
-    # A diagram is editorial evidence, not a decoration.  Until an operator
-    # supplies a source-grounded diagram instruction, the safe plan is none.
+    # A diagram is editorial evidence, not a decoration. The selected direction
+    # may carry source-grounded diagram instructions; without one the safe plan
+    # is none.
     diagrams: list[DiagramEvent] = []
     camera_motion = _camera_motion(direction)
     source_native_text = _source_native_text(direction)
@@ -183,6 +200,16 @@ def build_advanced_plan(
         )
         motion_recipe_ids = list(selected_direction.motion_recipe_ids)
         motion_catalog_sha256 = direction.motion_catalog_sha256 or ""
+        diagrams = _diagrams(
+            selected_direction,
+            require_grounded=profile.diagram_version == "advanced-diagram-grounded-v1",
+        )
+        diagrams = _resolve_diagram_collisions(
+            diagrams,
+            typography,
+            captions,
+            load_recorded_boxes(work_root / "caption-geometry.json"),
+        )
     # A directed clean-production recut gets a soft bridge by default. An
     # editorial arc that explicitly says `none` still retains that reviewed
     # hard-cut decision; legacy/no-direction plans remain unchanged.
@@ -214,6 +241,11 @@ def build_advanced_plan(
     sfx_placements = [item for item in selected_placements if item.kind == "audio"]
     motion_asset_durations: dict[str, int | None] = {}
     motion_asset_types: dict[str, Literal["image", "video"]] = {}
+    motion_asset_bindings: dict[str, AssetBinding] = {}
+    if selected_direction is not None:
+        motion_asset_ids.update(
+            card.asset_id for graphic in selected_direction.motion_graphics for card in graphic.asset_cards
+        )
     for asset_id in sorted(motion_asset_ids):
         entry, license_record, asset_path = require_asset(
             database,
@@ -232,9 +264,16 @@ def build_advanced_plan(
                 probe_media=True,
             )
             assets.append(binding)
+            motion_asset_bindings[asset_id] = binding
             motion_asset_durations[asset_id] = binding.media_duration_us
             motion_asset_types[asset_id] = cast(Literal["image", "video"], binding.media_type)
-    motion_graphics = _motion_graphics(direction, alignment.locale, motion_asset_durations, motion_asset_types)
+    motion_graphics = _motion_graphics(
+        direction,
+        alignment.locale,
+        motion_asset_durations,
+        motion_asset_types,
+        motion_asset_bindings,
+    )
     typography = _drop_typography_graphic_collisions(typography, motion_graphics)
     render_broll_asset_ids = [item for item in (broll_asset_ids or []) if item not in motion_asset_ids]
     broll = _broll(
@@ -495,11 +534,28 @@ def _motion_graphics(
     language: str,
     asset_durations: dict[str, int | None] | None = None,
     asset_types: dict[str, Literal["image", "video"]] | None = None,
+    asset_bindings: dict[str, AssetBinding] | None = None,
 ) -> list[MotionGraphicEvent]:
     """Convert only validated selected-direction graphics into render events."""
     if direction is None:
         return []
     option = next(item for item in direction.options if item.option_id == direction.selected_option_id)
+    for graphic in option.motion_graphics:
+        if graphic.template == "visual_language" and graphic.presentation is None:
+            # The renderer used to draw every visual language graphic full-frame and ignore the box
+            # the plan had declared, so a plan without a presentation decision is not a plan the
+            # renderer can honour. Refuse it here rather than pick a default the author never made.
+            raise MediaError(
+                f"visual language graphic {graphic.graphic_id} declares no presentation; "
+                "declare full_frame or inset before it can be rendered"
+            )
+        if graphic.template == "visual_language" and graphic.scene is None:
+            # The renderer keeps a demo scene as a diagnostic fallback. A production graphic that
+            # reached it would show content the direction never authorized, so refuse here instead.
+            raise MediaError(
+                f"visual language graphic {graphic.graphic_id} carries no authorized scene; "
+                "the renderer's demo scene is diagnostic only"
+            )
     return [
         MotionGraphicEvent(
             event_id=stable_id("direction-graphic", direction.direction_id, graphic.graphic_id),
@@ -508,6 +564,7 @@ def _motion_graphics(
             purpose=graphic.purpose,
             source_evidence_ids=graphic.source_evidence_ids,
             display_text=graphic.display_text,
+            presentation=graphic.presentation,
             x=graphic.x,
             y=graphic.y,
             width=graphic.width,
@@ -536,6 +593,7 @@ def _motion_graphics(
                     if graphic.asset_id
                     else None,
                     asset_loop=graphic.asset_loop,
+                    asset_cards=_enriched_cards(graphic, asset_bindings or {}),
                 )
                 if graphic.recipe_id is not None and graphic.component_id is not None
                 else None
@@ -548,6 +606,10 @@ def _motion_graphics(
             asset_loop=graphic.asset_loop,
             parameters=graphic.parameters,
             language=language,
+            asset_cards=_enriched_cards(graphic, asset_bindings or {}),
+            scene_id=graphic.scene_id,
+            scene_sha256=graphic.scene_sha256,
+            scene=graphic.scene,
         )
         for graphic in option.motion_graphics
     ]
@@ -577,6 +639,219 @@ def _drop_typography_graphic_collisions(
             for graphic in motion_graphics
         )
     ]
+
+
+def _enriched_cards(graphic: Any, asset_bindings: Mapping[str, Any]) -> list[Any]:
+    """Bind each card to its resolved asset, or refuse the plan.
+
+    A card is only playable once its asset is resolved: the renderer needs the content hash and
+    license record, and a video card needs the probed duration so a source-in past the end of the
+    media is caught here instead of at paint time. There is no fallback to the graphic's primary
+    asset: a card that names an asset that did not resolve refuses the plan.
+    """
+
+    cards: list[Any] = []
+    for card in getattr(graphic, "asset_cards", []) or []:
+        binding = asset_bindings.get(card.asset_id)
+        if binding is None:
+            raise MediaError(
+                f"sticky grid card {card.card_id} names asset {card.asset_id}, which was not resolved"
+            )
+        if binding.media_type == "video":
+            if binding.media_duration_us is None:
+                raise MediaError(
+                    f"sticky grid card {card.card_id} plays video asset {card.asset_id} "
+                    "without a probed duration"
+                )
+            if card.source_in_us >= binding.media_duration_us:
+                raise MediaError(
+                    f"sticky grid card {card.card_id} source-in {card.source_in_us} is past the "
+                    f"{binding.media_duration_us} us of asset {card.asset_id}"
+                )
+        cards.append(
+            card.model_copy(
+                update={
+                    "content_sha256": binding.sha256,
+                    "license_record_id": binding.license_record_id,
+                    "license_status": binding.license_status,
+                    "media_type": binding.media_type,
+                    "duration_us": binding.media_duration_us,
+                }
+            )
+        )
+    return cards
+
+
+def _diagrams(option: DirectionOption, *, require_grounded: bool = False) -> list[DiagramEvent]:
+    """Turn the selected direction's diagram instructions into plan events.
+
+    Every instruction must cite evidence the direction itself carries, so a
+    diagram can never introduce a number the source does not support.
+
+    A cited id proves only that a record exists. Under the grounded diagram version every printed
+    number must also carry its own claim: which record it came from, the metric, the value in its
+    unit, and a person's verification. The legacy version keeps historical directions readable, but
+    it is an explicit route rather than a silent default.
+    """
+    evidence_ids = {item.evidence_id for item in option.evidence}
+    live_evidence = {evidence_id for beat in option.beats for evidence_id in beat.evidence_ids}
+    events: list[DiagramEvent] = []
+    for instruction in getattr(option, "diagram_instructions", []):
+        unknown = [item for item in instruction.source_evidence_ids if item not in evidence_ids]
+        if unknown:
+            raise MediaError(
+                "diagram instruction cites evidence the direction does not carry: " + ", ".join(unknown)
+            )
+        claims = list(getattr(instruction, "claims", []) or [])
+        for claim in claims:
+            if claim.evidence_id not in live_evidence:
+                raise MediaError(
+                    "diagram claim cites evidence no beat still uses, so the reading is stale: "
+                    + claim.evidence_id
+                )
+        if require_grounded:
+            sides = {claim.side for claim in claims}
+            if sides != {"left", "right"}:
+                raise MediaError(
+                    "grounded diagram needs a claim for each side; "
+                    f"{instruction.instruction_id} carries {sorted(sides) or 'none'}"
+                )
+            unverified = [claim.side for claim in claims if claim.verification != "operator_verified"]
+            if unverified:
+                raise MediaError(
+                    "grounded diagram claim is not operator-verified: " + ", ".join(sorted(unverified))
+                )
+        for claim in getattr(instruction, "claims", []) or []:
+            if claim.evidence_id not in evidence_ids:
+                raise MediaError(
+                    "diagram claim cites evidence the direction does not carry: " + claim.evidence_id
+                )
+        for earlier in events:
+            if (
+                instruction.interval.output_start_us < earlier.interval.output_end_us
+                and earlier.interval.output_start_us < instruction.interval.output_end_us
+            ):
+                raise MediaError(
+                    "diagram instructions overlap: "
+                    f"{earlier.event_id} and {instruction.instruction_id} would both be active; "
+                    "composition ownership for overlapping diagrams is not supported"
+                )
+        events.append(
+            DiagramEvent(
+                event_id=instruction.instruction_id,
+                interval=instruction.interval,
+                purpose=instruction.purpose,
+                component_id="number-comparison-v1",
+                payload=DiagramPayload(
+                    kind="number_comparison",
+                    left_label=instruction.left_label,
+                    right_label=instruction.right_label,
+                    left_value=instruction.left_value,
+                    right_value=instruction.right_value,
+                    left_display=instruction.left_display,
+                    right_display=instruction.right_display,
+                    claims=list(getattr(instruction, "claims", []) or []),
+                ),
+                x=instruction.x,
+                y=instruction.y,
+                width=instruction.width,
+                height=instruction.height,
+            )
+        )
+    return events
+
+
+def _caption_boxes(
+    typography: list[TypographyEvent],
+    captions: list[TypographyEvent],
+    recorded: Mapping[str, Box] | None = None,
+) -> tuple[list[Box], tuple[str, ...]]:
+    """The authoritative text boxes a meaningful graphic must not cover, and which of them are modelled.
+
+    Captions and the context line are both authoritative; the upper safe lane is the
+    context line's own contract, so its height budget is the two lines it is allowed.
+
+    The second return value is the provenance. A caption with no recorded box is placed
+    against the plate model, and a modelled box may not certify that a graphic clears the
+    caption: the caller gets the ids so the verdict can say what it stood on.
+    """
+    boxes: list[Box] = []
+    modelled: list[str] = []
+    drawn = recorded or {}
+    for event in captions:
+        # A recorded box is what the renderer actually drew for this caption; the
+        # plate model is only the first-pass estimate before any frame exists.
+        if event.event_id in drawn:
+            boxes.append(drawn[event.event_id])
+        else:
+            modelled.append(event.event_id)
+            boxes.append(
+                Box(
+                    left=event.x,
+                    top=event.y,
+                    width=max(FRAME_WIDTH_PX - 2 * event.x, 0),
+                    height=caption_plate_height(event.font_size),
+                )
+            )
+    for event in typography:
+        if event.component_id != "context-line-v1":
+            continue
+        width = FRAME_WIDTH_PX - 2 * event.x
+        boxes.append(
+            Box(
+                left=event.x,
+                top=event.y,
+                width=max(width, 0),
+                height=int(event.font_size * CONTEXT_LINE_HEIGHT),
+            )
+        )
+    return boxes, tuple(modelled)
+
+
+def _resolve_diagram_collisions(
+    diagrams: list[DiagramEvent],
+    typography: list[TypographyEvent],
+    captions: list[TypographyEvent],
+    recorded: Mapping[str, Box] | None = None,
+) -> list[DiagramEvent]:
+    """Move a meaningful diagram clear of the caption lane, or refuse it.
+
+    A diagram carries numbers and labels, so it is meaningful content: it may not sit on
+    top of an authoritative caption. Moving it is preferred to dropping it, and dropping
+    is preferred to covering the caption, which never happens here.
+    """
+    boxes, modelled = _caption_boxes(typography, captions, recorded)
+    verdict = caption_lane_verdict(boxes, modelled)
+    lane = verdict.box
+    if lane is None or not diagrams:
+        return diagrams
+    resolved: list[DiagramEvent] = []
+    for diagram in diagrams:
+        box = Box(left=diagram.x, top=diagram.y, width=diagram.width, height=diagram.height)
+        moved, reason = resolve_meaningful_box(box, lane, frame_height=FRAME_HEIGHT_PX)
+        if moved is None:
+            raise MediaError(
+                f"diagram {diagram.event_id} cannot be placed without covering the caption lane "
+                f"at y {lane.top}-{lane.bottom}: {reason} ({verdict.describe()})"
+            )
+        recorded = {
+            "collision_verdict": CollisionVerdict(state=verdict.status, modelled_ids=list(verdict.modelled_ids)),
+        }
+        if moved == box:
+            resolved.append(diagram.model_copy(update=recorded))
+        else:
+            resolved.append(
+                diagram.model_copy(
+                    update={
+                        "x": moved.left,
+                        "y": moved.top,
+                        "width": moved.width,
+                        "height": moved.height,
+                        **recorded,
+                    }
+                )
+            )
+    return resolved
 
 
 def _emphasis(alignment: ForcedAlignmentDocument, candidate_id: str) -> list[EmphasisEvent]:
@@ -673,6 +948,10 @@ def _directed_typography(
                 font_size=64,
             )
         )
+    for event in events:
+        # Round-39 3.1: an emoji without pinned artwork cannot be drawn, so the plan
+        # refuses it here instead of letting the renderer discover it.
+        require_supported_emoji(event.emoji, f"typography {event.component_id}")
     return events
 
 

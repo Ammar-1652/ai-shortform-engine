@@ -52,6 +52,9 @@ def cache_identity_matches(
         return False
     if record.recipe_name != recipe_name or record.recipe_version != recipe_version:
         return False
+    if record.engine != "faster-whisper":
+        # No engine produced this transcript, so it is never a transcription cache hit.
+        return False
     if record.faster_whisper_version != faster_whisper_version:
         return False
     if record.ctranslate2_version != ctranslate2_version:

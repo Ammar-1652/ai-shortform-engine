@@ -1,0 +1,45 @@
+{
+  "document_kind": "board_film_receipt",
+  "receipt_id": "board-receipt-2cffe9c0db82",
+  "authorization_id": "66ab3403566e0156106d8a495fb7f7ac63bf8c24d758faec6fdee8b075807a24",
+  "film_name": "spacing-whiteboard-1080.mp4",
+  "film_sha256": "7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335",
+  "film_absent_reason": null,
+  "frames": 572,
+  "direction_id": "round41-spacing-whiteboard-direction-v2",
+  "direction_sha256": "22545dd39d11a734adfe0ec25e928752fb6ed265677ef6d8a51d93a483931d6b",
+  "content_set_sha256": "274efb1e688b1b228f37f553f581d3ae8f07e39a1e6b63f2d9a62c33425c755c",
+  "props_fingerprint": "c2c3ddc6470553ce6a46f38489940e735901fad96aee6da26f575038e2396913",
+  "commit_sha": "9820cb79375377f1a8e46677a5d0c26fdb1f00a5",
+  "tree_sha": "82d0faaf4140db5c9d2bca71f9cabdac4e72ebd5",
+  "statuses": {
+    "rendered": {
+      "value": true,
+      "evidence": "spacing-whiteboard-1080.mp4 on disk, sha256 7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335, 572 frames"
+    },
+    "technically_checked": {
+      "value": true,
+      "evidence": "verify_board_film.py passed: direction digest; content digest; declared content binding; authorized frame count; film present; frame count; film sha256"
+    },
+    "artifact_integrity_verified": {
+      "value": true,
+      "evidence": "film sha256 recomputed from disk (7830701f35063120cdcd0ba86c726fd9f9cd49b3828daa49c5df73efe8c91335); direction and content digests match the authorization (22545dd39d11a734, 274efb1e688b1b22)"
+    },
+    "direction_derived": {
+      "value": true,
+      "evidence": "one direction field changed and the film followed it: A=0, B=206/207, C=0, D=136133"
+    },
+    "source_led": {
+      "value": false,
+      "evidence": "no claim-coverage evidence supplied"
+    },
+    "creatively_reviewed": {
+      "value": false,
+      "evidence": "no person has watched this file and written down what they saw"
+    },
+    "human_approved": {
+      "value": false,
+      "evidence": "the owner has not approved this file at this digest"
+    }
+  }
+}

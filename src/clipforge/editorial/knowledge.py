@@ -454,7 +454,6 @@ class KnowledgeLibrary:
                 "guidance_card_ids",
                 "narrative_pattern_ids",
                 "style_card_ids",
-                "motion_recipe_ids",
                 "conflict_ids",
             ):
                 values = getattr(item, field_name, None)
@@ -492,6 +491,19 @@ class KnowledgeLibrary:
         for release in self.document.releases:
             if release.state == "active" and release.conflict_ids:
                 raise KnowledgeError(f"active release contains unresolved conflicts: {release.release_id}")
+            if release.motion_recipe_ids:
+                # Motion recipes live in the motion catalog, not in this document, so membership is
+                # checked against the catalog's approved set instead of against library records.
+                from clipforge.editorial.motion_catalog import MotionCatalog
+
+                approved = {recipe.recipe_id for recipe in MotionCatalog.load().approved()}
+                unknown = sorted(set(release.motion_recipe_ids) - approved)
+                if unknown:
+                    raise KnowledgeError(
+                        f"release {release.release_id} names motion recipes that are not approved: {unknown}"
+                    )
+                if len(set(release.motion_recipe_ids)) != len(release.motion_recipe_ids):
+                    raise KnowledgeError(f"release {release.release_id} repeats a motion recipe")
 
     def matching_guidance(
         self,
@@ -502,9 +514,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 12,
+        allowed: set[str] | None = None,
     ) -> list[EditorialGuidanceCard]:
         matches: list[tuple[int, EditorialGuidanceCard]] = []
         for card in self.document.guidance_cards:
+            if allowed is not None and card.card_id not in allowed:
+                continue
             if card.state != "active" or not _scope_matches(
                 card.scope,
                 language=language,
@@ -530,9 +545,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 6,
+        allowed: set[str] | None = None,
     ) -> list[NarrativePattern]:
         matches: list[tuple[int, NarrativePattern]] = []
         for pattern in self.document.narrative_patterns:
+            if allowed is not None and pattern.pattern_id not in allowed:
+                continue
             if pattern.state != "active" or not _scope_matches(
                 pattern.scope,
                 language=language,
@@ -563,9 +581,12 @@ class KnowledgeLibrary:
         profile_id: str | None,
         tags: set[str],
         limit: int = 4,
+        allowed: set[str] | None = None,
     ) -> list[EditorialStyleCard]:
         matches: list[tuple[int, EditorialStyleCard]] = []
         for style in self.document.style_cards:
+            if allowed is not None and style.style_card_id not in allowed:
+                continue
             if style.state != "active" or not _scope_matches(
                 style.scope,
                 language=language,
@@ -616,6 +637,7 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.guidance_card_ids),
         )
         patterns = self.matching_patterns(
             language=language,
@@ -623,6 +645,7 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.narrative_pattern_ids),
         )
         styles = self.matching_styles(
             language=language,
@@ -630,11 +653,12 @@ class KnowledgeLibrary:
             campaign_id=campaign_id,
             profile_id=profile_id,
             tags=tags,
+            allowed=set(release.style_card_ids),
         )
         from clipforge.editorial.motion_catalog import MotionCatalog
 
         motion_catalog = MotionCatalog.load()
-        motion_ids = [
+        selected = [
             recipe.recipe_id
             for recipe in motion_catalog.select_for_tags(
                 tags,
@@ -642,6 +666,11 @@ class KnowledgeLibrary:
                 profile_id=profile_id,
             )
         ]
+        # The release is the admission gate for motion too: the catalog is the pool of what exists,
+        # the release is the list of what may be used. An empty membership admits nothing. The active
+        # release names every approved recipe, so this is the shipped set rather than a narrowing.
+        admitted_motion = set(release.motion_recipe_ids)
+        motion_ids = [recipe_id for recipe_id in selected if recipe_id in admitted_motion]
         payload: dict[str, Any] = {
             "context_id": f"ctx-{candidate_id}-{release.release_id}",
             "schema_version": "1.0.0",

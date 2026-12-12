@@ -1,4 +1,5 @@
 import { AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame, Video } from "remotion";
+import { useLayoutEffect } from "react";
 import type { CSSProperties } from "react";
 
 import { CaptionPlate } from "../captions/CaptionPlate.js";
@@ -9,8 +10,16 @@ import { MotionGraphicCard, type MotionGraphic } from "./MotionGraphic.js";
 import { CreativeMotionGraphic } from "./CreativeMotion.js";
 import { ConcatTransitionOverlay, type ConcatTransitionStyle } from "./ConcatMotion.js";
 import { cueWindow, frameAtOrAfter } from "./program-frames.js";
+import { requireEmojiGlyph, resolveEmojiGlyph } from "./emoji-glyphs.js";
+import { renderEmojiGlyph } from "./emoji-glyph-element.js";
 import { containRect } from "./portrait-transform.js";
 import { motionRecipeRoute, validateMotionRecipes } from "./motionRecipeRegistry.js";
+import {
+  CAPTION_GAP_PX,
+  CaptionCollisionError,
+  verticalClearance,
+  type FrameBox,
+} from "./creative-layout.js";
 
 type Interval = { output_start_us?: number; output_end_us?: number };
 
@@ -293,13 +302,6 @@ export type AdvancedHeroInput = {
 
 const FPS = 30;
 const NEUTRAL_DARK = "#111111";
-
-function frameAt(microseconds: number | undefined): number {
-  if (typeof microseconds !== "number") {
-    return 0;
-  }
-  return Math.floor((microseconds * FPS) / 1_000_000);
-}
 
 function active(frame: number, interval: Interval | undefined): boolean {
   const start = frameAtOrAfter(interval?.output_start_us);
@@ -612,6 +614,9 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
       if (!line.emoji || !line.text?.trim() || /[\r\n]/u.test(line.text)) {
         throw new Error("context line requires one non-empty line and an allowlisted emoji");
       }
+      // Round-39 3.1: an emoji outside the pinned set would paint a hollow box, so it is
+      // refused here with the sequence named rather than rendered as tofu.
+      requireEmojiGlyph(line.emoji, "context line");
       const largeContext = style === "quran-readable-v2";
       if ((line.y ?? 120) < 270 || (line.y ?? 120) > 360 || (line.font_size ?? 48) > (largeContext ? 96 : 60)) {
         throw new Error("context line must stay in the upper blur safe lane");
@@ -716,24 +721,62 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
   // Legacy/offline fixtures may omit locale evidence. Keep the layout
   // deterministic without treating the sentinel as a supported locale claim.
   const language = !rawLanguage || rawLanguage === "missing" ? "en-US" : rawLanguage;
-  const diagram = (input.diagrams ?? []).find((item) => active(frame, item.interval));
+  // Every active diagram is drawn. The plan refuses overlapping diagram intervals before
+  // authorization, so at most one is active here; filtering rather than taking the first
+  // means an authorized event can never be silently dropped.
+  const diagrams = (input.diagrams ?? []).filter((item) => active(frame, item.interval));
   const motionGraphics = (input.motion_graphics ?? []).filter((item) => active(frame, item.interval));
   const transitions = (input.transitions ?? []).filter((item) => active(frame, item.interval));
   const cameraMotion = input.camera_motion ?? [];
   validateCameraEvents(cameraMotion);
   validateMotionRecipes(input.motion_recipe_ids ?? [], input.motion_catalog_sha256);
-  if (diagram && (diagram.payload?.kind ?? "number_comparison") !== "number_comparison") {
-    throw new Error(`unsupported production diagram kind ${String(diagram.payload?.kind)}`);
-  }
-  if (diagram) {
-    const x = diagram.x ?? 120;
-    const y = diagram.y ?? 280;
-    const width = diagram.width ?? 840;
-    const height = diagram.height ?? 360;
+  for (const item of diagrams) {
+    if ((item.payload?.kind ?? "number_comparison") !== "number_comparison") {
+      throw new Error(`unsupported production diagram kind ${String(item.payload?.kind)}`);
+    }
+    const x = item.x ?? 120;
+    const y = item.y ?? 280;
+    const width = item.width ?? 840;
+    const height = item.height ?? 360;
     if (x < 48 || y < 48 || width < 80 || height < 80 || x + width > 1032 || y + height > 1872) {
       throw new Error("diagram geometry is outside the production safe area");
     }
   }
+  // Paint-time refusal. The plate publishes the box it actually drew, because a
+  // body caption is bottom-pinned and its font is shrunk to fit; that drawn box
+  // is the authority, so a plan that slipped past the Python policy still cannot
+  // deliver a frame with the graphic inside the gap.
+  const activeDiagram = diagrams[0];
+  const diagramRect: FrameBox | null =
+    activeDiagram === undefined
+      ? null
+      : {
+          left: activeDiagram.x ?? 120,
+          top: activeDiagram.y ?? 280,
+          width: activeDiagram.width ?? 840,
+          height: activeDiagram.height ?? 360,
+        };
+  useLayoutEffect(() => {
+    if (diagramRect === null) return;
+    const published = Array.from(document.querySelectorAll("[data-caption-box]")).flatMap(
+      (element): FrameBox[] => {
+        try {
+          const parsed = JSON.parse(element.getAttribute("data-caption-box") ?? "null") as FrameBox | null;
+          return parsed && Number.isFinite(parsed.top) ? [parsed] : [];
+        } catch {
+          return [];
+        }
+      },
+    );
+    for (const caption of published) {
+      const clearance = verticalClearance(caption, diagramRect);
+      if (clearance !== null && clearance < CAPTION_GAP_PX) {
+        throw new CaptionCollisionError(
+          `diagram ${activeDiagram?.event_id ?? "unknown"} at ${diagramRect.left},${diagramRect.top} ${diagramRect.width}x${diagramRect.height} has ${clearance} px clearance from the drawn caption at ${caption.left},${caption.top} ${caption.width}x${caption.height}, under the ${CAPTION_GAP_PX} px gap`,
+        );
+      }
+    }
+  });
   const emphasis = (input.emphasis ?? []).filter(
     (item) => frame >= frameAtOrAfter(item.output_start_us) && frame < frameAtOrAfter(item.output_end_us),
   );
@@ -954,7 +997,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
             <AbsoluteFill>
               <Video
                 src={staticFile(name)}
-                trimBefore={frameAt(item.broll_source_in_us)}
+                trimBefore={frameAtOrAfter(item.broll_source_in_us)}
                 durationInFrames={window.duration}
                 muted
                 style={{ ...contained, objectFit: "cover" }}
@@ -976,7 +1019,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           <Sequence key={`sfx-${name}-${window.from}`} from={window.from} durationInFrames={window.duration}>
             <Audio
               src={staticFile(name)}
-              trimBefore={frameAt(item.sfx_source_in_us)}
+              trimBefore={frameAtOrAfter(item.sfx_source_in_us)}
               volume={(localFrame) => {
                 const remaining = window.duration - localFrame;
                 const inScale = fadeIn > 0 ? Math.min(1, (localFrame + 1) / fadeIn) : 1;
@@ -987,8 +1030,8 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           </Sequence>
         );
       })}
-      {diagram === undefined ? null : (
-        <AbsoluteFill style={{ left: diagram.x ?? 120, top: diagram.y ?? 280, width: diagram.width ?? 840, height: diagram.height ?? 360, display: "flex", justifyContent: "center" }}>
+      {diagrams.map((diagram) => (
+        <AbsoluteFill key={diagram.event_id} style={{ left: diagram.x ?? 120, top: diagram.y ?? 280, width: diagram.width ?? 840, height: diagram.height ?? 360, display: "flex", justifyContent: "center" }}>
           <div
             style={{
               width: "100%",
@@ -1018,7 +1061,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
             </div>
           </div>
         </AbsoluteFill>
-      )}
+      ))}
       {motionGraphics.map((graphic) => {
         if (
           graphic.template !== "kinetic_typography" &&
@@ -1030,7 +1073,8 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
           graphic.template !== "travel_postcard" &&
           graphic.template !== "business_identity" &&
           graphic.template !== "business_spotlight" &&
-          graphic.template !== "quran_challenge"
+          graphic.template !== "quran_challenge" &&
+          graphic.template !== "visual_language"
         ) {
           throw new Error(`unsupported production motion graphic ${String(graphic.template)}`);
         }
@@ -1061,7 +1105,12 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
         const width = graphic.width ?? 420;
         const height = graphic.height ?? 300;
         const maxGraphicBottom = platformResilientPortrait ? 1320 : 1480;
-        if (x < 48 || y < 270 || width < 220 || height < 180 || x + width > 1032 || y + height > maxGraphicBottom) {
+        // 320x240 is the smallest box a visual language inset may declare; the other templates keep
+        // their own floor. The renderer enforces the same number the plan does, on the graphic it is
+        // about to draw rather than on a copy of it.
+        const minWidth = graphic.template === "visual_language" ? 320 : 220;
+        const minHeight = graphic.template === "visual_language" ? 240 : 180;
+        if (x < 48 || y < 270 || width < minWidth || height < minHeight || x + width > 1032 || y + height > maxGraphicBottom) {
           throw new Error("motion graphic geometry is outside the production graphic region");
         }
         const graphicText = (graphic.display_text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -1075,6 +1124,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
               key={graphic.event_id ?? `${graphic.template}-${graphic.display_text}`}
               graphic={graphic}
               assetName={graphic.asset_id ? names[graphic.asset_id] : undefined}
+              assetNames={names}
               accent={motionStyle?.accent ?? "#64d8ff"}
               fontFamily={captionFontFamily(motionStyle?.font_identity, "typography")}
             />
@@ -1209,7 +1259,7 @@ export function AdvancedHeroDraft(input: AdvancedHeroInput) {
                   boxSizing: "border-box",
                 }}
               >
-                <span aria-hidden="true">{item.emoji} </span>{item.text}
+                <ContextEmoji emoji={item.emoji} />{item.text}
               </div>
             ) : null}
             {!isContext && (duplicatesCaption || duplicatesNativeText) ? (
@@ -1338,3 +1388,33 @@ function CampaignCta({
     />
   );
 }
+
+/**
+ * Pinned emoji artwork, drawn inline at one em of the surrounding type size.
+ *
+ * The span uses logical inline spacing (marginInlineEnd), so an RTL context line puts the
+ * glyph on the right and an LTR line puts it on the left without a separate branch. The
+ * baseline offset keeps a 128-unit artwork sitting on the text baseline instead of
+ * floating above it. Unsupported sequences never reach here: requireEmojiGlyph refuses
+ * them during validation, and the text fallback exists only for non-production previews.
+ */
+const ContextEmoji: React.FC<{ emoji?: string | null }> = ({ emoji }) => {
+  if (!emoji) return null;
+  const glyph = resolveEmojiGlyph(emoji);
+  if (!glyph) return <span aria-hidden="true">{emoji} </span>;
+  return (
+    <span
+      aria-hidden="true"
+      data-emoji-sequence={emoji}
+      style={{
+        display: "inline-block",
+        width: "1em",
+        height: "1em",
+        verticalAlign: "-0.125em",
+        marginInlineEnd: "0.25em",
+      }}
+    >
+      {renderEmojiGlyph(glyph)}
+    </span>
+  );
+};

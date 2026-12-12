@@ -1,0 +1,146 @@
+{
+  "tree": "2321dbd09bbdfa7b0b64d31d8bb17a37af07ab32",
+  "clean": true,
+  "checks_total": 27,
+  "checks": {
+    "check-registry": {
+      "exit": 0,
+      "seconds": 0.1,
+      "state": "passed"
+    },
+    "typecheck": {
+      "exit": 0,
+      "seconds": 7.2,
+      "state": "passed"
+    },
+    "python-tests": {
+      "exit": 0,
+      "seconds": 4.2,
+      "state": "passed"
+    },
+    "font-faces": {
+      "exit": 0,
+      "seconds": 0.1,
+      "state": "passed"
+    },
+    "inherited-text": {
+      "exit": 0,
+      "seconds": 67,
+      "state": "passed"
+    },
+    "drawn-numerals": {
+      "exit": 0,
+      "seconds": 0,
+      "state": "passed"
+    },
+    "shared-denominators": {
+      "exit": 0,
+      "seconds": 0,
+      "state": "passed"
+    },
+    "worst-case-width": {
+      "exit": 0,
+      "seconds": 17.7,
+      "state": "passed"
+    },
+    "advance-provenance": {
+      "exit": 0,
+      "seconds": 0,
+      "state": "passed"
+    },
+    "beat-timeline": {
+      "exit": 0,
+      "seconds": 0.7,
+      "state": "passed"
+    },
+    "audiovisual-offset": {
+      "exit": 0,
+      "seconds": 2.3,
+      "state": "passed"
+    },
+    "renderer-tests": {
+      "exit": 0,
+      "seconds": 6.1,
+      "state": "passed"
+    },
+    "unit-advance-drawn": {
+      "exit": 0,
+      "seconds": 47.9,
+      "state": "passed"
+    },
+    "generated-scenes-fresh": {
+      "exit": 0,
+      "seconds": 0.7,
+      "state": "passed"
+    },
+    "direction-intervals": {
+      "exit": 0,
+      "seconds": 0.7,
+      "state": "passed"
+    },
+    "board-bounds": {
+      "exit": 0,
+      "seconds": 15.3,
+      "state": "passed"
+    },
+    "caption-regions": {
+      "exit": 0,
+      "seconds": 3.4,
+      "state": "passed"
+    },
+    "inset-legibility": {
+      "exit": 0,
+      "seconds": 25.3,
+      "state": "passed"
+    },
+    "caption-bidi": {
+      "exit": 0,
+      "seconds": 39.1,
+      "state": "passed"
+    },
+    "axis-geometry": {
+      "exit": 0,
+      "seconds": 3,
+      "state": "passed"
+    },
+    "board-refusals": {
+      "exit": 0,
+      "seconds": 4,
+      "state": "passed"
+    },
+    "board-film-verification": {
+      "exit": 0,
+      "seconds": 1.3,
+      "state": "passed"
+    },
+    "board-frame-text": {
+      "exit": 0,
+      "seconds": 0.9,
+      "state": "passed"
+    },
+    "board-motion": {
+      "exit": 0,
+      "seconds": 59.7,
+      "state": "passed"
+    },
+    "fixture-film": {
+      "exit": 0,
+      "seconds": 30.1,
+      "state": "passed"
+    },
+    "refusals-fire": {
+      "exit": 0,
+      "seconds": 0.8,
+      "state": "passed"
+    },
+    "visual-language-motion": {
+      "exit": 0,
+      "seconds": 60.8,
+      "state": "passed"
+    }
+  },
+  "complete": true,
+  "missing": [],
+  "written_at": "2026-12-12T15:21:03+0200",
+  "ran_at": "2026-12-12T15:21:03+0200"
+}

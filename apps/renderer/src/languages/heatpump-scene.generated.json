@@ -1,0 +1,154 @@
+{
+  "scene_id": "visual-language-heatpump-v1",
+  "scene_sha256": "a41271a0ac8f10f55bc3f621038ade9f9021e61f2db86d4e6d49febc46afe7ac",
+  "scene": {
+    "scene_id": "visual-language-heatpump-v1",
+    "title": "كيف تنقل المضخّة الحرارية الحرارة",
+    "subtitle": "How a heat pump moves heat",
+    "sources": [
+      "IEA (2022), The Future of Heat Pumps, Executive Summary: heat pumps on the market 'are three-to-five times more energy efficient than natural gas boilers'. https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary (CC BY 4.0)",
+      "IEA (2022), The Future of Heat Pumps, Executive Summary: 'Around 10% of space heating needs globally were met by heat pumps in 2021'. https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary (CC BY 4.0)",
+      "IEA (2022), The Future of Heat Pumps, Executive Summary: 'In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%'. https://www.iea.org/reports/the-future-of-heat-pumps/executive-summary (CC BY 4.0)"
+    ],
+    "nodes": [
+      {
+        "id": "pump",
+        "label": "مضخّة حرارية",
+        "kind": "entity",
+        "semantic_role": "the device that moves heat",
+        "style": "icon",
+        "object": "transfer",
+        "role": "concept",
+        "evidence": [
+          0
+        ],
+        "note": "Heat pump"
+      },
+      {
+        "id": "efficiency",
+        "label": "الكفاءة مقابل غلاية الغاز",
+        "kind": "quantity",
+        "semantic_role": "efficiency against a natural gas boiler",
+        "style": "number",
+        "object": "interval",
+        "role": "quantity",
+        "evidence": [
+          0
+        ],
+        "note": "3-5x a gas boiler",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "energy efficiency against a natural gas boiler",
+          "unit": "times a gas boiler",
+          "value": 3.0,
+          "scope": "IEA 2022: three-to-five times more energy efficient than natural gas boilers",
+          "comparison": "range 3-5 times",
+          "unit_ar": "أضعاف كفاءة غلاية الغاز",
+          "value_max": 5.0,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      },
+      {
+        "id": "share",
+        "label": "نحو ⁦10⁩% من التدفئة العالمية",
+        "kind": "quantity",
+        "semantic_role": "share of global space heating met by heat pumps in 2021",
+        "style": "number",
+        "object": "share",
+        "role": "quantity",
+        "evidence": [
+          1
+        ],
+        "note": "about 10% of space heating",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "share of global space heating needs",
+          "unit": "percent",
+          "value": 10.0,
+          "scope": "IEA 2022: around 10% of space heating needs globally met by heat pumps in 2021",
+          "comparison": "approximate",
+          "unit_ar": "بالمئة من التدفئة العالمية",
+          "value_max": null,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      },
+      {
+        "id": "norway",
+        "label": "النرويج: ⁦60⁩% من المباني",
+        "kind": "quantity",
+        "semantic_role": "heat pump penetration in one cold country",
+        "style": "number",
+        "object": "share",
+        "role": "quantity",
+        "evidence": [
+          2
+        ],
+        "note": "Norway: 60% of buildings",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "share of buildings equipped with heat pumps",
+          "unit": "percent of buildings",
+          "value": 60.0,
+          "scope": "IEA 2022: Norway, 60% of buildings equipped with heat pumps",
+          "comparison": "reported share",
+          "unit_ar": "بالمئة من المباني",
+          "value_max": null,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "efficiency",
+        "to": "pump",
+        "relation": "measures",
+        "kind": "relation",
+        "label": "كفاءة الجهاز",
+        "evidence": [
+          0
+        ]
+      },
+      {
+        "from": "share",
+        "to": "pump",
+        "relation": "measures",
+        "kind": "relation",
+        "label": "الانتشار العالمي",
+        "evidence": [
+          1
+        ]
+      },
+      {
+        "from": "norway",
+        "to": "share",
+        "relation": "supports",
+        "kind": "relation",
+        "label": "مثال من بلد بارد",
+        "evidence": [
+          2
+        ]
+      }
+    ],
+    "statements": [
+      "المضخّة الحرارية لا تولّد الحرارة بالاحتراق، بل تنقلها من الهواء أو الأرض إلى المبنى.",
+      "والمضخّات المتاحة اليوم أكثر كفاءة من غلايات الغاز بثلاث إلى خمس مرات، بحسب تقرير وكالة الطاقة الدولية ⁦2022⁩.",
+      "وفي ⁦2021⁩ غطّت نحو ⁦10⁩% من احتياجات التدفئة عالميا، وفي النرويج تجهّز ⁦60⁩% من المباني بمضخّات حرارية."
+    ],
+    "statement_evidence": [
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "headline_quantity": "efficiency"
+  }
+}

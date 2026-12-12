@@ -1,0 +1,3669 @@
+{
+  "schema_version": "1.0.0",
+  "generator": "scripts/generate_layout_parity.py",
+  "seed": 20261208,
+  "note": "Deterministic parity cases: every admitted limit boundary, the fractional and boolean inputs the renderer rejects, and a seeded sweep. Expected values come from the Python resolver; the renderer test must reproduce them and refuse the same cases for the same reason.",
+  "cases": [
+    {
+      "name": "boundary-x-1cards-gap0-exact-minimum",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 0,
+      "width": 96,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 96,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 180,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-1cards-gap0-one-pixel-short",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 0,
+      "width": 95,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-1cards-gap0-one-pixel-over",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 0,
+      "width": 97,
+      "height": 640,
+      "expected": {
+        "cardWidth": 97,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 97,
+            "height": 640
+          }
+        ],
+        "contentWidth": 97,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 181,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-1cards-gap12-exact-minimum",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 12,
+      "width": 96,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 96,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 180,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-1cards-gap12-one-pixel-short",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 12,
+      "width": 95,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-1cards-gap12-one-pixel-over",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 12,
+      "width": 97,
+      "height": 640,
+      "expected": {
+        "cardWidth": 97,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 97,
+            "height": 640
+          }
+        ],
+        "contentWidth": 97,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 181,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-1cards-gap80-exact-minimum",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 80,
+      "width": 96,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 96,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 180,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-1cards-gap80-one-pixel-short",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 80,
+      "width": 95,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-1cards-gap80-one-pixel-over",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 80,
+      "width": 97,
+      "height": 640,
+      "expected": {
+        "cardWidth": 97,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 97,
+            "height": 640
+          }
+        ],
+        "contentWidth": 97,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 181,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap0-exact-minimum",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 0,
+      "width": 192,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 192,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 276,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap0-one-pixel-short",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 0,
+      "width": 191,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-2cards-gap0-one-pixel-over",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 0,
+      "width": 193,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 192,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 276,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap12-exact-minimum",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 12,
+      "width": 204,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 204,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 288,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap12-one-pixel-short",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 12,
+      "width": 203,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-2cards-gap12-one-pixel-over",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 12,
+      "width": 205,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 204,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 288,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap80-exact-minimum",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 80,
+      "width": 272,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 272,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 356,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-2cards-gap80-one-pixel-short",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 80,
+      "width": 271,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-2cards-gap80-one-pixel-over",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 80,
+      "width": 273,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 272,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 356,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap0-exact-minimum",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 0,
+      "width": 288,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 192,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 288,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 372,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap0-one-pixel-short",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 0,
+      "width": 287,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-3cards-gap0-one-pixel-over",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 0,
+      "width": 289,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 192,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 288,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 372,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap12-exact-minimum",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 12,
+      "width": 312,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 216,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 312,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 396,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap12-one-pixel-short",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 12,
+      "width": 311,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-3cards-gap12-one-pixel-over",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 12,
+      "width": 313,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 216,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 312,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 396,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap80-exact-minimum",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 80,
+      "width": 448,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 352,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 448,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 532,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-3cards-gap80-one-pixel-short",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 80,
+      "width": 447,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-3cards-gap80-one-pixel-over",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 80,
+      "width": 449,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 352,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 448,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 532,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap0-exact-minimum",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 0,
+      "width": 384,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 192,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 288,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 384,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 468,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap0-one-pixel-short",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 0,
+      "width": 383,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-4cards-gap0-one-pixel-over",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 0,
+      "width": 385,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 96,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 192,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 288,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 384,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 468,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap12-exact-minimum",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 12,
+      "width": 420,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 216,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 324,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 420,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 504,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap12-one-pixel-short",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 12,
+      "width": 419,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-4cards-gap12-one-pixel-over",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 12,
+      "width": 421,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 108,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 216,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 324,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 420,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 504,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap80-exact-minimum",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 624,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 352,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 528,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 624,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 708,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-x-4cards-gap80-one-pixel-short",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 623,
+      "height": 640,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-x-4cards-gap80-one-pixel-over",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 625,
+      "height": 640,
+      "expected": {
+        "cardWidth": 96,
+        "cardHeight": 640,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 1,
+            "left": 176,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 2,
+            "left": 352,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          },
+          {
+            "index": 3,
+            "left": 528,
+            "top": 0,
+            "width": 96,
+            "height": 640
+          }
+        ],
+        "contentWidth": 624,
+        "contentHeight": 640,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 708,
+        "occupiedBottom": 686
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap0-exact-minimum",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 0,
+      "width": 640,
+      "height": 96,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 96,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 184
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap0-one-pixel-short",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 0,
+      "width": 640,
+      "height": 95,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-1cards-gap0-one-pixel-over",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 0,
+      "width": 640,
+      "height": 97,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 97,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 97
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 97,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 185
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap12-exact-minimum",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 12,
+      "width": 640,
+      "height": 96,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 96,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 184
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap12-one-pixel-short",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 12,
+      "width": 640,
+      "height": 95,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-1cards-gap12-one-pixel-over",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 12,
+      "width": 640,
+      "height": 97,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 97,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 97
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 97,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 185
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap80-exact-minimum",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 80,
+      "width": 640,
+      "height": 96,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 96,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 184
+      }
+    },
+    {
+      "name": "boundary-y-1cards-gap80-one-pixel-short",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 80,
+      "width": 640,
+      "height": 95,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-1cards-gap80-one-pixel-over",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 80,
+      "width": 640,
+      "height": 97,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 97,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 97
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 97,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 185
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap0-exact-minimum",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 0,
+      "width": 640,
+      "height": 192,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 192,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 280
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap0-one-pixel-short",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 0,
+      "width": 640,
+      "height": 191,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-2cards-gap0-one-pixel-over",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 0,
+      "width": 640,
+      "height": 193,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 192,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 280
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap12-exact-minimum",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 12,
+      "width": 640,
+      "height": 204,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 204,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 292
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap12-one-pixel-short",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 12,
+      "width": 640,
+      "height": 203,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-2cards-gap12-one-pixel-over",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 12,
+      "width": 640,
+      "height": 205,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 204,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 292
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap80-exact-minimum",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 80,
+      "width": 640,
+      "height": 272,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 272,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 360
+      }
+    },
+    {
+      "name": "boundary-y-2cards-gap80-one-pixel-short",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 80,
+      "width": 640,
+      "height": 271,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-2cards-gap80-one-pixel-over",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 80,
+      "width": 640,
+      "height": 273,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 272,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 360
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap0-exact-minimum",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 0,
+      "width": 640,
+      "height": 288,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 192,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 288,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 376
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap0-one-pixel-short",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 0,
+      "width": 640,
+      "height": 287,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-3cards-gap0-one-pixel-over",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 0,
+      "width": 640,
+      "height": 289,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 192,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 288,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 376
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap12-exact-minimum",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 12,
+      "width": 640,
+      "height": 312,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 216,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 312,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 400
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap12-one-pixel-short",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 12,
+      "width": 640,
+      "height": 311,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-3cards-gap12-one-pixel-over",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 12,
+      "width": 640,
+      "height": 313,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 216,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 312,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 400
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap80-exact-minimum",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 80,
+      "width": 640,
+      "height": 448,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 352,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 448,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 536
+      }
+    },
+    {
+      "name": "boundary-y-3cards-gap80-one-pixel-short",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 80,
+      "width": 640,
+      "height": 447,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-3cards-gap80-one-pixel-over",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 80,
+      "width": 640,
+      "height": 449,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 352,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 448,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 536
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap0-exact-minimum",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 0,
+      "width": 640,
+      "height": 384,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 192,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 288,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 384,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 472
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap0-one-pixel-short",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 0,
+      "width": 640,
+      "height": 383,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-4cards-gap0-one-pixel-over",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 0,
+      "width": 640,
+      "height": 385,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 96,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 192,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 288,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 384,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 472
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap12-exact-minimum",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 12,
+      "width": 640,
+      "height": 420,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 216,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 324,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 420,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 508
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap12-one-pixel-short",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 12,
+      "width": 640,
+      "height": 419,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-4cards-gap12-one-pixel-over",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 12,
+      "width": 640,
+      "height": 421,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 108,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 216,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 324,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 420,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 508
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap80-exact-minimum",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 80,
+      "width": 640,
+      "height": 624,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 352,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 528,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 624,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 712
+      }
+    },
+    {
+      "name": "boundary-y-4cards-gap80-one-pixel-short",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 80,
+      "width": 640,
+      "height": 623,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "boundary-y-4cards-gap80-one-pixel-over",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 80,
+      "width": 640,
+      "height": 625,
+      "expected": {
+        "cardWidth": 640,
+        "cardHeight": 96,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 352,
+            "width": 640,
+            "height": 96
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 528,
+            "width": 640,
+            "height": 96
+          }
+        ],
+        "contentWidth": 640,
+        "contentHeight": 624,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 672,
+        "occupiedBottom": 712
+      }
+    },
+    {
+      "name": "limit-count-zero",
+      "axis": "x",
+      "count": 0,
+      "gapPx": 0,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "count"
+    },
+    {
+      "name": "limit-count-too-many",
+      "axis": "x",
+      "count": 5,
+      "gapPx": 0,
+      "width": 900,
+      "height": 300,
+      "rejects": true,
+      "reason": "count"
+    },
+    {
+      "name": "limit-gap-negative",
+      "axis": "x",
+      "count": 2,
+      "gapPx": -1,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "gap"
+    },
+    {
+      "name": "limit-gap-too-wide",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 81,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "gap"
+    },
+    {
+      "name": "limit-box-zero-width",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 0,
+      "width": 0,
+      "height": 300,
+      "rejects": true,
+      "reason": "box"
+    },
+    {
+      "name": "limit-box-zero-height",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 0,
+      "width": 300,
+      "height": 0,
+      "rejects": true,
+      "reason": "box"
+    },
+    {
+      "name": "limit-axis-unknown",
+      "axis": "z",
+      "count": 2,
+      "gapPx": 0,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "axis"
+    },
+    {
+      "name": "fractional-count",
+      "axis": "x",
+      "count": 2.5,
+      "gapPx": 0,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "count"
+    },
+    {
+      "name": "fractional-gap",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 24.5,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "gap"
+    },
+    {
+      "name": "fractional-box",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 24,
+      "width": 600.5,
+      "height": 300,
+      "rejects": true,
+      "reason": "box"
+    },
+    {
+      "name": "boolean-count",
+      "axis": "x",
+      "count": true,
+      "gapPx": 0,
+      "width": 600,
+      "height": 300,
+      "rejects": true,
+      "reason": "count"
+    },
+    {
+      "name": "generated-00-y-4cards-gap11",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 11,
+      "width": 615,
+      "height": 697,
+      "expected": {
+        "cardWidth": 615,
+        "cardHeight": 166,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 615,
+            "height": 166
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 177,
+            "width": 615,
+            "height": 166
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 354,
+            "width": 615,
+            "height": 166
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 531,
+            "width": 615,
+            "height": 166
+          }
+        ],
+        "contentWidth": 615,
+        "contentHeight": 697,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 647,
+        "occupiedBottom": 785
+      }
+    },
+    {
+      "name": "generated-01-y-3cards-gap11",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 11,
+      "width": 276,
+      "height": 401,
+      "expected": {
+        "cardWidth": 276,
+        "cardHeight": 126,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 276,
+            "height": 126
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 137,
+            "width": 276,
+            "height": 126
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 274,
+            "width": 276,
+            "height": 126
+          }
+        ],
+        "contentWidth": 276,
+        "contentHeight": 400,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 308,
+        "occupiedBottom": 488
+      }
+    },
+    {
+      "name": "generated-02-y-2cards-gap62",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 62,
+      "width": 555,
+      "height": 237,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-03-y-2cards-gap28",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 28,
+      "width": 505,
+      "height": 313,
+      "expected": {
+        "cardWidth": 505,
+        "cardHeight": 142,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 505,
+            "height": 142
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 170,
+            "width": 505,
+            "height": 142
+          }
+        ],
+        "contentWidth": 505,
+        "contentHeight": 312,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 537,
+        "occupiedBottom": 400
+      }
+    },
+    {
+      "name": "generated-04-x-2cards-gap56",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 56,
+      "width": 318,
+      "height": 200,
+      "expected": {
+        "cardWidth": 131,
+        "cardHeight": 200,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 131,
+            "height": 200
+          },
+          {
+            "index": 1,
+            "left": 187,
+            "top": 0,
+            "width": 131,
+            "height": 200
+          }
+        ],
+        "contentWidth": 318,
+        "contentHeight": 200,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 402,
+        "occupiedBottom": 246
+      }
+    },
+    {
+      "name": "generated-05-y-4cards-gap68",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 68,
+      "width": 650,
+      "height": 639,
+      "expected": {
+        "cardWidth": 650,
+        "cardHeight": 108,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 650,
+            "height": 108
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 176,
+            "width": 650,
+            "height": 108
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 352,
+            "width": 650,
+            "height": 108
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 528,
+            "width": 650,
+            "height": 108
+          }
+        ],
+        "contentWidth": 650,
+        "contentHeight": 636,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 682,
+        "occupiedBottom": 724
+      }
+    },
+    {
+      "name": "generated-06-y-1cards-gap28",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 28,
+      "width": 276,
+      "height": 169,
+      "expected": {
+        "cardWidth": 276,
+        "cardHeight": 169,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 276,
+            "height": 169
+          }
+        ],
+        "contentWidth": 276,
+        "contentHeight": 169,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 308,
+        "occupiedBottom": 257
+      }
+    },
+    {
+      "name": "generated-07-x-1cards-gap10",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 10,
+      "width": 394,
+      "height": 214,
+      "expected": {
+        "cardWidth": 394,
+        "cardHeight": 214,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 394,
+            "height": 214
+          }
+        ],
+        "contentWidth": 394,
+        "contentHeight": 214,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 478,
+        "occupiedBottom": 260
+      }
+    },
+    {
+      "name": "generated-08-y-2cards-gap51",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 51,
+      "width": 232,
+      "height": 515,
+      "expected": {
+        "cardWidth": 232,
+        "cardHeight": 232,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 232,
+            "height": 232
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 283,
+            "width": 232,
+            "height": 232
+          }
+        ],
+        "contentWidth": 232,
+        "contentHeight": 515,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 264,
+        "occupiedBottom": 603
+      }
+    },
+    {
+      "name": "generated-09-y-1cards-gap11",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 11,
+      "width": 286,
+      "height": 28,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-10-y-3cards-gap48",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 48,
+      "width": 644,
+      "height": 387,
+      "expected": {
+        "cardWidth": 644,
+        "cardHeight": 97,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 644,
+            "height": 97
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 145,
+            "width": 644,
+            "height": 97
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 290,
+            "width": 644,
+            "height": 97
+          }
+        ],
+        "contentWidth": 644,
+        "contentHeight": 387,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 676,
+        "occupiedBottom": 475
+      }
+    },
+    {
+      "name": "generated-11-x-1cards-gap18",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 18,
+      "width": 439,
+      "height": 405,
+      "expected": {
+        "cardWidth": 439,
+        "cardHeight": 405,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 439,
+            "height": 405
+          }
+        ],
+        "contentWidth": 439,
+        "contentHeight": 405,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 523,
+        "occupiedBottom": 451
+      }
+    },
+    {
+      "name": "generated-12-y-1cards-gap9",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 9,
+      "width": 461,
+      "height": 422,
+      "expected": {
+        "cardWidth": 461,
+        "cardHeight": 422,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 461,
+            "height": 422
+          }
+        ],
+        "contentWidth": 461,
+        "contentHeight": 422,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 493,
+        "occupiedBottom": 510
+      }
+    },
+    {
+      "name": "generated-13-y-4cards-gap76",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 76,
+      "width": 845,
+      "height": 811,
+      "expected": {
+        "cardWidth": 845,
+        "cardHeight": 145,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 845,
+            "height": 145
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 221,
+            "width": 845,
+            "height": 145
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 442,
+            "width": 845,
+            "height": 145
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 663,
+            "width": 845,
+            "height": 145
+          }
+        ],
+        "contentWidth": 845,
+        "contentHeight": 808,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 877,
+        "occupiedBottom": 896
+      }
+    },
+    {
+      "name": "generated-14-x-3cards-gap61",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 61,
+      "width": 402,
+      "height": 780,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-15-x-4cards-gap29",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 29,
+      "width": 439,
+      "height": 717,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-16-y-4cards-gap13",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 13,
+      "width": 752,
+      "height": 466,
+      "expected": {
+        "cardWidth": 752,
+        "cardHeight": 106,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 752,
+            "height": 106
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 119,
+            "width": 752,
+            "height": 106
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 238,
+            "width": 752,
+            "height": 106
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 357,
+            "width": 752,
+            "height": 106
+          }
+        ],
+        "contentWidth": 752,
+        "contentHeight": 463,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 784,
+        "occupiedBottom": 551
+      }
+    },
+    {
+      "name": "generated-17-y-2cards-gap24",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 24,
+      "width": 262,
+      "height": 211,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-18-y-1cards-gap34",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 34,
+      "width": 309,
+      "height": 161,
+      "expected": {
+        "cardWidth": 309,
+        "cardHeight": 161,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 309,
+            "height": 161
+          }
+        ],
+        "contentWidth": 309,
+        "contentHeight": 161,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 341,
+        "occupiedBottom": 249
+      }
+    },
+    {
+      "name": "generated-19-y-3cards-gap2",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 2,
+      "width": 642,
+      "height": 502,
+      "expected": {
+        "cardWidth": 642,
+        "cardHeight": 166,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 642,
+            "height": 166
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 168,
+            "width": 642,
+            "height": 166
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 336,
+            "width": 642,
+            "height": 166
+          }
+        ],
+        "contentWidth": 642,
+        "contentHeight": 502,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 674,
+        "occupiedBottom": 590
+      }
+    },
+    {
+      "name": "generated-20-x-3cards-gap42",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 42,
+      "width": 266,
+      "height": 615,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-21-y-2cards-gap60",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 60,
+      "width": 522,
+      "height": 165,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-22-x-3cards-gap43",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 43,
+      "width": 530,
+      "height": 644,
+      "expected": {
+        "cardWidth": 148,
+        "cardHeight": 644,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 148,
+            "height": 644
+          },
+          {
+            "index": 1,
+            "left": 191,
+            "top": 0,
+            "width": 148,
+            "height": 644
+          },
+          {
+            "index": 2,
+            "left": 382,
+            "top": 0,
+            "width": 148,
+            "height": 644
+          }
+        ],
+        "contentWidth": 530,
+        "contentHeight": 644,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 614,
+        "occupiedBottom": 690
+      }
+    },
+    {
+      "name": "generated-23-y-3cards-gap79",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 79,
+      "width": 715,
+      "height": 763,
+      "expected": {
+        "cardWidth": 715,
+        "cardHeight": 201,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 715,
+            "height": 201
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 280,
+            "width": 715,
+            "height": 201
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 560,
+            "width": 715,
+            "height": 201
+          }
+        ],
+        "contentWidth": 715,
+        "contentHeight": 761,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 747,
+        "occupiedBottom": 849
+      }
+    },
+    {
+      "name": "generated-24-x-3cards-gap24",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 24,
+      "width": 272,
+      "height": 398,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-25-y-2cards-gap20",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 20,
+      "width": 176,
+      "height": 382,
+      "expected": {
+        "cardWidth": 176,
+        "cardHeight": 181,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 176,
+            "height": 181
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 201,
+            "width": 176,
+            "height": 181
+          }
+        ],
+        "contentWidth": 176,
+        "contentHeight": 382,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 208,
+        "occupiedBottom": 470
+      }
+    },
+    {
+      "name": "generated-26-x-2cards-gap59",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 59,
+      "width": 288,
+      "height": 338,
+      "expected": {
+        "cardWidth": 114,
+        "cardHeight": 338,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 114,
+            "height": 338
+          },
+          {
+            "index": 1,
+            "left": 173,
+            "top": 0,
+            "width": 114,
+            "height": 338
+          }
+        ],
+        "contentWidth": 287,
+        "contentHeight": 338,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 371,
+        "occupiedBottom": 384
+      }
+    },
+    {
+      "name": "generated-27-y-1cards-gap61",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 61,
+      "width": 427,
+      "height": 423,
+      "expected": {
+        "cardWidth": 427,
+        "cardHeight": 423,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 427,
+            "height": 423
+          }
+        ],
+        "contentWidth": 427,
+        "contentHeight": 423,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 459,
+        "occupiedBottom": 511
+      }
+    },
+    {
+      "name": "generated-28-x-3cards-gap3",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 3,
+      "width": 407,
+      "height": 483,
+      "expected": {
+        "cardWidth": 133,
+        "cardHeight": 483,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 133,
+            "height": 483
+          },
+          {
+            "index": 1,
+            "left": 136,
+            "top": 0,
+            "width": 133,
+            "height": 483
+          },
+          {
+            "index": 2,
+            "left": 272,
+            "top": 0,
+            "width": 133,
+            "height": 483
+          }
+        ],
+        "contentWidth": 405,
+        "contentHeight": 483,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 489,
+        "occupiedBottom": 529
+      }
+    },
+    {
+      "name": "generated-29-x-3cards-gap39",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 39,
+      "width": 389,
+      "height": 668,
+      "expected": {
+        "cardWidth": 103,
+        "cardHeight": 668,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 103,
+            "height": 668
+          },
+          {
+            "index": 1,
+            "left": 142,
+            "top": 0,
+            "width": 103,
+            "height": 668
+          },
+          {
+            "index": 2,
+            "left": 284,
+            "top": 0,
+            "width": 103,
+            "height": 668
+          }
+        ],
+        "contentWidth": 387,
+        "contentHeight": 668,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 471,
+        "occupiedBottom": 714
+      }
+    },
+    {
+      "name": "generated-30-y-1cards-gap9",
+      "axis": "y",
+      "count": 1,
+      "gapPx": 9,
+      "width": 198,
+      "height": 396,
+      "expected": {
+        "cardWidth": 198,
+        "cardHeight": 396,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 198,
+            "height": 396
+          }
+        ],
+        "contentWidth": 198,
+        "contentHeight": 396,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 230,
+        "occupiedBottom": 484
+      }
+    },
+    {
+      "name": "generated-31-x-3cards-gap33",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 33,
+      "width": 478,
+      "height": 265,
+      "expected": {
+        "cardWidth": 137,
+        "cardHeight": 265,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 137,
+            "height": 265
+          },
+          {
+            "index": 1,
+            "left": 170,
+            "top": 0,
+            "width": 137,
+            "height": 265
+          },
+          {
+            "index": 2,
+            "left": 340,
+            "top": 0,
+            "width": 137,
+            "height": 265
+          }
+        ],
+        "contentWidth": 477,
+        "contentHeight": 265,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 561,
+        "occupiedBottom": 311
+      }
+    },
+    {
+      "name": "generated-32-y-4cards-gap80",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 80,
+      "width": 720,
+      "height": 950,
+      "expected": {
+        "cardWidth": 720,
+        "cardHeight": 177,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 720,
+            "height": 177
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 257,
+            "width": 720,
+            "height": 177
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 514,
+            "width": 720,
+            "height": 177
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 771,
+            "width": 720,
+            "height": 177
+          }
+        ],
+        "contentWidth": 720,
+        "contentHeight": 948,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 752,
+        "occupiedBottom": 1036
+      }
+    },
+    {
+      "name": "generated-33-x-4cards-gap15",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 15,
+      "width": 758,
+      "height": 502,
+      "expected": {
+        "cardWidth": 178,
+        "cardHeight": 502,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 178,
+            "height": 502
+          },
+          {
+            "index": 1,
+            "left": 193,
+            "top": 0,
+            "width": 178,
+            "height": 502
+          },
+          {
+            "index": 2,
+            "left": 386,
+            "top": 0,
+            "width": 178,
+            "height": 502
+          },
+          {
+            "index": 3,
+            "left": 579,
+            "top": 0,
+            "width": 178,
+            "height": 502
+          }
+        ],
+        "contentWidth": 757,
+        "contentHeight": 502,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 841,
+        "occupiedBottom": 548
+      }
+    },
+    {
+      "name": "generated-34-y-2cards-gap5",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 5,
+      "width": 105,
+      "height": 309,
+      "expected": {
+        "cardWidth": 105,
+        "cardHeight": 152,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 105,
+            "height": 152
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 157,
+            "width": 105,
+            "height": 152
+          }
+        ],
+        "contentWidth": 105,
+        "contentHeight": 309,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 137,
+        "occupiedBottom": 397
+      }
+    },
+    {
+      "name": "generated-35-y-3cards-gap75",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 75,
+      "width": 442,
+      "height": 384,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-36-x-1cards-gap26",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 26,
+      "width": 1,
+      "height": 242,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-37-x-4cards-gap80",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 986,
+      "height": 886,
+      "expected": {
+        "cardWidth": 186,
+        "cardHeight": 886,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 186,
+            "height": 886
+          },
+          {
+            "index": 1,
+            "left": 266,
+            "top": 0,
+            "width": 186,
+            "height": 886
+          },
+          {
+            "index": 2,
+            "left": 532,
+            "top": 0,
+            "width": 186,
+            "height": 886
+          },
+          {
+            "index": 3,
+            "left": 798,
+            "top": 0,
+            "width": 186,
+            "height": 886
+          }
+        ],
+        "contentWidth": 984,
+        "contentHeight": 886,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 1068,
+        "occupiedBottom": 932
+      }
+    },
+    {
+      "name": "generated-38-x-4cards-gap33",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 33,
+      "width": 538,
+      "height": 538,
+      "expected": {
+        "cardWidth": 109,
+        "cardHeight": 538,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 109,
+            "height": 538
+          },
+          {
+            "index": 1,
+            "left": 142,
+            "top": 0,
+            "width": 109,
+            "height": 538
+          },
+          {
+            "index": 2,
+            "left": 284,
+            "top": 0,
+            "width": 109,
+            "height": 538
+          },
+          {
+            "index": 3,
+            "left": 426,
+            "top": 0,
+            "width": 109,
+            "height": 538
+          }
+        ],
+        "contentWidth": 535,
+        "contentHeight": 538,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 619,
+        "occupiedBottom": 584
+      }
+    },
+    {
+      "name": "generated-39-x-4cards-gap27",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 27,
+      "width": 372,
+      "height": 834,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-40-x-3cards-gap32",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 32,
+      "width": 634,
+      "height": 681,
+      "expected": {
+        "cardWidth": 190,
+        "cardHeight": 681,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 190,
+            "height": 681
+          },
+          {
+            "index": 1,
+            "left": 222,
+            "top": 0,
+            "width": 190,
+            "height": 681
+          },
+          {
+            "index": 2,
+            "left": 444,
+            "top": 0,
+            "width": 190,
+            "height": 681
+          }
+        ],
+        "contentWidth": 634,
+        "contentHeight": 681,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 718,
+        "occupiedBottom": 727
+      }
+    },
+    {
+      "name": "generated-41-x-4cards-gap5",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 5,
+      "width": 310,
+      "height": 328,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-42-x-1cards-gap45",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 45,
+      "width": 119,
+      "height": 38,
+      "expected": {
+        "cardWidth": 119,
+        "cardHeight": 38,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 119,
+            "height": 38
+          }
+        ],
+        "contentWidth": 119,
+        "contentHeight": 38,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 203,
+        "occupiedBottom": 84
+      }
+    },
+    {
+      "name": "generated-43-x-2cards-gap42",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 42,
+      "width": 199,
+      "height": 202,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-44-x-3cards-gap26",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 26,
+      "width": 264,
+      "height": 515,
+      "rejects": true,
+      "reason": "cannot-fit"
+    },
+    {
+      "name": "generated-45-x-2cards-gap19",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 19,
+      "width": 460,
+      "height": 231,
+      "expected": {
+        "cardWidth": 220,
+        "cardHeight": 231,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 220,
+            "height": 231
+          },
+          {
+            "index": 1,
+            "left": 239,
+            "top": 0,
+            "width": 220,
+            "height": 231
+          }
+        ],
+        "contentWidth": 459,
+        "contentHeight": 231,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 543,
+        "occupiedBottom": 277
+      }
+    },
+    {
+      "name": "generated-46-x-2cards-gap74",
+      "axis": "x",
+      "count": 2,
+      "gapPx": 74,
+      "width": 614,
+      "height": 451,
+      "expected": {
+        "cardWidth": 270,
+        "cardHeight": 451,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 270,
+            "height": 451
+          },
+          {
+            "index": 1,
+            "left": 344,
+            "top": 0,
+            "width": 270,
+            "height": 451
+          }
+        ],
+        "contentWidth": 614,
+        "contentHeight": 451,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 698,
+        "occupiedBottom": 497
+      }
+    },
+    {
+      "name": "generated-47-y-4cards-gap67",
+      "axis": "y",
+      "count": 4,
+      "gapPx": 67,
+      "width": 533,
+      "height": 689,
+      "expected": {
+        "cardWidth": 533,
+        "cardHeight": 122,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 533,
+            "height": 122
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 189,
+            "width": 533,
+            "height": 122
+          },
+          {
+            "index": 2,
+            "left": 0,
+            "top": 378,
+            "width": 533,
+            "height": 122
+          },
+          {
+            "index": 3,
+            "left": 0,
+            "top": 567,
+            "width": 533,
+            "height": 122
+          }
+        ],
+        "contentWidth": 533,
+        "contentHeight": 689,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 565,
+        "occupiedBottom": 777
+      }
+    }
+  ]
+}

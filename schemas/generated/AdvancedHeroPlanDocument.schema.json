@@ -1114,10 +1114,185 @@
       "title": "FramePaletteSpec",
       "type": "object"
     },
+    "MotionGraphicAssetCard": {
+      "additionalProperties": false,
+      "description": "One bounded, source-grounded visual card used by spatial treatments.\n\nDirection documents may carry the intent and evidence before Advanced Hero\nresolves rights and media facts. The render event must carry the enriched\nhash, license and probe facts before authorization.",
+      "properties": {
+        "asset_id": {
+          "description": "Stable id. UUID text is the usual value.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "card_id": {
+          "description": "Stable id. UUID text is the usual value.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Card Id",
+          "type": "string"
+        },
+        "content_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Sha256"
+        },
+        "duration_us": {
+          "anyOf": [
+            {
+              "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+              "maximum": 604800000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Us"
+        },
+        "fit": {
+          "default": "cover",
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "title": "Fit",
+          "type": "string"
+        },
+        "license_record_id": {
+          "anyOf": [
+            {
+              "description": "Stable id. UUID text is the usual value.",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License Record Id"
+        },
+        "license_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "owned",
+                "licensed",
+                "campaign_provided"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License Status"
+        },
+        "local_end_frame_exclusive": {
+          "anyOf": [
+            {
+              "maximum": 1800,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local End Frame Exclusive"
+        },
+        "local_start_frame": {
+          "default": 0,
+          "maximum": 1800,
+          "minimum": 0,
+          "title": "Local Start Frame",
+          "type": "integer"
+        },
+        "loop": {
+          "default": false,
+          "title": "Loop",
+          "type": "boolean"
+        },
+        "media_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "image",
+                "video"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Media Type"
+        },
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "semantic_role": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Semantic Role",
+          "type": "string"
+        },
+        "source_evidence_ids": {
+          "items": {
+            "description": "Stable id. UUID text is the usual value.",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Source Evidence Ids",
+          "type": "array"
+        },
+        "source_in_us": {
+          "default": 0,
+          "description": "Integer microseconds on the clock named by the parent field. Not seconds or frames.",
+          "maximum": 604800000000,
+          "minimum": 0,
+          "title": "Source In Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "card_id",
+        "asset_id",
+        "source_evidence_ids",
+        "semantic_role"
+      ],
+      "title": "MotionGraphicAssetCard",
+      "type": "object"
+    },
     "MotionGraphicEvent": {
       "additionalProperties": false,
       "description": "One source-grounded native Remotion illustration.\n\nThe template is an allowlisted renderer component, never operator-supplied\nJSX, SVG, CSS, or a remote asset.  Text and evidence stay in the typed plan\nso a visual cannot become a free-floating unsupported claim.",
       "properties": {
+        "asset_cards": {
+          "items": {
+            "$ref": "#/$defs/MotionGraphicAssetCard"
+          },
+          "maxItems": 4,
+          "title": "Asset Cards",
+          "type": "array"
+        },
         "asset_duration_us": {
           "anyOf": [
             {

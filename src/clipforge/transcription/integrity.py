@@ -11,7 +11,12 @@ from clipforge.schemas.ingest import SourceIngestManifest
 from clipforge.schemas.jobs import JobRecord, JobStatus
 from clipforge.schemas.media import Transcript
 from clipforge.schemas.transcription import TranscriptionCacheRecord
-from clipforge.transcription.constants import JOB_TRANSCRIBE, RECIPE_VERSION
+from clipforge.transcription.constants import (
+    JOB_CONSTRUCT_TRANSCRIPT,
+    JOB_TRANSCRIBE,
+    RECIPE_VERSION,
+)
+from clipforge.transcription.constructed import CONSTRUCTED_ENGINE
 from clipforge.transcription.profile import DecodingProfile
 
 _PAYLOAD_KEYS = (
@@ -32,6 +37,8 @@ def document_sidecar_problems(
     manifest: SourceIngestManifest | None = None,
 ) -> list[str]:
     """Return why this document and sidecar are not one inference."""
+    if document.engine == CONSTRUCTED_ENGINE:
+        return _constructed_sidecar_problems(document, record, manifest)
     problems: list[str] = []
     problems.extend(_missing_round3_fields(document))
     if document.transcript_id != record.transcript_id:
@@ -70,6 +77,39 @@ def document_sidecar_problems(
     return problems
 
 
+def _constructed_sidecar_problems(
+    document: Transcript,
+    record: TranscriptionCacheRecord,
+    manifest: SourceIngestManifest | None,
+) -> list[str]:
+    """Return why this constructed document and its sidecar are not one authored transcript.
+
+    A constructed transcript has no engine identity to cross-check, so the checks here are the ones
+    that are true of it: the evidence agrees on both sides, and it does not claim a measured quality.
+    """
+    problems: list[str] = []
+    if document.construction is None:
+        problems.append("constructed transcript carries no construction evidence")
+        return problems
+    if record.engine != CONSTRUCTED_ENGINE:
+        problems.append(
+            f"sidecar engine is {record.engine}, but the transcript is constructed: the two disagree"
+        )
+    if record.construction != document.construction:
+        problems.append("sidecar construction evidence does not match the transcript document")
+    if document.transcript_id != record.transcript_id:
+        problems.append("sidecar transcript_id does not match the transcript document")
+    if document.provenance.job_id != record.job_id:
+        problems.append("sidecar job_id does not match the transcript provenance job")
+    if document.alignment != "approximate" or document.timing_quality != "provisional":
+        problems.append(
+            "a constructed transcript is authored, so it must stay approximate and provisional"
+        )
+    if manifest is not None and document.canonical_duration_us != manifest.canonical_duration_us:
+        problems.append("transcript duration does not match the source manifest")
+    return problems
+
+
 def producer_binding_problems(
     *,
     document: Transcript,
@@ -97,7 +137,8 @@ def producer_binding_problems(
         problems.append("sidecar job_id does not match the transcript provenance job")
     if manifest.source_asset_id not in artifact_source_ids:
         problems.append("artifact provenance does not name this source")
-    if document.asr_audio_sha256 != current_asr_sha256:
+    constructed = document.engine == CONSTRUCTED_ENGINE
+    if not constructed and document.asr_audio_sha256 != current_asr_sha256:
         problems.append("transcript ASR hash does not match the current ASR audio")
     if record.input_audio_sha256 != current_asr_sha256:
         problems.append("sidecar ASR hash does not match the current ASR audio")
@@ -108,15 +149,22 @@ def producer_binding_problems(
     if job is None or job.job_id != artifact_job_id:
         problems.append("producing transcription job does not match the artifact row")
         return problems
-    if job.kind != JOB_TRANSCRIBE or job.status is not JobStatus.SUCCEEDED:
+    expected_kind = JOB_CONSTRUCT_TRANSCRIPT if constructed else JOB_TRANSCRIBE
+    if job.kind != expected_kind or job.status is not JobStatus.SUCCEEDED:
         problems.append(
-            f"producing job {job.job_id} is {job.kind}/{job.status.value}, expected transcribe/succeeded"
+            f"producing job {job.job_id} is {job.kind}/{job.status.value}, "
+            f"expected {expected_kind}/succeeded"
         )
     if job.project_id != manifest.project_id:
         problems.append("producing job is in another project")
     if job.payload.get("transcript_id") != document.transcript_id:
         problems.append("producing job transcript_id does not match the transcript document")
-    problems.extend(_payload_problems(job, document, record, manifest, current_asr_sha256))
+    if constructed:
+        evidence = document.construction
+        if evidence is not None and job.payload.get("timemap_sha256") != evidence.timemap_sha256:
+            problems.append("producing job does not carry this transcript's TimeMap digest")
+    else:
+        problems.extend(_payload_problems(job, document, record, manifest, current_asr_sha256))
     return problems
 
 

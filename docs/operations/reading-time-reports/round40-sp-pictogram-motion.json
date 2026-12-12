@@ -1,0 +1,51 @@
+{
+  "language": "pictogram-motion",
+  "props": "/tmp/params/spr-pictogram-motion.json",
+  "measure_report": "/tmp/params/rep211-sp-pictogram-motion.json",
+  "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs /tmp/params/spr-pictogram-motion.json /tmp/params/rep211-sp-pictogram-motion.json /opt/google/chrome/google-chrome",
+  "frames_total": 963,
+  "duration_s": 32.1,
+  "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+  "captions": [
+    {
+      "id": "statement",
+      "text": "سنة ⁦1885⁩ قاس إبنغهاوس النسيان: بعد ساعة يبقى نصف الجهد، وبعد شهر نحو الخمس. وتحليل Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، والفجوة المثلى ⁦20-40⁩% من مدة التأجيل.",
+      "first_frame": 63,
+      "last_frame": 414,
+      "frames": 352,
+      "available_s": 11.73,
+      "required_s": 11.3,
+      "cjk_chars": 0,
+      "other_chars": 147,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "تحليل تلوي لـ Cepeda وزملائه ⁦2006⁩: ⁦839⁩ قياسا في ⁦317⁩ تجربة، التذكر ⁦47.3⁩% مع التكرار المتباعد مقابل ⁦36.7⁩% مع الحشو.",
+      "first_frame": 421,
+      "last_frame": 686,
+      "frames": 266,
+      "available_s": 8.87,
+      "required_s": 8.43,
+      "cjk_chars": 0,
+      "other_chars": 104,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة.",
+      "first_frame": 693,
+      "last_frame": 932,
+      "frames": 240,
+      "available_s": 8.0,
+      "required_s": 7.57,
+      "cjk_chars": 0,
+      "other_chars": 91,
+      "verdict": "pass"
+    }
+  ],
+  "under": 0,
+  "props_command": "PYTHONPATH=src .venv/bin/python3 scripts/build_visual_language_props.py pictogram-motion --out /tmp/params/spr-pictogram-motion.json --caption-schedule reading --scene-json apps/renderer/src/languages/spacing-scene.generated.json",
+  "props_command_reproduces_props": true,
+  "props_command_note": "Rebuilding the props from today's tree reproduces this file."
+}

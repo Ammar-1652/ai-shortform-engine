@@ -1,0 +1,40 @@
+{
+  "fixture_id": "round41-heatpump-synthetic-v1",
+  "label": "synthetic audiovisual fixture: tone bursts, one word per burst, one pitch per beat, a declared 1.2 s of real silence after B3; timing known by construction and re-derivable from the audio",
+  "language": "ar",
+  "fps": 30,
+  "sample_rate": 44100,
+  "word_ms": 320,
+  "word_gap_ms": 80,
+  "beat_gap_ms": 400,
+  "beats": [
+    {
+      "beat_id": "B1",
+      "tone_hz": 220,
+      "text": "المضخة الحرارية لا تولد الحرارة بالاحتراق بل تنقلها من الهواء أو الأرض إلى المبنى"
+    },
+    {
+      "beat_id": "B2",
+      "tone_hz": 262,
+      "text": "والمضخات المتاحة اليوم أكثر كفاءة من غلايات الغاز بثلاث إلى خمس مرات بحسب تقرير وكالة الطاقة الدولية 2022"
+    },
+    {
+      "beat_id": "B3",
+      "tone_hz": 330,
+      "text": "وفي النرويج 60% من المباني مجهزة بمضخات حرارية"
+    },
+    {
+      "beat_id": "B4",
+      "tone_hz": 392,
+      "text": "ومع ذلك لم تتجاوز المضخات الحرارية 10% من احتياجات التدفئة عالميا في 2021 مقابل أكثر من 40% للغاز"
+    },
+    {
+      "beat_id": "B5",
+      "tone_hz": 440,
+      "text": "الفيزياء محسومة والمتبقي هو الانتشار"
+    }
+  ],
+  "gap_after_ms": {
+    "B3": 1200
+  }
+}

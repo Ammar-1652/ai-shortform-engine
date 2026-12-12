@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "document_kind": "fixture_receipt",
+  "receipt_id": "round41-hero-film-A-2026-12-12",
+  "alignment_kind": "declared_known",
+  "fixture_id": "round41-heatpump-synthetic-v1",
+  "audio_sha256": "23f647154e0037eb004b6b2cc7a72aaf778d1531947b7415ee810fadcaa42d20",
+  "verification_sha256": "e7a8bc3d063ef23fefb9f7f8cdedd0037de15ed640aabdc4c3858bf54700b169",
+  "direction_id": "round41-heatpump-direction-v1",
+  "props_fingerprint": "d7af800179bd387e857b53012caec551f4c726e8b9faee6326be0a676b1d5db2",
+  "compiler_version": "clipforge-fixture-compiler/1.1.0",
+  "film_sha256": "f3f4b09cc45d11775eee2131997b405ec0b02248e643f74ad38839cf2c55378b",
+  "film_frames": 816,
+  "film_duration_us": 27200000,
+  "film_width": 1080,
+  "film_height": 1920,
+  "slate_label": "TEST FIXTURE - NOT SPEECH",
+  "statuses": {
+    "rendered": {
+      "schema_version": "1.0.0",
+      "value": true,
+      "evidence": "film-A.mp4 sha256 f3f4b09cc45d11775eee2131997b405ec0b02248e643f74ad38839cf2c55378b recomputed from the file, 816 frames, 27200000 us, 1080x1920, rendered from this tree's compiler clipforge-fixture-compiler/1.1.0"
+    },
+    "technically_checked": {
+      "schema_version": "1.0.0",
+      "value": true,
+      "evidence": "verify_fixture_film.py on the encoded file, seven checks: duration, slate on every sampled frame, quiet silent, no text before its beat, every beat draws what it declares, quiet holds its beat, drawing survives phone scale; plus check_audiovisual_offset.py, which refuses a beat more than 66.7 ms from its own sound"
+    },
+    "artifact_integrity_verified": {
+      "schema_version": "1.0.0",
+      "value": true,
+      "evidence": "audio re-hashed to the declared 23f647154e0037eb, props re-hashed to d7af800179bd387e, film re-hashed to f3f4b09cc45d1177; scripts/check_fixture_rebuild.py rebuilds the fixture from configs/fixtures and compares digests"
+    },
+    "direction_derived": {
+      "schema_version": "1.0.0",
+      "value": true,
+      "evidence": "props compiled from round41-heatpump-direction-v1 by clipforge-fixture-compiler/1.1.0, 7 attribution rows. Direction-carried: every word, numeral, claim and each beat's frame type (beats[].frame_mode). Renderer-owned: how a frame type is drawn - row geometry, type sizes, ink. One field in the direction moves the picture where the direction says; the drawing of a given frame type is component code"
+    },
+    "source_led": {
+      "schema_version": "1.0.0",
+      "value": false,
+      "evidence": "not claimable: the words are a labelled synthetic script, not statements about the world, so no numeral has a source locator or a quoted sentence behind it. Citing evidence ids is not the same as resting on a source"
+    },
+    "creatively_reviewed": {
+      "schema_version": "1.0.0",
+      "value": false,
+      "evidence": "nobody has watched this file and written down what they saw; the frames were inspected, the film was not reviewed"
+    },
+    "human_approved": {
+      "schema_version": "1.0.0",
+      "value": false,
+      "evidence": "the owner has not approved this film at this digest"
+    }
+  }
+}

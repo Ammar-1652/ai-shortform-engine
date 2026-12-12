@@ -1,0 +1,51 @@
+{
+  "language": "blueprint",
+  "props": "/tmp/params/gpsr-blueprint.json",
+  "measure_report": "/tmp/params/rep210-gps-blueprint.json",
+  "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs /tmp/params/gpsr-blueprint.json /tmp/params/rep210-gps-blueprint.json /opt/google/chrome/google-chrome",
+  "frames_total": 577,
+  "duration_s": 19.23,
+  "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+  "captions": [
+    {
+      "id": "statement",
+      "text": "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+      "first_frame": 97,
+      "last_frame": 228,
+      "frames": 132,
+      "available_s": 4.4,
+      "required_s": 3.7,
+      "cjk_chars": 0,
+      "other_chars": 33,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+      "first_frame": 230,
+      "last_frame": 391,
+      "frames": 162,
+      "available_s": 5.4,
+      "required_s": 4.7,
+      "cjk_chars": 0,
+      "other_chars": 48,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين.",
+      "first_frame": 393,
+      "last_frame": 546,
+      "frames": 154,
+      "available_s": 5.13,
+      "required_s": 4.43,
+      "cjk_chars": 0,
+      "other_chars": 44,
+      "verdict": "pass"
+    }
+  ],
+  "under": 0,
+  "props_command": "PYTHONPATH=src .venv/bin/python3 scripts/build_visual_language_props.py blueprint --out /tmp/params/gpsr-blueprint.json --caption-schedule reading --scene-json apps/renderer/src/languages/demo-gps-scene.generated.json",
+  "props_command_reproduces_props": true,
+  "props_command_note": "Rebuilding the props from today's tree reproduces this file."
+}

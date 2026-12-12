@@ -1,0 +1,45 @@
+{
+  "document_kind": "board_film_receipt",
+  "receipt_id": "board-receipt-d878c60f462d",
+  "authorization_id": "7e2f6ae77c2e73817d9e938f78efa4c629805db69fdcce78fecd31c7ccd45bb5",
+  "film_name": "gps-whiteboard-1080.mp4",
+  "film_sha256": "35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff",
+  "film_absent_reason": null,
+  "frames": 632,
+  "direction_id": "round41-gps-whiteboard-direction-v1",
+  "direction_sha256": "fd347b670e34e83527867bcfba09b0b786597be09609831e59d21b1988d742b9",
+  "content_set_sha256": "c830068fe46f0d1b8e6e215f5e28f002d81f8b8b236c002bcd0ab30623eaab29",
+  "props_fingerprint": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
+  "commit_sha": "9820cb79375377f1a8e46677a5d0c26fdb1f00a5",
+  "tree_sha": "82d0faaf4140db5c9d2bca71f9cabdac4e72ebd5",
+  "statuses": {
+    "rendered": {
+      "value": true,
+      "evidence": "gps-whiteboard-1080.mp4 on disk, sha256 35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff, 632 frames"
+    },
+    "technically_checked": {
+      "value": true,
+      "evidence": "verify_board_film.py passed: direction digest; content digest; declared content binding; authorized frame count; film present; frame count; film sha256"
+    },
+    "artifact_integrity_verified": {
+      "value": true,
+      "evidence": "film sha256 recomputed from disk (35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff); direction and content digests match the authorization (fd347b670e34e835, c830068fe46f0d1b)"
+    },
+    "direction_derived": {
+      "value": true,
+      "evidence": "one direction field changed and the film followed it: A=0, B=364/365, C=0, D=226666"
+    },
+    "source_led": {
+      "value": false,
+      "evidence": "no claim-coverage evidence supplied"
+    },
+    "creatively_reviewed": {
+      "value": false,
+      "evidence": "no person has watched this file and written down what they saw"
+    },
+    "human_approved": {
+      "value": false,
+      "evidence": "the owner has not approved this file at this digest"
+    }
+  }
+}

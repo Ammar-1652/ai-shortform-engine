@@ -1,9 +1,16 @@
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { frameAtOrAfter } from "./program-frames.js";
+import { VisualLanguage } from "../languages/VisualLanguageComposition.js";
+import { presentationConflict } from "../languages/presentation.js";
+import { resolveVisualLanguageGraphic } from "./visualLanguageDispatch.js";
+import type { Scene } from "../languages/scene.js";
+import type { LanguageId } from "../languages/tokens.js";
 
 export type MotionGraphic = {
   event_id?: string;
-  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
+  /** Validated semantic content for a visual-language card. Absent only on the diagnostic path. */
+  scene?: Scene;
+  template?: "credit_card" | "travel_postcard" | "business_identity" | "business_spotlight" | "quran_challenge" | "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid" | "visual_language";
   recipe_id?: string;
   recipe_version?: string;
   recipe_sha256?: string;
@@ -18,7 +25,10 @@ export type MotionGraphic = {
   asset_duration_us?: number;
   asset_loop?: boolean;
   parameters?: {
-    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid";
+    parameter_set?: "kinetic_typography" | "image_reveal" | "mask_reveal" | "text_stack_3d" | "sticky_grid" | "visual_language";
+    /** Which admitted visual language this card renders; the scene comes from the shared content set. */
+    visual_language?: LanguageId;
+    beat_frames?: number;
     accent_color?: string;
     variant?: "velocity" | "reveal" | "stretching";
     entry_direction?: "up" | "down" | "left" | "right" | "scale";
@@ -44,11 +54,35 @@ export type MotionGraphic = {
     grid_gap_px?: number;
     grid_axis?: "x" | "y";
   };
+  asset_cards?: Array<{
+    card_id: string;
+    asset_id: string;
+    source_evidence_ids?: string[];
+    semantic_role?: string;
+    fit?: "cover" | "contain";
+    source_in_us?: number;
+    duration_us?: number;
+    loop?: boolean;
+    local_start_frame?: number;
+    local_end_frame_exclusive?: number;
+    content_sha256?: string;
+    license_record_id?: string;
+    license_status?: "owned" | "licensed" | "campaign_provided";
+    media_type?: "image" | "video";
+  }>;
   language?: string;
   interval?: { output_start_us?: number; output_end_us?: number };
   purpose?: string;
   source_evidence_ids?: string[];
   display_text?: string;
+  /**
+   * Whether a visual language graphic owns the frame or occupies its box.
+   *
+   * Declared by the plan, never inferred from whether geometry happens to be present. The renderer
+   * used to receive a box here and draw full-frame anyway, so the plan-time geometry check approved
+   * numbers the renderer never read; `presentationConflict` makes that state unrenderable.
+   */
+  presentation?: "full_frame" | "inset";
   x?: number;
   y?: number;
   width?: number;
@@ -110,6 +144,39 @@ export function MotionGraphicCard({ graphic, accent, fontFamily, showLabel = tru
     filter: "drop-shadow(0 18px 22px rgba(0,0,0,0.34))",
     pointerEvents: "none" as const,
   };
+  if (graphic.template === "visual_language") {
+    // The scene comes from the graphic, and the language renders on its own event clock: inside the
+    // Sequence its frame 0 is this card's first frame, not the film's.
+    const resolved = resolveVisualLanguageGraphic(graphic);
+    const declaredBox =
+      graphic.x === undefined && graphic.y === undefined && graphic.width === undefined && graphic.height === undefined
+        ? undefined
+        : { x: graphic.x ?? 0, y: graphic.y ?? 0, width: graphic.width ?? 0, height: graphic.height ?? 0 };
+    // A box is honoured or the graphic is refused. The one thing that must not happen is a box the
+    // plan approved and the picture ignores, which is what every visual language insert did until now.
+    const fullFrameBox =
+      declaredBox && declaredBox.x === 0 && declaredBox.y === 0 && declaredBox.width === 1080 && declaredBox.height === 1920;
+    const conflict = presentationConflict(
+      graphic.presentation,
+      graphic.presentation === "full_frame" && fullFrameBox ? undefined : declaredBox,
+    );
+    if (conflict) {
+      throw new Error(`visual language graphic ${graphic.event_id ?? "(no event id)"}: ${conflict}`);
+    }
+    const box = graphic.presentation === "inset" ? declaredBox : undefined;
+    return (
+      <AbsoluteFill>
+        <Sequence from={start} durationInFrames={duration}>
+          <VisualLanguage
+            language={resolved.language}
+            scene={resolved.scene}
+            beatFrames={resolved.beatFrames}
+            box={box}
+          />
+        </Sequence>
+      </AbsoluteFill>
+    );
+  }
   if (graphic.template === "credit_card") {
     return <CreditCard graphic={graphic} accent={accent} fontFamily={fontFamily} text={text} style={base} local={local} showLabel={showLabel} />;
   }

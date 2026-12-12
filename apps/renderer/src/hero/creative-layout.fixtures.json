@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "cases": [
+    {
+      "name": "horizontal-three-default",
+      "axis": "x",
+      "count": 3,
+      "gapPx": 24,
+      "width": 420,
+      "height": 300,
+      "expected": {
+        "cardWidth": 124,
+        "cardHeight": 300,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 124,
+            "height": 300
+          },
+          {
+            "index": 1,
+            "left": 148,
+            "top": 0,
+            "width": 124,
+            "height": 300
+          },
+          {
+            "index": 2,
+            "left": 296,
+            "top": 0,
+            "width": 124,
+            "height": 300
+          }
+        ],
+        "contentWidth": 420,
+        "contentHeight": 300,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 504,
+        "occupiedBottom": 346
+      }
+    },
+    {
+      "name": "horizontal-four-wide-gap",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 700,
+      "height": 320,
+      "expected": {
+        "cardWidth": 115,
+        "cardHeight": 320,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 115,
+            "height": 320
+          },
+          {
+            "index": 1,
+            "left": 195,
+            "top": 0,
+            "width": 115,
+            "height": 320
+          },
+          {
+            "index": 2,
+            "left": 390,
+            "top": 0,
+            "width": 115,
+            "height": 320
+          },
+          {
+            "index": 3,
+            "left": 585,
+            "top": 0,
+            "width": 115,
+            "height": 320
+          }
+        ],
+        "contentWidth": 700,
+        "contentHeight": 320,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 784,
+        "occupiedBottom": 366
+      }
+    },
+    {
+      "name": "vertical-two",
+      "axis": "y",
+      "count": 2,
+      "gapPx": 16,
+      "width": 300,
+      "height": 500,
+      "expected": {
+        "cardWidth": 300,
+        "cardHeight": 242,
+        "entryTravelPx": 42,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 300,
+            "height": 242
+          },
+          {
+            "index": 1,
+            "left": 0,
+            "top": 258,
+            "width": 300,
+            "height": 242
+          }
+        ],
+        "contentWidth": 300,
+        "contentHeight": 500,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 332,
+        "occupiedBottom": 588
+      }
+    },
+    {
+      "name": "single-card",
+      "axis": "x",
+      "count": 1,
+      "gapPx": 0,
+      "width": 200,
+      "height": 150,
+      "expected": {
+        "cardWidth": 200,
+        "cardHeight": 150,
+        "entryTravelPx": 52,
+        "cards": [
+          {
+            "index": 0,
+            "left": 0,
+            "top": 0,
+            "width": 200,
+            "height": 150
+          }
+        ],
+        "contentWidth": 200,
+        "contentHeight": 150,
+        "occupiedLeft": -32,
+        "occupiedTop": -32,
+        "occupiedRight": 284,
+        "occupiedBottom": 196
+      }
+    },
+    {
+      "name": "horizontal-four-does-not-fit",
+      "axis": "x",
+      "count": 4,
+      "gapPx": 80,
+      "width": 500,
+      "height": 300,
+      "rejects": true,
+      "expectedError": "sticky grid cards cannot fit: 4 cards with 80px gaps need at least 624px along x, the declared box allows 500px"
+    },
+    {
+      "name": "vertical-three-does-not-fit",
+      "axis": "y",
+      "count": 3,
+      "gapPx": 40,
+      "width": 300,
+      "height": 300,
+      "rejects": true,
+      "expectedError": "sticky grid cards cannot fit: 3 cards with 40px gaps need at least 368px along y, the declared box allows 300px"
+    }
+  ]
+}

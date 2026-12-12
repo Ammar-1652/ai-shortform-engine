@@ -51,7 +51,7 @@ from clipforge.schemas.direction import (
     DirectionOption,
 )
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
-from clipforge.schemas.motion_catalog import MotionGraphicParameters
+from clipforge.schemas.motion_catalog import MotionGraphicAssetCard, MotionGraphicParameters
 from clipforge.schemas.provenance import ArtifactProvenance
 from tests.candidate_support import SOURCE_ID, segment
 from tests.preview_support import mine, ready_stack, render, short_profile
@@ -76,7 +76,14 @@ def _creative_template_key(value: str | None) -> str | None:
 
 
 def _persist_clean_direction(
-    fixture, candidate_id: str, broll_id: str, sfx_id: str, creative_template: str | None = None
+    fixture,
+    candidate_id: str,
+    broll_id: str,
+    sfx_id: str,
+    creative_template: str | None = None,
+    card_assets: tuple[str, str] | None = None,
+    second_stack: bool = False,
+    max_stack: bool = False,
 ) -> None:
     """Create the same typed brief an operator would hand to the CLI."""
     template_key = _creative_template_key(creative_template)
@@ -199,14 +206,14 @@ def _persist_clean_direction(
                             else MotionPurpose.VISUAL_REVEAL
                         ),
                         display_text=graphic_evidence.source_text,
-                        x=200
+                        x=48
                         if template_key == "text_stack_3d"
                         else 180
                         if template_key == "sticky_grid"
                         else 120,
-                        y=900,
-                        width=420,
-                        height=260,
+                        y=600 if template_key == "text_stack_3d" else 900,
+                        width=984 if template_key == "text_stack_3d" else 420,
+                        height=420 if template_key == "text_stack_3d" else 260,
                         recipe_id=recipe_id,
                         recipe_version=recipe.recipe_version,
                         recipe_sha256=recipe.recipe_sha256,
@@ -236,10 +243,12 @@ def _persist_clean_direction(
                             if template_key == "kinetic_typography"
                             else MotionGraphicParameters(
                                 parameter_set="text_stack_3d",
-                                depth_px=18,
-                                layer_count=4,
-                                rotation_y_deg=8,
-                                duration_frames=16,
+                                depth_px=30 if max_stack else 18,
+                                layer_count=6 if max_stack else 4,
+                                perspective_permille=1400 if max_stack else 900,
+                                rotation_x_deg=-13 if max_stack else 0,
+                                rotation_y_deg=13 if max_stack else 8,
+                                duration_frames=12,
                             )
                             if template_key == "text_stack_3d"
                             else MotionGraphicParameters(
@@ -264,7 +273,7 @@ def _persist_clean_direction(
                                 MotionGraphicParameters(
                                     parameter_set="sticky_grid",
                                     duration_frames=12,
-                                    grid_count=3,
+                                    grid_count=2 if card_assets else 3,
                                     grid_gap_px=18,
                                     grid_axis="x",
                                 )
@@ -282,8 +291,66 @@ def _persist_clean_direction(
                                 )
                             )
                         ),
+                        asset_cards=(
+                            [
+                                MotionGraphicAssetCard(
+                                    card_id=f"{option_id}-card-0",
+                                    asset_id=card_assets[0],
+                                    source_evidence_ids=[graphic_evidence.evidence_id],
+                                    semantic_role="first card",
+                                    fit="contain",
+                                    source_in_us=1_800_000,
+                                    duration_us=2_000_000,
+                                    loop=True,
+                                    local_start_frame=0,
+                                    local_end_frame_exclusive=8,
+                                    media_type="video",
+                                ),
+                                MotionGraphicAssetCard(
+                                    card_id=f"{option_id}-card-1",
+                                    asset_id=card_assets[1],
+                                    source_evidence_ids=[graphic_evidence.evidence_id],
+                                    semantic_role="second card",
+                                    fit="contain",
+                                    source_in_us=1_800_000,
+                                    duration_us=2_000_000,
+                                    loop=False,
+                                    local_start_frame=4,
+                                    local_end_frame_exclusive=12,
+                                    media_type="video",
+                                ),
+                            ]
+                            if card_assets
+                            else []
+                        ),
                     )
                 )
+                if second_stack and template_key == "text_stack_3d":
+                    graphics.append(
+                        DirectionMotionGraphic(
+                            graphic_id=f"{option_id}-{creative_template}-second",
+                            template=template_key,  # type: ignore[arg-type]
+                            interval=OutputInterval(output_start_us=1_200_000, output_end_us=1_866_667),
+                            source_evidence_ids=[graphic_evidence.evidence_id],
+                            purpose=MotionPurpose.KEY_PHRASE,
+                            display_text=graphic_evidence.source_text,
+                            x=48,
+                            y=440,
+                            width=984,
+                            height=300,
+                            recipe_id=recipe_ids[0],
+                            recipe_version=recipe.recipe_version,
+                            recipe_sha256=recipe.recipe_sha256,
+                            component_id=recipe.component_id,  # type: ignore[arg-type]
+                            parameters=MotionGraphicParameters(
+                                parameter_set="text_stack_3d",
+                                depth_px=10,
+                                layer_count=2,
+                                rotation_y_deg=0,
+                                duration_frames=12,
+                            ),
+                        )
+                    )
             camera_motion.append(
                 DirectionCameraMotion(
                     motion_id=f"{option_id}-camera",
@@ -604,6 +671,17 @@ def test_chrome_advanced_render_shows_reviewed_broll_and_caption(
         diagnostic_report = json.loads((diagnostic_dir / "determinism-report.json").read_text(encoding="utf-8"))
         assert diagnostic_report["equivalent"] is True
         assert diagnostic_report["orders"] == orders
+        # The pixel layer must be real evidence: frames requested individually in
+        # each order, compared by decoded pixels, plus an independently launched
+        # browser. An empty or identical-frame set is rejected by the script.
+        assert diagnostic_report["pixel_comparisons"]
+        assert all(comparison["equal"] for comparison in diagnostic_report["pixel_comparisons"])
+        assert diagnostic_report["independent_process"] == "independent"
+        assert diagnostic_report["presence"]
+        assert all(ink > 0.005 for ink in diagnostic_report["presence"].values())
+        assert diagnostic_report["distinct_event_pictures"] >= 2
+        assert diagnostic_report["event_frames"]
+        assert "state_probe" in diagnostic_report
     assert rendered["reframing_strategy"] == "contain"
     if creative_template:
         # Creative fixtures inspect the motion graphic itself; a full-frame

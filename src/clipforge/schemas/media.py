@@ -11,7 +11,7 @@ clock. ``alignment`` stays ``approximate``. Word times are provisional.
 from __future__ import annotations
 
 import math
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -144,6 +144,36 @@ class TranscriptSegment(Versioned):
         return self
 
 
+class ConstructionSpan(Versioned):
+    """One segment's measured span, as the fixture laid it out."""
+
+    ordinal: int = Field(ge=0)
+    start_us: Microseconds
+    end_us: Microseconds
+
+    @model_validator(mode="after")
+    def end_after_start(self) -> Self:
+        if self.end_us <= self.start_us:
+            raise ValueError("a construction span needs end_us greater than start_us")
+        return self
+
+
+class ConstructionEvidence(Versioned):
+    """What produced a constructed transcript, checkable from the fixture's own files.
+
+    A constructed transcript is authored from a TimeMap by a program, not transcribed by a model, so
+    the block that would otherwise carry a model identity carries the evidence a reader can
+    recompute instead: the TimeMap's digest, the rule the layout followed, the sample rate, each
+    segment's measured span and the word count. Nothing here describes a model, because no model ran.
+    """
+
+    timemap_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    rule: str = Field(min_length=20, max_length=2000)
+    sample_rate: int = Field(ge=8000, le=192000)
+    segment_spans: list[ConstructionSpan] = Field(min_length=1)
+    word_count: int = Field(ge=1)
+
+
 class Transcript(Versioned):
     """A transcript document.
 
@@ -156,7 +186,8 @@ class Transcript(Versioned):
     transcript_id: EntityId
     project_id: EntityId
     source_asset_id: EntityId
-    asr_model: str = Field(min_length=1, max_length=200)
+    # The model that transcribed the audio. Absent on a constructed transcript, which no model made.
+    asr_model: str | None = None
     alignment: Literal["approximate", "forced"]
     segments: list[TranscriptSegment]
     provenance: ArtifactProvenance
@@ -166,7 +197,10 @@ class Transcript(Versioned):
     asr_audio_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     asr_recipe_name: str | None = None
     asr_recipe_version: str | None = None
-    engine: Literal["faster-whisper"] | None = None
+    # "constructed" means no ASR engine ran: the transcript was authored from a TimeMap. It is the
+    # only value that permits construction evidence, and it forbids every identity field below.
+    engine: Literal["faster-whisper", "constructed"] | None = None
+    construction: ConstructionEvidence | None = None
     faster_whisper_version: str | None = None
     ctranslate2_version: str | None = None
     model_revision: str | None = None
@@ -190,6 +224,65 @@ class Transcript(Versioned):
     last_speech_us: Microseconds | None = None
     speech_span_us: Microseconds | None = None
     timing_adjustments: list[str] = Field(default_factory=list)
+
+    # Every field that describes an engine, its model, its device or its decoding. A constructed
+    # transcript may carry none of them: a null slot is still a slot that invites someone to fill it.
+    ENGINE_IDENTITY_FIELDS: ClassVar[tuple[str, ...]] = (
+        "asr_model",
+        "asr_audio_sha256",
+        "asr_recipe_name",
+        "asr_recipe_version",
+        "faster_whisper_version",
+        "ctranslate2_version",
+        "model_revision",
+        "model_source",
+        "device_requested",
+        "device",
+        "compute_type",
+        "language_requested",
+        "beam_size",
+        "temperature",
+        "detected_language",
+        "language_probability",
+        "speech_detected",
+        "segment_count",
+        "word_count",
+    )
+
+    @model_validator(mode="after")
+    def a_constructed_transcript_carries_no_engine_identity(self) -> Self:
+        if self.engine != "constructed":
+            if self.construction is not None:
+                raise ValueError(
+                    "construction evidence is only legal when engine is 'constructed'"
+                )
+            return self
+        carried = [name for name in self.ENGINE_IDENTITY_FIELDS if getattr(self, name) is not None]
+        if carried:
+            raise ValueError(
+                "a constructed transcript carries no ASR identity, but these are set: "
+                + ", ".join(carried)
+            )
+        if self.construction is None:
+            raise ValueError(
+                "a constructed transcript must carry construction evidence: the TimeMap digest, the "
+                "rule, the sample rate, the measured spans and the word count"
+            )
+        words = sum(len(segment.words) for segment in self.segments)
+        if self.construction.word_count != words:
+            raise ValueError(
+                f"construction evidence says {self.construction.word_count} words and the segments hold {words}"
+            )
+        spans = self.construction.segment_spans
+        if len(spans) != len(self.segments):
+            raise ValueError("construction evidence must name exactly one span per segment")
+        for span, segment in zip(spans, self.segments, strict=True):
+            if span.ordinal != segment.ordinal or span.start_us != segment.start_us or span.end_us != segment.end_us:
+                raise ValueError(
+                    f"construction span {span.ordinal} does not match segment {segment.segment_id}: "
+                    f"{span.start_us}-{span.end_us} against {segment.start_us}-{segment.end_us}"
+                )
+        return self
 
     @model_validator(mode="after")
     def links_source(self) -> Self:

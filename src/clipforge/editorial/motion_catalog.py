@@ -34,7 +34,15 @@ RENDERER_COMPONENT_IDS = frozenset(
         "motion-image-expansion-reveal-v1",
         "motion-geometric-mask-reveal-v1",
         "motion-text-stack-3d-v1",
+        "motion-visual-language-pictogram-v1",
+        "motion-visual-language-blueprint-v1",
+        "motion-visual-language-keynote-v1",
+        "motion-visual-language-iso-v1",
+        "motion-visual-language-whiteboard-v1",
         "motion-sticky-grid-v1",
+        # Round 39 visual languages. Each is a separate component id so a release can admit them
+        # one at a time, the same way motion recipes are admitted.
+        "motion-visual-language-swiss-v1",
     }
 )
 
@@ -51,6 +59,7 @@ REFERENCE_SOURCE_PATHS: dict[str, tuple[Path, ...]] = {
         Path("apps/renderer/src/hero/motionRecipeRoutes.generated.ts"),
         Path("apps/renderer/src/hero/MotionGraphic.tsx"),
         Path("apps/renderer/src/hero/CreativeMotion.tsx"),
+        Path("apps/renderer/src/hero/creative-layout.ts"),
         Path("apps/renderer/scripts/render-advanced-hero.mjs"),
     ),
     "motion-ref-iart-guidance": (Path("docs/third_party/motion-skills.lock.json"),),

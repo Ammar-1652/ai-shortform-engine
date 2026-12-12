@@ -1,0 +1,24 @@
+{
+ "language": "pictogram-motion",
+ "props": "/tmp/params/gps15-pictogram-motion.json",
+ "measure_report": "/tmp/params/rep199-gps-pic.json",
+ "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs PROPS OUT /opt/google/chrome/google-chrome",
+ "frames_total": 182,
+ "duration_s": 6.07,
+ "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+ "captions": [
+  {
+   "id": "statement",
+   "text": "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+   "first_frame": 63,
+   "last_frame": 181,
+   "frames": 119,
+   "available_s": 3.97,
+   "required_s": 3.7,
+   "cjk_chars": 0,
+   "other_chars": 33,
+   "verdict": "pass"
+  }
+ ],
+ "under": 0
+}

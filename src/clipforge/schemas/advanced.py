@@ -11,13 +11,16 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, Protocol, Self
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
+from clipforge.hero.creative_layout import CreativeLayoutError, resolve_sticky_grid_layout
 from clipforge.schemas.campaign import CampaignOverlaySpec
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
-from clipforge.schemas.direction import MotionStyleSpec, SourceNativeText
+from clipforge.schemas.direction import DirectionDiagramClaim, MotionStyleSpec, SourceNativeText
 from clipforge.schemas.editorial import BrollEvent, MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    VISUAL_LANGUAGE_COMPONENTS,
+    MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
     motion_graphic_word_count,
@@ -166,6 +169,37 @@ class DiagramPayload(Versioned):
     # comparison is explicitly supplied.
     left_display: str | None = Field(default=None, min_length=1, max_length=40)
     right_display: str | None = Field(default=None, min_length=1, max_length=40)
+    # The evidence chain travels with the payload, so authorization, render input and QA
+    # can all see which record each printed number came from.
+    claims: list[DirectionDiagramClaim] = Field(default_factory=list, max_length=2)
+
+    @model_validator(mode="after")
+    def claims_agree_with_the_payload(self) -> Self:
+        sides = [claim.side for claim in self.claims]
+        if len(sides) != len(set(sides)):
+            raise ValueError("diagram payload carries two claims for one side")
+        values = {"left": self.left_value, "right": self.right_value}
+        displays = {"left": self.left_display, "right": self.right_display}
+        for claim in self.claims:
+            if claim.value != values[claim.side]:
+                raise ValueError(f"diagram claim value {claim.value} disagrees with the {claim.side} value")
+            declared = displays[claim.side]
+            if declared is not None and declared != claim.display:
+                raise ValueError("diagram claim display disagrees with the payload display")
+        return self
+
+
+class CollisionVerdict(BaseModel):
+    """What a diagram's placement was certified against.
+
+    A placement checked against caption boxes the renderer drew is verified. A placement checked
+    against the plate model is not: the model may be right, but nothing in it was measured. The
+    verdict travels with the event rather than in a plan-level list, because a list of warnings does
+    not say which placement it belongs to, and any count is derived from the events.
+    """
+
+    state: Literal["verified", "collision_unverified", "no_captions"]
+    modelled_ids: list[str] = Field(default_factory=list)
 
 
 class DiagramEvent(Versioned):
@@ -180,6 +214,7 @@ class DiagramEvent(Versioned):
     y: int = Field(ge=_SAFE_Y)
     width: int = Field(ge=80, le=900)
     height: int = Field(ge=80, le=600)
+    collision_verdict: CollisionVerdict | None = None
 
     @model_validator(mode="after")
     def box_stays_in_safe_area(self) -> Self:
@@ -212,15 +247,26 @@ class MotionGraphicEvent(Versioned):
         "mask_reveal",
         "text_stack_3d",
         "sticky_grid",
+        "visual_language",
     ]
     interval: OutputInterval
     purpose: MotionPurpose
     source_evidence_ids: list[EntityId] = Field(min_length=1)
     display_text: str = Field(min_length=1, max_length=100)
-    x: int = Field(ge=_SAFE_X, le=812)
-    y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=840)
-    height: int = Field(ge=180, le=560)
+    # Whether a visual language graphic owns the frame or sits inside a box. Declared, never inferred
+    # from whether geometry happens to be set: the renderer ignored a declared box for a whole round
+    # while the plan-time geometry check approved the numbers it was never given. A full_frame graphic
+    # carries the frame's own box and nothing else, so "declared a box and drew full-frame" cannot be
+    # expressed; an inset must carry a real region. Other templates are unaffected and declare none.
+    presentation: Literal["full_frame", "inset"] | None = None
+    x: int = Field(ge=0, le=812)
+    y: int = Field(ge=0, le=1240)
+    # 320x240 is the smallest box an inset may declare, in step with MIN_INSET_BOX in
+    # apps/renderer/src/languages/presentation.ts: the floor is the graphic's share of the frame, not
+    # only its type size, because at 220x180 the type met the floor and the element still read as a
+    # speck. The two numbers move together or the plan and the renderer disagree about the floor.
+    width: int = Field(ge=320, le=_FRAME_W)
+    height: int = Field(ge=240, le=_FRAME_H)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)
@@ -235,6 +281,12 @@ class MotionGraphicEvent(Versioned):
             "motion-geometric-mask-reveal-v1",
             "motion-text-stack-3d-v1",
             "motion-sticky-grid-v1",
+            "motion-visual-language-swiss-v1",
+            "motion-visual-language-whiteboard-v1",
+            "motion-visual-language-iso-v1",
+            "motion-visual-language-keynote-v1",
+            "motion-visual-language-blueprint-v1",
+            "motion-visual-language-pictogram-v1",
         ]
         | None
     ) = None
@@ -245,6 +297,12 @@ class MotionGraphicEvent(Versioned):
     asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
     language: str | None = Field(default=None, max_length=20)
+    asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
+    # The direction's semantic content for a visual-language event. Carried through the plan so the
+    # renderer draws the authorized scene instead of the demo scene it used to hardcode.
+    scene_id: str | None = Field(default=None, min_length=1, max_length=120)
+    scene_sha256: str | None = Field(default=None, pattern=_SHA)
+    scene: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def stays_in_graphic_region(self) -> Self:
@@ -261,13 +319,33 @@ class MotionGraphicEvent(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }
         ):
             self.parameters = MotionGraphicParameters(parameter_set=self.template)
-        if self.x + self.width > _FRAME_W - _SAFE_X:
-            raise ValueError("motion graphic extends past the safe area width")
-        if self.y + self.height > 1480:
-            raise ValueError("motion graphic extends into the reserved caption lane")
+        if self.template == "visual_language":
+            if self.presentation is None:
+                raise ValueError(
+                    "a visual language graphic must declare its presentation: full_frame owns the "
+                    "frame, inset occupies its declared box"
+                )
+            if self.presentation == "full_frame":
+                if (self.x, self.y, self.width, self.height) != (0, 0, _FRAME_W, _FRAME_H):
+                    raise ValueError(
+                        "a full_frame graphic owns the frame, so its box must be the frame itself; a "
+                        "region on a full_frame graphic is a contradiction, not a smaller drawing"
+                    )
+            elif self.x + self.width > _FRAME_W - _SAFE_X:
+                raise ValueError("inset motion graphic extends past the safe area width")
+            elif self.y + self.height > 1480:
+                raise ValueError("inset motion graphic extends into the reserved caption lane")
+        else:
+            if self.presentation is not None:
+                raise ValueError("only a visual language graphic declares a presentation")
+            if self.x + self.width > _FRAME_W - _SAFE_X:
+                raise ValueError("motion graphic extends past the safe area width")
+            if self.y + self.height > 1480:
+                raise ValueError("motion graphic extends into the reserved caption lane")
         if self.recipe_id is None:
             if any(
                 value is not None
@@ -299,13 +377,59 @@ class MotionGraphicEvent(Versioned):
             raise ValueError("text stack must use its admitted component")
         if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
             raise ValueError("sticky grid must use its admitted component")
+        if self.template == "visual_language":
+            if self.component_id is None or self.parameters is None:
+                raise ValueError("visual language graphics require their admitted component and parameter set")
+            admitted = VISUAL_LANGUAGE_COMPONENTS.get(self.parameters.visual_language)
+            if admitted != self.component_id:
+                raise ValueError(
+                    f"visual language {self.parameters.visual_language} must use its admitted component"
+                )
+        if self.scene is not None:
+            if self.template != "visual_language":
+                raise ValueError(f"{self.template} graphics cannot carry a visual language scene")
+            if self.scene_id is None or self.scene_sha256 is None:
+                raise ValueError("a visual language scene requires its id and digest")
+            digest = hashlib.sha256(
+                json.dumps(self.scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            if digest != self.scene_sha256:
+                raise ValueError("visual language scene digest does not match its content")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_media_type is None:
             raise ValueError("asset motion graphics require verified media type")
+        if self.template == "sticky_grid" and self.asset_cards:
+            if len({card.card_id for card in self.asset_cards}) != len(self.asset_cards):
+                raise ValueError("motion asset card ids must be unique")
+            if len({card.asset_id for card in self.asset_cards}) != len(self.asset_cards):
+                raise ValueError("motion asset cards must bind distinct assets")
+            if any(card.content_sha256 is None or card.license_record_id is None for card in self.asset_cards):
+                raise ValueError("resolved sticky-grid cards require content and license evidence")
+            if self.asset_id is None:
+                self.asset_id = self.asset_cards[0].asset_id
+            # A card plays its own media inside its own window, so the window has to sit
+            # inside the graphic: a card that starts after the graphic ends would play
+            # nothing, and one that runs past the end would be cut mid-frame.
+            if self.parameters is not None:
+                frames = self.parameters.duration_frames
+                for card in self.asset_cards:
+                    if card.local_start_frame >= frames:
+                        raise ValueError(
+                            f"sticky grid card {card.card_id} starts at {card.local_start_frame}, "
+                            f"past the {frames}-frame graphic"
+                        )
+                    end = card.local_end_frame_exclusive
+                    if end is not None and not (card.local_start_frame < end <= frames):
+                        raise ValueError(
+                            f"sticky grid card {card.card_id} window "
+                            f"{card.local_start_frame}-{end} is outside the {frames}-frame graphic"
+                        )
+                if len(self.asset_cards) > self.parameters.grid_count:
+                    raise ValueError("sticky grid binds more card assets than the grid has cards")
         if self.asset_media_type == "video" and self.asset_duration_us is None:
             raise ValueError("video motion graphics require probed media duration")
-        if self.template in {"kinetic_typography", "text_stack_3d"} and (
+        if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -321,6 +445,7 @@ class MotionGraphicEvent(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }
         ):
             self.parameters = self.parameters.effective_for_template(self.template)
@@ -348,6 +473,21 @@ class MotionGraphicEvent(Versioned):
                 raise ValueError("kinetic typography trajectory crosses the horizontal safe region")
             if self.y - travel < 270 or self.y + self.height + travel > 1480:
                 raise ValueError("kinetic typography trajectory crosses the protected caption region")
+        if self.template == "sticky_grid" and self.parameters is not None:
+            # The declared box must hold the requested cards at the renderer's
+            # real minimum size. Clamping a card past the box is not allowed.
+            try:
+                resolve_sticky_grid_layout(
+                    axis=self.parameters.grid_axis,
+                    count=self.parameters.grid_count,
+                    gap_px=self.parameters.grid_gap_px,
+                    width=self.width,
+                    height=self.height,
+                )
+            except CreativeLayoutError as exc:
+                raise ValueError(str(exc)) from exc
+        if self.template != "text_stack_3d" and self.width > 840:
+            raise ValueError(f"{self.template} width {self.width} exceeds the admitted 840 px")
         if self.template in {"text_stack_3d", "sticky_grid"} and self.parameters is not None:
             left, top, right, bottom = motion_graphic_occupied_bounds(
                 template=self.template,
@@ -358,7 +498,43 @@ class MotionGraphicEvent(Versioned):
                 parameters=self.parameters,
                 safe_region_id="platform-resilient-portrait-v1",
             )
-            if left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
+            if self.template == "text_stack_3d":
+                # The stack owns the full caption-safe width: its declared box may
+                # span 48-1032, because a four-word Arabic line at body scale does
+                # not fit 420 px. The depth and rotation envelope still may not
+                # cross the protected bottom at 1320 or leave the frame vertically.
+                if self.x < _SAFE_X or self.x + self.width > _FRAME_W - _SAFE_X:
+                    raise ValueError(
+                        "text_stack_3d declared box leaves the caption-safe width "
+                        f"({self.x}-{self.x + self.width}, permitted {_SAFE_X}-{_FRAME_W - _SAFE_X})"
+                    )
+                if top < 270 or bottom > 1320:
+                    raise ValueError(
+                        f"text_stack_3d trajectory crosses the protected graphic region "
+                        f"(occupied {top}-{bottom}, permitted 270-1320)"
+                    )
+                declared_size = min(112, max(38, round(self.height * 0.25)))
+                if declared_size < 48:
+                    raise ValueError(
+                        "text_stack_3d declared type size is below the 48 px body scale: "
+                        f"height {self.height} declares {declared_size} px"
+                    )
+                # The renderer refuses a stack whose depth and rotation leave no content box.
+                # Check the same arithmetic here so an unplaceable combination is refused while
+                # the direction is validated instead of at render, after authorization.
+                if self.parameters is not None:
+                    from clipforge.hero.creative_layout import text_stack_content_box
+
+                    text_stack_content_box(
+                        width=self.width,
+                        height=self.height,
+                        depth_px=self.parameters.depth_px,
+                        layer_count=self.parameters.layer_count,
+                        perspective_permille=self.parameters.perspective_permille,
+                        rotation_x_deg=self.parameters.rotation_x_deg,
+                        rotation_y_deg=self.parameters.rotation_y_deg,
+                    )
+            elif left < _SAFE_X or right > _FRAME_W - _SAFE_X or top < 270 or bottom > 1320:
                 raise ValueError(f"{self.template} trajectory crosses the protected graphic region")
         if self.recipe_id is not None and self.geometry_dependency_sha256 is not None:
             expected_geometry = motion_graphic_geometry_digest(
@@ -376,6 +552,7 @@ class MotionGraphicEvent(Versioned):
                 asset_source_in_us=self.asset_source_in_us,
                 asset_duration_us=self.asset_duration_us,
                 asset_loop=self.asset_loop,
+                asset_cards=self.asset_cards,
             )
             if self.geometry_dependency_sha256 != expected_geometry:
                 raise ValueError("motion graphic geometry evidence is stale")
@@ -398,7 +575,28 @@ class MotionGraphicEvent(Versioned):
                         "kinetic typography entrance does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
-            elif self.template in {"image_reveal", "mask_reveal", "text_stack_3d", "sticky_grid"}:
+            elif self.template == "text_stack_3d":
+                # The stack's layers enter together (no per-layer stagger; the
+                # renderer reads a single progress value), so the envelope is
+                # entrance + the promised read hold + exit. The old check counted
+                # entrance + exit only and silently dropped the hold the direction
+                # asks for, so a stack could settle with no settled frame at all.
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = (
+                    self.parameters.duration_frames
+                    + self.parameters.read_hold_frames
+                    + self.parameters.exit_frames
+                )
+                if needed > span_frames:
+                    raise ValueError(
+                        "text stack entrance does not fit its authorized interval: "
+                        f"entrance {self.parameters.duration_frames} + read hold "
+                        f"{self.parameters.read_hold_frames} + exit {self.parameters.exit_frames} needs "
+                        f"{needed} frames, the interval has {span_frames}"
+                    )
+            elif self.template in {"image_reveal", "mask_reveal", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
@@ -427,6 +625,7 @@ def motion_graphic_geometry_digest(
     asset_source_in_us: Microseconds = 0,
     asset_duration_us: Microseconds | None = None,
     asset_loop: bool = False,
+    asset_cards: list[MotionGraphicAssetCard] | None = None,
 ) -> str:
     """Hash normalized motion geometry and timing before render authorization."""
     return advanced_fingerprint(
@@ -442,6 +641,7 @@ def motion_graphic_geometry_digest(
             "asset_source_in_us": asset_source_in_us,
             "asset_duration_us": asset_duration_us,
             "asset_loop": asset_loop,
+            "asset_cards": [card.model_dump(mode="json") for card in (asset_cards or [])],
         }
     )
 
@@ -494,17 +694,20 @@ def motion_graphic_occupied_bounds(
         right = x + width + depth + rotation_margin
         bottom = y + height + depth + rotation_margin
     elif template == "sticky_grid" and params is not None:
-        # The renderer divides the declared box among cards; the grid stays
-        # inside that box while cards translate into place by a bounded amount.
-        travel = 52 if params.grid_axis == "x" else 42
-        left, top = x - margin, y - margin
-        right, bottom = x + width + margin, y + height + margin
-        if params.grid_axis == "x":
-            left -= travel
-            right += travel
-        else:
-            top -= travel
-            bottom += travel
+        # One resolver owns this geometry for validation and rendering. Cards
+        # never exceed the declared box, and the occupied extent includes the
+        # border, shadow and the entry travel that starts outside the grid.
+        layout = resolve_sticky_grid_layout(
+            axis=params.grid_axis,
+            count=params.grid_count,
+            gap_px=params.grid_gap_px,
+            width=width,
+            height=height,
+        )
+        left = x + layout.occupied_left
+        top = y + layout.occupied_top
+        right = x + layout.occupied_right
+        bottom = y + layout.occupied_bottom
     else:
         left = x - margin
         top = y - margin
@@ -881,6 +1084,8 @@ class AdvancedHeroRenderInput(Versioned):
         for graphic in self.motion_graphics:
             if graphic.asset_id is not None and graphic.asset_id not in self.asset_names:
                 raise ValueError("motion graphic asset is missing from staged asset_names")
+            if any(card.asset_id not in self.asset_names for card in graphic.asset_cards):
+                raise ValueError("motion graphic card asset is missing from staged asset_names")
         if self.campaign_overlay is not None:
             if self.style_id != "legacy-v1" and not self.overlay_exclusion_sha256:
                 raise ValueError("clean campaign overlays require overlay exclusion evidence")

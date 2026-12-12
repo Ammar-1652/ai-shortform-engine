@@ -1,0 +1,180 @@
+{
+  "scene_id": "visual-language-demo-gps-v1",
+  "scene_sha256": "d3d0a9826bf06f98e30a165d01366b012a1c0dbd21709004831095c4f22d3b6d",
+  "scene": {
+    "scene_id": "visual-language-demo-gps-v1",
+    "title": "كيف يعرف هاتفك مكانك",
+    "subtitle": "How your phone knows where you are",
+    "sources": [
+      "NIST, How Do You Measure Your Location Using GPS? (at least four satellites for a fix, atomic clocks aboard each satellite) https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps",
+      "IS-GPS-200N, GPS Interface Specification, Revision N, August 2022 (the relativistic clock correction and the four-satellite fix) https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf"
+    ],
+    "nodes": [
+      {
+        "id": "satellites",
+        "label": "أربعة أقمار",
+        "kind": "object",
+        "semantic_role": "required infrastructure",
+        "style": "icon",
+        "object": "tally",
+        "role": "object",
+        "evidence": [
+          1
+        ],
+        "note": "Four satellites",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "satellites required for a position fix",
+          "unit": "satellites",
+          "value": 4.0,
+          "scope": "minimum for a three-dimensional fix, per the interface specification",
+          "comparison": "minimum",
+          "unit_ar": "أقمار",
+          "value_max": null,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      },
+      {
+        "id": "clocks",
+        "label": "ساعات ذرية",
+        "kind": "object",
+        "semantic_role": "instrument carried by each satellite",
+        "style": "icon",
+        "object": "instrument",
+        "role": "object",
+        "evidence": [
+          0,
+          1
+        ],
+        "note": "Atomic clocks",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "atomic clocks per satellite",
+          "unit": "clocks",
+          "value": 1.0,
+          "scope": "one per satellite in this explanation",
+          "comparison": "exact",
+          "unit_ar": "ساعة ذرية",
+          "value_max": null,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      },
+      {
+        "id": "relativity",
+        "label": "النسبية",
+        "kind": "entity",
+        "semantic_role": "physical cause of the clock offset",
+        "style": "label",
+        "object": "signal",
+        "role": "concept",
+        "evidence": [
+          0
+        ],
+        "note": "Relativity"
+      },
+      {
+        "id": "offset",
+        "label": "انحراف الساعة اليومي",
+        "kind": "quantity",
+        "semantic_role": "measured clock error",
+        "style": "number",
+        "object": "rate",
+        "role": "quantity",
+        "evidence": [
+          0
+        ],
+        "note": "38 microseconds a day",
+        "quantity": {
+          "schema_version": "1.0.0",
+          "metric": "clock offset accumulated",
+          "unit": "microseconds per day",
+          "value": 38.0,
+          "scope": "on-orbit clock relative to a ground clock",
+          "comparison": "approximate",
+          "unit_ar": "ميكروثانية يوميا",
+          "value_max": null,
+          "value_second": null,
+          "comparison_ar": null
+        }
+      },
+      {
+        "id": "fix",
+        "label": "موقعك على الخريطة",
+        "kind": "state",
+        "semantic_role": "outcome for the receiver",
+        "style": "label",
+        "object": "position",
+        "role": "label",
+        "evidence": [
+          0,
+          1
+        ],
+        "note": "Your position"
+      }
+    ],
+    "edges": [
+      {
+        "from": "satellites",
+        "to": "clocks",
+        "relation": "carries",
+        "kind": "flow",
+        "label": "يحمل كل قمر ساعة ذرية",
+        "evidence": [
+          1
+        ]
+      },
+      {
+        "from": "clocks",
+        "to": "relativity",
+        "relation": "causes",
+        "kind": "flow",
+        "label": "انحراف الساعة بسبب النسبية",
+        "evidence": [
+          0
+        ]
+      },
+      {
+        "from": "relativity",
+        "to": "offset",
+        "relation": "produces",
+        "kind": "flow",
+        "label": "ينتج عنه فرق 38 ميكروثانية يوميا",
+        "evidence": [
+          0
+        ]
+      },
+      {
+        "from": "offset",
+        "to": "fix",
+        "relation": "enables",
+        "kind": "flow",
+        "label": "تصحيح الفرق يتيح تحديد الموقع",
+        "evidence": [
+          0,
+          1
+        ]
+      }
+    ],
+    "statements": [
+      "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+      "ساعات الأقمار تسبق ساعات الأرض بنحو ⁦38⁩ ميكروثانية كل يوم.",
+      "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين."
+    ],
+    "statement_evidence": [
+      [
+        1,
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "headline_quantity": "offset"
+  }
+}

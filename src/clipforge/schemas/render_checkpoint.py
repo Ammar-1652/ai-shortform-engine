@@ -54,9 +54,21 @@ class AdvancedRenderAuthorization(Versioned):
     batch_sha256: str = Field(pattern=_SHA)
     renderer_dependency_sha256: str = Field(pattern=_SHA)
     renderer_dependency_files: dict[str, str] = Field(min_length=1)
+    # The treatment a receipt authorizes. A boxed illustration sits inside a
+    # declared rectangle beside the captions; a visual language owns the frame.
+    # One authorization concept, two treatment kinds.
+    treatment_kind: Literal["boxed_graphic", "full_frame_visual_language"] = "boxed_graphic"
+    frame_coverage: Literal["graphic_region", "full_frame"] = "graphic_region"
     items: list[RenderAuthorizationItem] = Field(min_length=1)
     created_at: AwareDatetime
     provenance: ArtifactProvenance
+
+    @model_validator(mode="after")
+    def coverage_matches_treatment(self) -> Self:
+        expected = "full_frame" if self.treatment_kind == "full_frame_visual_language" else "graphic_region"
+        if self.frame_coverage != expected:
+            raise ValueError("render authorization frame coverage must match its treatment kind")
+        return self
 
     @model_validator(mode="after")
     def items_are_unique(self) -> Self:

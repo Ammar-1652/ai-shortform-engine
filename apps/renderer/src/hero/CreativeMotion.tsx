@@ -1,12 +1,23 @@
-import { Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { Img, continueRender, delayRender, interpolate, Loop, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig, staticFile } from "remotion";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
+import {
+  cardPlaybackWindow,
+  resolveStickyGridLayout,
+  resolveTextStackLayout,
+  STACK_MIN_FONT_PX,
+  STACK_MIN_BODY_FONT_PX,
+  textStackMeasurementIdentity,
+  textStackMeasurementIsCurrent,
+} from "./creative-layout.js";
 import { frameAtOrAfter } from "./program-frames.js";
 import type { MotionGraphic } from "./MotionGraphic.js";
 
 type Props = {
   graphic: MotionGraphic;
   assetName?: string;
+  assetNames?: Record<string, string>;
   fontFamily?: string;
   accent?: string;
 };
@@ -40,6 +51,34 @@ export function creativeAssetVisibleAtLocalFrame(
   const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
   const sourceDuration = frameAtOrAfter(durationUs);
   return localFrame < Math.max(0, sourceDuration - sourceStart);
+}
+
+/**
+ * The single authoritative source-frame progression for a bound asset.
+ *
+ * Looping playback wraps inside the probed window:
+ * `sourceStart + (localFrame % availableFrames)`. Non-looping playback advances
+ * once from `sourceStart` and ends at the probed duration. The renderer must
+ * never add the event-local frame to `startFrom`: `OffthreadVideo` already
+ * advances on its own frame context, and doing both advances the source twice.
+ */
+export function creativeAssetPlaybackFrame(
+  localFrame: number,
+  sourceInUs = 0,
+  durationUs?: number,
+  loop = false,
+): number {
+  const sourceStart = creativeAssetSourceStartFrame(sourceInUs);
+  if (durationUs === undefined) return sourceStart + localFrame;
+  const availableFrames = Math.max(0, frameAtOrAfter(durationUs) - sourceStart);
+  if (!loop || availableFrames === 0) return sourceStart + localFrame;
+  return sourceStart + (localFrame % availableFrames);
+}
+
+/** Usable source frames between the probed source-in and the probed duration. */
+export function creativeAssetAvailableFrames(sourceInUs = 0, durationUs?: number): number | undefined {
+  if (durationUs === undefined) return undefined;
+  return Math.max(0, frameAtOrAfter(durationUs) - creativeAssetSourceStartFrame(sourceInUs));
 }
 
 function GraphicAsset({
@@ -83,24 +122,37 @@ function GraphicAssetPlayback({
   mediaType,
   loop = false,
 }: Omit<Parameters<typeof GraphicAsset>[0], "eventStartFrame" | "eventDurationFrames">) {
-  // This hook is deliberately inside the Sequence descendant.  A hook in the
-  // parent runs on the global composition clock and cannot observe the local
-  // event frame created by the returned Sequence.
-  const localFrame = useCurrentFrame();
+  // The component is mounted inside the event Sequence, so OffthreadVideo's own
+  // frame context is already the event-local frame. Reading a local frame here
+  // and adding it to `startFrom` would advance the source clock twice.
   const source = staticFile(safeAssetName(name));
-  const normalizedSourceInUs = typeof sourceInUs === "number" ? sourceInUs : 0;
-  const sourceStart = creativeAssetSourceStartFrame(normalizedSourceInUs);
-  const sourceDuration = typeof durationUs === "number" ? frameAtOrAfter(durationUs) : undefined;
-  const availableFrames = sourceDuration === undefined ? undefined : Math.max(0, sourceDuration - sourceStart);
-  const playbackStart =
-    loop && availableFrames && availableFrames > 0
-      ? sourceStart + (localFrame % availableFrames)
-      : sourceStart;
-  const visible = creativeAssetVisibleAtLocalFrame(localFrame, normalizedSourceInUs, durationUs, loop) ? 1 : 0;
-  const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain", opacity: visible };
-  return mediaType === "video"
-    ? <OffthreadVideo src={source} muted startFrom={playbackStart} style={style} />
-    : <Img src={source} style={style} />;
+  const sourceStart = creativeAssetSourceStartFrame(typeof sourceInUs === "number" ? sourceInUs : 0);
+  const availableFrames = creativeAssetAvailableFrames(
+    typeof sourceInUs === "number" ? sourceInUs : 0,
+    durationUs,
+  );
+  const style = { width: "100%", height: "100%", objectFit: fit as "cover" | "contain" };
+  if (mediaType !== "video") return <Img src={source} style={style} />;
+  if (availableFrames !== undefined && availableFrames <= 0) return null;
+  // `startFrom` is a fixed source offset. The local event frame is never added
+  // to it: OffthreadVideo advances from its own frame context, so adding the
+  // local frame here would advance the source clock twice.
+  if (availableFrames !== undefined && loop) {
+    return (
+      <Loop durationInFrames={availableFrames}>
+        <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />
+      </Loop>
+    );
+  }
+  if (availableFrames !== undefined) {
+    // End of asset is an explicit absence, not a silently held last frame.
+    return (
+      <Sequence durationInFrames={availableFrames}>
+        <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />
+      </Sequence>
+    );
+  }
+  return <OffthreadVideo src={source} muted startFrom={sourceStart} style={style} />;
 }
 
 function baseBox(graphic: MotionGraphic): CSSProperties {
@@ -108,20 +160,27 @@ function baseBox(graphic: MotionGraphic): CSSProperties {
 }
 
 /** MotionForge-inspired, Remotion-native, frame-deterministic treatments. */
-export function CreativeMotionGraphic({ graphic, assetName, fontFamily, accent = "#f6c875" }: Props) {
+export function CreativeMotionGraphic({ graphic, assetName, assetNames, fontFamily, accent = "#f6c875" }: Props) {
   const { fps } = useVideoConfig();
   if (fps !== 30) throw new Error("creative motion requires the canonical 30/1 program grid");
   if (graphic.template === "kinetic_typography") return <KineticTypography graphic={graphic} fontFamily={fontFamily} accent={accent} />;
   if (graphic.template === "text_stack_3d") return <TextStack3D graphic={graphic} fontFamily={fontFamily} accent={accent} />;
+  if (graphic.template === "sticky_grid") {
+    // A card list carries its own asset bindings; the single staged asset is
+    // only the backward-compatible fallback for the repeated-asset version.
+    const filename = assetName ? safeAssetName(assetName) : undefined;
+    return <StickyGrid graphic={graphic} assetName={filename} assetNames={assetNames} accent={accent} />;
+  }
   const filename = safeAssetName(assetName);
   if (graphic.template === "image_reveal") return <ImageExpansionReveal graphic={graphic} assetName={filename} accent={accent} />;
   if (graphic.template === "mask_reveal") return <GeometricMaskReveal graphic={graphic} assetName={filename} accent={accent} />;
-  if (graphic.template === "sticky_grid") return <StickyGrid graphic={graphic} assetName={filename} accent={accent} />;
   throw new Error(`unsupported creative motion template ${String(graphic.template)}`);
 }
 
 function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const frame = useCurrentFrame();
+  // The block the text actually occupies is measured, not estimated: the
+  // estimate was 26 px short of what the probe measured on a long line.
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
   const p = progressAt(frame, start, graphic.parameters?.duration_frames ?? 24);
@@ -132,15 +191,160 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   const rx = graphic.parameters?.rotation_x_deg ?? 0;
   const ry = graphic.parameters?.rotation_y_deg ?? 0;
   const isRtl = (graphic.language ?? "en-US").toLowerCase().startsWith("ar");
+  // One resolver owns the geometry the transformed stack actually occupies. It
+  // throws rather than letting the painted text leave the declared rectangle or
+  // the frame, which is what the earlier declared-box-only model allowed.
+  const maxFontPx = Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25)));
+  const [fitFontPx, setFitFontPx] = useState(maxFontPx);
+  const [measuredBlock, setMeasuredBlock] = useState<
+    { identity: string; width: number; height: number; fontPx: number } | undefined
+  >(undefined);
+  const [fontsReady, setFontsReady] = useState(false);
+  const measureRef = useRef<HTMLDivElement | null>(null);
+  // The measurement box belongs to this instance. A document-wide selector would let two
+  // mounted stacks read one another's dimensions.
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [measureHandle] = useState(() => delayRender("measuring the dimensional text stack"));
+  // The declared box alone gives the content area, which is an input to the identity; the
+  // measured block only changes the fitted size, never the area being fitted into.
+  const provisional = resolveTextStackLayout({
+    width: graphic.width ?? 300,
+    height: graphic.height ?? 300,
+    depthPx: depth,
+    layerCount: layers,
+    perspectivePermille: perspective,
+    rotationXDeg: rx,
+    rotationYDeg: ry,
+    textLength: (graphic.display_text ?? "").replace(/\s+/g, " ").trim().length,
+  });
+  // A measurement is only reusable for the exact text, face, readiness, direction, box,
+  // depth, perspective, rotation and size it was taken with. Two mounted stacks have two
+  // identities, so neither can accept the other's numbers.
+  const measurementIdentity = textStackMeasurementIdentity({
+    text: graphic.display_text ?? "",
+    fontFamily: fontFamily ?? "",
+    fontsReady,
+    language: graphic.language ?? "en-US",
+    direction: isRtl ? "rtl" : "ltr",
+    contentWidth: provisional.contentWidth,
+    contentHeight: provisional.contentHeight,
+    depthPx: depth,
+    layerCount: layers,
+    perspectivePermille: perspective,
+    rotationXDeg: rx,
+    rotationYDeg: ry,
+    maxFontPx,
+  });
+  const currentMeasurement = textStackMeasurementIsCurrent(measuredBlock, measurementIdentity)
+    ? measuredBlock
+    : undefined;
+  // The block is measured in the browser and the font shrinks until the real
+  // block fits the content box, then the resolver is given that measurement.
+  // A single analytic ratio is not enough: the rendered face wraps this text
+  // into more lines than an average glyph advance predicts, and the number of
+  // lines does not scale linearly with the font size.
+  useLayoutEffect(() => {
+    const element = measureRef.current;
+    const box = boxRef.current;
+    // A block measured before the face loaded is measured in a fallback face and is not
+    // the block the render paints. Wait for readiness, then measure under the ready identity.
+    let cancelled = false;
+    void document.fonts.ready.then(() => {
+      if (!cancelled && !fontsReady) setFontsReady(true);
+    });
+    if (element && box) {
+      const availWidth = Number(box.getAttribute("data-avail-w") ?? 0);
+      const availHeight = Number(box.getAttribute("data-avail-h") ?? 0);
+      let size = maxFontPx;
+      element.style.fontSize = `${size}px`;
+      let rect = element.getBoundingClientRect();
+      while (
+        size > STACK_MIN_FONT_PX &&
+        (rect.height > availHeight + 0.5 || rect.width > availWidth + 0.5)
+      ) {
+        size = Math.max(STACK_MIN_FONT_PX, Math.floor(size * 0.94));
+        element.style.fontSize = `${size}px`;
+        rect = element.getBoundingClientRect();
+      }
+      // A silent shrink is a quiet defect: a 65 px declared size drawn at 24 px
+      // reads as broken type with nothing said. Refuse below the floor instead,
+      // the same way the diagram resolver refuses below 0.6.
+      // Body scale is the floor: a creative graphic may not be drawn smaller
+      // than 48 px, whatever its declared box says. If the line only fits below
+      // that, the direction is wrong and the plan has to refuse.
+      const floor = Math.max(STACK_MIN_FONT_PX, STACK_MIN_BODY_FONT_PX);
+      if (size < floor) {
+        throw new Error(
+          `text stack cannot honour its declared box: the line only fits at ${size} px, ` +
+            `${floor} px is the floor for a ${maxFontPx} px declared size; widen the box or shorten the text`,
+        );
+      }
+      setFitFontPx(size);
+      setMeasuredBlock({ identity: measurementIdentity, width: rect.width, height: rect.height, fontPx: size });
+    }
+    continueRender(measureHandle);
+    return () => {
+      cancelled = true;
+    };
+  }, [measureHandle, maxFontPx, measurementIdentity, fontsReady]);
+  const stackLayout = resolveTextStackLayout({
+    width: graphic.width ?? 300,
+    height: graphic.height ?? 300,
+    depthPx: depth,
+    layerCount: layers,
+    perspectivePermille: perspective,
+    rotationXDeg: rx,
+    rotationYDeg: ry,
+    textLength: (graphic.display_text ?? "").replace(/\s+/g, " ").trim().length,
+    maxFontSizePx: fitFontPx,
+    measuredBlock: currentMeasurement,
+  });
+  // The declared rectangle is not the transformed bound: the occupied extent
+  // the resolver reports must still sit inside the frame, or the text is
+  // clipped by the canvas edge.
+  const canvas = useVideoConfig();
+  const originX = graphic.x ?? 0;
+  const originY = graphic.y ?? 0;
+  if (
+    originX + stackLayout.occupiedLeft < 0 ||
+    originY + stackLayout.occupiedTop < 0 ||
+    originX + stackLayout.occupiedRight > canvas.width ||
+    originY + stackLayout.occupiedBottom > canvas.height
+  ) {
+    throw new Error(
+      `text stack cannot fit: occupied extent ${originX + stackLayout.occupiedLeft},` +
+        `${originY + stackLayout.occupiedTop} to ${originX + stackLayout.occupiedRight},` +
+        `${originY + stackLayout.occupiedBottom} leaves the ${canvas.width}x${canvas.height} frame`,
+    );
+  }
   const textStyle: CSSProperties = {
     ...baseBox(graphic), display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: Math.min(112, Math.max(38, Math.round((graphic.height ?? 300) * 0.25))),
+    fontFamily: fontFamily ?? "'DejaVu Sans', sans-serif", fontSize: stackLayout.fontSizePx,
     fontWeight: 900, lineHeight: 1.05, textAlign: isRtl ? "right" : "left", direction: isRtl ? "rtl" : "ltr",
     unicodeBidi: "plaintext", perspective: `${perspective}px`, opacity: p * exit, overflow: "visible",
   };
   const value = (graphic.display_text ?? "").replace(/\s+/g, " ").trim();
   return <div style={textStyle} aria-hidden="true">
-    <div style={{ position: "relative", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
+    <div
+      ref={measureRef}
+      aria-hidden="true"
+      data-text-stack-measure=""
+      style={{
+        position: "absolute",
+        visibility: "hidden",
+        pointerEvents: "none",
+        width: stackLayout.contentWidth,
+        fontFamily: textStyle.fontFamily,
+        fontSize: maxFontPx,
+        fontWeight: 900,
+        lineHeight: 1.05,
+        textAlign: isRtl ? "right" : "left",
+        direction: isRtl ? "rtl" : "ltr",
+        unicodeBidi: "plaintext",
+        whiteSpace: "pre-wrap",
+      }}
+    >{value}</div>
+    <div ref={boxRef} data-text-stack-box="" data-measure-identity={currentMeasurement?.identity ?? ""} data-measure-font-px={currentMeasurement?.fontPx ?? ""} data-font-ready={fontsReady ? "true" : "false"} data-avail-w={stackLayout.contentWidth} data-avail-h={stackLayout.contentHeight} style={{ position: "absolute", left: stackLayout.contentLeft, top: stackLayout.contentTop, width: stackLayout.contentWidth, height: stackLayout.contentHeight, display: "flex", alignItems: "center", justifyContent: isRtl ? "flex-end" : "flex-start", transform: `translateY(${(1 - p) * 28}px) rotateX(${(1 - p) * -rx}deg) rotateY(${(1 - p) * -ry}deg)`, transformStyle: "preserve-3d", textShadow: "0 8px 18px rgba(0,0,0,.45)" }}>
       {Array.from({ length: layers }, (_, index) => {
         const layer = layers - index;
         return <span key={`depth-${index}`} style={{ position: index === 0 ? "relative" : "absolute", inset: index === 0 ? undefined : 0, display: "block", color: index === 0 ? (graphic.parameters?.accent_color ?? accent) : `rgba(0,0,0,${0.22 + index * 0.04})`, transform: `translate3d(${-layer * depth}px, ${layer * depth}px, ${-layer * depth}px)`, whiteSpace: "pre-wrap" }}>{value}</span>;
@@ -149,8 +353,8 @@ function TextStack3D({ graphic, fontFamily, accent = "#f6c875" }: Props) {
   </div>;
 }
 
-function StickyGrid({ graphic, assetName, accent }: Props) {
-  const stagedAsset = safeAssetName(assetName);
+function StickyGrid({ graphic, assetName, assetNames, accent }: Props) {
+  const stagedAsset = assetName ? safeAssetName(assetName) : undefined;
   const frame = useCurrentFrame();
   const start = frameAtOrAfter(graphic.interval?.output_start_us);
   const end = Math.max(start + 1, frameAtOrAfter(graphic.interval?.output_end_us));
@@ -161,16 +365,37 @@ function StickyGrid({ graphic, assetName, accent }: Props) {
   const axis = graphic.parameters?.grid_axis ?? "x";
   const width = graphic.width ?? 420;
   const height = graphic.height ?? 300;
-  const itemWidth = axis === "x" ? Math.max(120, Math.floor((width - gap * (count - 1)) / count)) : width;
-  const itemHeight = axis === "y" ? Math.max(100, Math.floor((height - gap * (count - 1)) / count)) : height;
+  // One resolver owns card geometry for validation and rendering. It throws
+  // rather than clamping a card past the declared box.
+  const layout = resolveStickyGridLayout({ axis, count, gapPx: gap, width, height });
   return <div style={{ ...baseBox(graphic), overflow: "visible", opacity: exit }} aria-hidden="true">
-    {Array.from({ length: count }, (_, index) => {
-      const progress = clamp(p * 1.2 - index * 0.12);
-      const travel = (1 - progress) * (axis === "x" ? 52 : 42);
-      const left = axis === "x" ? index * (itemWidth + gap) : 0;
-      const top = axis === "y" ? index * (itemHeight + gap) : 0;
-      return <div key={`grid-${index}`} style={{ position: "absolute", left, top, width: itemWidth, height: itemHeight, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
-        <GraphicAsset name={stagedAsset} fit={graphic.parameters?.asset_fit ?? "cover"} sourceInUs={graphic.asset_source_in_us} durationUs={graphic.asset_duration_us} mediaType={graphic.asset_media_type ?? "image"} eventStartFrame={start} eventDurationFrames={end - start} loop={graphic.asset_loop} />
+    {layout.cards.map((card) => {
+      const assetCard = graphic.asset_cards?.[card.index];
+      const cardName = assetCard ? assetNames?.[assetCard.asset_id] : undefined;
+      // Each card may carry its own event-local window. A card outside its
+      // window is absent, not merely faded: the schema advertises the window,
+      // so the renderer honours it.
+      const localFrame = frame - start;
+      const windowStart = assetCard?.local_start_frame ?? 0;
+      const windowEnd = assetCard?.local_end_frame_exclusive ?? null;
+      const inWindow = localFrame >= windowStart && (windowEnd === null || localFrame < windowEnd);
+      // Card-local playback: the asset's sequence starts where the card appears, so a card
+      // that enters late starts its media late instead of inheriting the graphic's clock.
+      const cardWindow = cardPlaybackWindow({
+        graphicStartFrame: start,
+        graphicEndFrame: end,
+        localStartFrame: windowStart,
+        localEndFrameExclusive: windowEnd,
+      });
+      if (assetCard !== undefined && cardName === undefined) {
+        // An explicitly bound card asset that did not resolve is an error. Falling back to
+        // the primary asset would show a different picture than the plan authorized.
+        throw new Error(`sticky grid card ${assetCard.card_id} asset ${assetCard.asset_id} was not resolved`);
+      }
+      const progress = inWindow ? clamp(p * 1.2 - card.index * 0.12) : 0;
+      const travel = (1 - progress) * layout.entryTravelPx;
+      return <div key={`grid-${card.index}`} data-creative-card={card.index} style={{ position: "absolute", left: card.left, top: card.top, width: card.width, height: card.height, opacity: progress, transform: axis === "x" ? `translateX(${travel}px) scale(${0.94 + progress * 0.06})` : `translateY(${travel}px) scale(${0.94 + progress * 0.06})`, border: `2px solid ${accent}aa`, borderRadius: 18, overflow: "hidden", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
+        <GraphicAsset name={cardName ?? stagedAsset ?? ""} fit={assetCard?.fit ?? graphic.parameters?.asset_fit ?? "cover"} sourceInUs={assetCard?.source_in_us ?? graphic.asset_source_in_us} durationUs={assetCard?.duration_us ?? graphic.asset_duration_us} mediaType={assetCard?.media_type ?? graphic.asset_media_type ?? "image"} eventStartFrame={cardWindow.startFrame} eventDurationFrames={cardWindow.durationFrames} loop={assetCard?.loop ?? graphic.asset_loop} />
       </div>;
     })}
   </div>;

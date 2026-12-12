@@ -1,0 +1,17 @@
+{
+  "frames_compared": 816,
+  "window_start": 403,
+  "A_frames_before_start": 225,
+  "B_frames_from_start": 413,
+  "B_frames_from_start_total": 413,
+  "C_pixels_outside_lane": 2659623,
+  "D_pixels_inside_lane": 1458451,
+  "lane": {
+    "x0": 0,
+    "y0": 196,
+    "x1": 270,
+    "y1": 273
+  },
+  "verdict": "measured",
+  "judgement": "failed: 225 frames differ before the governed beat's window start"
+}

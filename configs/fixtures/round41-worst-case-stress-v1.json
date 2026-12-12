@@ -1,0 +1,109 @@
+{
+  "scene_id": "round41-worst-case-stress-fixture",
+  "note": "FIXTURE, NOT A FINDING. Round 41's worst-case width fixture: two items, because a single-item scene is degenerate rather than hard (iso-infographic's full-height single block projects a left face 1.0 px wide by 1157.3 px tall, and no layout should be asked to set a station number in a sliver). Every item carries the widest value the block can be asked to carry - a signed three-digit value with a decimal - and the longest unit string the published scenes carry, chosen by measurement across all six languages at their own note size: 'percent of the test delay', 256.17 px at 24 and 361.23 px at blueprint's 24, widest in every language, so one fixture is each language's own worst case rather than six identical files. Two items also make the test harder: each block is narrower, so the unit string has less room. It carries no claim, cites no source, and must never appear in a film. The two quantity nodes declare object 'share' with no fraction or count for the primitive to draw, so their fact plates render as empty frames in a still - visible in /downloads/insp41/iso-fixture-390.png and -1080.png at stations 02 and 03. A real scene carries the number the primitive draws; this one does not, and that is a known, deliberate limitation of a width fixture rather than a layout defect, recorded here so the empty boxes in the gate's stills are explained where the next person looks.",
+  "title_ar": "FIXTURE عرض أقصى",
+  "title_en": "FIXTURE worst-case width",
+  "nodes": [
+    {
+      "id": "curve",
+      "label_ar": "منحنى النسيان",
+      "label_en": "Forgetting curve",
+      "kind": "entity",
+      "semantic_role": "measured phenomenon",
+      "style": "chart",
+      "evidence": [
+        0
+      ],
+      "object": "curve"
+    },
+    {
+      "id": "hour",
+      "label_ar": "ساعة: نصف ما تعلّمناه",
+      "label_en": "1 hour: half of what was learned",
+      "kind": "quantity",
+      "semantic_role": "retention after one hour",
+      "style": "number",
+      "quantity": {
+        "metric": "fixture: the widest value the block can be asked to carry",
+        "unit": "percent of the test delay",
+        "value": -987.6,
+        "scope": "fixture content, not a measurement",
+        "comparison": "approximate",
+        "unit_ar": "percent of the test delay"
+      },
+      "evidence": [
+        0
+      ],
+      "object": "share"
+    },
+    {
+      "id": "month",
+      "label_ar": "شهر: الخمس يبقى",
+      "label_en": "1 month: one fifth left",
+      "kind": "quantity",
+      "semantic_role": "retention after one month",
+      "style": "number",
+      "quantity": {
+        "metric": "fixture: the widest value the block can be asked to carry",
+        "unit": "percent of the test delay",
+        "value": -987.6,
+        "scope": "fixture content, not a measurement",
+        "comparison": "approximate",
+        "unit_ar": "percent of the test delay"
+      },
+      "evidence": [
+        0
+      ],
+      "object": "share"
+    }
+  ],
+  "edges": [
+    {
+      "from": "curve",
+      "to": "hour",
+      "relation": "measures",
+      "label_ar": "بعد ساعة",
+      "label_en": "after one hour",
+      "evidence": [
+        0
+      ]
+    },
+    {
+      "from": "curve",
+      "to": "month",
+      "relation": "measures",
+      "label_ar": "بعد شهر",
+      "label_en": "after one month",
+      "evidence": [
+        0
+      ]
+    }
+  ],
+  "statements_ar": [
+    "سنة ⁦1885⁩ قاس إبنجهاوس النسيان: بعد ساعة يبقى نصف ما تعلّمناه، وبعد شهر نحو الخمس.",
+    "وفي تحليل Cepeda وزملائه ⁦2006⁩: ⁦271⁩ فرقا في الأداء عبر ⁦254⁩ دراسة و⁦14,811⁩ مشاركا، والتذكر مع التكرار المتباعد أعلى منه مع الحشو.",
+    "وفي ⁦2008⁩: ⁦1354⁩ مشاركا، وأفضل فجوة بين جلستين نحو ⁦20-40⁩% من مدة التأجيل لأسبوع، وتنزل إلى ⁦5-10⁩% لسنة."
+  ],
+  "statements_en": [
+    "In 1885 Ebbinghaus measured forgetting: half of what was learned survived an hour, about a fifth a month.",
+    "Cepeda et al.'s 2006 meta-analysis: 271 performance differences across 254 studies and 14,811 participants, and recall is higher after spaced study than after massed study.",
+    "Then 2008: 1,354 participants, the best gap between two sessions about 20-40% of a one-week delay, falling to 5-10% of a year."
+  ],
+  "sources": [
+    "Ebbinghaus, H. (1885/1913). Memory: A Contribution to Experimental Psychology, ch. 7 (translation, https://psychclassics.yorku.ca/Ebbinghaus/memory7.htm)",
+    "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks. Psychological Bulletin 132(3), 354-380. doi:10.1037/0033-2909.132.3.354",
+    "Cepeda, N. J., Vul, E., Rohrer, D., Wixted, J. T., & Pashler, H. (2008). Spacing effects in learning: a temporal ridgeline of optimal retention. Psychological Science 19(11). doi:10.1111/j.1467-9280.2008.02209.x"
+  ],
+  "statement_evidence": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "headline_quantity": "hour"
+}

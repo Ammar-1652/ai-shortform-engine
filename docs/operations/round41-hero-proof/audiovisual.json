@@ -1,0 +1,93 @@
+{
+  "film": "/tmp/probe/film/film-A.mp4",
+  "frames": 816,
+  "fps": 30,
+  "tolerance_ms": 66.7,
+  "metric": "per beat: audio onset from the declared alignment, visual onset from that beat's own row band in the delivered film",
+  "beats": [
+    {
+      "beat_id": "B1",
+      "audio_onset_us": 0,
+      "window_frames": [
+        0,
+        166
+      ],
+      "band_rows": [
+        0,
+        479
+      ],
+      "visual_onset_frame": 0,
+      "offset_ms": 0.0,
+      "whole_frame_onset": null,
+      "inside_tolerance": true
+    },
+    {
+      "beat_id": "B2",
+      "audio_onset_us": 5920000,
+      "window_frames": [
+        178,
+        391
+      ],
+      "band_rows": [
+        31,
+        269
+      ],
+      "visual_onset_frame": 178,
+      "offset_ms": 13.3,
+      "whole_frame_onset": null,
+      "inside_tolerance": true
+    },
+    {
+      "beat_id": "B3",
+      "audio_onset_us": 13440000,
+      "window_frames": [
+        403,
+        497
+      ],
+      "band_rows": [
+        196,
+        273
+      ],
+      "visual_onset_frame": 403,
+      "offset_ms": -6.7,
+      "whole_frame_onset": null,
+      "inside_tolerance": true
+    },
+    {
+      "beat_id": "B4",
+      "audio_onset_us": 17760000,
+      "window_frames": [
+        533,
+        746
+      ],
+      "band_rows": [
+        26,
+        337
+      ],
+      "visual_onset_frame": 533,
+      "offset_ms": 6.7,
+      "whole_frame_onset": null,
+      "inside_tolerance": true
+    },
+    {
+      "beat_id": "B5",
+      "audio_onset_us": 25280000,
+      "window_frames": [
+        758,
+        816
+      ],
+      "band_rows": [
+        26,
+        412
+      ],
+      "visual_onset_frame": 758,
+      "offset_ms": -13.3,
+      "whole_frame_onset": null,
+      "inside_tolerance": true
+    }
+  ],
+  "outside_tolerance": [],
+  "unmeasured": [],
+  "verdict": "pass",
+  "planted_cut": false
+}

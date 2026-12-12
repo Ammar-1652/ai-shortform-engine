@@ -258,6 +258,7 @@ for (const item of batch.items) {
     "mask_reveal",
     "text_stack_3d",
     "sticky_grid",
+    "visual_language",
   ]);
   const creativeMotionComponents = new Map([
     ["kinetic_typography", "motion-kinetic-typography-v1"],
@@ -265,6 +266,14 @@ for (const item of batch.items) {
     ["mask_reveal", "motion-geometric-mask-reveal-v1"],
     ["text_stack_3d", "motion-text-stack-3d-v1"],
     ["sticky_grid", "motion-sticky-grid-v1"],
+  ]);
+  const visualLanguageComponents = new Map([
+    ["swiss-motion", "motion-visual-language-swiss-v1"],
+    ["whiteboard", "motion-visual-language-whiteboard-v1"],
+    ["iso-infographic", "motion-visual-language-iso-v1"],
+    ["dark-keynote", "motion-visual-language-keynote-v1"],
+    ["blueprint", "motion-visual-language-blueprint-v1"],
+    ["pictogram-motion", "motion-visual-language-pictogram-v1"],
   ]);
   for (const graphic of input.motion_graphics ?? []) {
     if (!graphic || !motionGraphicTemplates.has(graphic.template)) {
@@ -279,12 +288,16 @@ for (const item of batch.items) {
     ) {
       throw new Error("production motion graphic requires source evidence and source text");
     }
-    if (creativeMotionComponents.has(graphic.template)) {
+    if (creativeMotionComponents.has(graphic.template) || graphic.template === "visual_language") {
+      const expectedComponent = graphic.template === "visual_language"
+        ? visualLanguageComponents.get(graphic.parameters?.visual_language)
+        : creativeMotionComponents.get(graphic.template);
       if (
+        typeof expectedComponent !== "string" ||
         typeof graphic.recipe_id !== "string" ||
         typeof graphic.recipe_version !== "string" ||
         !/^[0-9a-f]{64}$/.test(graphic.recipe_sha256 ?? "") ||
-        graphic.component_id !== creativeMotionComponents.get(graphic.template) ||
+        graphic.component_id !== expectedComponent ||
         graphic.resolved_recipe_id !== graphic.recipe_id ||
         graphic.resolved_component_id !== graphic.component_id ||
         !/^[0-9a-f]{64}$/.test(graphic.geometry_dependency_sha256 ?? "") ||

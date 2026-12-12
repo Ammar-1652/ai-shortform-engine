@@ -1,0 +1,89 @@
+{
+  "scene_id": "visual-language-heatpump-v1",
+  "note": "Every number a statement states is quoted here with the place it was read, so the next person can check it without leaving the repo. All three quotes were read from the IEA executive summary page on 10 December 2026 at 20:39 EET and transcribed from the fetched page text by a script rather than retyped, so the characters are the page's own. The page sets the efficiency range with a U+2010 hyphen in the middle of the range and the content set records that word with an ASCII hyphen; the quote here keeps the page's characters. The three statements needed no change: each figure they state is carried by the source the statement names. The board also draws a reference the page does not state as a figure: the gas boiler at one, the unit the efficiency ratio is expressed in, recorded under reference_unit. Drawing that ratio as lengths from a zero is the board's representation choice rather than the report's, and representation_choices says what the picture implies that the source does not.",
+  "sources": [
+    {
+      "source_index": 0,
+      "citation": "IEA (2022), The Future of Heat Pumps, Executive Summary (CC BY 4.0)",
+      "locator": "executive summary, the sentence comparing heat pumps on the market with natural gas boilers",
+      "quotes": [
+        {
+          "locator": "executive summary, efficiency of heat pumps on the market against natural gas boilers",
+          "text": "Heat pumps currently available on the market are three‐to‐five times more energy efficient than natural gas boilers"
+        }
+      ]
+    },
+    {
+      "source_index": 1,
+      "citation": "IEA (2022), The Future of Heat Pumps, Executive Summary (CC BY 4.0)",
+      "locator": "executive summary, the sentence on the share of space heating needs met by heat pumps in 2021",
+      "quotes": [
+        {
+          "locator": "executive summary, global share of space heating needs met by heat pumps, 2021",
+          "text": "Around 10% of space heating needs globally were met by heat pumps in 2021, but the pace of installation is growing rapidly."
+        }
+      ]
+    },
+    {
+      "source_index": 2,
+      "citation": "IEA (2022), The Future of Heat Pumps, Executive Summary (CC BY 4.0)",
+      "locator": "executive summary, the sentence on buildings equipped with heat pumps in Norway, Sweden and Finland",
+      "quotes": [
+        {
+          "locator": "executive summary, share of buildings equipped with heat pumps in Norway, Sweden and Finland",
+          "text": "In Norway, 60% of buildings are equipped with heat pumps, with Sweden and Finland at over 40%, undercutting the argument that heat pumps are unsuitable for cold climates."
+        }
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "number": "3",
+      "source_index": 0,
+      "where": "the low end of the efficiency range against a natural gas boiler, in times"
+    },
+    {
+      "number": "5",
+      "source_index": 0,
+      "where": "the high end of the efficiency range against a natural gas boiler, in times"
+    },
+    {
+      "number": "2022",
+      "source_index": 0,
+      "where": "the publication year of the report carrying the efficiency range"
+    },
+    {
+      "number": "10",
+      "source_index": 1,
+      "where": "the share of global space heating needs met by heat pumps in 2021, percent"
+    },
+    {
+      "number": "2021",
+      "source_index": 1,
+      "where": "the year the global share is measured for"
+    },
+    {
+      "number": "60",
+      "source_index": 2,
+      "where": "the share of buildings equipped with heat pumps in Norway, percent"
+    },
+    {
+      "number": "40",
+      "source_index": 2,
+      "where": "the share of buildings equipped in Sweden and Finland, percent, stated as over 40"
+    }
+  ],
+  "reference_unit": {
+    "label": "غلاية الغاز = 1",
+    "value": 1,
+    "status": "the comparison's own unit, not a figure quoted from the page",
+    "explanation": "The source states that heat pumps are three to five times more efficient than a natural gas boiler. A ratio needs the thing it is a ratio against, so the boiler is drawn at one on the same column as the span: it is what 'three to five times' is three to five times of. The page does not state a value of one for a boiler's efficiency. One is the unit the ratio is expressed in, and the board draws it as the reference bar rather than as a measured figure."
+  },
+  "representation_choices": [
+    {
+      "choice": "the efficiency ratio is drawn as bar lengths from a zero on the board's column",
+      "why": "The page states a ratio - three to five times the efficiency of a natural gas boiler - and states no scale, no zero and no measured efficiency. Drawing the ratio as lengths from a zero is the board's representation choice: it is what makes the comparison visible as a comparison rather than as a number inside a sentence.",
+      "what_the_picture_implies_that_the_source_does_not_say": "A bar drawn from zero implies a linear scale and that the times can be read off it. The source supports the ratio and nothing about linearity, so the bars show how much larger the heat pump's efficiency is than the boiler's, not measurements on an axis the report published."
+    }
+  ]
+}

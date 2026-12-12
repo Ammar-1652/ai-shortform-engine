@@ -7,14 +7,20 @@ from, and the renderer only accepts the allowlisted style identifiers below.
 
 from __future__ import annotations
 
+import hashlib
+import json
+from datetime import date
 from itertools import pairwise
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from clipforge.schemas.claims import claim_display_agrees
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose, OutputInterval
 from clipforge.schemas.motion_catalog import (
+    VISUAL_LANGUAGE_COMPONENTS,
+    MotionGraphicAssetCard,
     MotionGraphicParameters,
     motion_graphic_interval_frames,
     motion_graphic_word_count,
@@ -304,6 +310,67 @@ class DirectionTreatmentRevision(Versioned):
         return self
 
 
+class DeclaredClaim(Versioned):
+    """One fact the graphic promises to state, named so the check can tell a repeat from a defect."""
+
+    claim_id: str = Field(min_length=1, max_length=80)
+    fact: str = Field(min_length=1, max_length=400)
+    evidence_id: EntityId
+    # The numbers that identify the claim in the words on screen. Two rows stating the same fact say
+    # the same numbers; this is how the coverage check recognises a repeat without matching strings.
+    numbers: list[str] = Field(default_factory=list, max_length=12)
+
+
+class DeclaredRepetition(Versioned):
+    """A deliberate second statement of one claim, and what it does where it stands.
+
+    The brief's rule, in the direction contract: a repetition is a callback, not a scene filling time.
+    So it names both placements and it is refused when they are adjacent, because two neighbouring
+    rows saying the same thing is the defect this record exists to tell apart from an intention.
+    """
+
+    claim_id: str = Field(min_length=1, max_length=80)
+    purpose: Literal["opening_emphasis", "later_payoff", "other"]
+    reason: str = Field(min_length=1, max_length=400)
+    first_statement: str = Field(pattern=r"^statement-\d+$")
+    second_statement: str = Field(pattern=r"^statement-\d+$")
+    # What the second placement does that the first could not do where it stood. A record that cannot
+    # name this is not declaring a repetition, it is excusing one.
+    second_role: str = Field(min_length=1, max_length=200)
+
+
+class GraphicClaimContract(Versioned):
+    """What a visual-language graphic promises to state, in what order, and where it repeats itself."""
+
+    claims: list[DeclaredClaim] = Field(default_factory=list, max_length=24)
+    order: list[str] = Field(default_factory=list, max_length=24)
+    repetitions: list[DeclaredRepetition] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        ids = [claim.claim_id for claim in self.claims]
+        if len(set(ids)) != len(ids):
+            raise ValueError("declared claim ids must be unique")
+        unknown = [claim_id for claim_id in self.order if claim_id not in ids]
+        if unknown:
+            raise ValueError(f"declared order names claims that are not declared: {unknown}")
+        if self.claims and set(self.order) != set(ids):
+            raise ValueError("a graphic that declares claims must declare the order it states them in")
+        for repetition in self.repetitions:
+            if repetition.claim_id not in ids:
+                raise ValueError(f"repetition names an undeclared claim: {repetition.claim_id}")
+            first = int(repetition.first_statement.split("-")[1])
+            second = int(repetition.second_statement.split("-")[1])
+            if first == second:
+                raise ValueError("a repetition names two placements, and these are the same one")
+            if abs(first - second) < 2:
+                raise ValueError(
+                    "a declared repetition must be a callback, not an adjacent restatement: "
+                    f"{repetition.first_statement} and {repetition.second_statement} are neighbours"
+                )
+        return self
+
+
 class DirectionMotionGraphic(Versioned):
     """A native Remotion illustration tied to exact spoken evidence.
 
@@ -326,15 +393,22 @@ class DirectionMotionGraphic(Versioned):
         "mask_reveal",
         "text_stack_3d",
         "sticky_grid",
+        "visual_language",
     ]
     interval: OutputInterval
     source_evidence_ids: list[EntityId] = Field(min_length=1)
     purpose: MotionPurpose
     display_text: str = Field(min_length=1, max_length=100)
-    x: int = Field(ge=48, le=812)
-    y: int = Field(ge=120, le=1240)
-    width: int = Field(ge=220, le=840)
-    height: int = Field(ge=180, le=560)
+    # A visual language graphic declares whether it owns the frame or occupies its box. Optional at
+    # parse time so every historical direction stays readable; the plan refuses a visual language
+    # graphic that never declared one, because the renderer has no default to fall back to and the
+    # box it used to ignore was never a presentation decision.
+    presentation: Literal["full_frame", "inset"] | None = None
+    x: int = Field(ge=0, le=812)
+    y: int = Field(ge=0, le=1240)
+    # An inset declares at least 320x240; see MIN_INSET_BOX in the renderer's presentation.ts.
+    width: int = Field(ge=320, le=1080)
+    height: int = Field(ge=240, le=1920)
     recipe_id: EntityId | None = None
     recipe_version: str | None = Field(default=None, min_length=1, max_length=40)
     recipe_sha256: str | None = Field(default=None, pattern=_SHA)
@@ -345,6 +419,12 @@ class DirectionMotionGraphic(Versioned):
             "motion-geometric-mask-reveal-v1",
             "motion-text-stack-3d-v1",
             "motion-sticky-grid-v1",
+            "motion-visual-language-swiss-v1",
+            "motion-visual-language-whiteboard-v1",
+            "motion-visual-language-iso-v1",
+            "motion-visual-language-keynote-v1",
+            "motion-visual-language-blueprint-v1",
+            "motion-visual-language-pictogram-v1",
         ]
         | None
     ) = None
@@ -353,11 +433,23 @@ class DirectionMotionGraphic(Versioned):
     asset_duration_us: Microseconds | None = Field(default=None, ge=1)
     asset_loop: bool = False
     parameters: MotionGraphicParameters | None = None
+    asset_cards: list[MotionGraphicAssetCard] = Field(default_factory=list, max_length=4)
+    # Semantic content for a visual-language graphic. The direction owns the content, so it sits
+    # inside the direction digest rather than beside it: a scene kept outside could drift from the
+    # words the direction authorized. Absent only on historical directions that predate the field.
+    scene_id: str | None = Field(default=None, min_length=1, max_length=120)
+    scene_sha256: str | None = Field(default=None, pattern=_SHA)
+    scene: dict[str, Any] | None = None
+    # What the graphic promises to state. Optional so historical directions stay readable; a graphic
+    # that carries a scene and no contract is reported by the lint, not silently accepted as complete.
+    claims: GraphicClaimContract | None = None
 
     @model_validator(mode="after")
     def stays_out_of_caption_lane(self) -> Self:
         if self.x + self.width > 1032:
             raise ValueError("motion graphic extends past the portrait safe area width")
+        if self.template != "text_stack_3d" and self.width > 840:
+            raise ValueError(f"{self.template} width {self.width} exceeds the admitted 840 px")
         # Captions occupy the lower portrait lane. Native illustrations must
         # leave it free rather than relying on opacity or layer order.
         if self.y + self.height > 1480:
@@ -380,9 +472,45 @@ class DirectionMotionGraphic(Versioned):
             raise ValueError("text stack must use its admitted component")
         if self.template == "sticky_grid" and self.component_id != "motion-sticky-grid-v1":
             raise ValueError("sticky grid must use its admitted component")
+        if self.template == "visual_language":
+            if self.component_id is None or self.parameters is None:
+                raise ValueError("visual language graphics require their admitted component and parameter set")
+            admitted = VISUAL_LANGUAGE_COMPONENTS.get(self.parameters.visual_language)
+            if admitted != self.component_id:
+                raise ValueError(
+                    f"visual language {self.parameters.visual_language} must use its admitted component"
+                )
+        scene_fields = (self.scene_id, self.scene_sha256, self.scene)
+        if any(value is not None for value in scene_fields) and not all(
+            value is not None for value in scene_fields
+        ):
+            raise ValueError("a visual language scene requires its id, digest, and content together")
+        if self.claims is not None and self.scene is None:
+            raise ValueError("a claim contract describes a visual language scene, and this graphic has none")
+        if self.scene is not None:
+            if self.template != "visual_language":
+                raise ValueError(f"{self.template} graphics cannot carry a visual language scene")
+            digest = hashlib.sha256(
+                json.dumps(self.scene, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            if digest != self.scene_sha256:
+                raise ValueError("visual language scene digest does not match its content")
+            nodes = self.scene.get("nodes") or []
+            statements = self.scene.get("statements") or []
+            if not nodes or not statements:
+                raise ValueError("a visual language scene needs nodes and statements, not artwork alone")
+            if self.claims is not None:
+                for repetition in self.claims.repetitions:
+                    for placement in (repetition.first_statement, repetition.second_statement):
+                        index = int(placement.split("-")[1])
+                        if index >= len(statements):
+                            raise ValueError(
+                                f"declared repetition names {placement}, and the scene states "
+                                f"{len(statements)} statement(s)"
+                            )
         if self.template in {"image_reveal", "mask_reveal", "sticky_grid"} and self.asset_id is None:
             raise ValueError("asset motion graphics require a bound graphic asset")
-        if self.template in {"kinetic_typography", "text_stack_3d"} and (
+        if self.template in {"kinetic_typography", "text_stack_3d", "visual_language"} and (
             self.asset_source_in_us or self.asset_duration_us is not None or self.asset_loop
         ):
             raise ValueError("kinetic typography cannot carry visual asset timing")
@@ -416,6 +544,7 @@ class DirectionMotionGraphic(Versioned):
                 "mask_reveal",
                 "text_stack_3d",
                 "sticky_grid",
+                "visual_language",
             }:
                 # Persist the exact defaults the renderer will use.  This
                 # makes the effective parameter payload part of the direction
@@ -438,7 +567,44 @@ class DirectionMotionGraphic(Versioned):
                         "kinetic typography entrance does not fit its authorized interval; "
                         f"needs {needed} frames but has {span_frames}"
                     )
-            elif self.template in {"image_reveal", "mask_reveal", "text_stack_3d", "sticky_grid"}:
+            elif self.template == "text_stack_3d":
+                # The stack's layers enter together (no per-layer stagger; the
+                # renderer reads a single progress value), so the envelope is
+                # entrance + the promised read hold + exit. The old check counted
+                # entrance + exit only and silently dropped the hold the direction
+                # asks for, so a stack could settle with no settled frame at all.
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                needed = (
+                    self.parameters.duration_frames
+                    + self.parameters.read_hold_frames
+                    + self.parameters.exit_frames
+                )
+                if needed > span_frames:
+                    raise ValueError(
+                        "text stack entrance does not fit its authorized interval: "
+                        f"entrance {self.parameters.duration_frames} + read hold "
+                        f"{self.parameters.read_hold_frames} + exit {self.parameters.exit_frames} needs "
+                        f"{needed} frames, the interval has {span_frames}"
+                    )
+            elif self.template == "visual_language":
+                # One beat per node and statement plus the composition's fixed 30-frame tail has to
+                # fit the authorized interval. Counting a single beat let a multi-beat scene pass
+                # its own frame check while the tail cut the last beats off.
+                span_frames = motion_graphic_interval_frames(
+                    self.interval.output_start_us, self.interval.output_end_us
+                )
+                beats = 1
+                if self.scene is not None:
+                    beats = max(1, len(self.scene.get("nodes") or []) + len(self.scene.get("statements") or []))
+                needed = self.parameters.beat_frames * beats + 30
+                if needed > span_frames:
+                    raise ValueError(
+                        "visual language needs one beat plus the 30-frame tail: "
+                        f"needs {needed} frames but has {span_frames}"
+                    )
+            elif self.template in {"image_reveal", "mask_reveal", "sticky_grid"}:
                 span_frames = motion_graphic_interval_frames(
                     self.interval.output_start_us, self.interval.output_end_us
                 )
@@ -545,6 +711,91 @@ class SourceNativeText(Versioned):
         return self
 
 
+class DirectionDiagramClaim(Versioned):
+    """One diagram side's evidence chain, carried through the whole pipeline.
+
+    A cited evidence id alone proves only that some record exists. This claim records what the
+    number is: which record it came from, the metric, the value in its own unit, the
+    denominator and scope it is relative to, the date it was true, how it was derived, the
+    display the picture will print, and whether a person verified the reading. The display must
+    state the same magnitude as the value, so a picture cannot print a number the plan never
+    authorised.
+    """
+
+    side: Literal["left", "right"]
+    evidence_id: EntityId
+    metric: str = Field(min_length=1, max_length=60)
+    value: int = Field(ge=0, le=1_000_000_000)
+    unit: str = Field(min_length=1, max_length=20)
+    denominator: str | None = Field(default=None, max_length=40)
+    scope: str | None = Field(default=None, max_length=80)
+    as_of: date | None = None
+    display: str = Field(min_length=1, max_length=40)
+    derivation: str | None = Field(default=None, max_length=120)
+    verification: Literal["operator_verified", "unverified"] = "unverified"
+
+    @model_validator(mode="after")
+    def display_states_the_same_magnitude(self) -> Self:
+        if not claim_display_agrees(self.display, self.value, self.unit):
+            raise ValueError(
+                f"diagram claim display {self.display!r} does not state its value {self.value} {self.unit}"
+            )
+        return self
+
+
+class DirectionDiagramInstruction(Versioned):
+    """A source-grounded instruction to draw one local diagram.
+
+    Numbers are editorial facts, so every instruction must cite the direction
+    evidence it was read from and carry the interval it belongs to. The builder
+    turns these into DiagramEvents; nothing here is free text or an SVG.
+    """
+
+    instruction_id: EntityId
+    kind: Literal["number_comparison"] = "number_comparison"
+    left_label: str = Field(min_length=1, max_length=40)
+    right_label: str = Field(min_length=1, max_length=40)
+    left_value: int = Field(ge=0, le=1_000_000_000)
+    right_value: int = Field(ge=0, le=1_000_000_000)
+    left_display: str | None = Field(default=None, min_length=1, max_length=40)
+    right_display: str | None = Field(default=None, min_length=1, max_length=40)
+    interval: OutputInterval
+    purpose: MotionPurpose = MotionPurpose.COMPARISON
+    source_evidence_ids: list[EntityId] = Field(min_length=1, max_length=4)
+    x: int = Field(default=120, ge=0, le=1080)
+    y: int = Field(default=280, ge=0, le=1920)
+    width: int = Field(default=840, ge=80, le=900)
+    height: int = Field(default=360, ge=80, le=600)
+    # The evidence chain for each printed number. A claim may not cite evidence the
+    # instruction itself does not cite, and may not state a different magnitude.
+    claims: list[DirectionDiagramClaim] = Field(default_factory=list, max_length=2)
+
+    @model_validator(mode="after")
+    def claims_agree_with_the_instruction(self) -> Self:
+        sides = [claim.side for claim in self.claims]
+        if len(sides) != len(set(sides)):
+            raise ValueError("diagram instruction carries two claims for one side")
+        values = {"left": self.left_value, "right": self.right_value}
+        displays = {"left": self.left_display, "right": self.right_display}
+        for claim in self.claims:
+            if claim.evidence_id not in self.source_evidence_ids:
+                raise ValueError(
+                    f"diagram claim cites evidence the instruction does not cite: {claim.evidence_id}"
+                )
+            if claim.value != values[claim.side]:
+                raise ValueError(
+                    f"diagram claim value {claim.value} disagrees with the {claim.side} value "
+                    f"{values[claim.side]}"
+                )
+            declared = displays[claim.side]
+            if declared is not None and declared != claim.display:
+                raise ValueError(
+                    f"diagram claim display {claim.display!r} disagrees with the declared "
+                    f"{claim.side} display {declared!r}"
+                )
+        return self
+
+
 class DirectionOption(Versioned):
     """One source-grounded direction alternative presented to the selector."""
 
@@ -555,6 +806,7 @@ class DirectionOption(Versioned):
     evidence: list[DirectionEvidence] = Field(min_length=1)
     asset_placements: list[DirectionAssetPlacement] = Field(default_factory=list, max_length=12)
     motion_graphics: list[DirectionMotionGraphic] = Field(default_factory=list, max_length=4)
+    diagram_instructions: list[DirectionDiagramInstruction] = Field(default_factory=list, max_length=2)
     camera_motion: list[DirectionCameraMotion] = Field(default_factory=list, max_length=12)
     transitions: list[DirectionTransitionSpec] = Field(default_factory=list, max_length=12)
     motion_recipe_ids: list[EntityId] = Field(default_factory=list, max_length=16)

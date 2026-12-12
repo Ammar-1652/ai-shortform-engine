@@ -1,0 +1,17 @@
+{
+  "document_kind": "board_film_authorization",
+  "authorization_id": "7e2f6ae77c2e73817d9e938f78efa4c629805db69fdcce78fecd31c7ccd45bb5",
+  "direction_id": "round41-gps-whiteboard-direction-v1",
+  "direction_sha256": "fd347b670e34e83527867bcfba09b0b786597be09609831e59d21b1988d742b9",
+  "content_set_id": "visual-language-gps-v1",
+  "content_set_sha256": "c830068fe46f0d1b8e6e215f5e28f002d81f8b8b236c002bcd0ab30623eaab29",
+  "props_fingerprint": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
+  "expected_frames": 632,
+  "renderer": "BoardBeats",
+  "commit_sha": "9820cb79375377f1a8e46677a5d0c26fdb1f00a5",
+  "tree_sha": "82d0faaf4140db5c9d2bca71f9cabdac4e72ebd5",
+  "issued_at": "2026-12-12T18:16:21+02:00",
+  "notes": [
+    "props built by scripts/build_board_props.py in a temporary directory; not committed"
+  ]
+}

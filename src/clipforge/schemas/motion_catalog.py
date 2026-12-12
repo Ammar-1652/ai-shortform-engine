@@ -7,6 +7,7 @@ from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
+from clipforge.preview.timing import frame_at_or_after
 from clipforge.schemas.common import EntityId, Microseconds, Versioned
 from clipforge.schemas.editorial import MotionPurpose
 
@@ -47,6 +48,16 @@ class MotionParameter(Versioned):
         return self
 
 
+VISUAL_LANGUAGE_COMPONENTS: dict[str, str] = {
+    "swiss-motion": "motion-visual-language-swiss-v1",
+    "whiteboard": "motion-visual-language-whiteboard-v1",
+    "iso-infographic": "motion-visual-language-iso-v1",
+    "dark-keynote": "motion-visual-language-keynote-v1",
+    "blueprint": "motion-visual-language-blueprint-v1",
+    "pictogram-motion": "motion-visual-language-pictogram-v1",
+}
+
+
 class MotionGraphicParameters(Versioned):
     """Closed, bounded values for admitted frame-driven motion components."""
 
@@ -57,6 +68,7 @@ class MotionGraphicParameters(Versioned):
             "mask_reveal",
             "text_stack_3d",
             "sticky_grid",
+            "visual_language",
         ]
         | None
     ) = None
@@ -76,14 +88,32 @@ class MotionGraphicParameters(Versioned):
     thumbnail_width: int = Field(default=300, ge=80, le=1080)
     thumbnail_height: int = Field(default=220, ge=80, le=1920)
     asset_fit: Literal["cover", "contain"] = "cover"
-    depth_px: int = Field(default=14, ge=0, le=80)
-    layer_count: int = Field(default=4, ge=1, le=8)
+    # The maxima below are the largest values that survive both the planner envelope and the
+    # renderer's own measurement at the reviewed 984x420 box, derived by sweeping one parameter at
+    # a time from the reviewed default: depth 31, layer count 7 and rotation 14 were each refused
+    # by the renderer, and depth 46 was already refused by the planner's lane check. The previous
+    # published maxima (depth 80, 8 layers, rotation +-20) admitted values nothing could place, so a
+    # direction could pass validation and then fail at render with no way to know beforehand.
+    # The four interact through the same padding, so each is held at the conservative single-axis
+    # value: a combination of maxima can still be refused, and that refusal is the renderer's, with
+    # numbers, rather than a silent shrink.
+    depth_px: int = Field(default=14, ge=0, le=30)
+    layer_count: int = Field(default=4, ge=1, le=6)
     perspective_permille: int = Field(default=900, ge=500, le=1400)
-    rotation_x_deg: int = Field(default=0, ge=-20, le=20)
-    rotation_y_deg: int = Field(default=0, ge=-20, le=20)
+    rotation_x_deg: int = Field(default=0, ge=-13, le=13)
+    rotation_y_deg: int = Field(default=0, ge=-13, le=13)
     grid_count: int = Field(default=3, ge=1, le=4)
     grid_gap_px: int = Field(default=24, ge=0, le=80)
     grid_axis: Literal["x", "y"] = "x"
+    visual_language: Literal[
+        "swiss-motion",
+        "whiteboard",
+        "iso-infographic",
+        "dark-keynote",
+        "blueprint",
+        "pictogram-motion",
+    ] = "swiss-motion"
+    beat_frames: int = Field(default=24, ge=6, le=60)
 
     def validate_for_template(self, template: str) -> None:
         """Reject explicitly supplied fields that the selected component ignores."""
@@ -132,6 +162,10 @@ class MotionGraphicParameters(Versioned):
                 "grid_axis",
                 "asset_fit",
             },
+            "visual_language": {
+                "visual_language",
+                "beat_frames",
+            },
         }.get(template)
         if allowed is None:
             return
@@ -157,14 +191,64 @@ class MotionGraphicParameters(Versioned):
         return self.model_copy(update={"parameter_set": template})
 
 
+class MotionGraphicAssetCard(Versioned):
+    """One bounded, source-grounded visual card used by spatial treatments.
+
+    Direction documents may carry the intent and evidence before Advanced Hero
+    resolves rights and media facts. The render event must carry the enriched
+    hash, license and probe facts before authorization.
+    """
+
+    card_id: EntityId
+    asset_id: EntityId
+    source_evidence_ids: list[EntityId] = Field(min_length=1, max_length=8)
+    semantic_role: str = Field(min_length=1, max_length=80)
+    fit: Literal["cover", "contain"] = "cover"
+    source_in_us: Microseconds = Field(default=0, ge=0)
+    duration_us: Microseconds | None = Field(default=None, ge=1)
+    loop: bool = False
+    local_start_frame: int = Field(default=0, ge=0, le=1800)
+    local_end_frame_exclusive: int | None = Field(default=None, ge=1, le=1800)
+    content_sha256: str | None = Field(default=None, pattern=_SHA)
+    license_record_id: EntityId | None = None
+    license_status: Literal["owned", "licensed", "campaign_provided"] | None = None
+    media_type: Literal["image", "video"] | None = None
+
+    @model_validator(mode="after")
+    def card_interval_and_probe_facts(self) -> Self:
+        if (
+            self.local_end_frame_exclusive is not None
+            and self.local_end_frame_exclusive <= self.local_start_frame
+        ):
+            raise ValueError("motion asset card local interval must be positive")
+        if self.media_type == "video" and self.duration_us is None:
+            raise ValueError("video motion asset cards require probed duration")
+        if self.media_type is not None and self.content_sha256 is not None and self.license_record_id is None:
+            raise ValueError("resolved motion asset cards require a license record")
+        if self.media_type == "image" and self.loop:
+            raise ValueError("image motion asset cards cannot loop")
+        return self
+
+
 def motion_graphic_word_count(text: str) -> int:
     """Count visible words without letting whitespace consume animation slots."""
     return max(1, len([item for item in re.split(r"\s+", text.strip()) if item]))
 
 
 def motion_graphic_interval_frames(start_us: int, end_us: int) -> int:
-    """Frame count for the canonical half-open 30/1 production grid."""
-    return max(1, (end_us - start_us) * 30 // 1_000_000)
+    """Frame count for the canonical half-open 30/1 production grid.
+
+    This is the difference between the canonical frame boundaries, not the floor of the duration
+    times 30: those two disagree whenever a boundary is not frame-aligned, and the renderer reads
+    the boundaries (`frameAtOrAfter(end) - frameAtOrAfter(start)`). Both sides now use the same
+    repository timing helper, so an event cannot be authorized for a span the renderer will not
+    paint.
+    """
+    if end_us <= start_us:
+        return 1
+    cap = 10**9
+    span = frame_at_or_after(end_us, cap) - frame_at_or_after(start_us, cap)
+    return max(1, span)
 
 
 class MotionRecipe(Versioned):

@@ -1,0 +1,51 @@
+{
+  "language": "dark-keynote",
+  "props": "/tmp/params/gpsr-dark-keynote.json",
+  "measure_report": "/tmp/params/rep210-gps-dark-keynote.json",
+  "command": "CLIPFORGE_CAPTION_FONT_DIR=/home/sandbox/fonts-staged node apps/renderer/scripts/measure-visual-language-captions.mjs /tmp/params/gpsr-dark-keynote.json /tmp/params/rep210-gps-dark-keynote.json /opt/google/chrome/google-chrome",
+  "frames_total": 564,
+  "duration_s": 18.8,
+  "rule": "continuous fully-visible seconds >= cjk/4.5 + other/15 + 1.5",
+  "captions": [
+    {
+      "id": "statement",
+      "text": "أربعة أقمار، وساعة ذرية في كل واحد منها.",
+      "first_frame": 96,
+      "last_frame": 223,
+      "frames": 128,
+      "available_s": 4.27,
+      "required_s": 3.7,
+      "cjk_chars": 0,
+      "other_chars": 33,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "ساعات الأقمار تسبق ساعات الأرض بنحو 38 ميكروثانية كل يوم.",
+      "first_frame": 225,
+      "last_frame": 382,
+      "frames": 158,
+      "available_s": 5.27,
+      "required_s": 4.7,
+      "cjk_chars": 0,
+      "other_chars": 48,
+      "verdict": "pass"
+    },
+    {
+      "id": "statement",
+      "text": "النظام يصحّح هذا الفارق، فيصل موقعك إلى متر أو مترين.",
+      "first_frame": 384,
+      "last_frame": 533,
+      "frames": 150,
+      "available_s": 5.0,
+      "required_s": 4.43,
+      "cjk_chars": 0,
+      "other_chars": 44,
+      "verdict": "pass"
+    }
+  ],
+  "under": 0,
+  "props_command": "PYTHONPATH=src .venv/bin/python3 scripts/build_visual_language_props.py dark-keynote --out /tmp/params/gpsr-dark-keynote.json --caption-schedule reading --scene-json apps/renderer/src/languages/demo-gps-scene.generated.json",
+  "props_command_reproduces_props": false,
+  "props_command_note": "Rebuilding from today's tree does NOT reproduce this file: the generated scene artifact (apps/renderer/src/languages/demo-gps-scene.generated.json) has changed since these props were built, so the numbers in this extract are historical and cannot be re-run from this commit."
+}
