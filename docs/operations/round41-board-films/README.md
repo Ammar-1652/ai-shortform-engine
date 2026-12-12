@@ -115,3 +115,34 @@ issued so the mechanism is exercised on it, and no production claim follows from
         --out docs/operations/round41-board-films/gps-receipt.json
 
 `scripts/prove_board_refusals.py` plants six defects against the verifier and fails if any of them passes.
+
+## A sentence's credit is a band object, not a line of its words (2026-12-12)
+
+This is a change in how a direction is read, not only in how a credit is drawn, and it belongs stated
+that way.
+
+Before: a sentence could put its source under its own words by giving that line the citation's
+treatment (`line_styles[].color = "citation"`). The line stayed in the sentence's stack, so it was
+charged as a line of the sentence and drawn by the line component, and the caption band carried a
+graphic's credit and nothing at all for a sentence. A check that asked the band whether a credit had a
+declared region found none and passed: the credit existed, was visible, and nothing measured where it
+was.
+
+Now: a line the direction marks as a citation is the beat's credit, and a credit is the band's object.
+`build_board_props.py` moves it into the beat's `caption` and records which line it was
+(`caption_line`); the lane keeps its height, so the band occupies the strip that line already had and
+the sentence's words keep the rows they were approved in. `BoardBeats` draws the words above the band
+and `BoardCaption` draws the credit, at the line's own size, leading and alignment, so the picture is
+the same object in the same place drawn by the component that owns it.
+
+The ambiguity is refused at the document rather than resolved in the renderer: a direction whose
+citation line is not the last line, that marks more than one, or that carries both a caption and a
+citation line for one beat, fails the build with a message naming the beat. Two homes for one credit is
+the defect this round keeps finding, so it is a refusal and not a preference.
+
+The check reads the direction now, not only the props. `scripts/check_caption_regions.py` requires a
+band object and a declared region for every beat whose direction marks a citation line, and its plant
+strips that object out of the gps props and requires the rule to name `b4-fix`. On the gps film the
+repair moved the credit's own pixels and nothing else: every row above the credit is byte-identical
+between the two renders, and 1,303 pixels of 2,073,600 differ inside the credit's rows (1778-1812),
+max channel delta 49.

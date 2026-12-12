@@ -1,6 +1,6 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-bae5509562d6",
+  "receipt_id": "board-receipt-b82ad4b83546",
   "authorization_id": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
   "film_name": "gps-whiteboard-1080.mp4",
   "film_sha256": "35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff",
@@ -8,8 +8,8 @@
   "frames": 632,
   "direction_id": "round41-gps-whiteboard-direction-v1",
   "props_fingerprint": "546d49c9ed681f992f8be4834c8f5a43f2da0ce52ca651e800c16370f287fdcb",
-  "commit_sha": "3b17034ecb45ee30f3940f095fc31e0ea5b12a4d",
-  "tree_sha": "f3c085b4f5563ded3977ea02db99732978497692",
+  "commit_sha": "681d96f0e59e247b32398fdff3e625150481dc4c",
+  "tree_sha": "05eb8ada393546c73db8487b872f2d63840be322",
   "statuses": {
     "rendered": {
       "value": true,
@@ -24,8 +24,8 @@
       "evidence": "film sha256 recomputed from disk (35f06099c4716a00b21f11ad327d5a05a4fa6282430ea24737e25c8bac331eff); direction and content digests match the authorization (fd347b670e34e835, c830068fe46f0d1b)"
     },
     "direction_derived": {
-      "value": false,
-      "evidence": "no sensitivity report: the props reproduce from the direction, which is not the same as the film following it"
+      "value": true,
+      "evidence": "one direction field changed and the film followed it: A=0, B=364/365, C=0, D=226666"
     },
     "source_led": {
       "value": false,
