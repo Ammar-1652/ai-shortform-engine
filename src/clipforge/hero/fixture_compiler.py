@@ -242,6 +242,17 @@ def compile_fixture_props(
                 )
             else:
                 graphic_anchor_frame = round(anchor.output_start_us / 1_000_000 * 30)
+                # Two fields say when the drawing starts: the graphic's own start_us and the word it starts
+                # on. The renderer draws from the anchor when it has one, so a start_us that disagrees is a
+                # field the direction states and the film ignores - and a 300 ms disagreement compiled
+                # without complaint until this refusal existed. Neither wins silently now.
+                if abs(graphic_anchor_frame - graphic_start_frame) > 1:
+                    problems.append(
+                        f"{beat.beat_id}: its graphic declares start_us {beat.graphic.start_us} "
+                        f"(frame {graphic_start_frame}) and starts on word {beat.graphic.start_word_id} at "
+                        f"frame {graphic_anchor_frame}. The drawing starts in one place; the declared start "
+                        "and the word it is anchored to have to agree within a frame"
+                    )
         nodes, edges = _drawn_graph(beat, content_edges)
         if beat.display_mode != "comparison" and len(nodes) > 1:
             # "Drawn alone" is a value, not an omission: the comparator is removed on purpose and the
