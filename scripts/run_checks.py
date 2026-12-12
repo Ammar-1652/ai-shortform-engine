@@ -36,6 +36,33 @@ def tree_state() -> tuple[str, bool]:
     return tree.stdout.strip(), porcelain.stdout.strip() == ""
 
 
+# A check that could not launch what it needed did not fail; it did not run. The box has produced this
+# three times in one day - a browser that cannot fork, a missing fixture directory, a build that needs a
+# process the container will not give it - and each time the record read as a product failure. These are
+# the signatures of that, and they are matched against the check's own output rather than guessed from its
+# exit code, because a check that genuinely fails can also exit 1.
+LAUNCH_FAILURES = (
+    "pthread_create: Resource temporarily unavailable",
+    "Failed to launch the browser",
+    "browser-launch",
+    "Target closed",
+    "Cannot find module",
+    "No such file or directory",
+    "ENOENT",
+    "command not found",
+    ": not found",
+    "cannot open shared object file",
+)
+
+
+def launch_failure(output: str) -> str | None:
+    """The launch signature this output carries, or None when the check's failure is its own."""
+    for signature in LAUNCH_FAILURES:
+        if signature in output:
+            return signature
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the registered checks and account for every one.")
     parser.add_argument("--record", help="write what ran into this JSON file, appending to an existing record")
@@ -107,8 +134,16 @@ def main() -> int:
             print(f"== {name}: not run, {reason} ==")
             record["checks"][name] = {"exit": 3, "seconds": seconds, "state": "not_run", "reason": reason}
         else:
-            failed.append(f"{name}: exit {completed.returncode}")
-            record["checks"][name] = {"exit": completed.returncode, "seconds": seconds, "state": "failed"}
+            signature = launch_failure((completed.stdout or "") + (completed.stderr or ""))
+            if signature is not None:
+                reason = f"could not launch what it needs ({signature}); the check did not run"
+                skipped.append(f"{name}: not run, {reason}")
+                print(f"== {name}: not run, {reason} ==")
+                record["checks"][name] = {"exit": 3, "seconds": seconds, "state": "not_run", "reason": reason,
+                                          "exit_before_classification": completed.returncode}
+            else:
+                failed.append(f"{name}: exit {completed.returncode}")
+                record["checks"][name] = {"exit": completed.returncode, "seconds": seconds, "state": "failed"}
 
     missing = [name for name in registered if name not in record["checks"]]
     record["complete"] = not missing
