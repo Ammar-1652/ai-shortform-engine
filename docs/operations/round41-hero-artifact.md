@@ -6,7 +6,7 @@ and from builds made in this tree; nothing is carried over from an earlier round
 
 ## The artifact
 
-- File: `film-A.mp4`, 291,513 bytes, 1080x1920, 30 fps, 816 frames, 27.200 s.
+- File: `film-A.mp4`, 1,432,291 bytes, 1080x1920, 30 fps, 816 frames, 27.200 s. (the digest below is what identifies it; the byte count was recorded as 291,513 before the file was committed, which no file of this digest is.)
 - sha256: `015454ae00debadb2df3665c8ebaa5ad40be75850b16b66347948de7d316806c`.
 - Rendered on this tree at commit `865e727`, from props fingerprint `4eb9285d`, by
   `render-board-frames.mjs PROPS OUT 1080` followed by

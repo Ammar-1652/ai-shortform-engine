@@ -92,6 +92,9 @@ def main() -> int:
         if args.report:
             args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
+        # The reason a check did not run is declared on its own line and last, because the report above
+        # ends in a closing brace and a record that reads the last line would say "}".
+        print(f"not run, the film {args.film} is not on this box")
         return 3
 
     frames, width, height = probe_frames(args.film)

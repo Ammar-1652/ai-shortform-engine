@@ -7,7 +7,7 @@
   "audio_sha256": "23f647154e0037eb004b6b2cc7a72aaf778d1531947b7415ee810fadcaa42d20",
   "verification_sha256": "e7a8bc3d063ef23fefb9f7f8cdedd0037de15ed640aabdc4c3858bf54700b169",
   "direction_id": "round41-heatpump-direction-v1",
-  "props_fingerprint": "480d787f6bdfab618e1bf27f1a596db4b5188c642e9671e9c0e3888535ff1bd3",
+  "props_fingerprint": "d7af800179bd387e857b53012caec551f4c726e8b9faee6326be0a676b1d5db2",
   "compiler_version": "clipforge-fixture-compiler/1.1.0",
   "film_sha256": "f3f4b09cc45d11775eee2131997b405ec0b02248e643f74ad38839cf2c55378b",
   "film_frames": 816,
@@ -29,7 +29,7 @@
     "artifact_integrity_verified": {
       "schema_version": "1.0.0",
       "value": true,
-      "evidence": "audio re-hashed to the declared 23f647154e0037eb, props re-hashed to 480d787f6bdfab61, film re-hashed to f3f4b09cc45d1177; scripts/check_fixture_rebuild.py rebuilds the fixture from configs/fixtures and compares digests"
+      "evidence": "audio re-hashed to the declared 23f647154e0037eb, props re-hashed to d7af800179bd387e, film re-hashed to f3f4b09cc45d1177; scripts/check_fixture_rebuild.py rebuilds the fixture from configs/fixtures and compares digests"
     },
     "direction_derived": {
       "schema_version": "1.0.0",

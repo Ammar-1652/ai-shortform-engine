@@ -63,3 +63,8 @@ var/models/
 .DS_Store
 Thumbs.db
 *.log
+
+# The Hero proof artifacts are committed so a clone can check the chain: the receipt names their
+# digests. The exception is these two paths and nothing else; media stays out of Git everywhere else.
+!docs/operations/round41-hero-proof/round41-heatpump-synthetic-v1.wav
+!docs/operations/round41-hero-proof/film-A.mp4

@@ -23,6 +23,21 @@ from clipforge.hero.fixture_direction import FixtureDirection  # noqa: E402
 from clipforge.hero.fixture_receipt import FixtureReceipt, StatusRow  # noqa: E402
 
 
+def fingerprint_problem(declared: str | None, recomputed: str) -> str | None:
+    """Whether a stored fingerprint disagrees with the props on disk. No stored one is not a problem.
+
+    A props file that carries no fingerprint is what `build_fixture_props.py` writes now: the number is
+    derived, so storing a copy made a second home for it. The receipt recomputes it either way. A file
+    that still carries one is checked against the recomputation rather than trusted, so an old props
+    file cannot smuggle a stale number into a receipt.
+    """
+    if declared is None:
+        return None
+    if declared != recomputed:
+        return f"props fingerprint: the file says {declared}, the props hash to {recomputed}"
+    return None
+
+
 def sha256_of(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -63,8 +78,9 @@ def main() -> int:
 
     # Recompute, do not copy: the fingerprint is of the props as they are on disk.
     recomputed = props.fingerprint()
-    if declared != recomputed:
-        problems.append(f"props fingerprint: the file says {declared}, the props hash to {recomputed}")
+    complaint = fingerprint_problem(declared, recomputed)
+    if complaint:
+        problems.append(complaint)
 
     audio_sha = sha256_of(audio)
     if audio_sha != alignment.audio_sha256:

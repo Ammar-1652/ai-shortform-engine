@@ -3,5 +3,11 @@ packages:
 
 # pnpm 12 reads build-script approval from here, not from package.json `pnpm`.
 # Only reviewed dependency build scripts are permitted.
+# `allowBuilds` is the key pnpm 12.29.0 actually reads; `onlyBuiltDependencies` is kept for the
+# versions that read it, so a fresh clone installs without flags on either. Verified from a fresh
+# clone on pnpm 12.29.0 (2026-12-12): a plain `pnpm install` runs esbuild's build script and exits 0.
+allowBuilds:
+  esbuild: true
+
 onlyBuiltDependencies:
   - esbuild

@@ -29,6 +29,27 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "scripts" / "checks.json"
 
 
+def declared_reason(stdout: str, stderr: str) -> str:
+    """Why a check that exited 3 did not run, read from what it printed.
+
+    The old rule was the last non-empty line of stdout, and two checks proved it wrong: refusals-fire
+    printed its reason on stderr, so the record said "no reason given"; board-film-verification prints
+    its JSON report last, so the record said "}". A reason field that can hold a closing brace is a
+    check that cannot say why it did not run.
+
+    So a check declares its reason on a line beginning with "not run", on either stream, because a
+    check that explains itself on stderr has still explained itself. That is the only rule: there is no
+    guess at the last line, because every guess at the last line was wrong in a different way - a brace
+    from a JSON report, then an interior line of that report. A check that says nothing gets
+    "no reason given", which is a true statement about the check rather than a false one about its text.
+    """
+    for stream in (stdout, stderr):
+        declared = [line.strip() for line in stream.splitlines() if line.strip().lower().startswith("not run")]
+        if declared:
+            return declared[-1].removeprefix("not run").lstrip(",: ").strip() or "no reason given"
+    return "no reason given"
+
+
 def tree_state() -> tuple[str, bool]:
     """The tree the gate is judging, and whether the working tree is clean."""
     tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, capture_output=True, text=True)
@@ -67,9 +88,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run the registered checks and account for every one.")
     parser.add_argument("--record", help="write what ran into this JSON file, appending to an existing record")
     parser.add_argument("--only", help="comma-separated check names: run just these and append to the record")
+    parser.add_argument("--registry", type=Path, default=REGISTRY,
+                        help="the check registry to read; the default is scripts/checks.json, and a test "
+                             "that has to plant a check points it at its own")
     args = parser.parse_args()
 
-    checks = json.loads(REGISTRY.read_text(encoding="utf-8")).get("checks", [])
+    checks = json.loads(args.registry.read_text(encoding="utf-8")).get("checks", [])
     registered = [entry.get("name", "?") for entry in checks]
     wanted = registered
     if args.only:
@@ -128,8 +152,7 @@ def main() -> int:
             passed.append(name)
             record["checks"][name] = {"exit": 0, "seconds": seconds, "state": "passed"}
         elif completed.returncode == 3:
-            reason = next((line.strip() for line in reversed(completed.stdout.splitlines()) if line.strip()), "no reason given")
-            reason = reason.removeprefix("not run, ")
+            reason = declared_reason(completed.stdout, completed.stderr)
             skipped.append(f"{name}: not run, {reason}")
             print(f"== {name}: not run, {reason} ==")
             record["checks"][name] = {"exit": 3, "seconds": seconds, "state": "not_run", "reason": reason}

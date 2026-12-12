@@ -176,6 +176,16 @@ object equals the compiled one. Two plants, because a round trip that has never 
 claim about the check: a props file carrying an extra key is refused (ValidationError), and a props file
 missing `quiets` is refused (ValidationError). Both are exercised on every run.
 
+### The fingerprint moved, and the film did not
+
+The props fingerprint for this direction moved from `480d787f` to `d7af8001` on 2026-12-12, and the
+cause is the model change above: the fingerprint is a hash of the props document, and the document
+changed shape when `quiets` became a typed field. Nothing about the picture changed. The film was
+re-rendered on this tree from the new props and came back byte-identical at
+`f3f4b09cc45d11775eee2131997b405ec0b02248e643f74ad38839cf2c55378b`, 816 frames, 27,200,000 us, and
+`scripts/build_fixture_receipt.py` recomputed this directory's receipt from the file on disk instead of
+copying the number out of a document.
+
 ## What is not claimed here
 
 `source_led` stays false: the fixture's words are a labelled synthetic script, not statements about the
