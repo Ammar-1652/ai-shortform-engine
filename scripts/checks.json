@@ -125,6 +125,18 @@
    "file": "apps/renderer/scripts/verify_axis_geometry.mjs",
    "command": "cd apps/renderer && node scripts/verify_axis_geometry.mjs --report /tmp/axis-geometry.json",
    "note": "the station ticks must sit on the axis rule and cross it. Drawn as vertical strokes at a fixed offset they landed wherever the diagonal happened to be: at 390 one station's mark crossed the rule and the other floated ten pixels beside it in the margin. The check reads the drawn lines out of the frame and requires every tick's centre to be on the rule (within 2 px) and every tick to be within 6 degrees of perpendicular to it."
+  },
+  {
+   "name": "board-refusals",
+   "file": "scripts/prove_board_refusals.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/prove_board_refusals.py --authorization docs/operations/round41-board-films/gps-authorization.json --direction configs/editorial/visual-language-gps-whiteboard-direction-v1.json --content configs/editorial/visual-language-gps-v1.json --report /tmp/board-refusals.json",
+   "note": "six planted defects against the film verifier - direction edited, content edited, stale binding, tampered frame count, absent film, film shorter than the direction asks - and it fails if any of them passes."
+  },
+  {
+   "name": "board-film-verification",
+   "file": "scripts/verify_board_film.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_film.py --authorization docs/operations/round41-board-films/gps-authorization.json --direction configs/editorial/visual-language-gps-whiteboard-direction-v1.json --content configs/editorial/visual-language-gps-v1.json --film /tmp/board/gps/gps-whiteboard.mp4 --report /tmp/board-gps-verification.json",
+   "note": "checks an encoded film against the authorization that preceded it; exits 3 with a reason when the film is not on the box, because a missing film is never a pass."
   }
  ],
  "generators": {
@@ -152,7 +164,7 @@
  "generated_without_generator": [
   {
    "file": "apps/renderer/src/languages/board-pair-scene.generated.json",
-   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/\u0645\u062a\u0628\u0627\u0639\u062f and 36.7/\u0645\u062d\u0634\u0648; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
+   "reason": "hand-written from the direction's own comparison values so the advance harvest measures 47.3/متباعد and 36.7/محشو; it is not a published scene and has no scene generator because its content is the direction's, not the spacing content set's."
   }
  ],
  "generated_inputs_missing": [
