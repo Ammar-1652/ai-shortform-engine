@@ -26,6 +26,17 @@ export { animationFor, animationsOf, progressAt as animationProgress };
 import { fontFor, tokens } from "./tokens.js";
 import { ValueLine } from "./ValueLine.js";
 
+/** The isolate that keeps a numeric range in the order its source wrote it.
+ *
+ * "20–40%" in a right-to-left line is two European numbers around a neutral dash, and the bidi
+ * algorithm reorders them: the film drew "40%–20" over a source that says 20–40, in both labels of the
+ * spacing range, at every width. The committed string stays plain; the isolate is applied where it is
+ * drawn, so the glyphs read in the source's order and the document is untouched.
+ */
+export function ltrNumerals(text: string): string {
+  return text.replace(/(\d[\d.,]*\s*[–—-]\s*\d[\d.,]*\s*%?)/g, (run) => `\u2066${run}\u2069`);
+}
+
 export type BoardBeatKind = "sentence" | "curve" | "share_pair" | "range" | "quantity";
 
 export type BoardBeat = {
@@ -666,6 +677,11 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                       rtl={rtl}
                       ink={ink}
                       size={BOARD_CAPTION_SIZE}
+                      // The label is a line like any other and the board's column is 888 wide: an
+                      // equation longer than the column was clipped mid-word, so the line that says
+                      // what the number is lost the half that says what it came from. Measured and
+                      // shrunk to the column, the same rule the value line above already uses.
+                      fitWidth={888}
                       color={BOARD_CITATION_COLOR}
                       wipeOnInk
                     />
@@ -709,8 +725,46 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                             color: ink,
                           }}
                         >
-                          {beat.reference.label}
+                          {ltrNumerals(beat.reference.label)}
                         </div>
+                        {/* THE COLUMN'S OWN SCALE. A bar drawn from 3x to 5x is 2 units long on a
+                            column read as 0 to 5, so the eye measured the band's length against the
+                            one-times reference and read 1.9x under a label saying 3–5. The ticks put
+                            the numbers on the column, so the band's place means what its label says
+                            and its length is not the only cue. */}
+                        {[
+                          { share: 0.2, mark: "1" },
+                          { share: 0.6, mark: "3" },
+                          { share: 1, mark: "5" },
+                        ].map((tick) => (
+                          <div key={tick.mark}>
+                            <div
+                              data-label={`range-scale-tick-${tick.mark}`}
+                              style={{
+                                position: "absolute",
+                                right: `calc(${(1 - tick.share) * 100}% - 1px)`,
+                                top: 0,
+                                width: 2,
+                                height: beat.thickness ?? RANGE_BAND,
+                                backgroundColor: ink,
+                                opacity: 0.55,
+                              }}
+                            />
+                            <div
+                              style={{
+                                position: "absolute",
+                                right: `calc(${(1 - tick.share) * 100}% - 9px)`,
+                                top: (beat.thickness ?? RANGE_BAND) + 2,
+                                fontSize: 22,
+                                fontFamily: fontFor("whiteboard", tick.mark),
+                                color: ink,
+                                direction: "ltr",
+                              }}
+                            >
+                              {tick.mark}
+                            </div>
+                          </div>
+                        ))}
                       </>
                     ) : null}
                     {beat.spans.map((span, spanIndex) => {
@@ -758,7 +812,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                               clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
                             }}
                           >
-                            {span.label}
+                            {ltrNumerals(span.label)}
                           </div>
                         </div>
                       );
@@ -826,7 +880,7 @@ export function BoardBeats({ beats }: BoardBeatsProps) {
                           clipPath: `inset(0 0 0 ${(1 - progress) * 100}%)`,
                         }}
                       >
-                        {span.label}
+                        {ltrNumerals(span.label)}
                       </div>
                     </div>
                     );

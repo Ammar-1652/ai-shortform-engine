@@ -1,9 +1,9 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-0a82b3d10617",
+  "receipt_id": "board-receipt-9dfc479a0311",
   "authorization_id": "225c7c8ea9805f951fe402540c57af6327839fbdd440f6f2eea355cd19f63160",
-  "film_name": "heatpump-whiteboard.mp4",
-  "film_sha256": "f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc",
+  "film_name": "heatpump-whiteboard-1080.mp4",
+  "film_sha256": "c1acf985d47b3b09de88393184f22e6b0b226df6ae53fbf61a0b86877cb89361",
   "film_absent_reason": null,
   "frames": 378,
   "direction_id": "round41-heatpump-whiteboard-direction-v1",
@@ -13,7 +13,7 @@
   "statuses": {
     "rendered": {
       "value": true,
-      "evidence": "heatpump-whiteboard.mp4 on disk, sha256 f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc, 378 frames"
+      "evidence": "heatpump-whiteboard-1080.mp4 on disk, sha256 c1acf985d47b3b09de88393184f22e6b0b226df6ae53fbf61a0b86877cb89361, 378 frames"
     },
     "technically_checked": {
       "value": true,
@@ -21,7 +21,7 @@
     },
     "artifact_integrity_verified": {
       "value": true,
-      "evidence": "film sha256 recomputed from disk (f547aff016327c079df58b66800acd92193384fc02cc704beda5d76c494cafdc); direction and content digests match the authorization (087aa6c6a5d064cd, 6d5141725adaa709)"
+      "evidence": "film sha256 recomputed from disk (c1acf985d47b3b09de88393184f22e6b0b226df6ae53fbf61a0b86877cb89361); direction and content digests match the authorization (087aa6c6a5d064cd, 6d5141725adaa709)"
     },
     "direction_derived": {
       "value": true,

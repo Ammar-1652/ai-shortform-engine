@@ -39,6 +39,31 @@ carries its own evidence or its own reason for refusal.
 
 The films themselves are not committed; the receipt carries the hash of the file that was delivered.
 
+## The four defects a frame scan found, and what changed
+
+The first close delivered 396x704 films. The owner scanned the final frames at 4x and found four things,
+all of them real at the size delivered:
+
+- The heatpump closing line read "الترويج" where the source says النرويج: at 396 the two dots of ن merge
+  into one dot. The string was right and the delivered size was not. The deliverable is now 1080x1920;
+  396 is not a size these films are delivered at again, and no frame is called good without being read
+  at the size it is handed over in.
+- The spacing ranges drew "40%–20" and "10%–5" over a source that says 20–40 and 5–10. The committed
+  strings were right; the renderer's bidi reordered the numeric run. `BoardBeats.ltrNumerals` isolates a
+  numeric range at the draw site, so the committed document stays plain and the glyphs read in its order.
+- The gps arithmetic stated a product and a result on separate lines with no operator between them. The
+  direction now carries the operator ("= 38 ميكروثانية × سرعة الضوء" under the 11.4 km value), which is
+  an editorial change and re-derives the direction: the gps authorization and receipt point at the new
+  digest.
+- The heatpump swatches drew a 3x..5x band on a 0..5x column, so its length read 2x against the 1x
+  reference under a label saying 3–5. The column now carries ticks at 1, 3 and 5, so the band's place
+  says what its label says and its length is not the only cue.
+
+`scripts/verify_board_frame_text.py` is the check that reads the frame: every numeric range must appear
+in the committed order and its reverse must not, and every equals sign the direction carries must be
+visible. It refuses the pre-fix spacing frame and the two planted defects (a reversed range, a dropped
+operator), and passes the fixed frames.
+
 The heatpump cell stays a diagnostic preview under the owner's Round 41 decision. Its authorization is
 issued so the mechanism is exercised on it, and no production claim follows from it.
 

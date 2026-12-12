@@ -1,19 +1,19 @@
 {
   "document_kind": "board_film_receipt",
-  "receipt_id": "board-receipt-4799e7a52a24",
-  "authorization_id": "461343eb5fb7b50e10fe8ad66d7cce67f6dc568632612c94c8962c2f97bd1162",
-  "film_name": "gps-whiteboard.mp4",
-  "film_sha256": "82f9d23e6b49711738f9d40c1f79c5ea239463e415ffa8cd7a8a3da1a2421550",
+  "receipt_id": "board-receipt-9938a9455765",
+  "authorization_id": "11b6cc9eb289db26eff0184c81b2b018161ec0285add2a635073b0e090132da5",
+  "film_name": "gps-whiteboard-1080.mp4",
+  "film_sha256": "b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68",
   "film_absent_reason": null,
-  "frames": 622,
+  "frames": 632,
   "direction_id": "round41-gps-whiteboard-direction-v1",
-  "props_fingerprint": "461343eb5fb7b50e10fe8ad66d7cce67f6dc568632612c94c8962c2f97bd1162",
-  "commit_sha": "05d4d7e654fd9aa19624b07e92c0d9748917f5e5",
-  "tree_sha": "6c18e91b40f7741819dcf83f69fd67deb1ef0bd0",
+  "props_fingerprint": "11b6cc9eb289db26eff0184c81b2b018161ec0285add2a635073b0e090132da5",
+  "commit_sha": "9efaff50c7e569e33d3ecc1ccca96c4b571c6768",
+  "tree_sha": "e1285365341ce5b258205270921841a7c8063268",
   "statuses": {
     "rendered": {
       "value": true,
-      "evidence": "gps-whiteboard.mp4 on disk, sha256 82f9d23e6b49711738f9d40c1f79c5ea239463e415ffa8cd7a8a3da1a2421550, 622 frames"
+      "evidence": "gps-whiteboard-1080.mp4 on disk, sha256 b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68, 632 frames"
     },
     "technically_checked": {
       "value": true,
@@ -21,11 +21,11 @@
     },
     "artifact_integrity_verified": {
       "value": true,
-      "evidence": "film sha256 recomputed from disk (82f9d23e6b49711738f9d40c1f79c5ea239463e415ffa8cd7a8a3da1a2421550); direction and content digests match the authorization (f7645f41595ab88d, c830068fe46f0d1b)"
+      "evidence": "film sha256 recomputed from disk (b1034afdb473a8c7c019cd3042a8344437c00d65386a632219687c73258dec68); direction and content digests match the authorization (fd347b670e34e835, c830068fe46f0d1b)"
     },
     "direction_derived": {
       "value": true,
-      "evidence": "one direction field changed and the film followed it: A=0, B=354/355, C=0, D=220396"
+      "evidence": "one direction field changed and the film followed it: A=0, B=364/365, C=0, D=226666"
     },
     "source_led": {
       "value": false,

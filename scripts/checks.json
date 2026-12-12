@@ -135,8 +135,14 @@
   {
    "name": "board-film-verification",
    "file": "scripts/verify_board_film.py",
-   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_film.py --authorization docs/operations/round41-board-films/gps-authorization.json --direction configs/editorial/visual-language-gps-whiteboard-direction-v1.json --content configs/editorial/visual-language-gps-v1.json --film /tmp/board/gps/gps-whiteboard.mp4 --report /tmp/board-gps-verification.json",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_film.py --authorization docs/operations/round41-board-films/gps-authorization.json --direction configs/editorial/visual-language-gps-whiteboard-direction-v1.json --content configs/editorial/visual-language-gps-v1.json --film /tmp/board/gps/gps-whiteboard-1080.mp4 --report /tmp/board-gps-verification.json",
    "note": "checks an encoded film against the authorization that preceded it; exits 3 with a reason when the film is not on the box, because a missing film is never a pass."
+  },
+  {
+   "name": "board-frame-text",
+   "file": "scripts/verify_board_frame_text.py",
+   "command": "PYTHONPATH=src .venv/bin/python3 scripts/verify_board_frame_text.py --direction configs/editorial/visual-language-spacing-whiteboard-direction-v2.json --props /tmp/board/spacing/props.json --frame /tmp/board/spacing/f1080/element-430.png --report /tmp/board-frame-text.json",
+   "note": "reads the frame's own glyphs: every numeric range must appear in the committed order and its reverse must not, and every equals sign the direction carries must be visible. It caught 40%-20 under a source that says 20-40 while the props were correct. Exits 3 with a reason when the props or the frame are not on the box."
   }
  ],
  "generators": {

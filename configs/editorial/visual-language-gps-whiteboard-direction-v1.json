@@ -84,13 +84,13 @@
         "b3-caption"
       ],
       "graphic_id": "g3-quantity",
-      "min_frames": 128,
+      "min_frames": 138,
       "caption": "‏11,392 م في اليوم، لا قياس",
       "graphic_data": {
         "kind": "quantity",
         "value": "11.4",
         "unit": "كم في اليوم",
-        "label": "‏38 ميكروثانية × سرعة الضوء"
+        "label": "‏= 38 ميكروثانية × سرعة الضوء"
       },
       "animations": [
         {
