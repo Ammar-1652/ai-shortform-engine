@@ -65,9 +65,17 @@ they are decisions rather than surprises.
 
 ## The one-field sensitivity
 
-`beats[3].display_values[1].value`, `أكثر من 40%` to `أكثر من 45%`, is the field: the definition's own
-choice, `display_values[0].value`, is refused now, because the same numeral sits in `claim_word` and the
-compiler requires them to agree. This field is drawn in B4's comparison row and is not a spoken word.
+`beats[3].display_values[1].value`, `أكثر من 40%` to `أكثر من 45%`, is the field. Three things the report
+has to keep apart, and does:
+
+- **The pre-registered field is unreachable.** The definition fixed `display_values[0].value` before any
+  film existed; that field cannot be changed alone now, because the same numeral sits in `claim_word` and
+  the compiler refuses the disagreement. The definition's test is not weakened, it is unavailable.
+- **The substitute was chosen by the agent, and was not pre-registered.** It was picked because it is drawn
+  in B4's comparison row and is not a spoken word, and it was recorded in this file in the same commit as
+  its numbers. That is weaker than the definition's own field, which was fixed before the run, and it is
+  written here rather than glossed: this sensitivity is not a pre-registered test.
+- **The numbers**, below.
 
 Both cuts rendered at 270 wide, 816 frames, compared frame by frame at 480x270:
 
@@ -75,6 +83,38 @@ Both cuts rendered at 270 wide, 816 frames, compared frame by frame at 480x270:
 - frames from B4's window start to the last frame that differ: **283 of 283**, every frame
 - pixels that differ outside B4's own rows (26-337): **0**
 - pixels that differ inside B4's own rows: **40,803**
+
+## The frame type, and two decisions about it
+
+The frame type is declared by the direction, per beat: `beats[].frame_mode`, one of `stacked`, `solo` or
+`graphic`. The compiler carries it into the props unchanged and `FixtureSwiss.tsx` draws whatever it is
+told, so the film's structure is direction-derived rather than renderer policy.
+
+Two decisions, taken by the owner on 2026-12-12, recorded here as decisions:
+
+- **B3 stays `solo`.** A beat declared alone against nothing should look alone; the reason is written in
+  the component before the film existed, and the slate is what carries the fixture label, which is the one
+  thing that must never disappear. The index numeral is not added back to a solo frame.
+- **A drawing does not carry forward.** The frame type follows the active beat: `graphic` gives B1 one open
+  drawing field, `stacked` gives B2 rows, and nothing carries a drawing from one beat's frame into the
+  next. That is coherent and documented, and it is the intended behaviour rather than a loss.
+
+## A second sensitivity: the frame type, not the ink
+
+Because the frame type is a direction field, changing it is a one-decision change to the film's structure.
+`beats[2].frame_mode` from `solo` to `stacked`, everything else identical, both cuts at 270 wide:
+
+- frames before B3's window start that differ: **225**
+- frames from B3's window start to the last frame that differ: **413 of 413**
+- pixels that differ outside B3's own rows (196-273): **2,659,623**
+- pixels that differ inside B3's own rows: **1,458,451**
+
+This one fails the "nothing outside the changed beat's place" criterion, and the reason is structural
+rather than a leak: the frame type governs the whole frame, not one beat. Declaring B3 `stacked` adds a
+row to every stacked frame, so the frames before B3 change too. That is what "the frame type follows the
+active beat" means in practice - it is a property of the frame, and a change to it is a change to the
+film's layout from the start. Recorded because it is the honest result, not because it is the answer the
+numeral sensitivity gave.
 
 ## Two things this work found
 
