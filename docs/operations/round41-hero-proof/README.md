@@ -139,6 +139,36 @@ change stays in its own place applies to the numeral, and there it holds exactly
    last word land inside the quiet and the compiler refuses with "the quiet overlaps a beat's own words".
    The refusal works; it also means a direction-level plant of this size is not expressible on this fixture.
 
+## What this proof establishes, and what it does not
+
+It establishes that a declared creative decision reaches the picture and can be measured: the numeral's
+change moved 283 of 283 frames from B4's window, 0 frames before it, 0 pixels outside its rows, and the
+audio stayed byte-identical; and the frame type, also a direction field, restructured the film when it
+changed. The direction-to-execution chain is real on this film and the measurement of it is repeatable.
+
+It does not establish that any real content has been produced. The fixture is synthetic - tone bursts
+instead of speech, a scripted claim instead of a sourced one - so the film proves the machine, not a story.
+`source_led` is false for exactly that reason, and no number in this film can be traced to a source.
+
+Three facts about the measurement that belong apart, because they are three different things:
+
+1. The whole-frame reading and the lane reading disagreed on B2 and B5. That disagreement is why the
+   instrument changed: the whole-frame number was timing the previous beat's last movement.
+2. A substitute sensitivity field was run first and was not pre-registered. It is kept, labelled, as a
+   weaker test.
+3. The pre-registered sensitivity was then run as written and met its prediction on three numbers exactly
+   and the fourth to 0.13 percent. That is the test.
+
+## One more document/model mismatch, recorded
+
+`scripts/build_fixture_props.py` writes two keys beside the compiled props that `FixtureProps` forbids:
+`quiets`, the silences as frame spans for the renderer, and `fingerprint`, the value the builder computes.
+So the builder's own output cannot be loaded back through the model - the same shape of defect as the
+rebind field. `fingerprint` cannot become a field because it is the method that computes it, and `quiets`
+is derived from `quiet_intervals`. `scripts/build_fixture_receipt.py` removes both before validating and
+says so in a comment. The fix, if it is wanted, is a typed `quiets` field and a differently named stored
+fingerprint.
+
 ## What is not claimed here
 
 `source_led` stays false: the fixture's words are a labelled synthetic script, not statements about the

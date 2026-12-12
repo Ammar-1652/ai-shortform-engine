@@ -55,6 +55,14 @@ def main() -> int:
     problems: list[str] = []
     props_document = json.loads(Path(args.props).read_text())
     declared = props_document.pop("fingerprint", None)
+    # The builder writes two keys beside the compiled document: `quiets` as frame spans for the renderer,
+    # and `fingerprint` as its own computed value. Neither is a field of the props model, and the model
+    # forbids unknown fields, so a builder's own output cannot be loaded back. They are removed here rather
+    # than added to the model: `fingerprint` cannot be a field (it is the method that computes it), and
+    # `quiets` is a renderer convenience derived from quiet_intervals. The mismatch is recorded in
+    # docs/operations/round41-hero-proof/README.md as a finding, not silently absorbed.
+    for derived_only in ("quiets", "fingerprint"):
+        props_document.pop(derived_only, None)
     props = FixtureProps.model_validate(props_document)
     direction = FixtureDirection.model_validate_json(Path(args.direction).read_text())
     alignment = DeclaredAlignmentDocument.model_validate_json(Path(args.alignment).read_text())
@@ -113,25 +121,47 @@ def main() -> int:
         film_height=height,
         slate_label=props.slate["label"],
         statuses={
-            "rendered": StatusRow(value=True, evidence=f"{film.name} sha256 {film_sha}, {frames} frames, {duration_us} us"),
+            "rendered": StatusRow(
+                value=True,
+                evidence=f"{film.name} sha256 {film_sha} recomputed from the file, {frames} frames, {duration_us} us, "
+                         f"{width}x{height}, rendered from this tree's compiler {COMPILER_VERSION}",
+            ),
             "technically_checked": StatusRow(
                 value=True,
-                evidence="checks 1-4 on the encoded file: slate in all frames, quiet level, duration and frame count, no early row text",
+                evidence="verify_fixture_film.py on the encoded file, seven checks: duration, slate on every sampled "
+                         "frame, quiet silent, no text before its beat, every beat draws what it declares, quiet holds "
+                         "its beat, drawing survives phone scale; plus check_audiovisual_offset.py, which refuses a "
+                         "beat more than 66.7 ms from its own sound",
             ),
             "artifact_integrity_verified": StatusRow(
                 value=True,
-                evidence=f"audio re-hashed to the declared {audio_sha[:16]}, props re-hashed to {recomputed[:16]}, film re-hashed",
+                evidence=f"audio re-hashed to the declared {audio_sha[:16]}, props re-hashed to {recomputed[:16]}, "
+                         f"film re-hashed to {film_sha[:16]}; scripts/check_fixture_rebuild.py rebuilds the fixture from "
+                         "configs/fixtures and compares digests",
             ),
             "direction_derived": StatusRow(
                 value=True,
-                evidence=f"props compiled from {direction.direction_id} by {COMPILER_VERSION}, {len(props.derivation)} attribution rows",
+                evidence=f"props compiled from {direction.direction_id} by {COMPILER_VERSION}, {len(props.derivation)} "
+                         "attribution rows. Direction-carried: every word, numeral, claim and each beat's frame type "
+                         "(beats[].frame_mode). Renderer-owned: how a frame type is drawn - row geometry, type sizes, "
+                         "ink. One field in the direction moves the picture where the direction says; the drawing of a "
+                         "given frame type is component code",
             ),
             "source_led": StatusRow(
-                value=True,
-                evidence=f"every beat cites evidence {sorted({e for b in direction.beats for e in b.evidence_ids})}, omissions {len(direction.omissions)}",
+                value=False,
+                evidence="not claimable: the words are a labelled synthetic script, not statements about the world, so "
+                         "no numeral has a source locator or a quoted sentence behind it. Citing evidence ids is not "
+                         "the same as resting on a source",
             ),
-            "creatively_reviewed": StatusRow(value=False, evidence="codex has not seen this cut; only the frames were reviewed"),
-            "human_approved": StatusRow(value=False, evidence="nobody has approved this film"),
+            "creatively_reviewed": StatusRow(
+                value=False,
+                evidence="nobody has watched this file and written down what they saw; the frames were inspected, the "
+                         "film was not reviewed",
+            ),
+            "human_approved": StatusRow(
+                value=False,
+                evidence="the owner has not approved this film at this digest",
+            ),
         },
     )
     Path(args.out).write_text(json.dumps(receipt.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n")
