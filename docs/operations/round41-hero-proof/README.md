@@ -40,6 +40,42 @@ untouched and every later beat left in place. The check read B3 at +293.3 ms and
 other four at +13.3, +6.7 and -13.3 ms, inside tolerance. A tolerance that cannot be shown to fail a
 300 ms shift is not a tolerance.
 
+## What region each number was measured over
+
+The lane reading is only one basis if every beat is measured over its own rows. It is, and the rows are
+in the report (`band_rows`, at 270x480):
+
+| beat | rows measured | why those rows |
+| --- | --- | --- |
+| B1 | 0-479, the whole frame | B1 is the film's first beat, so there is no earlier state for its rows to gain ink over and its onset is frame 0 by construction. Its number is 0.0 ms by definition, not by measurement. |
+| B2 | 31-269 | the rows whose ink rises inside B2 |
+| B3 | 196-273 | the rows the solo number's ink occupies. B3 is a `solo` frame - the number and nothing else, no index, no title, no rules, which is the frame type's stated design - so its own rows are the number's rows, not a lane in a stack. |
+| B4 | 26-337 | the rows whose ink rises inside B4 |
+| B5 | 26-412 | the rows whose ink rises inside B5 |
+
+So four of the five are on one basis and B1 is the exception, stated rather than averaged in.
+
+Two things the frames show that the numbers do not, both by design of the frame types rather than
+regressions: B3 draws no index numeral and no title because `solo` is defined as the number and nothing
+else ("a beat declared alone against nothing has to look alone"), and B1's diagram is gone by B2 because
+the frame type follows the active beat - `graphic` gives B1 one open drawing field, `stacked` gives B2
+rows, and nothing carries a drawing forward. Whether the counter should survive a solo frame, and whether
+a drawing should persist into the next beat, are design decisions and not defects; they are named here so
+they are decisions rather than surprises.
+
+## The one-field sensitivity
+
+`beats[3].display_values[1].value`, `أكثر من 40%` to `أكثر من 45%`, is the field: the definition's own
+choice, `display_values[0].value`, is refused now, because the same numeral sits in `claim_word` and the
+compiler requires them to agree. This field is drawn in B4's comparison row and is not a spoken word.
+
+Both cuts rendered at 270 wide, 816 frames, compared frame by frame at 480x270:
+
+- frames before B4's window start that differ: **0**
+- frames from B4's window start to the last frame that differ: **283 of 283**, every frame
+- pixels that differ outside B4's own rows (26-337): **0**
+- pixels that differ inside B4's own rows: **40,803**
+
 ## Two things this work found
 
 1. `beats[].graphic.start_us` does not reach the frame. Moving it 300 ms later changes the props
